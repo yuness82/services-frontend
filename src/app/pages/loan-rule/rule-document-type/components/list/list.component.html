@@ -1,0 +1,78 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{ruleDocumentTypeId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+
+
+    </ng-template>
+
+
+
+    <ng-template pTemplate="body">
+        <div class="flex w-full">
+            <form [formGroup]="organs" class="flex gap-3 w-4">
+                <span class="w-full flex">
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            یگان های مجاز
+                        </ng-template>
+                        <span class="flex flex-column px-1 gap-2 w-full">
+                            <label for="title"> یگان های مجاز</label>
+                            <aja-organ-select formControlName="organId"></aja-organ-select>
+                        </span>
+                    </p-card>
+                </span>
+            </form>
+            <form [formGroup]="months" class="flex gap-3 w-3">
+                <p-card class="w-full m-3">
+                    <ng-template pTemplate="header">
+                        ماه های توقف کسر اقساط
+                    </ng-template>
+                    <span class="flex w-full">
+                        <span class="flex flex-column px-1 gap-2 w-full">
+                            <label for="monthId">ماه های توقف کسر اقساط</label>
+                            <p-multiSelect [options]="monthsList" [maxSelectedLabels]="3"
+                                [selectedItemsLabel]="'{0} items selected'" formControlName="monthId" optionLabel="name"
+                                optionValue="id" display="chip" autoDisplayFirst="true">
+                            </p-multiSelect>
+                        </span>
+                    </span>
+                </p-card>
+            </form>
+            <form [formGroup]="step7" class="flex gap-3 w-5">
+                <p-card class="w-full m-3">
+                    <ng-template pTemplate="header">
+                        عضویت صندوق
+                    </ng-template>
+                    <div class="flex w-full">
+                        <span class="flex flex-column w-full mt-5">
+                            <p-selectButton class="flex" formControlName="isGoodLn" [options]="isGoodLn"
+                                (onChange)="isGoodLnChange($event)"></p-selectButton>
+                        </span>
+                        <span *ngIf="isGoodLnvalue == true" class="flex flex-column px-1 w-full">
+                            <label for="goodLnMinMembershipFee" class="mt-3"> حداقل حق عضویت ماهیانه:</label>
+                            <p-inputNumber formControlName="goodLnMinMembershipFee" [showButtons]="true" mode="currency"
+                                currency="IRT" min="1000000" step="1000000"></p-inputNumber>
+                        </span>
+                        <span *ngIf="isGoodLnvalue == true" class="flex flex-column px-1 w-full">
+                            <label for="goodLnMinFunds" class="mt-3"> حداقل موجودی
+                                :</label>
+                            <p-inputNumber formControlName="goodLnMinFunds" [showButtons]="true" mode="currency"
+                                currency="IRT" min="10000000" step="10000000"></p-inputNumber>
+                        </span>
+                    </div>
+                </p-card>
+            </form>
+        </div>
+        <div class="flex justify-content-between ">
+            <p-button label="قبلی" (onClick)="prevPage()" icon="pi pi-angle-right"></p-button>
+            <p-button label="بعدی" (onClick)="nextPage()" icon="pi pi-angle-left" iconPos="right"
+                [disabled]="months.invalid || step7.invalid"></p-button>
+        </div>
+    </ng-template>
+</p-panel>
+<p-confirmPopup></p-confirmPopup>

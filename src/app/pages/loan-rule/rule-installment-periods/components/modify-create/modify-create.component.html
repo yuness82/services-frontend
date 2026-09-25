@@ -1,0 +1,178 @@
+<p-card>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{ruleFeeSuretyId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <span class="flex items-center">
+                <button pButton pRipple (click)="addPeriod()" class="p-button-raised p-button-help">
+                    افزودن دوره اقساط
+                </button>
+            </span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+    </ng-template>
+
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="step2">
+            <span formArrayName="ruleInstallmentPeriods" class="w-full flex flex-wrap">
+                <div *ngFor="let item of itmes.controls; let i = index; trackBy: trackByIndex" [formGroupName]="i"
+                    class="flex w-full">
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            <span class="flex items-center"> مشخصات دوره {{i + 1}}</span>
+                            <button pButton pRipple class="p-button-raised p-button-danger" (click)="removePeriod(i)">
+                                <i class="pi pi-trash"></i>
+                            </button>
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="duration" class="mt-3"> مدت دوره :</label>
+                                <p-inputNumber formControlName="duration" [showButtons]="true" min="1"></p-inputNumber>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="periodGrowthRate" class="mt-3"> نرخ رشد دوره :</label>
+                                <p-inputNumber dir="ltr" formControlName="periodGrowthRate" mode="decimal"
+                                    [showButtons]="true" decrementButtonClass="p-button-danger"
+                                    incrementButtonClass="p-button-success" incrementButtonIcon="pi pi-plus"
+                                    decrementButtonIcon="pi pi-minus" buttonLayout="horizontal" inputId="horizontal"
+                                    spinnerMode="horizontal" [min]="0" [max]="100" prefix="%">
+                                </p-inputNumber>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="instalFrmId" class="mt-3"> فرمول اقساط :</label>
+                                <p-dropdown showClear="true" [options]="instalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="instalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="firstInstalFrmId" class="mt-3"> فرمول قسط اول :</label>
+                                <p-dropdown showClear="true" [options]="firstInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="firstInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                        </div>
+                        <div class="flex">
+
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="mainInstalFrmId" class="mt-3"> فرمول اصل قسط :</label>
+                                <p-dropdown showClear="true" [options]="mainInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="mainInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="mainFirstInstalFrmId" class="mt-3"> فرمول اصل قسط اول :</label>
+                                <p-dropdown showClear="true" [options]="mainFirstInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="mainFirstInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="insurInstalFrmId" class="mt-3">فرمول بیمه قسط :</label>
+                                <p-dropdown showClear="true" [options]="insurInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="insurInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="insurFirstInstalFrmId" class="mt-3"> فرمول بیمه قسط اول :</label>
+                                <p-dropdown showClear="true" [options]="insurFirstInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="insurFirstInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="gainInstalFrmId" class="mt-3"> فرمول سود قسط :</label>
+                                <p-dropdown showClear="true" [options]="gainInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="gainInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="gainFirstInstalFrmId" class="mt-3"> فرمول سود قسط اول :</label>
+                                <p-dropdown showClear="true" [options]="gainFirstInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="gainFirstInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="feeInstalFrmId" class="mt-3"> فرمول کارمزد قسط :</label>
+                                <p-dropdown showClear="true" [options]="feeInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="feeInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown> </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="feeFirstInstalFrmId" class="mt-3">فرمول کارمزد قسط اول :</label>
+                                <p-dropdown showClear="true" [options]="feeFirstInstalFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="feeFirstInstalFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                        </div>
+                    </p-card>
+                </div>
+            </span>
+        </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-between ">
+            <p-button label="قبلی" (onClick)="prevPage()" icon="pi pi-angle-right"></p-button>
+            <p-button label="بعدی" (onClick)="nextPage()" icon="pi pi-angle-left" iconPos="right" [disabled]="step2.invalid"></p-button>
+        </div>
+    </ng-template>
+</p-card>
+<p-confirmPopup></p-confirmPopup>

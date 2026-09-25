@@ -1,0 +1,125 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{ruleFeeRateId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+
+
+    </ng-template>
+
+
+    <ng-template pTemplate="body">
+        <div class="w-full flex">
+            <form [formGroup]="step6" class="flex flex-col w-full">
+                <div class="flex w-full">
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            محاسبه مبلغ کل کارمزد
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="feeFrmId"> فرمول کارمزد </label>
+                                <p-dropdown showClear="true" [options]="feeFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="feeFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="feeRepayMethodId">روش محاسبه نرخ کارمزد</label>
+                                <p-dropdown showClear="true" [options]="feeRepayMethod" optionLabel="name"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="feeRepayMethodId"
+                                    [filter]="true">
+                                </p-dropdown> </span>
+                        </div>
+                    </p-card>
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            شرایط بازپرداخت کارمزد
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column w-full mt-4">
+                                <p-selectButton class="flex" [options]="repayFee" formControlName="btn_1"
+                                    (onChange)="repayFeeValueChange($event)"></p-selectButton>
+                            </span>
+                            <span *ngIf="repayFeeValue == true" class="flex flex-column px-1 w-full">
+                                <label for="yearlyFeeMonthId">ماه دریافت کارمزد :</label>
+                                <p-dropdown showClear="true" [options]="month" optionLabel="name" optionValue="id"
+                                    [autoDisplayFirst]="false" formControlName="yearlyFeeMonthId" [filter]="true">
+                                </p-dropdown>
+                            </span>
+                            <span *ngIf="repayFeeValue == false" class="flex flex-column px-1 w-full">
+                                <label for="firstFeeRepayTimeId">ماه دریافت اولین کارمزد :</label>
+                                <p-dropdown showClear="true" [options]="month" optionLabel="name" optionValue="id"
+                                    [autoDisplayFirst]="false" formControlName="firstFeeRepayTimeId" [filter]="true">
+                                </p-dropdown>
+                            </span>
+                        </div>
+                    </p-card>
+                </div>
+                <div class="flex mb-5">
+                    <p-card class="flex align-items-center mr-5 mt-5">
+                        <div>  
+                        <label> آیا ماه دریافت کارمزد شامل محاسبه می‌شود و شماره قسط می گیرد؟</label>
+                            <p-selectButton [options]="feeHasInstalNo" formControlName="yearlyFeeHasInstalNo"></p-selectButton>
+                        </div>
+                    </p-card>
+                </div>
+            </form>
+            <form [formGroup]="ruleFeeRateForm" class="flex flex-col w-full">
+                <div class="flex">
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            تعیین نرخ کارمزد
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="title"> نرخ کارمزد :</label>
+                                <p-inputNumber dir="ltr" formControlName="rate" mode="decimal"
+                                    [showButtons]="true" decrementButtonClass="p-button-danger"
+                                    incrementButtonClass="p-button-success" incrementButtonIcon="pi pi-plus"
+                                    decrementButtonIcon="pi pi-minus" buttonLayout="horizontal" inputId="horizontal"
+                                    spinnerMode="horizontal" [min]="0" [max]="100" prefix="%">
+                                </p-inputNumber>
+                            </span>
+
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="title"> از مبلغ: </label>
+                                <p-inputNumber formControlName="fromLoanVal" [showButtons]="true" mode="currency"
+                                    currency="IRT" min="10000000" step="10000000"></p-inputNumber>
+                            </span>
+
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="title"> تا مبلغ: </label>
+                                <p-inputNumber formControlName="toLoanVal" [showButtons]="true" mode="currency"
+                                    currency="IRT" min="10000000" step="10000000"></p-inputNumber>
+                            </span>
+                        </div>
+                    </p-card>
+                </div>
+            </form>
+        </div>
+        <div class="flex justify-content-between ">
+            <p-button label="قبلی" (onClick)="prevPage()" icon="pi pi-angle-right"></p-button>
+            <p-button label="بعدی" (onClick)="nextPage()" icon="pi pi-angle-left" iconPos="right"
+                [disabled]="ruleFeeRateForm.invalid || step6.invalid"></p-button>
+        </div>
+    </ng-template>
+</p-panel>
+<p-confirmPopup></p-confirmPopup>
+<p-confirmDialog #cd [style]="{ width: '50vw'}" key="feeDialog">
+    <ng-template pTemplate="footer">
+        <button pButton pRipple type="button" label="خیر" class="p-button-outlined p-button-danger"
+            (click)="cd.reject()"></button>
+        <button pButton pRipple type="button" label="بله" class="p-button-outlined p-button-primary"
+            (click)="cd.accept()"></button>
+    </ng-template>
+</p-confirmDialog>

@@ -1,0 +1,24 @@
+<p-card>
+  <ng-template pTemplate="header">{{ title }}</ng-template>
+  <ng-template pTemplate="content" class="p-5 pr-2">
+    {{ bodyContent }}
+  </ng-template>
+  <ng-template pTemplate="footer" class="flex">
+    <span class="w-fit mr-auto">
+      <button
+        pButton
+        (click)="onClickConfirm()"
+        [class]="'ml-3 p-button-outlined p-button-' + confirmButtonStatus"
+      >
+        {{confirmButtonText}}
+      </button>
+      <button
+        pButton
+        (click)="dismiss()"
+        [class]="'p-button-outlined p-button-' + rejectButtonStatus"
+      >
+        {{rejectButtonText}}
+      </button>
+    </span>
+  </ng-template>
+</p-card>

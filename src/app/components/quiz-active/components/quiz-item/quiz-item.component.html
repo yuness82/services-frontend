@@ -1,0 +1,23 @@
+
+
+
+
+
+
+
+    <h4>{{question?.questionTitle}}</h4>
+
+    <label class="flex align-center justify-between" *ngFor="let option of question?.options; let i = index">
+      <div>
+        <input 
+        type="radio" 
+        [name]="question?.title"
+        (change)="onChange(option.optionDesc)"
+        [checked]="i === checkedIndex">
+        
+          {{option.optionDesc}}
+      
+      </div>
+      <p-image src="assets/galleria11.jpg" alt="Image" width="150" [preview]="true"></p-image>
+
+    </label>

@@ -1,0 +1,27 @@
+<p-confirmDialog
+    [style]="{width: '25vw'}"
+    #cd
+    [key]="key"
+    [closable]="false"
+>
+    <ng-template pTemplate="footer">
+        <div class="flex flex-row justify-end">
+            <button
+                pButton
+                pRipple
+                type="button"
+                label="خیر"
+                class="p-button-danger"
+                (click)="cd.reject()"
+            ></button>
+            <button
+                pButton
+                pRipple
+                type="button"
+                label="بله"
+                class="p-button-text p-button-primary"
+                (click)="cd.accept()"
+            ></button>
+        </div>
+    </ng-template>
+</p-confirmDialog>

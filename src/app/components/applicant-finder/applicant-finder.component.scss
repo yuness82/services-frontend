@@ -1,0 +1,9 @@
+::ng-deep {
+  p-inputmask .p-inputmask {
+    width: 100% !important;
+  }
+  .p-tooltip {
+    width: auto;
+    min-width: max-content !important;
+  }
+}

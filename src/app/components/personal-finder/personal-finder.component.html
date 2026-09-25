@@ -1,0 +1,55 @@
+<div class="w-full">
+    <div>
+        <div class="p-inputgroup" style="direction: rtl; width: 100%">
+            <ng-container [formGroup]="form">
+                <button
+                    *ngIf="!formControl?.personalName?.value"
+                    type="button"
+                    pButton
+                    pRipple
+                    icon="pi pi-search"
+                    class="p-button"
+                    (click)="onClickOpenSearchPersonalModal()"
+                    [disabled]="disabled"
+                ></button>
+
+                <button
+                    *ngIf="
+                        !!formControl?.personalName?.value"
+                    type="button"
+                    pButton
+                    pRipple
+                    icon="pi pi-times"
+                    class="p-button-danger"
+                    (click)="onClickClearPersonal()"
+                    [disabled]="disabled"
+                ></button>
+                <input
+                    *ngIf="
+                        !!formControl?.personalName?.value 
+                    "
+                    pInputText
+                    formControlName="personalName"
+                    readonly
+                    class="text-right"
+                    [pTooltip]="formControl.personalName?.value"
+                    tooltipPosition="top"
+                    tooltipStyleClass="text-center"
+                    style="direction: rtl"
+                />
+
+                <p-inputMask
+                    *ngIf="!formControl?.personalName?.value"
+                    formControlName="nationalNo"
+                    mask="9999999999"
+                    slotChar=""
+                    [disabled]="disabled"
+                    class="w-full"
+                ></p-inputMask>
+            </ng-container>
+        </div>
+        <small *ngIf="loading" class="block"
+            >در حال دریافت اطلاعات (منتظر بمانید) ...</small
+        >
+    </div>
+</div>

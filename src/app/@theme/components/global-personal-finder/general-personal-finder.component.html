@@ -1,0 +1,24 @@
+  <div class=" w-full">
+    <div class="p-inputgroup" style="direction: rtl; width: 100%">
+      <ng-container [formGroup]="form">
+        <button *ngIf="!formControl.control.value" type="button" pButton pRipple icon="pi pi-search"
+          styleClass="p-button-info" (click)="onClickOpenSearchModal()" [disabled]="disabled"></button>
+        <!-- <button
+          *ngIf="formControl.control.value"
+          type="button"
+          pButton
+          pRipple
+          icon="pi pi-pencil"
+          class="p-button-warning"
+          (click)="edit()"
+          [disabled]="disabled"
+        ></button> -->
+        <button *ngIf="formControl.control.value" type="button" pButton pRipple icon="pi pi-times"
+          class="p-button-danger" (click)="clear()" [disabled]="disabled"></button>
+        <input formControlName="personalListTitle" style="direction: rtl;" class="text-right" pInputText type="text"
+          readonly [disabled]="!formControl?.personalListTitle?.value ? true : false" placeholder="لیست افراد"
+          [pTooltip]="formControl.personalListTitle?.value" tooltipPosition="top" tooltipStyleClass="text-center" />
+        <input formControlName="control" pInputText type="hidden" />
+      </ng-container>
+    </div>
+  </div>

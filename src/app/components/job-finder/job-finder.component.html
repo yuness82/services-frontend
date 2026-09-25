@@ -1,0 +1,63 @@
+<div class="container w-100">
+  <div class="row">
+    <div class="p-inputgroup" style="direction: rtl; width: 100%">
+      <ng-container [formGroup]="group">
+        <button
+          *ngIf="!formControl.control.value"
+          type="button"
+          pButton
+          pRipple
+          icon="pi pi-search"
+          styleClass="p-button-info"
+          (click)="openJobSearchModal()"
+          [disabled]="disabled"
+        ></button>
+        <button
+          *ngIf="formControl.control.value"
+          type="button"
+          pButton
+          pRipple
+          icon="pi pi-times"
+          class="p-button-danger"
+          (click)="clear()"
+          [disabled]="disabled"
+        ></button>
+        <input
+          formControlName="jobTitle"
+          fieldSize="medium"
+          fullWidth
+          pInputText
+          readonly
+          disabled
+          placeholder="عنوان شغل"
+          style="direction: rtl"
+          [class]="
+            formControl?.control?.dirty && formControl?.control?.invalid
+              ? 'ng-invalid ng-dirty'
+              : ''
+          "
+        />
+        <input formControlName="control" pInputText type="hidden" />
+      </ng-container>
+    </div>
+  </div>
+</div>
+<!-- <p-toast position="bottom-left" key="job-finder-toast"></p-toast> -->
+<p-confirmDialog #cd key="job-finder-confirmation">
+  <ng-template pTemplate="footer" class="d-flex justify-content-center">
+    <button
+      type="button"
+      pButton
+      class="p-button-raised p-button-danger pr-4 pl-4"
+      label="خیر"
+      (click)="cd.reject()"
+    ></button>
+    <button
+      type="button"
+      pButton
+      class="p-button-raised p-button-success pr-4 pl-4"
+      label="بله"
+      (click)="cd.accept()"
+    ></button>
+  </ng-template>
+</p-confirmDialog>

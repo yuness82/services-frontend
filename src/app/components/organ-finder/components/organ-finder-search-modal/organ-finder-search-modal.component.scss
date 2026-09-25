@@ -1,0 +1,94 @@
+::ng-deep {
+  .organs-tree-card {
+    margin: 0 !important;
+    max-height: 500px;
+    overflow: hidden !important;
+    display: flex;
+    flex-direction: column;
+    row-gap: 1rem;
+    padding: 0;
+    .organ-tree-row {
+      border-top: 2px solid #d6d6d6;
+      height: 100%;
+      overflow-y: scroll;
+      padding: 1rem 1rem 1rem 0;
+    }
+  }
+
+  .organs-tree {
+    .p-tree {
+      border: none;
+      .p-treenode-children {
+        padding: 0 1rem 0 0;
+      }
+      .p-treenode-label {
+        font-size: 11px;
+        font-weight: bold;
+        font-family: "iranSans";
+      }
+      .p-tree-filter {
+        font-size: 12px;
+        font-weight: bold;
+        font-family: "iranSans";
+        padding-right: 35px;
+        border-color: #e4e9f2;
+        border-width: 1px;
+        background-color: #f7f9fc;
+        border-radius: 0.25rem;
+        box-shadow: none;
+        outline: none;
+      }
+      .p-tree-empty-message {
+        text-align: center;
+        font-size: 13px;
+        font-weight: bold;
+        font-family: "iranSans";
+      }
+    }
+    .p-tree .p-tree-container .p-treenode .p-treenode-content .p-treenode-icon {
+      margin-left: 10px;
+      margin-right: 0;
+      color: #337ab7;
+    }
+    .p-tree .p-tree-container .p-treenode .p-treenode-content .p-tree-toggler {
+      width: 1.5rem;
+      .p-tree-toggler-icon {
+        font-size: 11px;
+      }
+    }
+    .p-tree .p-tree-container .p-treenode .p-treenode-content {
+      padding: 0 10px;
+    }
+    .p-tree
+      .p-tree-container
+      .p-treenode
+      .p-treenode-content
+      .p-tree-toggler:focus {
+      box-shadow: none;
+    }
+
+    .options-ic {
+      margin-right: 8px;
+      opacity: 0.3;
+      cursor: pointer;
+    }
+
+    .options-ic:hover {
+      opacity: 1;
+    }
+
+    .options-seperator {
+      height: 20px;
+      width: 1px;
+      opacity: 0.2;
+      background-color: black;
+      margin-right: 16px;
+      margin-left: 8px;
+      border-radius: 29px;
+    }
+  }
+  .default-selected {
+    background: rgb(169, 191, 238);
+    padding: 4px 20px;
+  }
+}

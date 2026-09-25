@@ -1,0 +1,23 @@
+<button
+    pButton
+    pRipple
+    type="button"
+    icon="pi pi-filter"
+    pTooltip="جستجو"
+    tooltipPosition="top"
+    aria-label="search-button"
+    [disabled]="okButtonDisable"
+    class="p-button-sm p-button-rounded p-button-secondary mx-1"
+    (click)="handleClickOk()"
+></button>
+<button
+    *ngIf="resetButtonVisibility"
+    pButton
+    pRipple
+    aria-label="close-button"
+    pTooltip="پاک کردن فیلتر"
+    tooltipPosition="top"
+    icon="pi pi-times"
+    class="p-button-sm p-button-rounded p-button-danger mx-1"
+    (click)="handleClickReset()"
+></button>

@@ -1,0 +1,32 @@
+<div class="w-full">
+    <div class="p-inputgroup w-full" style="direction: rtl">
+      <ng-container [formGroup]="group">
+        <button
+          *ngIf="!formControl.control.value"
+          type="button"
+          pButton
+          pRipple
+          icon="pi pi-search"
+          styleClass="p-button-info"
+          (click)="openPlaceSearchModal()"
+          [disabled]="disabled"
+        ></button>
+        <button
+          *ngIf="formControl.control.value"
+          type="button"
+          pButton
+          pRipple
+          icon="pi pi-times"
+          class="p-button-danger"
+          (click)="clear()"
+          [disabled]="disabled"
+        ></button>
+        <input dir="rtl" type="text" formControlName="placeTitle" [disabled]="!formControl?.placeTitle?.value ? true : false"
+          [pTooltip]="formControl.placeTitle?.value" tooltipPosition="top" readonly tooltipStyleClass="text-center"
+          pInputText placeholder="نام محل" />
+        <input formControlName="control" pInputText type="hidden" />
+      </ng-container>
+    </div>
+    <small *ngIf="loading" class="d-block">در حال دریافت اطلاعات (منتظر بمانید) ...</small>
+</div>
+<!-- <p-toast position="bottom-left" key="job-finder-toast"></p-toast> -->

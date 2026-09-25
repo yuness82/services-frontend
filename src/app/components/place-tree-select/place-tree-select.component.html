@@ -1,0 +1,24 @@
+<ng-container [formGroup]="group">
+  <p-treeSelect
+    #tree
+    formControlName="control"
+    [options]="placesNode"
+    [placeholder]="placeholder"
+    [filterInputAutoFocus]="true"
+    selectionMode="single"
+    (onNodeSelect)="onNodeSelect($event)"
+    showClear="true"
+    (onShow)="onShow()"
+    (onHide)="onHide()"
+    (onClear)="onClear()"
+    (onNodeCollapse)="onNodeCollapse($event)"
+    (onNodeExpand)="onNodeExpand($event)"
+    [filter]="true"
+    filterMode="strict"
+    (onFilter)="onFilter($event)"
+    scrollHeight="180px"
+    [metaKeySelection]="false"
+  >
+    <ng-template pTemplate="empty">اطلاعاتی جهت نمایش وجود ندارد</ng-template>
+  </p-treeSelect>
+</ng-container>

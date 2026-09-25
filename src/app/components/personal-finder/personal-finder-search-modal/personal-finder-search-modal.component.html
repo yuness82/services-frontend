@@ -1,0 +1,106 @@
+<div style="position: absolute;top: 1.2rem;left: 1.2rem;">
+    <div class="flex justify-content-center">
+        <button *ngIf="isFormDirty()" pButton pRipple type="button" label="بازنشانی" (click)="onResetFilter()"
+            class="p-button-raised p-button-sm p-button-secondary text-white ml-2" [disabled]="!isFormDirty()"></button>
+        <button pButton pRipple type="button" label="فیلتر" (click)="onClickFilter()"
+            class="p-button-raised p-button-sm p-button-warning text-white ml-2" [disabled]="!isFormDirty()"></button>
+        <button pButton pRipple type="button" label="انتخاب" (click)="onClickSelect()"
+            class="p-button-raised p-button-sm p-button-success ml-2" [disabled]="!selectedPersonal"></button>
+        <button pButton pRipple type="button" label="انصراف" (click)="onClickClose()"
+            class="p-button-raised p-button-sm p-button-danger"></button>
+    </div>
+</div>
+
+<form [formGroup]="form" class="grid mb-3" (keydown.enter)="loadData()">
+    <!-- <div *ngIf="personalType === PersonalTypeEnum.Both" class="md:col-3">
+        <label>نوع پرسنل</label>
+        <p-dropdown [options]="personalTypeOptions" formControlName="type" optionLabel="name"
+            optionValue="value"></p-dropdown>
+    </div> -->
+    <!-- <div *ngIf="formControl.type.value === PersonalTypeEnum.Personal" class="md:col-3">
+        <label>شماره پرسنلی</label>
+        <input pInputText type="text" formControlName="personelNo" maxlength="15"  />
+    </div> -->
+    <div class="md:col-3">
+        <label>{{formControl.type.value===PersonalTypeEnum.Duty?'کد ملی':'نام کابری' }}</label>
+        <p-inputMask formControlName="nationalNo" mask="9999999999" [showClear]="true" [autoClear]="false"
+            class=" text-left" slotChar="" [ngStyle]="{'direction': 'ltr'}"></p-inputMask>
+    </div>
+    <div class="md:col-3">
+        <label>{{formControl.type.value===PersonalTypeEnum.Duty?'نام':'نام و نشان' }}</label>
+        <input pInputText type="text" formControlName="firstName" />
+    </div>
+    <div class="md:col-3" *ngIf="formControl.type.value === PersonalTypeEnum.Duty">
+        <label>نام خانوادگی</label>
+        <input pInputText type="text" formControlName="lastName" />
+    </div>
+    <!-- <div class="md:col-3" *ngIf="formControl.type.value === PersonalTypeEnum.Duty">
+        <label>تاریخ اعزام</label>
+        <aja-persian-date-picker
+        formControlName="dispatchDate"
+      ></aja-persian-date-picker>
+    </div> -->
+    <!-- <div class="md:col-3" *ngIf="formControl.type.value === PersonalTypeEnum.Duty" >
+        <label>مقطع تحصیلی</label>
+        <p-dropdown [options]="educationLevelIds"  formControlName="educationLevelId" optionLabel="label" [autoDisplayFirst]="false"
+        optionValue="value"></p-dropdown>    
+    </div>
+    <div class="md:col-12 mt-2" style="max-height: 310px;overflow-y: hidden;">
+        <aja-organ-tree status="primary" formControlName="organID"></aja-organ-tree>
+    </div> -->
+</form>
+
+<p-table defaultValue [value]="tableData?.data" [totalRecords]="tableData?.total??0"
+    (onLazyLoad)="tablePagination.onLazyLoad($event)" [loading]="tableLoading" selectionMode="single"
+    [(selection)]="selectedPersonal" (onRowSelect)="onRowSelect($event)">
+    <ng-template pTemplate="header">
+        <tr>
+            <th colspan="1">ردیف</th>
+            <th *ngIf="formControl.type.value === PersonalTypeEnum.Duty" pSortableColumn="firstName" colspan="2">نام
+                <p-sortIcon field="firstName"></p-sortIcon>
+            </th>
+            <th *ngIf="formControl.type.value === PersonalTypeEnum.Personal" pSortableColumn="firstName" colspan="2">نام و نشان
+                <p-sortIcon field="firstName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="lastName" *ngIf="formControl.type.value === PersonalTypeEnum.Duty" colspan="2">نام
+                خانوادگی <p-sortIcon field="lastName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="fatherName" *ngIf="formControl.type.value === PersonalTypeEnum.Duty" colspan="2">نام
+                پدر<p-sortIcon field="fatherName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="nationalNo" *ngIf="formControl.type.value === PersonalTypeEnum.Duty" colspan="2">کد
+                ملی<p-sortIcon field="nationalNo"></p-sortIcon>
+            <th pSortableColumn="nationalNo" colspan="2" *ngIf="formControl.type.value === PersonalTypeEnum.Personal">
+                نام کاربری<p-sortIcon field="nationalNo"></p-sortIcon>
+            </th>
+            <!-- <th pSortableColumn="SendDate" *ngIf="formControl.type.value === PersonalTypeEnum.Duty" colspan="2">تاریخ اعزام<p-sortIcon field="SendDate"></p-sortIcon>
+            <th pSortableColumn="EducationGradeTitle" *ngIf="formControl.type.value === PersonalTypeEnum.Duty"  colspan="2">مقطع تحصیلی<p-sortIcon field="EducationGradeTitle"></p-sortIcon>
+            </th>
+            <th pSortableColumn="WorkingStatusTitle" colspan="2" *ngIf="formControl.type.value === PersonalTypeEnum.Duty">وضعیت<p-sortIcon
+                    field="WorkingStatusTitle"></p-sortIcon>
+            </th> -->
+        </tr>
+    </ng-template>
+    <!-- {
+        "personnelNo": null,
+        "nationalNo": "faal      ",
+        "personnelId": "1",
+        "firstName": "فعال",
+        "lastName": null,
+        "fatherName": null,
+        "fullName": null,
+        "CountRows": 1
+    } -->
+    <ng-template pTemplate="body" let-data let-rowIndex="rowIndex">
+        <tr (dblclick)="onDoubleClick()" [pSelectableRow]="data">
+            <td colspan="1">{{rowIndex + 1}}</td>
+            <td colspan="2">{{data.firstName}}</td>
+            <td colspan="2" *ngIf="formControl.type.value === PersonalTypeEnum.Duty">{{data.lastName}}</td>
+            <td colspan="2" *ngIf="formControl.type.value === PersonalTypeEnum.Duty">{{data.fatherName}}</td>
+            <td colspan="2">{{data.nationalNo}}</td>
+            <!-- <td colspan="2" >{{data.SendDate}}</td> -->
+            <!-- <td colspan="2" >{{data.EducationGradeTitle??'-'}}</td> -->
+            <!-- <td colspan="2"  >{{data.WorkingStatusTitle}}</td> -->
+        </tr>
+    </ng-template>
+</p-table>

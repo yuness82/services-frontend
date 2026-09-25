@@ -1,0 +1,89 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{loanInsuranceId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+    </ng-template>
+    <ng-template pTemplate="body">
+        <div class="w-full flex ">
+
+            <form [formGroup]="step4" class="flex flex-col w-full">
+                <span class="w-full flex flex-wrap">
+                    <div class="flex w-full">
+                        <p-card class="w-full m-3">
+                            <ng-template pTemplate="header">
+                                روش محاسبه مبلغ کل بیمه
+                            </ng-template>
+                            <div class="flex">
+                                <span class="flex flex-column w-full mt-5">
+                                    <p-selectButton class="flex" [options]="insurance" formControlName="btn_1"
+                                        (onChange)="insuranceChange($event)"></p-selectButton>
+                                </span>
+                                <span *ngIf="insuranceValue == false" class="flex flex-column  w-full">
+                                    <label for="insurFixVal" class="mt-3"> مبلغ ثابت</label>
+                                    <p-inputNumber formControlName="insurFixVal" [showButtons]="true" mode="currency"
+                                    currency="IRT" min="10000000" step="10000000"></p-inputNumber>
+                                </span>
+                                <span *ngIf="insuranceValue == true" class="flex flex-column w-full">
+                                    <label for="maxYearsOfServiceForMale" class="mt-3">فرمول</label>
+                                    <p-dropdown showClear="true" [options]="formulaName" optionLabel="categoryName"
+                                        optionValue="id" [autoDisplayFirst]="false" formControlName="insurFrmId"
+                                        [filter]="true">
+                                        <ng-template let-formula pTemplate="item">
+                                            <div>
+                                                <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                            </div>
+                                        </ng-template>
+                                    </p-dropdown>
+                                </span>
+                            </div>
+                        </p-card>
+                        <p-card class="w-full m-3">
+                            <ng-template pTemplate="header">
+                                شرایط بازپرداخت بیمه
+                            </ng-template>
+                            <div class="flex">
+                                <span class="flex flex-column w-full mt-5">
+                                    <p-selectButton class="flex" [options]="insuranceRepay"
+                                        formControlName="insuranceRepayMethod"
+                                        (onChange)="insuranceRepayChange($event)"></p-selectButton>
+                                </span>
+                            </div>
+                        </p-card>
+                    </div>
+                </span>
+            </form>
+            <form [formGroup]="loanTypeSharedFrom" class="flex w-5">
+                    <div class="flex w-12">
+                        <p-card class="w-full m-3">
+                            <ng-template pTemplate="header">
+                                وام هایی که حق بیمه مشترک دارند
+                            </ng-template>
+                            <div class="w-full">
+                                    <label for="loanTypeId">نوع وام:</label>
+                                    <p-multiSelect [options]="loanType" formControlName="loanTypeId"
+                                    defaultLabel="نوع وام ها را انتخاب کنید" optionLabel="name" optionValue="id"
+                                    display="chip"></p-multiSelect>
+                            </div>
+                        </p-card>
+                    </div>
+            </form>
+        </div>
+        <div class="flex justify-content-between ">
+            <p-button label="قبلی" (onClick)="prevPage()" icon="pi pi-angle-right"></p-button>
+            <p-button label="بعدی" (onClick)="nextPage()" icon="pi pi-angle-left" iconPos="right" [disabled]="loanTypeSharedFrom.invalid || step4.invalid"></p-button>
+        </div>
+    </ng-template>
+</p-panel>
+<p-confirmPopup></p-confirmPopup>
+<p-confirmDialog #cd [style]="{ width: '50vw'}" key="insuranceDialog">
+  <ng-template pTemplate="footer">
+    <button pButton pRipple type="button" label="خیر" class="p-button-outlined p-button-danger"
+      (click)="cd.reject()"></button>
+    <button pButton pRipple type="button" label="بله" class="p-button-outlined p-button-primary"
+      (click)="cd.accept()"></button>
+  </ng-template>
+</p-confirmDialog>

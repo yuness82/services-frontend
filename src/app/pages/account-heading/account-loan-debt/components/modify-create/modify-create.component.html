@@ -1,0 +1,74 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{accountLoanDebtId != NaN ? "ویرایش پرونده" : "افزودن
+                پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage()"></button>
+        </span>
+
+
+    </ng-template>
+
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="fm" class="flex flex-col gap-3">
+            <span class="w-full flex flex-wrap">
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="loanType"> نوع وام </label>
+                    <p-dropdown showClear="true" id="loanType" [options]="loanType$ | async"
+                        formControlName="loanTypeId" optionLabel="name" optionValue="id" [autoDisplayFirst]="false"
+                        placeholder="قانون وام :" [filter]="true">
+                    </p-dropdown>
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="accountCodeId"> کد سرفصل حسابداری </label>
+                    <p-dropdown showClear="true" id="accountCodeId" [options]="accountCodeId$ | async"
+                        formControlName="accountCodeId" optionLabel="name" optionValue="id" [autoDisplayFirst]="false"
+                        placeholder="نوع کد را انتخاب نمایید :">
+                    </p-dropdown>
+                </span>
+
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="installmentDetailsId"> جز قسط </label>
+                    <p-dropdown showClear="true" id="installmentDetailsId" [options]="installmentDetailsId$ | async"
+                        formControlName="installmentDetailsId" optionLabel="name" optionValue="id"
+                        [autoDisplayFirst]="false">
+                    </p-dropdown>
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="dbCodeId"> کد شعبه بدهی </label>
+                    <p-dropdown showClear="true" id="dbCodeId" [options]="dbCodeId$ | async" formControlName="dbCodeId"
+                        optionLabel="name" optionValue="id" [autoDisplayFirst]="false"
+                        placeholder="نوع کد را انتخاب نمایید :">
+                    </p-dropdown>
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="paymentKindId">نوع پرداخت</label>
+                    <p-dropdown showClear="true" id="paymentKindId" [options]="paymentKindId$ | async"
+                        formControlName="paymentKindId" optionLabel="name" optionValue="id" [autoDisplayFirst]="false">
+                    </p-dropdown>
+                </span>
+
+
+            </span>
+
+            <div class="md:col-12 flex justify-content-end mt-4">
+                <button *ngIf="isAddPage" pButton type="button" status="success"
+                    class="p-button-warning p-button-outlined" (click)="storeAndAddAgain()" [disabled]="fm.invalid">
+                    ذخیره و اضافه مجدد
+                </button>
+                <button pButton type="submit" status="primary" class="mr-2 p-button-success p-button-outlined"
+                    (click)="Affect()" [disabled]="fm.invalid">
+                    ذخیره
+                </button>
+            </div>
+        </form>
+    </ng-template>
+</p-panel>

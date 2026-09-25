@@ -1,0 +1,61 @@
+<div class="layout-topbar">
+    <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
+        <i class="pi pi-bars"></i>
+    </button>
+
+    <a class="layout-topbar-logo" routerLink="">
+        <img src="../../assets/layout/images/New-Army-Sign.jpg" alt="logo" />
+        <span>سیستم جامع خدمات</span>
+    </a>
+
+    <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button"
+        (click)="layoutService.showProfileSidebar()">
+        <i class="pi pi-ellipsis-v"></i>
+    </button>
+
+    <div #topbarmenu class="layout-topbar-menu" [ngClass]="{
+            'layout-topbar-menu-mobile-active':
+                layoutService.state.profileSidebarVisible
+        }">
+        <div class="relative">
+            <button class="p-link layout-topbar-button" (click)="toggleNotificationPanel()">
+                <i class="pi pi-bell p-text-secondary show-span" pBadge [value]="unreadNotificationCount"></i>
+            </button>
+            <p-card #notifBoxHolderEl *ngIf="notificationVisibility"
+                class="notification-panel block max-h-30rem rounded-3xl overflow-scroll scrollbar-none shadow-2xl"
+                tabindex="1" (focusout)="toggleNotificationPanel()">
+                <div>
+                    <span *ngFor="let item of systemMessages; let i = index">
+                        <aja-notification-item [title]="''" [time]="''" [id]="item.id" [status]="item.isRead"
+                            [IsSuccess]="item.isSuccess" [description]="generateNotificationSystem(item.isSuccess)"
+                            [resourceId]="item.systemResourceId" [time]="item.endTime"
+                            [isLastItem]="i + 1 === systemMessages.length"
+                            (onClick)="handleClickNotifItem($event)"></aja-notification-item>
+                    </span>
+                </div>
+            </p-card>
+        </div>
+
+        <button class="p-link layout-topbar-button">
+            <i class="pi pi-calendar"></i>
+            <span>Calendar</span>
+        </button>
+
+
+        <p-menu #profileMenu [popup]="true" [model]="profileMenuItems" id="user-menu"></p-menu>
+        <button class="p-link layout-topbar-button" (click)="onConfigButtonClick()">
+            <i class="pi pi-cog"></i>
+            <span>Settings</span>
+        </button>
+        <button class="p-link layout-topbar-button" (click)="profileMenu.toggle($event)">
+            <i class="pi pi-user"></i>
+            <span>Profile</span>
+        </button>
+        <div class="p-link toolbar-title">
+            <span class="toolbar-organ font-bold" [pTooltip]="'نام کاربر : \n' + userInfo?.name">{{ userInfo?.name
+                }}</span>
+            <span class="toolbar-organ" [pTooltip]="'یگان سازمانی : \n' + userInfo?.organTitle">{{ userInfo?.organTitle
+                }}</span>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+import { RouterModule, Routes } from '@angular/router';
+import { NgModule } from '@angular/core';
+import { PagesComponent } from './pages.component';
+import { AuthComponent } from './auth/auth.component';
+import { NotfoundComponent } from '@/demo/components/notfound/notfound.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
+import { AuthGuard } from '@/@services/auth.guard';
+
+const routes: Routes = [
+    {
+        path: '',
+        component: PagesComponent,
+        children: [
+            {
+                path: '',
+                pathMatch: 'full',
+                component: DashboardComponent,
+                canActivate: [AuthGuard],
+            },
+
+            {
+                path: 'dashboard',
+                component: DashboardComponent,
+                canActivate: [AuthGuard],
+            },
+
+            {
+                path: "basic-info",
+                loadChildren: () => import("./basic-info/basic-info.module").then(
+                    (m) => m.BasicInfoModule
+                ),
+            },
+
+            {
+                path: "loan",
+                loadChildren: () =>
+                    import('./loan/loan.module').then(module => module.LoanModule),
+                canActivate: [AuthGuard],
+
+            },
+
+
+            {
+                path: "formula-management",
+                loadChildren: () =>
+                    import('./formula-management/formula-management.module').then(module => module.FormulaManagementModule),
+                canActivate: [AuthGuard],
+
+            },
+
+            {
+
+                path: "loan-rule-engine",
+                loadChildren: () =>
+                    import('./loan-rule/loan-rule.module').then(module => module.LoanRuleModule),
+                canActivate: [AuthGuard],
+
+            },
+
+            {
+
+                path: "account-heading",
+                loadChildren: () =>
+                    import('./account-heading/account-heading.module').then(module => module.AccountHeadingModule),
+                canActivate: [AuthGuard],
+
+            },
+            {
+
+                path: "loan-requests",
+                loadChildren: () =>
+                    import('./loan-requests/loan-requests.module').then(module => module.LoanRequestsModule),
+                canActivate: [AuthGuard],
+
+            },
+
+            {
+
+                path: "loan-payments",
+                loadChildren: () =>
+                    import('./loan-payments/loan-payments.module').then(module => module.LoanPaymentsModule),
+                canActivate: [AuthGuard],
+
+            },
+
+            {
+
+                path: "licensing",
+                loadChildren: () =>
+                    import('./licensing/licensing.module').then(module => module.LicensingModule),
+                canActivate: [AuthGuard],
+
+            },
+
+            {
+
+                path: "arrange-installment-period",
+                loadChildren: () =>
+                    import('./arrange-installment-period/arrange-installment-period.module').then(module => module.ArrangeInstallmentPeriodModule),
+                canActivate: [AuthGuard],
+
+            },
+
+            {
+
+                path: "installment",
+                loadChildren: () =>
+                    import('./installment/installment.module').then(module => module.InstallmentModule),
+                canActivate: [AuthGuard],
+
+            },
+
+            {
+                path: 'auth',
+                component: AuthComponent,
+            },
+            // { path: 'notfound', component: NotfoundComponent },
+            // { path: '**', redirectTo: '/notfound' },
+        ],
+    },
+];
+
+@NgModule({
+    imports: [RouterModule.forChild(routes)],
+    exports: [RouterModule],
+})
+export class PagesRoutingModule { }

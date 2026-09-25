@@ -1,0 +1,60 @@
+<p-panel header="ایجاد گردش شخصی سازی شده" class="d-block mt-4">
+  <form [formGroup]="form">
+    <div class="grid">
+      <div class="md:col-4">
+        <span style="color: #696969"> یگان :</span>
+        <aja-organ-finder  placeholder="یگان" formControlName="organId"></aja-organ-finder>
+      </div>
+      <div class="md:col-12">
+        <div>
+          <!-- <aja-organ-finder [endpointBaseUrl]="baseOauthUrl" (onOrganSelect)="onNodeSelectChange($event)" formControlName="organ"></aja-organ-finder> -->
+        </div>
+        <div class="mt-4">
+          <p-tree [value]="flow"  emptyMessage="هیچ ارگانی اضافه نشده است"
+            ></p-tree>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div class="w-full flex  justify-content-end mt-4">
+    <button type="submit" pButton pRipple class="px-5 p-button-outlined" 
+    
+     (click)="onSubmit()"
+      label="افزودن"  ></button>
+    <button pButton pRipple (click)="onClickCancel()" type="button" class="p-button-danger p-button-outlined mr-3"
+    label='{{ this.form.enabled ? "انصراف" : "بازگشت" }}'>
+    </button> 
+  </div>
+</p-panel>
+<p-toast position="bottom-left" [hideTransitionOptions]="'600ms'" key="cutom-flow-toast"></p-toast>
+
+<!-- <div class="picklist-box">
+  <h3>یگان های موجود</h3>
+  <input type="text" placeholder="جستجو" [(ngModel)]="searchSource" class="search-input" />
+  <ul>
+    <li *ngFor="let item of filteredSource(); let i = index"
+    (click)="selectSource(item)"
+    draggable="true"
+    (dragstart)="onDragStart(item , 'source')"
+    [class.selected]="selectedSource === item">{{item.name}}
+  </li>
+  </ul>
+</div>
+
+<div class="picklist-actions">
+  <button (click)="moveToTarget()" [disabled]="!selectedSource"> &gt; </button>
+  <button (click)="moveToSource()" [disabled]="!selectedTarget"> &lt; </button>
+</div>
+
+<div class="picklist-box">
+  <h3>یگان های موجود</h3>
+  <input type="text" placeholder="جستجو" [(ngModel)]="searchTarget" class="search-input" />
+  <ul>
+    <li *ngFor="let item of filteredTarget(); let i = index"
+    (click)="selectTarget(item)"
+    draggable="true"
+    (dragstart)="onDragStart(item , 'source')"
+    [class.selected]="selectedTarget === item">{{item.name}}
+  </li>
+  </ul>
+</div> -->

@@ -1,0 +1,374 @@
+<p-panel styleClass="tlt-card">
+  <ng-template pTemplate="header">اضافه کردن شرط </ng-template>
+  <div class="flex mb-4">
+    <div class="md:col-3">
+      <h5 class="title-table">انتخاب جدول</h5>
+      <form [formGroup]="formForTwoSelectoreTop">
+        <p-dropdown
+          [options]="allSubjects$ | async"
+          formControlName="selectTable"
+          optionLabel="subjectTitle"
+          [autoDisplayFirst]="false"
+          (onChange)="getTableName($event)"
+        ></p-dropdown>
+        <aja-ui-massage-err
+          [control]="formForTwoSelectoreTop.get('selectTable')"
+        >
+        </aja-ui-massage-err>
+      </form>
+    </div>
+    <div class="md:col-3">
+      <h5 class="title-table">انتخاب ستون</h5>
+      <form [formGroup]="formForTwoSelectoreTop">
+        <p-multiSelect
+          [options]="propertyList$ | async"
+          formControlName="selectedColumn2"
+          optionLabel="name"
+          (onChange)="getColumnsName($event)"
+        ></p-multiSelect>
+        <aja-ui-massage-err
+          [control]="formForTwoSelectoreTop.get('selectedColumn2')"
+        >
+        </aja-ui-massage-err>
+      </form>
+    </div>
+  </div>
+  <form [formGroup]="queryForm">
+    <div class="grid md:col-12 mb-3">
+      <div class="md:col-3 my-3">
+        <label> انتخاب فیلتر</label>
+        <p-dropdown
+          formControlName="selectField"
+          [options]="fields$ | async"
+          [autoDisplayFirst]="false"
+          optionLabel="propertyName"
+          (onChange)="checkPropertyType($event)"
+        >
+        </p-dropdown>
+        <aja-ui-massage-err [control]="queryForm.get('selectField')">
+        </aja-ui-massage-err>
+      </div>
+      <div class="md:col-3 my-3" *ngIf="this.queryForm.value.selectField">
+        <label> عملیات </label>
+        <p-dropdown
+          formControlName="operator"
+          [options]="operator"
+          optionLabel="persianTitle"
+          optionValue="englishTitle"
+          [autoDisplayFirst]="false"
+        >
+        </p-dropdown>
+        <aja-ui-massage-err [control]="queryForm.get('operator')">
+        </aja-ui-massage-err>
+      </div>
+
+      <div class="md:col-3 my-3" *ngIf="this.idProperty === valueType.typeString">
+        <label> {{ checkfield.propertyName }} </label>
+        <input
+          pInputText
+          class="p-inputtext-lg"
+          fullWidth
+          formControlName="inputValue"
+          fieldSize="medium"
+          class="input-text-primeNg-like-input-nb"
+          style="padding: 0.76rem 0.5rem"
+        />
+        <aja-ui-massage-err [control]="queryForm.get('inputValue')">
+        </aja-ui-massage-err>
+      </div>
+      <div class="md:col-3 my-3" *ngIf="this.idProperty === valueType.typeNumber">
+        <label> {{ checkfield.propertyName }} </label>
+
+        <p-inputNumber
+          style="padding: 0.76rem 0.5rem"
+          class="input-text-primeNg-like-input-nb"
+          fullWidth
+          formControlName="inputValue"
+        ></p-inputNumber>
+        <aja-ui-massage-err [control]="queryForm.get('inputValue')">
+        </aja-ui-massage-err>
+      </div>
+      <div class="md:col-3 my-3" *ngIf="this.idProperty === valueType.typeDate">
+        <label>{{ checkfield.propertyName }}</label>
+        <aja-persian-date-picker formControlName="inputValue"></aja-persian-date-picker>
+      </div>
+
+      <div class="md:col-3 my-3" *ngIf="this.idProperty === valueType.typeList">
+        <label> {{ checkfield.propertyName }} </label>
+        <p-multiSelect
+          [options]="DegreeOptions$ | async"
+          formControlName="degree"
+          optionLabel="name"
+          optionValue="id"
+        ></p-multiSelect>
+      </div>
+      <div class="md:col-3 my-3" *ngIf="idProperty === valueType.typeTree">
+        <label> {{ checkfield.propertyName }} </label>
+        <aja-organ-finder formControlName="organId"></aja-organ-finder>
+        <aja-ui-massage-err [control]="queryForm.get('organId')">
+        </aja-ui-massage-err>
+      </div>
+
+      <div class="md:col-3 my-4">
+        <button
+          pButton
+          pRipple
+          type="button"
+          (click)="convertFormToJson()"
+          class="p-button-outlined p-button-warning mx-3 mt-4"
+        >
+          افزودن و جدید
+        </button>
+      </div>
+    </div>
+
+    <div class="w-9 flex flex-row justify-content-center mx-auto"></div>
+  </form>
+</p-panel>
+<p-panel class="mt-1 d-block" header="افزودن شرط">
+  <div class="grid">
+    <div class="md:col-4 ma-0 text-left pb-3" style="direction: ltr">
+      <h3 class="text-right pb-1" style="font-size: 15px">شرط ها</h3>
+      <p-listbox [options]="conditions" optionDisabled="inactive">
+        <ng-template let-condition pTemplate="item">
+          <div
+            class="flex justify-content-between"
+            style="width: 100%"
+            dir="rtl"
+          >
+            <p
+              style="direction: rtl; position: relative; top: 9px"
+              id="test"
+              (click)="
+                setCondition(
+                  condition.value,
+                  '[' +
+                    condition.filter +
+                    ']' +
+                    condition.operator.englishTitle.replace(
+                      '@InputValue',
+                      condition.value
+                    ),'',condition.operator.persianTitle, condition.filter
+                )
+              "
+            >
+              {{
+                "[" + condition.filter + "]" + condition.operator.persianTitle
+              }}
+
+              {{ getTitledegree(condition.value) }}
+            </p>
+            <button
+              pButton
+              type="button"
+              class="p-button-raised p-button-danger"
+              icon="pi pi-times"
+              style="width: 2.1rem; height: 2rem"
+              (click)="deleteRow()"
+            ></button>
+          </div>
+        </ng-template>
+      </p-listbox>
+    </div>
+
+    <div class="md:col-12 ma-0 text-left pb-3" style="direction: ltr">
+      <button
+        pButton
+        type="button"
+        label="AND"
+        class="p-button-outlined mx-1"
+        (click)="ruleCondition('AND')"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="OR"
+        class="p-button-outlined mx-1"
+        (click)="ruleCondition('OR')"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="("
+        class="p-button-outlined mx-1"
+        (click)="ruleCondition('(')"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label=")"
+        class="p-button-outlined mx-1"
+        (click)="ruleCondition(')')"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="پاک کردن لیست شرط ها"
+        class="p-button-outlined p-button-danger mx-1"
+        (click)="deleteAllCondition()"
+      ></button>
+
+      <textarea
+        class="text-left mt-3"
+        pInputTextarea
+        hidden
+        [(ngModel)]="this.property"
+        style="
+          direction: ltr;
+          width: 100%;
+          border: 1px solid #ced4da;
+          cursor: no-drop;
+        "
+        [rows]="3"
+      >
+      </textarea>
+      <textarea
+        class="text-left mt-3"
+        pInputTextarea
+        [(ngModel)]="this.persianCondition"
+        style="
+          direction: ltr;
+          width: 100%;
+          border: 1px solid #ced4da;
+          cursor: no-drop;
+        "
+        [rows]="3"
+      >
+      </textarea>
+    </div>
+  </div>
+
+  <div class="mt-4" dir="rtl">
+    <h3 class="text-right pb-1" style="font-size: 15px">انتخاب مرتب سازی</h3>
+    <div class="flex mb-4">
+      <div class="md:col-3 text-right p-0">
+        <p-dropdown
+          [options]="propertyList$ | async"
+          [(ngModel)]="fieldSort"
+          optionLabel="name"
+          [autoDisplayFirst]="false"
+          optionValue="name"
+        ></p-dropdown>
+      </div>
+
+      <div
+        class="md:col-3 btn-sort flex"
+        style="
+          /* margin-top: 31px;*/
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        "
+      >
+        <label class="pl-2 mt-2">انتخاب نوع نمایش :</label>
+
+        <div class="field-radiobutton">
+          <p-radioButton
+            name="orderBy"
+            value="Asc"
+            [(ngModel)]="orderBy"
+          ></p-radioButton>
+          <label style="margin: 0 7px">Asc</label>
+        </div>
+        <div class="field-radiobutton">
+          <p-radioButton
+            name="orderBy"
+            value="Desc"
+            [(ngModel)]="orderBy"
+          ></p-radioButton>
+          <label style="margin: 0 7px">Desc</label>
+        </div>
+      </div>
+      <div class="col-6 flex justify-end">
+        <button
+          pButton
+          pRipple
+          type="button"
+          (click)="addSortFilter()"
+          class="p-button-outlined p-button-warning mx-3 mt-1"
+        >
+          افزودن و جدید
+        </button>
+        <button
+          pButton
+          pRipple
+          type="button"
+          (click)="deleteSorts()"
+          class="p-button-outlined p-button-danger mx-3 mt-1"
+        >
+          پاک کردن لیست مرتب سازی ها
+        </button>
+      </div>
+    </div>
+    <p-listbox [options]="filters" optionDisabled="disable">
+      <ng-template let-filter pTemplate="item">
+        <div class="flex justify-content-between" style="width: 100%">
+          <p
+            style="direction: ltr; position: relative; top: 9px"
+            (click)="addTofilterFunction(filter)"
+          >
+            {{ filter.name }}
+          </p>
+          <button
+            pButton
+            type="button"
+            class="p-button-raised p-button-danger"
+            icon="pi pi-times"
+            style="width: 2.1rem; height: 2rem"
+            (click)="deleteFilterRow(filter)"
+          ></button>
+        </div>
+      </ng-template>
+    </p-listbox>
+    <div class="flex flex-row justify-content-between mx-auto">
+      <button
+        pButton
+        icon="pi pi-check"
+        iconPos="left"
+        pRipple
+        type="button"
+        (click)="sendCondition()"
+        class="p-element p-button-outlined shape-rectangle p-button-primary mt-4 p-button p-component"
+      >
+        واکشی اطلاعات
+      </button>
+    </div>
+  </div>
+</p-panel>
+<p-panel class="block mt-1" header="لیست ">
+  <h5 class="titleTbl">تعداد رکورد ها : {{ numberOfRow }}</h5>
+  <p-table
+    [value]="resultQuery"
+    [loading]="isLoading"
+    [tableStyle]="{ 'min-width': '60rem' }"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th
+          pSortableColumn="ItemName"
+          style="width: 20%"
+          *ngFor="let header of tableHeader"
+        >
+          {{ header }} <p-sortIcon field="code"></p-sortIcon>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-result>
+      <tr>
+        <td *ngFor="let item of tableHeader">{{ result[item] }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-toast position="bottom-left" [hideTransitionOptions]="'600ms'"></p-toast>
+</p-panel>
+
+<style>
+  .btn-sort {
+    padding-left: 0px;
+    font-size: 14px;
+  }
+  .titleTbl {
+    font-size: 15px;
+    font-weight: normal;
+  }
+</style>

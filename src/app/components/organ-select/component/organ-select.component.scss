@@ -1,0 +1,24 @@
+.rejected {
+    background-color: rgb(243, 224, 138) !important;
+}
+
+:host ::ng-deep {
+    .p-multiselect {
+        width: 100%;
+    }
+
+    .p-inputnumber {
+        display: block;
+        width: 100%;
+
+    }
+
+    .p-inputtext {
+        width: 100%;
+
+    }
+
+    .p-tree-empty-message {
+        text-align: center;
+    }
+}

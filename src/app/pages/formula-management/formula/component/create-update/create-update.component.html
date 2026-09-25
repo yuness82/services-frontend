@@ -1,0 +1,64 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{formulaId ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage()"></button>
+        </span>
+
+
+    </ng-template>
+    <ng-template pTemplate="body">
+        <form [formGroup]="fm">
+            <div class="grid">
+            <div class="md:col-2">
+                <label for="variableId">عنوان فرمول</label>
+                <p-dropdown showClear="true" id="variableId" [options]="formulaName"
+                    formControlName="variableId" optionLabel="title" optionValue="id"
+                    (onChange)="updateMainVariable($event)" [autoDisplayFirst]="false"
+                    placeholder="عنوان فرمول را انتخاب نمایید:">
+                </p-dropdown>
+            </div>
+            </div>
+        </form>
+        <form [formGroup]="form">
+            <div class="grid">
+            <div class="w-full mt-4">
+                <div class="w-2/5">
+                    <div class="flex gap-3 mt-8">
+                        <span>مقدار فرمول :</span>
+                        <span style="direction: ltr;">{{joinedFormula}}</span>
+                    </div>
+                    <div class="flex gap-3 mt-4">
+                        <span>مقدار فارسی فرمول :</span>
+                        <span>{{persianJoinedFormula}}</span>
+                    </div>
+                </div>
+                <div formArrayName="items" class="w-3/5 mt-4">
+                    <button pButton pRipple (click)="addOperator()" [disabled]="!actionButtons.add"
+                        class="p-button-outlined-primary">
+                        افزودن عملگر
+                    </button>
+                    <div *ngFor="let item of itmes.controls; let i = index; trackBy: trackByIndex" [formGroupName]="i"
+                        class="flex gap-4 mt-2">
+                        <p-dropdown [options]="operatorsConstant" formControlName="variableId" optionLabel="title"
+                            optionValue="id" class="w-4" [autoDisplayFirst]="false" ([ngModel])="items.variableId"
+                            (onChange)="updateOperator($event , i)">
+                        </p-dropdown>
+                        <button pButton pRipple class="p-button-outlined p-button-danger" (click)="removeOperator(i)">
+                            <i class="pi pi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-12 flex justify-content-end mt-4">
+                <button pButton type="submit" status="primary" class="mr-2 p-button-success p-button-outlined"
+                    (click)="save()" [disabled]="form.invalid" [disabled]="fm.invalid">
+                    ذخیره
+                </button>
+            </div>
+        </div>
+        </form>
+    </ng-template>
+</p-panel>

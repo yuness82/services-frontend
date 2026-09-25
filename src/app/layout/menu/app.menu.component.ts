@@ -1,0 +1,110 @@
+import { MenuItemRes } from '@/@interfaces/system-interfaces/MenuItem.interface';
+import MenuResponse from '@/@interfaces/system-interfaces/MenuResponse.interface';
+import { Component, OnInit } from '@angular/core';
+import { MenuItem } from 'primeng/api';
+import { LayoutService } from '../service/app.layout.service';
+import { MenuService } from './app.menu.service';
+import { SystemResourceService } from '@/@services/system-id.service';
+import { SecurityContextService } from '@/@services/security-context.service';
+import { flat } from '@/@helpers/MenuFlattener.helper';
+import { map } from 'rxjs';
+import { PermissionService } from '@/@services/permission.service';
+import {SseService} from "@/@services/sse/sse.service";
+
+interface CustomMenuInterface extends MenuItem {
+    resourceId: number,
+    resourceCode: string
+}
+
+@Component({
+    selector: 'app-menu',
+    templateUrl: './app.menu.component.html',
+    styleUrls: ['./app.menu.styles.scss'],
+})
+export class AppMenuComponent implements OnInit {
+    model: MenuItem[] = [];
+    currentRoute: any = null;
+
+    constructor(
+        public layoutService: LayoutService,
+        private menuService: MenuService,
+        private systemResourceIdService: SystemResourceService,
+        private securitycontextService: SecurityContextService,
+        private permissionService: PermissionService,
+        private sseService: SseService
+
+    ) {
+
+    }
+
+    ngOnInit() {
+        this.getRoutes();
+        this.securitycontextService.decodeJwtToken();
+        // this.sseService.getAllSystemNotifications();
+        // this.sseService.getSystemNotifications();
+
+    }
+
+    isChildrenPropertyExist(o: MenuItemRes) {
+        return Object.keys(o).findIndex((key) => key === 'children') > -1;
+    }
+
+    mapDataToPrimeMenuItemModel(menuData: MenuItemRes[]) {
+        const flatChildren = (children: MenuItemRes[]) => {
+            const res = [];
+
+            for (let index = 0; index < children?.length; index++) {
+                const item = children[index];
+                const flattedData = {
+                    label: item.title,
+                    icon: 'pi ' + item.icon,
+                    items: this.isChildrenPropertyExist(item) ? flatChildren(item.children) : null,
+                    resourceCode: item.resourceCode,
+                    resourceId: item.resourceId,
+                };
+                if (!flattedData.items) {
+                    flattedData['routerLink'] = item.link;
+                }
+                flattedData['command'] = () => {
+                    this.systemResourceIdService.setSelectedResourceDetails({
+                        resourceId: item.resourceId,
+                        link: item.link,
+                    });
+                };
+                res.push(flattedData);
+            }
+            this.systemResourceIdService.setSystemResources(res)
+            return res;
+        };
+
+        return flatChildren(menuData);
+
+
+    }
+
+    getRoutes() {
+        this.menuService.getCurrentMenu().subscribe((menus: any) => {
+            if (menus === null) {
+                this.menuService.getMenu().pipe(
+                    map((res: any) => res?.data?.data)
+                ).subscribe((res: any) => {                    
+                    const convertedData = this.mapDataToPrimeMenuItemModel(res)
+                    this.permissionService.permissionsRoutes = flat({ children: res });
+                    this.model = [
+                        {
+                            label: 'صفحه اصلی',
+                            icon: 'pi pi-fw pi-home',
+                            routerLink: ['/dashboard'],
+                        },
+                        ...convertedData,
+                    ];
+                    this.menuService.setCurrentMenu(res)
+                    this.permissionService.permissionsRoutes = flat({ children: res });
+                })
+            }
+            if (menus) {
+                this.permissionService.permissionsRoutes = flat({ children: menus });
+            }
+        })
+    }
+}

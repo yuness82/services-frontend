@@ -1,0 +1,99 @@
+::ng-deep {
+    .p-badge {
+        display: inline-block !important;
+        font-family: iranSans !important;
+    }
+
+    .p-panelmenu {
+        .p-panelmenu-content {
+            .p-menuitem {
+                .p-menuitem-link {
+                    font-size: smaller !important;
+                }
+            }
+        }
+    }
+
+    .p-menu {
+        padding: 0;
+        border-radius: 0.5rem;
+        overflow: hidden;
+
+        .p-menuitem {
+            height: 4rem;
+
+            .p-menuitem-link {
+                height: 100%;
+                transition: all ease 0.2s;
+
+                .p-menuitem-text {
+                    margin-right: 10px;
+                }
+
+                .p-menuitem-icon {
+                    margin-right: 0;
+                }
+            }
+        }
+
+        .p-menuitem-link:not(.p-disabled):hover {
+            background-color: lawngreen;
+            background-color: rgba(100%, 0, 0, 0.1) !important;
+
+            .p-menuitem-text,
+            .p-menuitem-icon {
+                color: red !important;
+            }
+        }
+    }
+
+    .notification-panel {
+        position: absolute;
+        left: 60%;
+        transform: translate(-40%, 0);
+        width: 25rem;
+
+        .p-card {
+            height: 100%;
+
+            .p-card-body {
+                padding: 0;
+                height: auto;
+
+                .p-card-content {
+                    padding: 0;
+                }
+            }
+        }
+
+        p-divider {
+            .p-divider-horizontal {
+                margin: 0;
+            }
+        }
+    }
+
+    .toolbar-title {
+        font-family: iranSans !important;
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        color: var(--text-color-secondary);
+        width: 16rem;
+        height: 3rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .toolbar-organ {
+
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+        width: 9rem;
+
+    }
+
+}

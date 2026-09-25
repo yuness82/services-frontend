@@ -1,0 +1,149 @@
+<div class="advanced-search">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex flex-row justify-between items-center w-full">
+                <span *ngIf="onlySoldiers"> جستجوی پیشرفته پرسنل وظیفه </span>
+                <span *ngIf="onlyPersonel"> جستجوی پیشرفته پرسنل پایور </span>
+                <span *ngIf="!onlySoldiers && !onlyPersonel">
+                    جستجوی پیشرفته
+                </span>
+                <div
+                    *ngIf="!onlySoldiers && !onlyPersonel"
+                    class="border-2 rounded-lg border-white"
+                >
+                    <p-selectButton
+                        dir="rtl"
+                        [options]="types"
+                        [(ngModel)]="type"
+                        optionLabel="name"
+                        optionValue="value"
+                    ></p-selectButton>
+                </div>
+                <div class="flex justify-center">
+                    <div class="action-btn" (click)="filter()">فیلتر</div>
+                    <div
+                        class="action-btn"
+                        [ngClass]="{ disabled: !rowData }"
+                        (click)="select()"
+                    >
+                        انتخاب
+                    </div>
+                    <div class="action-btn" (click)="close()">انصراف</div>
+                </div>
+            </div>
+        </ng-template>
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-3 mb-2">
+                <span>
+                    <span>شماره پرسنلی</span>
+                    <input
+                        pInputText
+                        [(ngModel)]="personelNo"
+                        (keydown.enter)="fetchData()"
+                        placeholder="شماره پرسنلی"
+                        type="text"
+                    />
+                </span>
+                <span>
+                    <span>کد ملی</span>
+                    <input
+                        pInputText
+                        [(ngModel)]="nationalCode"
+                        (keydown.enter)="fetchData()"
+                        placeholder="کد ملی"
+                        type="text"
+                    />
+                </span>
+                <span>
+                    <span>نام</span>
+                    <input
+                        pInputText
+                        [(ngModel)]="firstName"
+                        (keydown.enter)="fetchData()"
+                        placeholder="نام"
+                        type="text"
+                    />
+                </span>
+                <span>
+                    <span>نام خانوادگی</span>
+                    <input
+                        pInputText
+                        [(ngModel)]="lastName"
+                        (keydown.enter)="fetchData()"
+                        placeholder="نام خانوادگی"
+                        type="text"
+                    />
+                </span>
+            </div>
+            <div *ngIf="project == 'traffic'" class="grid mb-2">
+                <div>
+                    <span>شیفت</span>
+                    <p-multiSelect
+                        class="filter-multiselect"
+                        [options]="shiftsData"
+                        [(ngModel)]="shift"
+                        display="chip"
+                        optionLabel="ItemName"
+                        optionValue="Id"
+                    ></p-multiSelect>
+                </div>
+                <div>
+                    <span>گروه تردد</span>
+                    <p-multiSelect
+                        class="filter-multiselect"
+                        [options]="trafficGroups"
+                        [(ngModel)]="traffic"
+                        display="chip"
+                        optionLabel="ItemName"
+                        optionValue="Id"
+                    ></p-multiSelect>
+                </div>
+                <div>
+                    <span>عنوان شغل</span>
+                    <input
+                        pInputText
+                        fieldSize="small"
+                        fullWidth
+                        [(ngModel)]="jobTitle"
+                        (keydown.enter)="fetchData()"
+                        placeholder="عنوان شغل"
+                        type="text"
+                    />
+                </div>
+                <div>
+                    <span>کد شغل</span>
+                    <input
+                        pInputText
+                        fieldSize="small"
+                        fullWidth
+                        [(ngModel)]="jobCode"
+                        (keydown.enter)="fetchData()"
+                        placeholder="کد شغل"
+                        type="text"
+                    />
+                </div>
+            </div>
+
+            <div class="w-full my-4">
+                <aja-organ-tree
+                    class="w-full overflow-hidden"
+                    (onNodeSelect)="onNodeSelect($event)"
+                ></aja-organ-tree>
+            </div>
+
+            <ng-container *ngIf="showTable">
+                <div class="w-full">
+                    <aja-dynamic-table
+                        [tableData]="tableData?.data"
+                        [cols]="columns"
+                        [total]="tableData?.total"
+                        [selectionMode]="'single'"
+                        (pageChange)="handleChangePage($event)"
+                        (onRowSelect)="rowSelected($event)"
+                        (onRowUnselect)="rowUnselect($event)"
+                    ></aja-dynamic-table>
+                </div>
+            </ng-container>
+        </ng-template>
+    </p-card>
+</div>

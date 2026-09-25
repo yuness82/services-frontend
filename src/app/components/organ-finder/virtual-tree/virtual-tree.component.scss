@@ -1,0 +1,53 @@
+.tree-viewport {
+    height: 500px;
+    width: 100%;
+    overflow: auto;
+}
+
+.tree-row {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    cursor: pointer;
+    padding: 0 8px;
+}
+
+.tree-row:hover {
+    background: var(--surface-hover);
+}
+
+.tree-row.selected {
+    background: var(--highlight-bg);
+}
+
+.indent {
+    display: inline-block;
+}
+
+.chevron {
+    width: 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.leaf {
+    width: 2px;
+    text-align: center;
+    opacity: 0.4;
+}
+span.label {
+    font-size: 11px;
+}
+
+.not-found {
+    display: flex;
+    justify-content: center;
+    margin: 1rem;
+}
+
+.loading {
+    display: flex;
+    justify-content: center;
+    margin: 1rem;
+}

@@ -1,0 +1,63 @@
+.attachment-table {
+  width: 100%;
+  margin-top: 50px;
+  border: 2px solid #3366ff;
+  border-radius: 4px;
+
+  .item {
+    width: 100%;
+    display: flex;
+    border-bottom: 2px solid #3366ff;
+
+    &:first-child {
+      background-color: #3366ff;
+      color: #fff;
+      padding: 3px 0;
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .file-name {
+      width: 30%;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .desc-name {
+      width: 55%;
+      padding: 8px;
+      border-right: 2px solid #3366ff;
+      text-align: center;
+    }
+
+    .progress {
+      width: 55%;
+      padding: 8px;
+      border-right: 2px solid #3366ff;
+      text-align: center;
+    }
+
+    .remove {
+      width: 15%;
+      padding: 8px;
+      border-right: 2px solid #3366ff;
+      text-align: center;
+    }
+  }
+}
+
+::ng-deep .my-spinner {
+  .p-progress-spinner {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+:host ::ng-deep  {
+  .p-button .p-button-icon-left {
+    margin-right: unset;
+    margin-left: 0rem !important;
+}
+}

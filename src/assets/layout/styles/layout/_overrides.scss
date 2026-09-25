@@ -1,0 +1,22 @@
+.p-dropdown-panel {
+    .p-dropdown-header {
+        .p-dropdown-filter {
+            margin-right: unset;
+        }
+    }
+
+}
+
+.p-multiselect, .p-dropdown, .p-inputnumber {
+    width: 100%;
+}
+p-inputnumber {
+    width: 100%;
+    display: block;
+}
+.p-button.p-button-outlined:disabled {
+    background-color: rgba(143, 155, 179, 0.16) !important;
+    border-color: rgba(143, 155, 179, 0.24) !important;
+    color: rgba(143, 155, 179, 0.48) !important;
+    cursor: not-allowed;
+  }

@@ -1,0 +1,66 @@
+<p-panel class="w-full mb-2 block" status="primary">
+  <ng-template pTemplate="header"> عملیات </ng-template>
+  <div>
+    <div class="w-full flex justify-content-between align-items-end ">
+      <div>
+        <div class="flex flex-column">
+          <label for="baseInfoAutoComplete" class="label">اطلاعات پایه را انتخاب کنید</label>
+          <p-autoComplete id="baseInfoAutoComplete" [(ngModel)]="selectedBaseInfo" [suggestions]="filteredResult"
+            (completeMethod)="search($event)" field="name" (onSelect)="onSelection($event)"></p-autoComplete>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-panel>
+<aja-dynamic-filter *ngIf="baseInfoId" [formOptions]="formOptions" pageTitle="مقادیر اطلاعات پایه"
+  [onChangeFilterValue]="filterValues" (onFilterForm)="onFilterData($event)"
+  (onFormReset)="onFormReset($event)"></aja-dynamic-filter>
+<p-panel *ngIf="baseInfoId" header="لیست">
+  <div class="w-full flex justify-content-center mb-2">
+    <button pButton outline status="primary" class="ml-2 p-button-outlined" (click)="handleClickAddEdit('create', 0)"
+      *hasPermission="'CREATE'">
+      اطلاعات جدید / F3
+    </button>
+    <button pButton outline status="primary" class="ml-2 p-button-outlined" [disabled]="!actionButtons.edit"
+      (click)="handleClickAddEdit('edit', selectedBaseInfoItem?.id)" *hasPermission="'UPDATE'">
+      ویرایش اطلاعات / F4
+    </button>
+    <button pButton outline *hasPermission="'DELETE'" class="ml-2 p-button-danger p-button-outlined"
+      [disabled]="!actionButtons.remove" (click)="onRemove(selectedBaseInfoItem)">
+      حذف اطلاعات / F6
+    </button>
+  </div>
+  <p-table defaultValue selectionMode="single" [(selection)]="selectedBaseInfoItem" (onRowSelect)="onRowSelect($event)"
+    (onRowUnselect)="onRowSelect($event)" [loading]="isLoading" [loadingIcon]="'pi-circle-o-notch'"
+    [value]="values?.data" [totalRecords]="values?.total" (onLazyLoad)="tablePagination.onLazyLoad($event)">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>نام</th>
+        <th>وضعیت</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-value>
+      <tr [pSelectableRow]="value">
+        <td>{{ value.name }}</td>
+        <td>
+          <p-badge *ngIf="value.isActive" [value]="'فعال'" severity="success"></p-badge>
+          <p-badge *ngIf="!value.isActive" [value]="'غیرفعال'" severity="danger"></p-badge>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr>
+        <td [attr.colspan]="2">اطلاعاتی یافت نشد</td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-toast position="bottom-left" [hideTransitionOptions]="'600ms'"></p-toast>
+</p-panel>
+<p-confirmDialog #cd [style]="{ width: '50vw' }" key="deleteDialog">
+  <ng-template pTemplate="footer">
+    <button pButton pRipple type="button" label="خیر" class="p-button-outlined p-button-danger"
+      (click)="cd.reject()"></button>
+    <button pButton pRipple type="button" label="بله" class="p-button-outlined p-button-primary"
+      (click)="cd.accept()"></button>
+  </ng-template>
+</p-confirmDialog>

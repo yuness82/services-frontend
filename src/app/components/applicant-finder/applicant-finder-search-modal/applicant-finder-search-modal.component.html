@@ -1,0 +1,65 @@
+<div style="position: absolute;top: 1.2rem;left: 1.2rem;">
+    <div class="flex justify-content-center">
+        <button *ngIf="isFormDirty()" pButton pRipple type="button" label="بازنشانی" (click)="onResetFilter()"
+            class="p-button-raised p-button-sm p-button-secondary text-white ml-2" [disabled]="!isFormDirty()"></button>
+        <button pButton pRipple type="button" label="فیلتر" (click)="onClickFilter()"
+            class="p-button-raised p-button-sm p-button-warning text-white ml-2" [disabled]="!isFormDirty()"></button>
+        <button pButton pRipple type="button" label="انتخاب" (click)="onClickSelect()"
+            class="p-button-raised p-button-sm p-button-success ml-2" [disabled]="!selectedRows || selectedRows.length == 0"></button>
+        <button pButton pRipple type="button" label="انصراف" (click)="onClickClose()"
+            class="p-button-raised p-button-sm p-button-danger"></button>
+    </div>
+</div>
+
+<form [formGroup]="form" class="grid mb-3" (keydown.enter)="loadData()">
+    <div class="md:col-3">
+        <label for="title">کد ملی</label>
+        <p-inputMask formControlName="nationalNo" mask="9999999999" [showClear]="true" [autoClear]="false"
+            class=" text-left" slotChar="" [ngStyle]="{'direction': 'ltr'}"></p-inputMask>
+    </div>
+    <div class="md:col-3">
+        <label for="title">نام </label>
+        <input pInputText type="text" formControlName="firstName" />
+    </div>
+    <div class="md:col-3">
+        <label>نام خانوادگی</label>
+        <input pInputText type="text" formControlName="lastName" />
+    </div>
+</form>
+
+<p-table defaultValue [value]="tableData?.data" [totalRecords]="tableData?.total??0"
+    (onLazyLoad)="tablePagination.onLazyLoad($event)" [loading]="tableLoading"
+    [(selection)]="selectedRows">
+    <ng-template pTemplate="header">
+        <tr>
+            <th colspan="1">
+                <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+              </th>
+            <th colspan="1">ردیف</th>
+            <th pSortableColumn="firstName" colspan="2">نام
+                <p-sortIcon field="firstName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="lastName" colspan="2">نام
+                خانوادگی <p-sortIcon field="lastName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="fatherName" colspan="2">نام
+                پدر<p-sortIcon field="fatherName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="nationalNo" colspan="2">کد
+                ملی<p-sortIcon field="nationalNo"></p-sortIcon>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-data let-rowIndex="rowIndex">
+        <tr (dblclick)="onDoubleClick()" [pSelectableRow]="data">
+            <td colspan="1">
+                <p-tableCheckbox [value]="data"></p-tableCheckbox>
+                <!-- <p-tableRadioButton [value]="data"></p-tableRadioButton> -->
+              </td>
+            <td colspan="1">{{rowIndex + 1}}</td>
+            <td colspan="2">{{data.person.firstName}}</td>
+            <td colspan="2">{{data.person.lastName}}</td>
+            <td colspan="2">{{data.person.fatherName}}</td>
+            <td colspan="2">{{data.person.nationalNo}}</td>
+        </tr>
+    </ng-template>
+</p-table>

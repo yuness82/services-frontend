@@ -1,0 +1,40 @@
+<div class="grid">
+    <span class="col-12">
+        <aja-personal-finder [value]="personalId" (onPersonalSelect)="onPersonSelect($event)"
+            [disabled]="disabled"></aja-personal-finder>
+    </span>
+
+    <div [formGroup]="form" class="col-12">
+        <div class="grid grid-nogutter justify-between">
+            <span class="col-2">
+                <input formControlName="DegreeTitle" pInputText placeholder="درجه" [pTooltip]="
+                        'درجه: ' + (formControl.DegreeTitle?.value ?? '-')
+                    " tooltipPosition="bottom" readonly />
+            </span>
+            <span class="col-2">
+                <input formControlName="OrganTitle" pInputText placeholder="یگان در حال خدمت" [pTooltip]="
+                        'یگان در حال خدمت: ' +
+                        (formControl.OrganTitle?.value ?? '-')
+                    " tooltipPosition="bottom" readonly />
+            </span>
+            <span class="col-2">
+                <input formControlName="SendDate" pInputText placeholder="تاریخ اعزام" [pTooltip]="
+                        'تاریخ اعزام: ' + (formControl.SendDate?.value ?? '-')
+                    " tooltipPosition="bottom" readonly class="text-center" />
+            </span>
+            <span class="col-2">
+                <input formControlName="ReleaseDate" pInputText placeholder="تاریخ ترخیص" [pTooltip]="
+                        'تاریخ ترخیص: ' +
+                        (formControl.ReleaseDate?.value ?? '-')
+                    " tooltipPosition="bottom" readonly class="text-center" />
+            </span>
+            <span class="col-2">
+                <input style="color: red;font-weight: bold;" formControlName="WorkingStatusTitle" pInputText
+                    placeholder="وضعیت" [pTooltip]="
+                        'وضعیت: ' +
+                        (formControl.WorkingStatusTitle?.value ?? '-')
+                    " tooltipPosition="bottom" readonly />
+            </span>
+        </div>
+    </div>
+</div>

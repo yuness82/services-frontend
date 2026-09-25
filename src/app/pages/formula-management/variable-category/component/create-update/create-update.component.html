@@ -1,0 +1,41 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{variableCategoryId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage()"></button>
+        </span>
+    </ng-template>
+    <ng-template pTemplate="body">
+        <form [formGroup]="fm" class="flex flex-col gap-3">
+            <span class="w-full flex flex-wrap">
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="categoryId">دسته بندی</label>
+                    <p-dropdown showClear="true" id="categoryId" [options]="categoryName"
+                        formControlName="categoryId" optionLabel="name" optionValue="id" [autoDisplayFirst]="false"
+                        placeholder="دسته بندی را انتخاب کنید:">
+                    </p-dropdown>
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="variableId">فرمول</label>
+                    <p-dropdown showClear="true" id="variableId" [options]="formulaName"
+                        formControlName="variableId" optionLabel="title" optionValue="id" [autoDisplayFirst]="false"
+                        placeholder="فرمول را انتخاب کنید:">
+                    </p-dropdown>
+                </span>
+            </span>
+            <div class="md:col-12 flex justify-content-end mt-4">
+                <button *ngIf="isAddPage" pButton type="button" status="success"
+                    class="p-button-warning p-button-outlined" (click)="storeAndAddAgain()" [disabled]="fm.invalid">
+                    ذخیره و اضافه مجدد
+                </button>
+                <button pButton type="submit" status="primary" class="mr-2 p-button-success p-button-outlined"
+                    (click)="Affect()" [disabled]="fm.invalid">
+                    ذخیره
+                </button>
+            </div>
+        </form>
+    </ng-template>
+</p-panel>

@@ -1,0 +1,39 @@
+<div style="position: absolute;top: 1.2rem;left: 1.2rem;">
+  <div class="d-flex justify-content-center">
+    <button pButton pRipple type="button" label="فیلتر" (click)="onClickFilter()"
+      class="p-button-raised p-button-sm p-button-warning text-white ml-2"></button>
+    <button pButton pRipple type="button" label="انتخاب" (click)="onClickSelect()" [disabled]="!selectedNode"
+      class="p-button-raised p-button-sm p-button-success ml-2"></button>
+    <button pButton pRipple type="button" label="انصراف" (click)="onClickClose()"
+      class="p-button-raised p-button-sm p-button-danger"></button>
+  </div>
+</div>
+
+<div class="places-tree-card">
+  <div class="grid">
+    <div class="md:col-6">
+      <label>نام استان</label>
+      <p-dropdown [filter]="true"  [(ngModel)]="provinceId" [options]="province$ |async" placeholder="نام استان" (keydown.enter)="onPressEnter()"  optionLabel="title"
+        optionValue="id"></p-dropdown>
+    </div>
+    <div class="md:col-6">
+      <label class="text-right">نام محل</label>
+      <input type="text" placeholder="Normal" [(ngModel)]="searchTitle" pInputText (keydown.enter)="onPressEnter()" placeholder="نام محل" />
+    </div>
+  </div>
+
+  <div class="row place-tree-row">
+    <div class="col-md-12 px-0 places-tree">
+      <p-tree #pTree [(selection)]="selectedNode" selectionMode="single" emptyMessage="نتایجی یافت نشد."
+        [value]="placesNode" [loading]="treeLoading" (onNodeSelect)="onNodeSelectEvent($event)"
+        (onNodeDoubleSelect)="onNodeSelectEvent($event)" (onNodeUnselect)="onNodeUnSelectEvent($event)"
+        (onNodeExpand)="onNodeExpand($event)">
+        <ng-template let-node pTemplate="default">
+          <div class="d-flex align-items-center justify-content-center">
+            <span>{{ node.label }}</span>
+          </div>
+        </ng-template>
+      </p-tree>
+    </div>
+  </div>
+</div>

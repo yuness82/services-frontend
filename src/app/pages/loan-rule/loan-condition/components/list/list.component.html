@@ -1,0 +1,136 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{loanConditionId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+
+
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="step_loanRule" class="flex flex-col gap-3">
+            <div class="flex w-full">
+                <p-card class="w-full m-3">
+                    <ng-template pTemplate="header">
+                        شرایط پرداخت مجدد وام
+                    </ng-template>
+                    <div class="flex">
+                        <span class="flex flex-column px-1 w-7">
+                            <label for="minIntervalOfPayments" class="mt-3"> حداقل فاصله دو پرداخت متوالی :</label>
+                            <p-inputNumber formControlName="minIntervalOfPayments" [showButtons]="true"
+                                min="1"></p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 w-8">
+                            <label for="maxPaymentTimes" class="mt-3"> تعداد دفعات مجاز پرداخت این کد وام :</label>
+                            <p-inputNumber formControlName="maxPaymentTimes" [showButtons]="true"
+                                min="1"></p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 w-full">
+                            <label for="minRepaidPercent" class="mt-3"> حداقل درصد باز پرداخت شده وام قبلی از همین
+                                کد
+                                :</label>
+                            <p-inputNumber dir="ltr" formControlName="minRepaidPercent" mode="decimal"
+                                [showButtons]="true" decrementButtonClass="p-button-danger"
+                                incrementButtonClass="p-button-success" incrementButtonIcon="pi pi-plus"
+                                decrementButtonIcon="pi pi-minus" buttonLayout="horizontal" inputId="horizontal"
+                                spinnerMode="horizontal" [min]="0" [max]="100" prefix="%">
+                            </p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 w-full">
+                            <label for="minRepaidInstalCount" class="mt-3"> حداقل تعداد اقساط باز پرداخت شده وام
+                                قبلی از
+                                همین کد
+                                :</label>
+                            <p-inputNumber formControlName="minRepaidInstalCount" [showButtons]="true"
+                                min="1"></p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 w-5">
+                            <label for="isLnValChangeRequired" class="mt-3"> لزوم سقف افزایشی :</label>
+                            <p-inputSwitch class="mt-2 mr-4" formControlName="isLnValChangeRequired"></p-inputSwitch>
+                        </span>
+                    </div>
+                </p-card>
+                <p-card class="w-2 m-3">
+                    <ng-template pTemplate="header">
+                        سابقه پرسنل
+                    </ng-template>
+                    <span class="flex flex-column px-1 w-full">
+                        <label for="minYearOfService" class="mt-3">حداقل سابقه پرسنل:</label>
+                        <p-inputNumber formControlName="minYearOfService" [showButtons]="true" min="1"></p-inputNumber>
+                    </span>
+                </p-card>
+            </div>
+        </form>
+        <form [formGroup]="step3" class="flex flex-col gap-3">
+            <span formArrayName="loanCondition" class="w-full flex flex-wrap">
+                <p-card class="w-full m-3">
+                    <ng-template pTemplate="header">
+                        شرایط پرسنلی
+                        <button pButton pRipple (click)="addCondition()" class="p-button-raised p-button-help"
+                            [disabled]="isViewModel">
+                            افزودن شرط
+                        </button>
+                    </ng-template>
+                    <div *ngFor="let item of items.controls; let i = index; " [formGroupName]="i">
+                        <div class="flex w-full">
+
+                            <span class="flex flex-column px-1 gap-2 w-1/5">
+                                <label for="attributeDefinitionId">ویژگی</label>
+                                <p-dropdown showClear="true" id="attributeDefinitionId"
+                                    [options]="attributeDefinitionId" formControlName="attributeDefinitionId"
+                                    optionLabel="displayName" optionValue="id" [autoDisplayFirst]="false"
+                                    [filter]="true">
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 gap-2 w-1/5">
+                                <label for="operator">عملگر</label>
+                                <p-dropdown showClear="true" id="operator" [options]="operators"
+                                    formControlName="operatorId" optionLabel="title" optionValue="id"
+                                    [autoDisplayFirst]="false">
+                                </p-dropdown>
+                            </span>
+                            <span class="flex flex-column px-1 gap-2 w-1/5">
+                                <label for="value">مقدار</label>
+                                <input formControlName="value" type="" pInputText id="value"
+                                    placeholder="مقدار را وارد نمایید :">
+                            </span>
+                            <span class="flex px-1 gap-2 w-1/5">
+                                <label for="conditionGroup">گروه شرطی</label>
+                                <div class="field-radiobutton mt-6">
+                                    <span class="flex px-1 gap-2 w-1/5">
+                                        <label for="conditionGroup">یا</label>
+                                        <p-radioButton id="conditionGroup-{{i}}" [value]="0"
+                                            [formControl]="item.get('conditionGroup')"
+                                            name="conditionGroup{{i}}"></p-radioButton>
+                                    </span>
+                                </div>
+                                <div class="field-radiobutton mt-6">
+                                    <span class="flex px-1 gap-2 w-1/5">
+                                        <label for="conditionGroup">و</label>
+                                        <p-radioButton id="conditionGroup-{{i}}" [value]="1" name="conditionGroup{{i}}"
+                                            [formControl]="item.get('conditionGroup')"></p-radioButton>
+                                    </span>
+                                </div>
+                            </span>
+                            <div class="flex m-5">
+                                <button pButton pRipple class="p-button-raised p-button-danger"
+                                    (click)="removeCondition(i)" [disabled]="isViewModel">
+                                    <i class="pi pi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </p-card>
+            </span>
+        </form>
+        <div class="flex justify-content-between ">
+            <p-button label="قبلی" (onClick)="prevPage()" icon="pi pi-angle-right"></p-button>
+            <p-button label="بعدی" (onClick)="nextPage()" icon="pi pi-angle-left" iconPos="right"
+                [disabled]="step_loanRule.invalid || step3.invalid"></p-button>
+        </div>
+    </ng-template>
+</p-panel>
+<p-confirmPopup></p-confirmPopup>

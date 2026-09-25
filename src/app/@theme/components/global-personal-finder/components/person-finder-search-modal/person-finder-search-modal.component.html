@@ -1,0 +1,98 @@
+<div style="position: absolute;top: 1.2rem;left: 1.2rem;">
+  <div class="flex justify-content-center">
+    <button pButton pRipple type="button" label="فیلتر" (click)="onClickFilter()"
+      class="p-button-raised p-button-sm p-button-warning text-white ml-2"></button>
+    <button pButton pRipple type="button" label="انتخاب" (click)="onClickSelect()"
+      [disabled]="!selectedRows || selectedRows.length == 0"
+      class="p-button-raised p-button-sm p-button-success ml-2"></button>
+    <button pButton pRipple type="button" label="انصراف" (click)="onClickClose()"
+      class="p-button-raised p-button-sm p-button-danger"></button>
+  </div>
+</div>
+
+<!-- -------------- Below lines is commneted because service dont have form values. if need must implemenet in called api endpoint! ----------- -->
+
+<div class="grid mt-2" [formGroup]="form">
+  <div class="md:col-3">
+    <label>شماره پرسنلی</label>
+    <input pInputText class="p-inputtext-sm" formControlName="personelNo" placeholder="شماره پرسنلی" />
+  </div>
+  <div class="md:col-3">
+    <label>کد ملی</label>
+    <input pInputText class="p-inputtext-sm" formControlName="nationalCode" placeholder="کد ملی" />
+  </div>
+  <div class="md:col-3">
+    <label>نام</label>
+    <input pInputText class="p-inputtext-sm" formControlName="firstName" placeholder="نام" />
+  </div>
+  <div class="md:col-3">
+    <label>نام خانوادگی</label>
+    <input pInputText class="p-inputtext-sm" formControlName="lastName" placeholder="نام خانوادگی" />
+  </div>
+</div>
+<div class="mt-4">
+  <p-table
+   defaultValue
+  [value]="tableData?.data" [totalRecords]="tableData?.total??0"
+    (onLazyLoad)="tablePagination.onLazyLoad($event)"
+    [(selection)]="selectedRows"
+    [customSort]="true" >
+    <ng-template pTemplate="header">
+      <tr>
+        <th colspan="1">
+          <p-tableHeaderCheckbox *ngIf="!contextData.hasProperty"></p-tableHeaderCheckbox>
+        </th>
+        <th colspan="5">کد ملی</th>
+        <th colspan="5">نام</th>
+        <th colspan="5">نام خانوادگی</th>
+        <th colspan="5">نام پدر</th>
+        <th colspan="5">دوره</th>
+        <th colspan="5">مقطع تحصیلی</th>
+        <th colspan="5">رشته تحصیلی</th>
+        <th colspan="5">شرایط</th>
+        <th colspan="5">اولویت انتخاب شده</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-data let-rowIndex="rowIndex">
+      <tr [pSelectableRow]="data">
+        <td colspan="1">
+          <p-tableCheckbox [value]="data" *ngIf="!contextData.hasProperty"></p-tableCheckbox>
+          <p-tableRadioButton [value]="data" *ngIf="!!contextData.hasProperty"></p-tableRadioButton>
+        </td>
+        <td colspan="5">{{ data.nationalNo }}</td>
+        <td colspan="5">{{ data.firstName }}</td>
+        <td colspan="5">{{ data.lastName }}</td>
+        <td colspan="5">{{ data.fatherName }}</td>
+        <td colspan="5">
+          {{ data.course?.courseTitle }} ({{
+          data.course?.organ.title
+          }})
+        </td>
+        <td colspan="5">
+          {{
+          data.personalEducationalDegree
+          | joinListWithCommaPipe : "grade" : "name"
+          }}
+        </td>
+        <td colspan="5">
+          {{
+          data.personalEducationalDegree
+          | joinListWithCommaPipe : "level" : "name"
+          }}
+        </td>
+        <td colspan="5">
+          {{
+          data.personalCharacteristic
+          | joinListWithCommaPipe : "characteristic" : "name"
+          }}
+        </td>
+        <td colspan="5">
+          {{
+          data.personalDivisionPriority
+          | joinListWithCommaPipe : "geographicalPlace" : "title"
+          }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

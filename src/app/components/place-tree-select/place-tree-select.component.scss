@@ -1,0 +1,42 @@
+::ng-deep {
+    .p-treeselect {
+        width: 100%;
+        border-radius: 0.25rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.5rem;
+        background-color: #f7f9fc;
+        color: #222b45;
+        width: 100%;
+        // text-align: center;
+        border: 1px solid #e4e9f2;
+    }
+
+    .p-treeselect-clear-icon {
+        right: 5px !important;
+    }
+
+    .p-treeselect-close {
+        width: 0 !important;
+    }
+
+    .p-tree-empty-message {
+        font-size: 10px !important;
+        text-align: center !important;
+    }
+
+    .p-treeselect-filter-container {
+        margin-right: 0 !important;
+    }
+    .p-treenode-children{
+        padding: 0 1rem 0 0 !important;
+    }
+    .p-tree .p-tree-container .p-treenode{
+        width: 100% !important;
+        padding: 0.2rem;
+    }
+    .p-treenode-content{
+        padding: .4rem .2rem .4rem .3rem !important;
+    }
+    
+}

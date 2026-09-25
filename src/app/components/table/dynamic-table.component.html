@@ -1,0 +1,78 @@
+<p-table
+    [lazy]="true"
+    [paginator]="true"
+    [value]="tableData"
+    [loading]="loading"
+    [loadingIcon]="'pi-circle-o-notch'"
+    [columns]="cols"
+    [rows]="_rowsPerPage"
+    [first]="_page"
+    [rowsPerPageOptions]="[10, 20, 30, 50]"
+    (onLazyLoad)="onPageChange($event)"
+    [selectionMode]="selectionMode"
+    [(selection)]="rowData"
+    (onRowSelect)="rowSelect($event)"
+    (onRowUnselect)="rowUnselect($event)"
+    [totalRecords]="total"
+    class="rounded-lg overflow-hidden"
+>
+    <ng-template pTemplate="header" let-columns>
+        <tr>
+            <th *ngFor="let col of columns">
+                {{ col.title }}
+            </th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-value let-columns="columns">
+        <ng-container *ngIf="selectionMode; else elseTemplate">
+            <tr (dblclick)="onDoubleClick(value)" [pSelectableRow]="value">
+                <ng-container *ngTemplateOutlet="tableDataLoop"></ng-container>
+            </tr>
+        </ng-container>
+        <ng-template #elseTemplate>
+            <tr>
+                <ng-container *ngTemplateOutlet="tableDataLoop"></ng-container>
+            </tr>
+        </ng-template>
+
+        <ng-template #tableDataLoop>
+            <ng-container *ngFor="let col of columns">
+                <ng-container *ngIf="col.render; else elseTemplate">
+                    <td>{{ col.render(getObjectValues(value, col.field)) }}</td>
+                </ng-container>
+                <ng-template #elseTemplate>
+                    <ng-container *ngIf="col.field; else noField">
+                        <td>{{ getObjectValues(value, col.field) }}</td>
+                    </ng-container>
+                    <ng-template #noField>
+                        <ng-container
+                            *ngIf="col.templateName; else noTemplateName"
+                        >
+                            <ng-container
+                                *ngTemplateOutlet="
+                                    col.templateName;
+                                    context: { $implicit: value }
+                                "
+                            ></ng-container>
+                        </ng-container>
+                        <ng-template #noTemplateName>
+                            <ng-container
+                                *ngTemplateOutlet="
+                                    customTemplate;
+                                    context: { $implicit: value }
+                                "
+                            ></ng-container>
+                        </ng-template>
+                    </ng-template>
+                </ng-template>
+            </ng-container>
+        </ng-template>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+        <tr class="h-56">
+            <td [attr.colspan]="columns.length" class="text-center">
+                {{emptyMessage}}
+            </td>
+        </tr>
+    </ng-template>
+</p-table>

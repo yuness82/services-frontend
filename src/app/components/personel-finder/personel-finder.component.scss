@@ -1,0 +1,146 @@
+::ng-deep {
+
+  .organ-tree {
+    height: 100%;
+    overflow-y: auto;
+    width: 100%;
+    .p-tree {
+        border: none;
+        width: 100%;
+        .p-treenode-children {
+            padding: 0 1rem 0 0;
+        }
+        .p-treenode-label {
+            font-size: 11px;
+            font-weight: bold;
+            font-family: 'iranSans';
+        }
+        .p-tree-filter {
+            font-size: 12px;
+            font-weight: bold;
+            font-family: 'iranSans';
+            padding-right: 35px;
+            border-color: #e4e9f2;
+            border-width: 1px;
+            background-color: #f7f9fc;
+            border-radius: 0.25rem;
+            box-shadow: none;
+            outline: none;
+        }
+        .p-tree-empty-message {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            font-family: 'iranSans';
+        }
+    }
+    .p-tree .p-tree-container .p-treenode .p-treenode-content .p-treenode-icon {
+        margin-left: 10px;
+        margin-right: 0;
+        color: #337ab7;
+    }
+    .p-tree .p-tree-container .p-treenode .p-treenode-content .p-tree-toggler {
+        width: 1.5rem;
+        .p-tree-toggler-icon {
+            font-size: 11px;
+        }
+    }
+    .p-tree .p-tree-container .p-treenode .p-treenode-content {
+        padding: 0 10px;
+    }
+    .p-tree .p-tree-container .p-treenode .p-treenode-content .p-tree-toggler:focus  {
+        box-shadow: none;
+    }
+
+    .options-ic {
+        margin-right: 8px;
+        opacity: 0.3;
+        cursor: pointer;
+    }
+
+    .options-ic:hover {
+        opacity: 1;
+    }
+
+    .options-seperator {
+        height: 20px;
+        width: 1px;
+        opacity: 0.2;
+        background-color: black;
+        margin-right: 16px;
+        margin-left: 8px;
+        border-radius: 29px;
+    }
+}
+  #personel-number-input::-webkit-inner-spin-button,
+  #personel-number-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .advance-personel-search-dialog {
+    width: 60rem;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .action-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    width: 60px;
+    height: 30px;
+    margin-right: 5px;
+    color: #3366ff;
+    border-radius: 4px;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  .action-btn.disabled {
+    opacity: 0.5;
+  }
+
+  .clear-ic {
+    position: absolute;
+    left: 12px;
+    opacity: 0.5;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .clear-ic:hover {
+    opacity: 1;
+  }
+
+  .organ-tree-card {
+    margin: 14px;
+
+    nb-card-header {
+      background-color: white !important;
+      color: black !important;
+      padding: 8px 21px 0px 21px !important;
+    }
+  }
+}
+::ng-deep .filter-multiselect {
+  .p-multiselect {
+    width: 100%;
+    border: 1px solid #3366ff;
+  }
+  .p-multiselect-token-icon {
+    margin-left: 0px;
+    margin-right: 0.5rem;
+  }
+  .p-checkbox {
+    margin-right: 0px;
+    margin-left: 0.5rem;
+  }
+}

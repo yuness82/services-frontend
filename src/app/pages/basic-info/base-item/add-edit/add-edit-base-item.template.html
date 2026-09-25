@@ -1,0 +1,51 @@
+<p-card>
+    <ng-template pTemplate="header">
+        <div class="flex flex-row justify-content-between align-items-center w-full">
+            <span>
+                <span *ngIf="!isAddPage">ویرایش</span>
+                <span *ngIf="isAddPage">اضافه کردن</span>
+                اطلاعات پایه
+            </span>
+            <button pButton status="info" class="p-button-warning p-button-outlined" (click)='handleBack()'>
+                بازگشت
+                <i class="pi pi-chevron-left"></i>
+            </button>
+        </div>
+    </ng-template>
+    <span class="p-5">
+        <form (ngSubmit)="handleSubmit(f)" #f="ngForm">
+            <div class="grid justify-content-center">
+                <div class="col-4 flex flex-column">
+                    <label for="baseInfoId" class="label">نام جدول پایه'</label>
+                    <p-autoComplete name="tableData" id="baseInfoId" dropdown="true"
+                        showEmptyMessage="results.length === 0 && dataSchema.baseInfo.id.length > 0"
+                        emptyMessage="اطلاعات یافت نشد" [forceSelection]="true" [(ngModel)]="selectedBaseInfo"
+                        [suggestions]="results" (completeMethod)="search($event)" (onSelect)="onSelection()"
+                        disabled="true" autofocus="true"></p-autoComplete>
+                </div>
+
+                <div class="col-4 flex flex-column">
+                    <label for="name" class="label">نام اطلاعات پایه</label>
+                    <input pInputText name="name" id="name" type="text" shape="semi-round"
+                        [(ngModel)]="dataSchema.name" />
+                </div>
+
+                <div class="md:col-3">
+                    <label>فعال شود :</label>
+                    <div class="flex justify-content-center">
+                        <p-inputSwitch [(ngModel)]="dataSchema.isActive" name="isActive"></p-inputSwitch>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-12 flex justify-content-end mt-4">
+                <button *ngIf="isAddPage" pButton type="button" status="success" class="p-button-warning p-button-outlined" (click)="storeAndAddAgain()">
+                    ذخیره و اضافه مجدد
+                </button>
+                <button pButton type="submit" status="primary" class="mr-2 p-button-success p-button-outlined" >
+                    ذخیره
+                </button>
+            </div>
+        </form>
+    </span>
+</p-card>
+<p-toast position="bottom-left" [hideTransitionOptions]="'600ms'"></p-toast>

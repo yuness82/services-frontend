@@ -1,0 +1,64 @@
+<p-card>
+    <ng-template pTemplate="header">
+        <div class="flex flex-row justify-between items-center w-full">
+            <span> جزئیات حقوق ({{ fullName }} - {{ nationalNo }}) </span>
+            <span>
+                <button
+                    type="button"
+                    (click)="onClickDismiss()"
+                    pButton
+                    class="p-button-warning p-button-sm"
+                >
+                    بازگشت
+                </button>
+            </span>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="content">
+        <p-table [value]="calculate" dataKey="id" [loading]="isLoading">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th style="width: 5rem"></th>
+                    <th>تاریخ شروع</th>
+                    <th>تاریخ پایان</th>
+                    <th>مدت دوره</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-product let-expanded="expanded">
+                <tr>
+                    <td>
+                        <button
+                            type="button"
+                            pButton
+                            pRipple
+                            [pRowToggler]="product"
+                            class="p-button-secondary p-button-text"
+                            [icon]="
+                                !expanded
+                                    ? 'pi pi-angle-left'
+                                    : 'pi pi-angle-down'
+                            "
+                        ></button>
+                    </td>
+                    <td>{{ product[0]?.StartDate }}</td>
+                    <td>{{ product[0]?.EndDate }}</td>
+                    <td>{{ product[0]?.Duration }}</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="rowexpansion" let-product>
+                <tr>
+                    <td colspan="7">
+                        <div class="p-3">
+                            <div>
+                                <p-tree
+                                    [value]="calculateChild[product[0].Id]"
+                                ></p-tree>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </ng-template>
+</p-card>

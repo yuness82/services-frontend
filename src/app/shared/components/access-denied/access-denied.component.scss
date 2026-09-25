@@ -1,0 +1,28 @@
+
+.parent {
+    height: 88vh;
+    background-color: #7e6eae;
+    box-sizing: border-box;
+    overflow-y: none;
+}
+
+.number {
+    font-size: 250px;
+    color: #fff;
+    flex-basis: 20%;
+
+}
+
+.title {
+    color: #fff;
+    font-size: 40px;
+    flex-basis: 9%;
+
+}
+.text {
+    color: #fff;
+    font-size: 40px;
+    flex-basis: 20%;
+
+}
+

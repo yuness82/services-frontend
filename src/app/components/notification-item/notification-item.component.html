@@ -1,0 +1,59 @@
+<div
+    class=" flex flex-row notification-item px-4 py-3 transition-all {{IsSuccess ? 'hover:bg-primary-100':'hover:bg-red-100'}} cursor-pointer"
+    (click)="handleClickNotif()"
+>
+    <div class="flex-grow-1">
+        <div
+            class="notification-label m-0 flex flex-row justify-content-between items-center"
+        >
+            <span class="font-bold text-secondary text-lg">
+                {{ title }}
+            </span>
+        </div>
+        <p
+            class="notification-description m-0 flex-grow-1 text-secondary text-sm text-justify"
+        >
+            {{ description }}
+        </p>
+        <p
+            class="notification-datetime m-0 flex-1 text-surface-300 text-xs mt-2"
+        >
+            در مدت {{ generateReadableTime() }} انجام گردید
+        </p>
+    </div>
+    <div class="flex flex-row justify-center items-center w-2rem mr-4">
+        <ng-container *ngIf="isLoading; else isLoadingFalse">
+            <span class="relative flex h-1rem w-1rem">
+                <p-progressSpinner
+                    [style]="{ width: '2rem', height: '100%' }"
+                    strokeWidth="6"
+                    animationDuration=".5s"
+                ></p-progressSpinner>
+            </span>
+        </ng-container>
+        <ng-template #isLoadingFalse>
+            <ng-container *ngIf="status; else elseTemplate">
+                <i
+                    class="pi pi-eye text-secondary p-2"
+                    pTooltip="خوانده شده"
+                    tooltipPosition="top"
+                >
+                </i>
+            </ng-container>
+            <ng-template #elseTemplate>
+                <span class="relative flex h-1rem w-1rem">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full {{IsSuccess ? 'bg-sky-400':'bg-red-400'}} opacity-75"
+                    ></span>
+                    <span
+                        class="relative inline-flex rounded-full h-1rem w-1rem {{IsSuccess ? 'bg-sky-500':'bg-red-500'}} bg-sky-500"
+                    ></span>
+                </span>
+            </ng-template>
+        </ng-template>
+    </div>
+</div>
+<div class="px-3 my-2" *ngIf="!isLastItem">
+    <p-divider></p-divider>
+</div>
+

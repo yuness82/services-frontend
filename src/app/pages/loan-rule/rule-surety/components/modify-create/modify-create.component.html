@@ -1,0 +1,74 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{ruleSuretyId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <div class="flex w-full">
+            <form [formGroup]="ruleSurety" class="flex gap-3 w-8">
+                <p-card class="w-full m-3">
+                    <ng-template pTemplate="header">
+                        مشخصات :
+                    </ng-template>
+                    <div class="flex w-full">
+                        <span class="flex flex-column px-1 gap-2 w-1/7">
+                            <label for="title"> از سن: </label>
+                            <p-inputNumber formControlName="fromAge" [showButtons]="true" min="18"></p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 gap-2 w-1/7">
+                            <label for="title"> تا سن : </label>
+                            <p-inputNumber formControlName="toAge" [showButtons]="true" min="18"></p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 gap-2 w-1/7">
+                            <label for="title"> از سنوات: </label>
+                            <p-inputNumber formControlName="fromYearsOfService" [showButtons]="true" min="1"></p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 gap-2 w-1/7">
+                            <label for="title"> تا سنوات:</label>
+                            <p-inputNumber formControlName="toYearsOfService" [showButtons]="true" min="1"></p-inputNumber>
+                        </span>
+                        <span class="flex flex-column px-1 gap-2 w-1/7">
+                            <label for="title"> تعداد ضامن:</label>
+                            <p-inputNumber formControlName="suretyCount" [showButtons]="true" min="1"></p-inputNumber>
+                        </span>
+                    </div>
+                </p-card>
+            </form>
+            <form [formGroup]="RuleSuretyPersonnelStatus" class="flex gap-3 w-4">
+                <p-card class="w-full m-3">
+                    <ng-template pTemplate="header">
+                        وضعیت ضامن :
+                    </ng-template>
+                    <div class="flex w-full">
+                        <span class="flex flex-column px-1 gap-2 w-1/7">
+                            <label for="PersonnelStatusId"> وضعیت اشتغال مجاز ضامن : </label>
+                            <p-dropdown showClear="true" [options]="PersonnelStatus" optionLabel="name" optionValue="id"
+                                [autoDisplayFirst]="false" formControlName="personnelStatusId">
+                            </p-dropdown>
+                        </span>
+                        <span class="flex flex-column px-1 gap-2 w-1/7">
+                            <label for="employmentStatusId"> انواع استخدام مجاز ضامن : </label>
+                            <p-dropdown showClear="true" [options]="employmentStatus" optionLabel="name"
+                                optionValue="id" [autoDisplayFirst]="false" formControlName="employmentStatusId">
+                            </p-dropdown>
+                        </span>
+                    </div>
+                </p-card>
+            </form>
+        </div>
+
+        <div class="flex justify-content-between ">
+            <p-button label="قبلی" (onClick)="prevPage()" icon="pi pi-angle-right"></p-button>
+            <button pButton (click)="save()" status="primary" class="mr-2 p-button-success p-button-outlined"
+                [disabled]="RuleSuretyPersonnelStatus.invalid || ruleSurety.invalid">
+                ذخیره
+            </button>
+        </div>
+    </ng-template>
+</p-panel>
+<p-confirmPopup></p-confirmPopup>

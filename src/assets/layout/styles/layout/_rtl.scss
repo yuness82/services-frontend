@@ -1,0 +1,742 @@
+@font-face {
+    font-family: iransans;
+    src: url("../../../fonts/iransans/IRANSansWeb.woff2");
+}
+
+@font-face {
+    font-family: iransans;
+    font-weight: 400;
+    src: url("../../../fonts/iransans/IRANSansWeb_Medium.woff2");
+}
+
+@font-face {
+    font-family: iransans;
+    font-weight: bold;
+    src: url("../../../fonts/iransans/IRANSansWeb_Bold.woff2");
+}
+
+body,
+html {
+    font-family: iransans;
+}
+
+
+p-panel.page-scroll {
+    overflow: hidden;
+    height: calc(100vh - 7rem); //paddingTop (6rem) + paddingBottom(1rem)
+    display: flex;
+
+    .p-panel.p-component {
+
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+
+        .p-toggleable-content {
+
+            display: flex;
+            flex-grow: 1;
+            overflow: auto;
+
+            .p-panel-content {
+                flex-grow: 1;
+                overflow: auto;
+                display: flex;
+                flex-direction: column;
+
+                aja-dynamic-table {
+                    overflow: auto;
+                    height: 100%;
+
+                    p-table {
+
+                        .p-datatable {
+                            display: grid;
+                            grid-template-rows: 1fr fit-content(1px);
+                            height: 100%;
+
+                            .p-paginator {
+                                border-bottom: unset;
+                            }
+
+                            .p-datatable-wrapper {
+                                border-radius: .25rem;
+
+                                table {
+                                    position: relative;
+
+                                    thead {
+                                        position: sticky;
+                                        top: -1px;
+                                        z-index: 1;
+                                        border-radius: 0.25rem;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+}
+
+.layout-main-container {
+    padding: 6rem 1rem 1rem 1rem;
+    transition: margin-right $transitionDuration;
+}
+.p-component,
+.p-chips {
+    font-family: unset;
+    .p-chips-multiple-container {
+        .p-chips-input-token input {
+            font-family: unset;
+        }
+        .p-chips-token .p-chips-token-icon {
+            margin-left: unset;
+            margin-right: 0.5rem;
+        }
+    }
+}
+
+.p-float-label {
+    .p-inputwrapper-focus ~ label {
+        font-size: 14px;
+    }
+}
+
+@media (min-width: 992px) {
+    .layout-wrapper {
+        &.layout-overlay {
+            .layout-main-container {
+                margin-right: 0;
+                padding-right: 2rem;
+            }
+
+            .layout-sidebar {
+                transform: translateX(100%);
+                right: 0;
+                left: unset;
+                border-top-right-radius: 0;
+                border-bottom-right-radius: 0;
+            }
+
+            &.layout-overlay-active {
+                .layout-sidebar {
+                    transform: translateX(0);
+                }
+            }
+        }
+
+        &.layout-static {
+            .layout-main-container {
+                margin-right: 250px;
+                margin-left: unset;
+            }
+
+            &.layout-static-inactive {
+                .layout-sidebar {
+                    transform: translateX(100%);
+                    right: 0;
+                    left: unset;
+                }
+
+                .layout-main-container {
+                    margin-right: 0;
+                    padding-right: 2rem;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 991px) {
+    .blocked-scroll {
+        overflow: hidden;
+    }
+
+    .layout-wrapper {
+        .layout-main-container {
+            margin-right: 0;
+            padding-right: 2rem;
+        }
+
+        .layout-sidebar {
+            transform: translateX(100%);
+            right: 0;
+            left: unset;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .layout-mask {
+            right: 0;
+            left: unset;
+        }
+
+        &.layout-mobile-active {
+            .layout-sidebar {
+                transform: translateX(0);
+                left: unset;
+                right: 2rem;
+            }
+
+            .layout-mask {
+                display: block;
+                animation: fadein $transitionDuration;
+            }
+        }
+    }
+}
+.layout-sidebar {
+    width: 250px;
+    left: unset;
+    right: 0;
+    top: 5rem;
+    height: calc(100vh - 5rem);
+    transition: transform $transitionDuration, right $transitionDuration;
+    border-radius: 0;
+}
+.layout-topbar {
+    padding: 0px 1rem;
+    .layout-topbar-menu {
+        margin: 0 auto 0 0;
+        .layout-topbar-button {
+            margin-left: unset;
+            margin-right: 1rem;
+        }
+    }
+    .layout-topbar-logo {
+        width: 240px;
+        img {
+            margin-right: unset;
+            margin-left: 0.5rem;
+        }
+    }
+    .layout-menu-button {
+        margin-left: unset;
+    }
+}
+.layout-menu {
+    a {
+        user-select: none;
+
+        &.active-menuitem {
+            > .layout-submenu-toggler {
+                transform: rotate(180deg);
+            }
+        }
+    }
+
+    li.active-menuitem {
+        > a {
+            .layout-submenu-toggler {
+                transform: rotate(180deg);
+            }
+        }
+    }
+    ul {
+        a {
+            .layout-menuitem-icon {
+                margin-left: 0.5rem;
+                margin-right: unset;
+                padding-top: 0.3rem;
+            }
+            .layout-submenu-toggler {
+                margin-left: unset;
+                margin-right: auto;
+            }
+        }
+        ul {
+            li {
+                a {
+                    margin-left: unset;
+                    margin-right: 1rem;
+                }
+
+                li {
+                    a {
+                        margin-left: unset;
+                        margin-right: 2rem;
+                    }
+
+                    li {
+                        a {
+                            margin-left: unset;
+                            margin-right: 2.5rem;
+                        }
+
+                        li {
+                            a {
+                                margin-left: unset;
+                                margin-right: 3rem;
+                            }
+
+                            li {
+                                a {
+                                    margin-left: unset;
+                                    margin-right: 3.5rem;
+                                }
+
+                                li {
+                                    a {
+                                        margin-left: unset;
+                                        margin-right: 4rem;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* ****************************************** Input *********************************** */
+.p-inputtext {
+    font-family: unset;
+    width: 100%;
+}
+.p-float-label > label {
+    left: unset;
+    right: 0.75rem;
+}
+
+.p-inputgroup {
+    flex-direction: row-reverse;
+}
+.p-input-icon-right > .p-inputtext {
+    padding-right: 0.5rem;
+    padding-left: 2.5rem;
+}
+.p-input-icon-left > .p-inputtext {
+    padding-left: unset;
+    padding-right: 2.5rem;
+}
+.p-input-icon-right > .p-icon-wrapper,
+.p-input-icon-right > i:last-of-type {
+    left: 0.75rem;
+    right: unset;
+}
+.p-input-icon-left > .p-icon-wrapper.p-icon,
+.p-input-icon-left > i:first-of-type {
+    left: unset;
+    right: 0.75rem;
+}
+
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item .p-checkbox {
+    margin-left: 0.5rem;
+    margin-right: unset;
+}
+/* .p-fluid .p-buttonset {
+    flex-direction: row-reverse;
+} */
+
+.p-autocomplete-dd .p-autocomplete-dropdown,
+.p-calendar-w-btn .p-datepicker-trigger {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-top-left-radius: $borderRadiusInput !important;
+    border-bottom-left-radius: $borderRadiusInput !important;
+}
+.p-autocomplete-dd .p-autocomplete-input,
+.p-inputnumber-buttons-stacked .p-inputnumber-input,
+.p-calendar-w-btn .p-inputtext {
+    border-top-left-radius: unset !important;
+    border-bottom-left-radius: unset !important;
+    border-top-right-radius: $borderRadiusInput !important;
+    border-bottom-right-radius: $borderRadiusInput !important;
+}
+.p-inputnumber-buttons-stacked .p-button.p-inputnumber-button-up {
+    border-top-left-radius: $borderRadiusInput !important;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.p-inputnumber-buttons-stacked .p-button.p-inputnumber-button-down {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: $borderRadiusInput !important;
+    border-bottom-right-radius: 0;
+}
+
+.p-dropdown-clearable {
+    .p-icon-wrapper {
+        .p-dropdown-clear-icon {
+            right: unset;
+            left: 3rem;
+            &:hover {
+                transform: scale(1.2);
+                font-weight: 800;
+            }
+        }
+    }
+}
+.p-multiselect-chip .p-multiselect-label-container .p-multiselect-label {
+    display: flex;
+}
+.p-overlay .p-overlay-content .p-multiselect-panel .p-checkbox {
+    margin-right: unset;
+    margin-left: 0.5rem;
+}
+
+.field-checkbox > label,
+.field-radiobutton > label {
+    margin-left: unset;
+    margin-right: 0.5rem;
+}
+/* ****************************** Paginator ****************************** */
+.p-paginator .p-paginator-first,
+.p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-next,
+.p-paginator .p-paginator-last {
+    angledoublelefticon,
+    anglelefticon,
+    anglerighticon,
+    angledoublerighticon {
+        transform: rotate(180deg) !important;
+    }
+}
+
+/* ****************************** List ****************************** */
+p-dataviewlayoutoptions {
+    .p-dataview-layout-options {
+        display: flex;
+        flex-direction: row-reverse;
+    }
+}
+
+/* ****************************** Button ****************************** */
+.p-buttonset .p-button:first-of-type {
+    border-top-right-radius: $borderRadiusInput;
+    border-bottom-right-radius: $borderRadiusInput;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+.p-buttonset .p-button:last-of-type {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-top-left-radius: $borderRadiusInput;
+    border-bottom-left-radius: $borderRadiusInput;
+}
+.p-button .p-button-icon-left {
+    margin-right: unset;
+    margin-left: 0.5rem;
+}
+.p-splitbutton .p-splitbutton-defaultbutton,
+.p-splitbutton.p-button-rounded > .p-splitbutton-defaultbutton.p-button,
+.p-splitbutton.p-button-outlined > .p-splitbutton-defaultbutton.p-button {
+    border-top-right-radius: $borderRadiusInput !important;
+    border-bottom-right-radius: $borderRadiusInput !important;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+.p-splitbutton-menubutton,
+.p-splitbutton.p-button-rounded > .p-splitbutton-menubutton.p-button,
+.p-splitbutton.p-button-outlined > .p-splitbutton-menubutton.p-button {
+    border-top-left-radius: $borderRadiusInput !important;
+    border-bottom-left-radius: $borderRadiusInput !important;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.p-tieredmenu {
+    .p-menuitem-link {
+        .p-menuitem-icon {
+            margin-right: 0;
+            margin-left: 0.5rem;
+        }
+    }
+}
+/* ****************************** Calendar ****************************** */
+.p-calendar {
+    .p-datepicker {
+        left: unset !important;
+        right: 0 !important;
+    }
+    .p-datepicker.p-datepicker-multiple-month .p-datepicker-group {
+        border-left: unset;
+        border-right: 1px solid #dee2e6;
+        padding-right: unset;
+        padding-left: 0;
+        &:first-child {
+            border-left: unset;
+            border-right: 0 none;
+        }
+    }
+    .p-datepicker-title button {
+        background-color: unset;
+    }
+    .p-datepicker .p-icon-wrapper {
+        transform: rotate(-180deg);
+    }
+    .p-inputtext {
+        direction: ltr;
+        text-align: center;
+    }
+    .p-datepicker-header .p-datepicker-title .p-datepicker-month {
+        margin-left: unset;
+        margin-right: 0.5rem;
+    }
+}
+
+/* ****************************** Table ****************************** */
+.p-column-filter-menu-button,
+.p-column-filter-clear-button {
+    background: transparent;
+}
+.p-datatable .p-datatable-tbody > tr > td,
+.p-datatable .p-datatable-thead > tr > th {
+    text-align: right;
+}
+
+.p-datatable-thead {
+    tr {
+        th {
+            color: var(--primary-color);
+        }
+    }
+}
+
+.p-datatable {
+    .p-button.p-button-icon-only.p-button-rounded {
+        .pi-chevron-right,
+        .pi-chevron-left {
+            transform: rotate(180deg);
+        }
+    }
+}
+.p-datatable-table .p-button .p-button-icon-left {
+    margin-right: unset;
+    margin-left: unset;
+}
+/* ****************************** Tree ****************************** */
+.p-tree .p-tree-container .p-treenode .p-treenode-content .p-tree-toggler {
+    transform: rotate(-180deg);
+    chevrondownicon {
+        transform: rotate(180deg);
+    }
+}
+.p-tree .p-treenode-children {
+    padding: 0 1rem 0 0;
+}
+.p-tree.p-tree-horizontal .p-treenode.p-treenode-leaf,
+.p-tree.p-tree-horizontal .p-treenode.p-treenode-collapsed {
+    padding-right: unset;
+    padding-left: 0;
+}
+/* ****************************** Panel ****************************** */
+.p-accordion
+    .p-accordion-header
+    .p-accordion-header-link
+    .p-accordion-toggle-icon {
+    transform: rotate(180deg);
+    margin-right: 0;
+    margin-left: 0.5rem;
+}
+
+.p-panel-icons {
+    display: flex;
+    align-items: center;
+}
+
+.p-panel .p-panel-content {
+    border-bottom-right-radius: 9px;
+    border-bottom-left-radius: 9px;
+}
+
+.p-panel .p-panel-header {
+    background-color: var(--primary-color) !important;
+    color: var(--primary-color-text) !important;
+    border-top-right-radius: 9px;
+    border-top-left-radius: 9px;
+}
+
+.p-panel .p-panel-header .p-panel-header-icon {
+    color: var(--primary-color-text) !important;
+}
+
+.p-panel .p-panel-icons-end {
+    margin-left: unset;
+    margin-right: auto;
+}
+
+.p-panelmenu-icon {
+    transform: rotate(180deg);
+}
+
+.p-panel {
+    margin-bottom: 10px;
+    border-radius: 10px;
+}
+
+/* ****************************** BreadCrumb ****************************** */
+.p-breadcrumb ul li.p-breadcrumb-chevron {
+    transform: rotate(180deg);
+}
+
+/* ****************************** Chip ****************************** */
+.p-chip img {
+    margin-right: -0.75rem;
+    margin-left: 0.5rem;
+}
+
+/* ****************************** Upload ****************************** */
+.p-fileupload .p-fileupload-buttonbar .p-button {
+    margin-right: unset;
+    margin-left: 0.5rem;
+}
+
+/* ****************************** Menubar ****************************** */
+.p-menubar .p-submenu-list .p-menuitem-link .p-icon-wrapper {
+    margin-left: unset !important;
+    margin-right: auto;
+}
+
+.p-menubar .p-menuitem-link .p-menuitem-icon {
+    margin-right: unset !important;
+    margin-left: 0.5rem;
+}
+.p-menubar .p-menubar-custom,
+.p-menubar .p-menubar-end {
+    margin-left: unset !important;
+    margin-right: auto;
+}
+.p-menubar
+    .p-submenu-list
+    > .p-menuitem-active
+    > p-menubarsub
+    > .p-submenu-list {
+    left: 100%;
+    right: 100%;
+}
+.p-menubar .p-submenu-list .p-icon {
+    transform: rotate(-180deg);
+}
+.p-menubar
+    .p-menubar-root-list
+    > .p-menuitem
+    > .p-menuitem-link
+    .p-submenu-icon {
+    margin-left: unset !important;
+    margin-right: 0.5rem;
+}
+
+.p-panelmenu .p-panelmenu-header > a {
+    padding: 1rem;
+    color: #6c757d;
+}
+
+.p-element {
+    > .p-menuitem-link-active {
+        color: var(--primary-color) !important;
+
+        .p-menuitem-text {
+            color: inherit !important;
+        }
+    }
+}
+
+/* ****************************** Dialog ****************************** */
+.p-dialog .p-dialog-footer button {
+    margin: 0 0 0 0.5rem;
+}
+
+// .datepicker-outer-container {
+//     font-size: 1rem;
+//     position: absolute;
+//     z-index: 999;
+//     left: 0;
+//     color: var(--text-color) !important;
+//     background-color: var(--surface-a) !important;
+//     border-color: var(--primary-color) !important;
+//     min-width: 20rem;
+//     width: 100%;
+
+//     .datepicker-inner-container .days-container .day-col .dp-btn {
+//         min-height: 40px !important;
+//         width: 40px !important;
+//         margin: 0 auto !important;
+//         border-radius: 50%;
+
+//         &.other-month {
+//             color: var(--surface-300) !important;
+//         }
+
+//         &.hover,
+//         &.selected {
+//             background-color: var(--primary-color) !important;
+//             color: var(--primary-color-text) !important;
+//         }
+//     }
+// }
+
+.datepicker-outer-container {    
+    position: absolute;
+    z-index: 999;
+}
+
+/* ****************************** Card ****************************** */
+
+.p-card {
+    .p-card-header {
+        background-color: var(--primary-color) !important;
+        color: var(--primary-color-text) !important;
+        padding: 0.8rem 1.5rem;
+        border-top-left-radius: 0.25rem;
+        border-top-right-radius: 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        p {
+            margin-bottom: 0px;
+        }
+
+        .filter-buttons-group {
+            display: flex;
+
+            .do-filter {
+                padding: 6px 12px;
+                color: rgb(82, 189, 82);
+                background-color: white;
+                border-radius: 6px;
+                border: 1px solid rgb(82, 189, 82);
+                cursor: pointer;
+                transform: scale(0.9);
+            }
+
+            .do-clean {
+                margin-right: 4px;
+                padding: 6px 8px;
+                color: rgb(252, 105, 105);
+                background-color: white;
+                border-radius: 6px;
+                border: 1px solid rgb(252, 105, 105);
+                cursor: pointer;
+                transform: scale(0.9);
+            }
+        }
+    }
+}
+
+.p-dialog .p-dialog-footer {
+    text-align: left !important;
+}
+
+.p-confirm-dialog-message {
+    margin-right: 1rem;
+    margin-left: 0 !important;
+}
+
+.p-dialog.p-confirm-dialog .p-confirm-dialog-icon {
+    font-size: 1.5rem !important;
+}
+
+.p-paginator .p-dropdown .p-dropdown-label {
+    padding-right: 0.75rem;
+}

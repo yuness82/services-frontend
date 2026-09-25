@@ -1,0 +1,77 @@
+<div class="flex flex-row w-full">
+    <div class="w-6/12 ml-4">
+        <div class="relative">
+            <div class="p-float-label">
+                <input
+                    *ngIf="for == 1"
+                    pInputText
+                    type="text"
+                    class="p-inpu text-sm"
+                    id="personel-number-input"
+                    [disabled]="disabled"
+                    (keydown)="onKeydown($event)"
+                    (keydown.enter)="onEnter()"
+                    [(ngModel)]="personelNo"
+                    (ngModelChange)="inputChange()"
+                />
+                <input
+                    *ngIf="for == 2"
+                    id="personel-number-input"
+                    [disabled]="disabled"
+                    class="p-inputtext-sm"
+                    pInputText
+                    (keydown)="onKeydown($event)"
+                    (keydown.enter)="onEnter()"
+                    [(ngModel)]="nationalNo"
+                    (ngModelChange)="inputChange()"
+                    type="text"
+                />
+                <label for="input-label">
+                    <ng-container *ngIf="for === 1; else elseTemplate">
+                        شماره پرسنلی
+                    </ng-container>
+                    <ng-template #elseTemplate> کد ملی </ng-template>
+                </label>
+            </div>
+            <i
+                class="clear-ic pi pi-times"
+                (click)="clear()"
+                *ngIf="personelName && !disabled"
+            ></i>
+        </div>
+    </div>
+    <div class="w-5/12 ml-4">
+        <input
+            id="personel-name"
+            pInputText
+            class="p-inputtext-sm"
+            [(ngModel)]="personelName"
+            readonly
+            disabled
+        />
+    </div>
+    <div class="w-1/5 whitespace-nowrap">
+        <button
+            pButton
+            pTooltip="جستجو پیشرفته"
+            tooltipPosition="top"
+            class="p-button-outlined p-button-primary p-button-sm"
+            [disabled]="disabled || updateMode"
+            (click)="openAdvancedSearch()"
+            fullWidth
+            type="button"
+        >
+            ...
+        </button>
+        <button
+            pButton
+            pTooltip="ریست"
+            *ngIf="personelName && !disabled"
+            tooltipPosition="top"
+            icon="pi pi-times"
+            class="p-button-outlined p-button-danger p-button-sm ms-2"
+            (click)="clear()"
+        ></button>
+    </div>
+</div>
+<p-toast position="bottom-left" key="personel-finder-toast"></p-toast>

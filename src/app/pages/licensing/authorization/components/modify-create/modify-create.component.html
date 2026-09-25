@@ -1,0 +1,73 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{authorizationId != NaN ? "ویرایش پرونده" : "افزودن
+                پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage()"></button>
+        </span>
+
+
+    </ng-template>
+
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="fm" class="flex flex-col gap-3">
+            <span class="w-full flex flex-wrap">
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="title"> شماره مجوز: </label>
+                    <input formControlName="authorizationNo" type="number" pInputText id="authorizationNo"
+                        placeholder="شماره :">
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="title"> شماره نامه: </label>
+                    <input formControlName="letterNo" type="number" pInputText id="letterNo" placeholder="شماره :">
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1">
+                    <label for="fromDate"> تاریخ شروع : </label>
+                    <aja-persian-date-picker id="fromDate" formControlName="fromDate"></aja-persian-date-picker>
+                </span>
+                <span class="flex flex-column px-1 gap-2 w-1">
+                    <label for="toDate"> تاریخ پایان : </label>
+                    <aja-persian-date-picker id="toDate" formControlName="toDate"></aja-persian-date-picker>
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="title"> شماره پرسنلی: </label>
+                    <input formControlName="employeeCode" type="number" pInputText id="employeeCode"
+                        placeholder="شماره :">
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="loanType"> نوع وام </label>
+                    <p-dropdown showClear="true" id="loanType" [options]="loanType$ | async"
+                        formControlName="loanTypeId" optionLabel="name" optionValue="id" [autoDisplayFirst]="false"
+                        placeholder="نوع وام :" [filter]="true">
+                    </p-dropdown>
+                </span>
+
+                <span class="flex flex-column px-1 gap-2 w-1/5 mt-3">
+                    <label for="title"> توضیحات : </label>
+                    <input formControlName="comment" type="string" pInputText id="comment"
+                        placeholder="توضیحات را وارد نمایید :">
+                </span>
+
+            </span>
+
+            <div class="md:col-12 flex justify-content-end mt-4">
+                <button *ngIf="isAddPage" pButton type="button" status="success"
+                    class="p-button-warning p-button-outlined" (click)="storeAndAddAgain()" [disabled]="fm.invalid">
+                    ذخیره و اضافه مجدد
+                </button>
+                <button pButton type="submit" status="primary" class="mr-2 p-button-success p-button-outlined"
+                    (click)="Affect()" [disabled]="fm.invalid">
+                    ذخیره
+                </button>
+            </div>
+        </form>
+    </ng-template>
+</p-panel>

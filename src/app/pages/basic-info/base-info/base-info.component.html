@@ -1,0 +1,71 @@
+<aja-dynamic-filter [formOptions]="formOptions" pageTitle="انواع اطلاعات پایه" (onFilterForm)="onFilterData($event)"
+  (onFormReset)="onFormReset($event)"></aja-dynamic-filter>
+
+<p-panel class="w-full block mt-4" status="primary">
+  <ng-template pTemplate="header">
+    عملیات
+  </ng-template>
+
+  <div class="w-full flex justify-content-center mb-2">
+    <button pButton class="p-button p-button-outlined ml-2" *hasPermission="'CREATE'"
+      (click)='handleClickAddEdit(0, 0)'>اطلاعات جدید
+      /
+      F3
+    </button>
+    <button pButton class="p-button p-button-warning p-button-outlined ml-2" (click)="handleEdit()"
+      [disabled]="!selectedBaseInfo?.isEditable" *hasPermission="'UPDATE'">ویرایش اطلاعات /
+      F4</button>
+    <button pButton class="p-button p-button-danger p-button-outlined ml-2" (click)="handleRemove()"
+      [disabled]="!selectedBaseInfo?.isEditable" *hasPermission="'DELETE'">حذف اطلاعات / F6</button>
+    <button pButton class="p-button p-button-help p-button-outlined ml-2" (click)="routeToAllInfo()"
+      [disabled]="!selectedBaseInfo">لیست
+      مقادیر / F5</button>
+  </div>
+  <p-table defaultValue [customSort]="true" [value]="values" [loadingIcon]="'pi-circle-o-notch'" selectionMode="single"
+    [(selection)]="selectedBaseInfo" [loading]="isLoading" [loadingIcon]="'pi-circle-o-notch'" [value]="values?.data"
+    [totalRecords]="values?.total" (onLazyLoad)="tablePagination.onLazyLoad($event)" (onSort)="onSortChange()">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>
+          <span>#</span>
+        </th>
+        <th pSortableColumn="table_name">نام اطلاعات پایه
+          <p-sortIcon field="table_name">
+          </p-sortIcon>
+        </th>
+        <th>شناسه</th>
+        <th>قابلیت ویرایش</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-value let-rowIndex="rowIndex">
+      <tr [pSelectableRow]="value">
+        <td>{{ rowIndex + 1 }}</td>
+        <td>{{value.name}}</td>
+        <td>{{value.id}}</td>
+        <td>
+          <i *ngIf="value.isEditable" class="pi pi-check"></i><!--was checkmark-->
+          <i *ngIf="!value.isEditable" class="pi pi-times"></i><!--was close-->
+        </td>
+
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr>
+        <td [attr.colspan]="3" class="text-center">
+          اطلاعاتی یافت نشد
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-panel>
+<p-toast position="bottom-left" [hideTransitionOptions]="'600ms'"></p-toast>
+<p-confirmDialog #cd key="deleteDialog">
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-center">
+      <button pButton pRipple type="button" label="خیر" class="p-button-outlined p-button-danger"
+        (click)="cd.reject()"></button>
+      <button pButton pRipple type="button" label="بله" class="p-button-outlined p-button-primary"
+        (click)="cd.accept()"></button>
+    </div>
+  </ng-template>
+</p-confirmDialog>

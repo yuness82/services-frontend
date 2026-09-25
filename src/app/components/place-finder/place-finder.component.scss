@@ -1,0 +1,10 @@
+::ng-deep {
+  .place-finder-search-dialog {
+    width: 70%;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}

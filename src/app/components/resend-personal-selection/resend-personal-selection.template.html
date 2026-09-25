@@ -1,0 +1,62 @@
+<p-dialog
+    [visible]="true"
+    [contentStyle]="{ padding: 0, background: 'transparent' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="false"
+    [showHeader]="false"
+    [modal]="true"
+>
+    <p-panel id="resend-person-card" header="" [style]="{ margin: 0 }">
+        <ng-template pTemplate="header">
+            <div class="w-full flex justify-content-between align-items-center">
+                <span> انتخاب پرسنل اعزام مجدد </span>
+                <span class="flex flex-row">
+                    <button
+                        pButton
+                        class="p-button-success p-button-sm mx-1"
+                        (click)="handleClick()"
+                        [disabled]="!selectedPersonal"
+                    >
+                        انتخاب
+                    </button>
+                    <button
+                        pButton
+                        class="p-button-danger p-button-sm mx-1"
+                        (click)="handleCancel()"
+                    >
+                        انصراف
+                    </button>
+                </span>
+            </div>
+        </ng-template>
+        <p-table
+            defaultValue
+            selectionMode="single"
+            [value]="tableData?.data"
+            [loading]="getDataLoading"
+            [(selection)]="selectedPersonal"
+            [tableStyle]="{ 'min-width': '50rem' }"
+            [totalRecords]="tableData?.total ?? 0"
+            (onLazyLoad)="tablePagination.onLazyLoad($event)"
+        >
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>نام و نشان</th>
+                    <th>نام پدر</th>
+                    <th>کد ملی</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-person>
+                <tr
+                    [id]="person.id"
+                    [pSelectableRow]="person"
+                >
+                    <td>{{ person.firstName + " " + person.lastName }}</td>
+                    <td>{{ person.fatherName }}</td>
+                    <td>{{ person.nationalNo }}</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-panel>
+</p-dialog>

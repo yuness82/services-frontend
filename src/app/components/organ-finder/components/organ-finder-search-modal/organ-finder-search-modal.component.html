@@ -1,0 +1,86 @@
+<!-- <div style="position: absolute;top: 1.2rem;left: 1.2rem;">
+  <div class="flex justify-content-center ">
+    <button pButton pRipple type="button" label="فیلتر" (click)="onClickFilter()"
+      class="p-button-raised p-button-sm p-button-warning text-white ml-2"></button>
+    <button pButton pRipple type="button" label="انتخاب" (click)="onClickSelect()" [disabled]="!selectedNode"
+      class="p-button-raised p-button-sm p-button-success ml-2"></button>
+    <button pButton pRipple type="button" label="انصراف" (click)="onClickClose()"
+      class="p-button-raised p-button-sm p-button-danger"></button>
+  </div>
+</div>
+
+<div class="organs-tree-card">
+  <div>
+    <label class="text-right">نام ارگان</label>
+    <div class="p-input-icon-left w-full">
+      <i class="pi pi-times" style="z-index: 1; cursor: pointer;" (click)="onClickClear()"
+        *ngIf="formValueDisabled || !!formValue"></i>
+      <input pInputText [(ngModel)]="formValue" (keydown.enter)="onPressEnter()" placeholder="نام واحد سازمانی"
+        type="text" [disabled]="formValueDisabled" />
+    </div>
+  </div>
+
+  <div class="grid organ-tree-row">
+    <div class="md:col-12 p-0 organs-tree">
+      <app-virtual-tree
+                [isLazy]="isLazy"
+                [isLoading]="treeLoading"
+                (onLazyExpand)="onNodeExpand($event)"
+                [nodes]="flatData"
+                (onSelectOrgan)="selectOrgan($event)"
+                (onNodeDoubleClick)="onNodeDoubleClick($event)"
+            >
+          </app-virtual-tree>
+    </div>
+  </div>
+</div> -->
+
+
+
+<div style="position: absolute;top: 1.2rem;left: 1.2rem;">
+  <div class="flex justify-content-center">
+    <button pButton pRipple type="button" label="فیلتر" (click)="onClickFilter()" 
+      class="p-button-raised p-button-sm p-button-warning text-white ml-2"></button>
+    <button pButton pRipple type="button" label="انتخاب" [disabled]="!selectedNode" (click)="onClickSelect()"
+      class="p-button-raised p-button-sm p-button-success ml-2"></button>
+    <button pButton pRipple type="button" label="انصراف" (click)="onClickClose()"
+      class="p-button-raised p-button-sm p-button-danger"></button>
+  </div>
+</div>
+
+<form [formGroup]="form" class="grid">
+  <div class="md:col-6">
+    <label class="text-right">نام سازمانی</label>
+    <div class="p-input-icon-left w-full">
+      <i class="pi pi-times" style="z-index: 1; cursor: pointer" (click)="onClickClear()"
+        *ngIf="formValueDisabled  "></i>
+      <input pInputText formControlName="filterString" (keydown.enter)="onPressEnter()"
+        placeholder="نام سازمانی را وارد کنید" type="text" [disabled]="formValueDisabled" />
+    </div>
+  </div>
+  <div>
+  </div>
+  <div class="md:col-6">
+    <label class="text-right">کد حقوقی</label>
+    <div class="p-input-icon-left w-full">
+      <input pInputText formControlName="payrollCode" (keydown.enter)="onPressEnter()"
+        placeholder="کد حقوقی را وارد کنید" type="text" />
+      <!-- <p style="color: red" *ngIf="form.get('payrollCode').errors?.['maxlength']">
+
+      </p> -->
+      <!-- <p style="color: red" *ngIf="form.get('payrollCode').errors?.['minlength']">
+      </p> -->
+    </div>
+  </div>
+
+</form>
+
+<div class="organs-tree-card">
+  <div class="grid organ-tree-row">
+    <div class="md:col-12 p-0 organs-tree">
+      <app-virtual-tree [isLazy]="isLazy" [isLoading]="treeLoading" (onLazyExpand)="onNodeExpand($event)"
+        [nodes]="flatData" (onSelectOrgan)="selectOrgan($event)" (onNodeDoubleClick)="onNodeDoubleClick($event)">
+      </app-virtual-tree>
+    </div>
+  </div>
+</div>

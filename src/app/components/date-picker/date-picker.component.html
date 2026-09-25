@@ -1,0 +1,6 @@
+<ng-container [formGroup]="form">
+  <ng-persian-datepicker (dateOnSelect)="onSelect($event)" [dateInitValue]="false" class="relative"><!-- [dateMax]="maxDate" -->
+    <p-inputMask (onBlur)="onBlur()" [disabled]="disabled" dir="ltr" formControlName="dateInputMask"
+      [(ngModel)]="dateString" mask="9999/99/99" [placeholder]="placeholder" (onComplete)="onComplete()"></p-inputMask>
+  </ng-persian-datepicker>
+</ng-container>

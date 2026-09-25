@@ -1,0 +1,19 @@
+  <div class="w-full">
+    <div class="p-inputgroup" style="direction: rtl; width: 100%">
+      <ng-container [formGroup]="group">
+        <button *ngIf="!formControl.control.value" type="button" pButton pRipple icon="pi pi-search"
+          styleClass="p-button-info" (click)="openPlaceSearchModal()" [disabled]="disabled"></button>
+        <button *ngIf="formControl.control.value" type="button" pButton pRipple icon="pi pi-pencil"
+          class="p-button-warning" (click)="edit()" [disabled]="disabled"></button>
+        <button *ngIf="formControl.control.value" type="button" pButton pRipple icon="pi pi-times"
+          class="p-button-danger" (click)="clear()" [disabled]="disabled"></button>
+
+        <input type="text" pInputText formControlName="organTitle" style="direction: rtl;"
+          class="w-full h-full {{formControl?.control?.invalid ? 'ng-invalid ng-dirty' : ''}}" readonly
+          [disabled]="!formControl?.organTitle?.value ? true : false" placeholder="نام واحد سازمانی" class="text-right"
+          [pTooltip]="formControl.organTitle?.value" tooltipPosition="top" tooltipStyleClass="text-center" />
+        <input formControlName="control" pInputText type="hidden" />
+      </ng-container>
+    </div>
+    <small *ngIf="loading" class="block">در حال دریافت اطلاعات (منتظر بمانید) ...</small>
+  </div>

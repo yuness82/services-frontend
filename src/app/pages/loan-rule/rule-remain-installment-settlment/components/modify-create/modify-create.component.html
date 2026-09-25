@@ -1,0 +1,80 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{InstallmentSettlmentId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+
+    </ng-template>
+    <ng-template pTemplate="body">
+        <div class="flex w-full">
+            <form [formGroup]="ruleRemainInstallmentSettlment" class="flex gap-3 w-full">
+                <p-card class="w-full m-3">
+                    <ng-template pTemplate="header">
+                        شرایط تسویه وام برای اقساط باقیمانده
+                    </ng-template>
+                    <span class="flex flex-column w-full" style="justify-items: center;">
+                        <label for="installment" class="mt-3">اجزاء قسط :</label>
+                        <p-multiSelect [options]="installment" optionLabel="name" optionValue="id"
+                            defaultLabel="انتخاب کنید" formControlName="installmentId" display="chip">
+                        </p-multiSelect>
+                    </span>
+                </p-card>
+            </form>
+            <form [formGroup]="ruleStopInstallmentSettlment" class="flex gap-3 w-full">
+                <p-card class="w-full mr-10 mt-3">
+                    <ng-template pTemplate="header">
+                        شرایط تسویه وام برای وام های توقف کسر قسط
+                    </ng-template>
+                    <div class="flex">
+                        <span class="flex flex-column w-full">
+                            <label for="installment" class="mt-3">اجزاء قسط :</label>
+                            <p-multiSelect [options]="installment" optionLabel="name" optionValue="id"
+                                defaultLabel="انتخاب کنید" formControlName="installmentId" display="chip">
+                            </p-multiSelect>
+                        </span>
+                    </div>
+                </p-card>
+            </form>
+            <form [formGroup]="ruleLoanTypeNeedDeductRemain" class="flex gap-3 w-full">
+                <p-card class="w-full mr-10 mt-3">
+                    <ng-template pTemplate="header">
+                        وام هایی که در زمان پرداخت فقط باید مانده کسر شود
+                    </ng-template>
+                    <div class="flex">
+                        <span class="flex flex-column w-full">
+                            <label for="loanType" class="mt-3">نوع وام :</label>
+                            <p-multiSelect [options]="loanType" defaultLabel="نوع وام ها را انتخاب کنید"
+                                optionLabel="name" optionValue="id" formControlName="loanTypeId" display="chip">
+                            </p-multiSelect>
+                        </span>
+                    </div>
+                </p-card>
+            </form>
+            <form [formGroup]="ruleLoanTypeNeedSettlement" class="flex gap-3 w-full">
+                <p-card class="w-full mr-10 mt-3">
+                    <ng-template pTemplate="header">
+                        وام های لازم به تسویه
+                    </ng-template>
+                    <div class="flex">
+
+                        <span class="flex flex-column w-full">
+                            <label for="loanType" class="mt-3">نوع وام :</label>
+                            <p-multiSelect [options]="loanType" optionLabel="name" optionValue="id"
+                                defaultLabel="نوع وام ها را انتخاب کنید" formControlName="loanTypeId" display="chip">
+                            </p-multiSelect>
+                        </span>
+                    </div>
+                </p-card>
+            </form>
+        </div>
+        <div class="flex justify-content-between ">
+            <p-button label="قبلی" (onClick)="prevPage()" icon="pi pi-angle-right"></p-button>
+            <p-button label="بعدی" (onClick)="nextPage()" icon="pi pi-angle-left" iconPos="right"
+                [disabled]="ruleLoanTypeNeedSettlement.invalid || ruleLoanTypeNeedDeductRemain.invalid || ruleStopInstallmentSettlment.invalid || ruleRemainInstallmentSettlment.invalid"></p-button>
+        </div>
+    </ng-template>
+</p-panel>
+<p-confirmPopup></p-confirmPopup>

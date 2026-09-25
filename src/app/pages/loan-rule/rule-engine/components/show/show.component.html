@@ -1,0 +1,217 @@
+<p-panel>
+    <ng-template pTemplate="header">
+        <span class="w-full flex justify-between">
+
+            <span class="flex items-center">{{ruleEngineId != NaN ? "ویرایش پرونده" : "افزودن پرونده"}}</span>
+            <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
+                label="انصراف" (click)="returnToListPage($event)"></button>
+        </span>
+
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="step1" class="flex flex-col gap-3">
+            <span class="w-full flex flex-wrap">
+                <div class="flex w-full">
+                    <p-card class="w-5 m-3">
+                        <ng-template pTemplate="header">
+                            قانون وام
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column px-1 w-1/4">
+                                <label for="loanTypeId" class="mt-3">نوع وام:</label>
+                                <p-dropdown showClear="true" [options]="loanType" optionLabel="name" optionValue="id"
+                                    [autoDisplayFirst]="false" formControlName="loanTypeId" [filter]="true">
+                                </p-dropdown>
+                            </span>
+
+                            <span class="flex flex-column px-1 w-1/4">
+                                <label for="startDate" class="mt-3"> تاریخ شروع اعمال قانون :</label>
+                                <aja-persian-date-picker formControlName="startDate"></aja-persian-date-picker>
+                            </span>
+                            <span class="flex flex-column px-1 w-1/4">
+                                <label for="endDate" class="mt-3">تاریخ پایان اعمال قانون :</label>
+                                <aja-persian-date-picker formControlName="endDate"
+                                    ></aja-persian-date-picker>
+                            </span>
+                            <span class="flex flex-column px-1 w-1/4">
+                                <label for="payMethodId" class="mt-3"> روش پرداخت:</label>
+                                <p-dropdown showClear="true" [options]="paymentMethod" optionLabel="name"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="payMethodId"
+                                    [filter]="true">
+                                </p-dropdown> </span>
+                        </div>
+                    </p-card>
+                    <p-card class="w-7 m-3">
+                        <ng-template pTemplate="header">
+                            محاسبه حداکثر زمان تسویه
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column w-full mt-5">
+                                <p-selectButton class="flex" [options]="settlemnt" (onChange)="settlemntChange($event)"
+                                    formControlName="btn_1" optionValue="value"></p-selectButton>
+                            </span>
+                            <span *ngIf="settlemntvalue == true" class="flex flex-column px-1 w-full">
+                                <label for="maxPersonAge" class="mt-3"> حد اکثر سن مجاز پرسنل جهت تسویه وام :</label>
+                                <p-inputNumber formControlName="maxPersonAge" [showButtons]="true" min="18"></p-inputNumber>
+                            </span>
+                            <span *ngIf="settlemntvalue == false" class="flex flex-column px-1 w-full">
+                                <label for="maxYearsOfServiceForMale" class="mt-3"> حداکثر سنوات مجاز آقایان برای تسویه
+                                    وام
+                                    :</label>
+                                    <p-inputNumber formControlName="maxYearsOfServiceForMale" [showButtons]="true" min="0"></p-inputNumber>
+                            </span>
+                            <span *ngIf="settlemntvalue == false" class="flex flex-column px-1 w-full">
+                                <label for="maxYearsOfServiceForFemale" class="mt-3"> حداکثر سنوات مجاز بانوان برای
+                                    تسویه
+                                    وام:</label>
+                                    <p-inputNumber formControlName="maxYearsOfServiceForFemale" [showButtons]="true" min="0"></p-inputNumber>
+                            </span>
+                        </div>
+                    </p-card>
+                </div>
+                <div class="flex w-full">
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            روش محاسبه مبلغ کل وام
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column w-full mt-5">
+                                <p-selectButton class="flex" [options]="loanAmount"
+                                    (onChange)="loanAmountChange($event)" formControlName="btn_2"
+                                    optionValue="value"></p-selectButton>
+                            </span>
+                            <span *ngIf="loanAmountValue == false" class="flex flex-column px-1 w-full">
+                                <label for="lnValFrmId" class="mt-3"> فرمول محاسبه مبلغ کل وام:</label>
+                                <p-dropdown showClear="true" [options]="loanValFrm" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="lnValFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                            <span *ngIf="loanAmountValue == true" class="flex flex-column px-1 w-full">
+                                <label for="maxLnVal" class="mt-3">
+                                    حداکثر مبلغ وام :
+                                </label>
+                                <p-inputNumber formControlName="maxLnVal" [showButtons]="true" mode="currency"
+                                    currency="IRT" min="10000000" step="10000000"></p-inputNumber>
+                            </span>
+                        </div>
+                    </p-card>
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            روش بازپرداخت وام
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column w-full mt-5">
+                                <p-selectButton class="flex" [options]="repayMethod"
+                                    (onChange)="repaymethodChange($event)" formControlName="btn_3"
+                                    optionValue="value"></p-selectButton>
+                            </span>
+                            <span *ngIf="repayMethodValue == true" class="flex flex-column px-1 w-full">
+                                <label for="repayDurFrmId" class="mt-3">فرمول:</label>
+                                <p-dropdown showClear="true" [options]="repayDurFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="repayDurFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+
+                            <span *ngIf="repayMethodValue == false" class="flex flex-column px-1 w-full">
+                                <label for="monthNo" class="mt-3"> تعداد ماه :
+                                </label>
+                                <p-inputNumber formControlName="monthNo" [showButtons]="true" min="0"></p-inputNumber>
+                            </span>
+                            <span class="flex flex-column px-1 w-full">
+                                <label for="maxRepayDur" class="mt-3">
+                                    حداکثر مدت بازپرداخت :
+                                </label>
+                                <p-inputNumber formControlName="maxRepayDur" [showButtons]="true" min="0"></p-inputNumber>
+                            </span>
+                        </div>
+                    </p-card>
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            توان بازپرداخت
+                        </ng-template>
+                        <span class="flex flex-column px-1 w-full">
+                            <label for="repayPowerFrmId" class="mt-3"> فرمول محاسبه مبلغ توان بازپرداخت قسط
+                                :</label>
+                            <p-dropdown showClear="true" [options]="repayPowerFrmId" optionLabel="categoryName"
+                                optionValue="id" [autoDisplayFirst]="false" formControlName="repayPowerFrmId"
+                                [filter]="true">
+                                <ng-template let-formula pTemplate="item">
+                                    <div>
+                                        <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                    </div>
+                                </ng-template>
+                            </p-dropdown>
+                        </span>
+                    </p-card>
+                </div>
+                <div class="flex w-full">
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            ترهین وام
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column w-full">
+                                <label for="needMorage" class="mt-3">آیا وام نیازمند ترهین میباشد؟</label>
+                                <p-selectButton class="flex" [options]="needMorage"
+                                    (onChange)="needMorageChange($event)" formControlName="needMorage"
+                                    optionValue="value"></p-selectButton>
+                            </span>
+                            <span *ngIf="needMorageValue == true" class="flex flex-column px-1 w-full">
+                                <label for="needMorage" class="mt-3">درصد ارزش مجاز:</label>
+                                <p-inputNumber dir="ltr" formControlName="morageRate" mode="decimal"
+                                    [showButtons]="true" decrementButtonClass="p-button-danger"
+                                    incrementButtonClass="p-button-success" incrementButtonIcon="pi pi-plus"
+                                    decrementButtonIcon="pi pi-minus" buttonLayout="horizontal" inputId="horizontal"
+                                    spinnerMode="horizontal" [min]="0" [max]="100" prefix="%">
+                                </p-inputNumber>
+                            </span>
+                        </div>
+                    </p-card>
+                    <p-card class="w-full m-3">
+                        <ng-template pTemplate="header">
+                            جریمه وام
+                        </ng-template>
+                        <div class="flex">
+                            <span class="flex flex-column w-full">
+                                <label for="hasPenalty" class="mt-3">آیا اقساط معوق مشمول جریمه می شوند؟</label>
+                                <p-selectButton class="flex" [options]="hasPenalty"
+                                    (onChange)="hasPenaltyChange($event)" formControlName="hasPenalty"
+                                    optionValue="value"></p-selectButton>
+                            </span>
+                            <span *ngIf="hasPenaltyValue == true" class="flex flex-column px-1 w-full">
+                                <label for="penaltyFrm" class="mt-3">فرمول جریمه:</label>
+                                <p-dropdown showClear="true" [options]="penaltyFrmId" optionLabel="categoryName"
+                                    optionValue="id" [autoDisplayFirst]="false" formControlName="penaltyFrmId"
+                                    [filter]="true">
+                                    <ng-template let-formula pTemplate="item">
+                                        <div>
+                                            <div>{{formula.categoryName + ' , ' + formula.variableTitle}}</div>
+                                        </div>
+                                    </ng-template>
+                                </p-dropdown>
+                            </span>
+                        </div>
+                    </p-card>
+                </div>
+            </span>
+        </form>
+        <div class="grid grid-nogutter justify-content-end">
+            <p-button label="بعدی" (onClick)="nextPage()" icon="pi pi-angle-left" iconPos="right"
+                [disabled]="step1.invalid"></p-button>
+        </div>
+    </ng-template>
+</p-panel>
+<p-confirmPopup></p-confirmPopup>

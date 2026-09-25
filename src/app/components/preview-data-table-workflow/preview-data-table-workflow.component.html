@@ -1,0 +1,20 @@
+<div class="my-4" [ngClass]="{'print-table' : !hasFilter}">
+    <p-table selectionMode="single"
+    [(selection)]="selectedRow" [scrollable]="hasFilter" scrollHeight="113px" [value]="isFiltering ? filterTableData : tableData">
+        <ng-template pTemplate="header">
+            <tr [formGroup]="filterForm">
+                <th *ngFor="let item of tableConfig; let index = index" [attr.colspan]="item.ColSpan">
+                    <div class="d-flex w-100" style="flex-direction: column; align-items: center;">
+                        <span>{{item.ColumnHeaderTitle}}</span>
+                        <input *ngIf="hasFilter" [ngClass]="{'opacity-zero': item.FieldName === 'RowNum'}" [formControlName]="item.FieldName" [placeholder]="item.ColumnHeaderTitle" class="filter-input" type="text" pInputText fullwidth fieldSize="small">
+                    </div>
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-data>
+            <tr [pSelectableRow]="data">
+                <td *ngFor="let item of data; let index = index" [attr.colspan]="calculateColSpan(index)">{{item}}</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

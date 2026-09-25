@@ -1,0 +1,13 @@
+::ng-deep {
+  .job-finder-search-dialog {
+    width: 70%;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  .p-dialog .p-dialog-footer{
+    text-align: center;
+  }
+}
