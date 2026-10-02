@@ -96,6 +96,11 @@ export class AppMenuComponent implements OnInit {
                             icon: 'pi pi-fw pi-home',
                             routerLink: ['/dashboard'],
                         },
+                        {
+                            label: 'ارزیابی صلاحیت',
+                            icon: 'pi pi-fw pi-check-circle',
+                            routerLink: ['/eligibility'],
+                        },
                         ...convertedData,
                     ];
                     this.menuService.setCurrentMenu(res)

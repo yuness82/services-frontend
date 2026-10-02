@@ -58,6 +58,13 @@ const routes: Routes = [
             },
 
             {
+                path: "eligibility",
+                loadChildren: () =>
+                    import('./eligibility/eligibility.module').then((m) => m.EligibilityModule),
+                canActivate: [AuthGuard],
+            },
+
+            {
 
                 path: "account-heading",
                 loadChildren: () =>

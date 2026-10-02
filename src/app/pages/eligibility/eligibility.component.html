@@ -1,0 +1,288 @@
+<div class="card">
+    <p-toast></p-toast>
+    <p-toast key="datepicker-toast"></p-toast>
+
+    <div class="flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="m-0">ارزیابی صلاحیت دریافت وام</h5>
+        <span class="text-color-secondary text-sm" dir="ltr">POST /eligibility/evaluate</span>
+    </div>
+</div>
+
+<div class="card">
+    <p-steps [model]="stepItems" [(activeIndex)]="activeStep" [readonly]="true"></p-steps>
+</div>
+
+<!-- ------------------------------------------------ ۱) اطلاعات پایه -->
+<div class="card" *ngIf="activeStep === 0">
+    <h6 class="m-0 mb-3">اطلاعات پایه</h6>
+
+    <div *ngIf="lookupError" class="bg-red-100 border-round p-2 mb-3 flex flex-wrap align-items-center gap-2">
+        <span class="text-red-600">دریافت فهرست نوع وام یا روش پرداخت با خطا مواجه شد.</span>
+        <button pButton type="button" label="تلاش مجدد" class="p-button-danger p-button-outlined p-button-sm"
+            (click)="loadLookups()"></button>
+    </div>
+
+    <div class="formgrid grid">
+        <div class="field col-12 md:col-4">
+            <label for="personnelId">شماره پرسنلی <span class="text-red-500">*</span></label>
+            <input id="personnelId" type="number" pInputText formControlName="personnelId" class="w-full"
+                placeholder="مثال: 100123" />
+            <aja-ui-message-err [control]="fm.controls.personnelId"></aja-ui-message-err>
+        </div>
+
+        <div class="field col-12 md:col-4">
+            <label for="loanTypeId">نوع وام <span class="text-red-500">*</span></label>
+            <p-dropdown inputId="loanTypeId" formControlName="loanTypeId" [options]="loanTypes" optionLabel="name"
+                optionValue="id" [showClear]="true" [filter]="true" placeholder="انتخاب نوع وام"
+                styleClass="w-full"></p-dropdown>
+            <aja-ui-message-err [control]="fm.controls.loanTypeId"></aja-ui-message-err>
+        </div>
+
+        <div class="field col-12 md:col-4">
+            <label for="evaluationDate">تاریخ ارزیابی <span class="text-red-500">*</span></label>
+            <aja-persian-date-picker id="evaluationDate" formControlName="evaluationDate"></aja-persian-date-picker>
+            <aja-ui-message-err [control]="fm.controls.evaluationDate"></aja-ui-message-err>
+        </div>
+    </div>
+
+    <div class="flex justify-content-end mt-3">
+        <button pButton type="button" label="ادامه" icon="pi pi-arrow-left" class="p-button-success"
+            (click)="nextStep()"></button>
+    </div>
+</div>
+
+<!-- ------------------------------------------------ ۲) شرایط درخواست -->
+<div class="card" *ngIf="activeStep === 1">
+    <h6 class="m-0 mb-1">شرایط درخواست</h6>
+    <p class="text-color-secondary mt-0 mb-3">این فیلدها اختیاری هستند؛ فیلدهای خالی در درخواست ارسال نمی‌شوند.</p>
+
+    <div class="formgrid grid">
+        <div class="field col-12 md:col-6">
+            <label for="requestedAmount">مبلغ درخواستی (ریال)</label>
+            <p-inputNumber id="requestedAmount" formControlName="requestedAmount" mode="decimal" [useGrouping]="true"
+                [min]="0" styleClass="w-full"></p-inputNumber>
+        </div>
+
+        <div class="field col-12 md:col-6">
+            <label for="requestedDate">تاریخ درخواست</label>
+            <aja-persian-date-picker id="requestedDate" formControlName="requestedDate"></aja-persian-date-picker>
+        </div>
+
+        <div class="field col-12 md:col-6">
+            <label for="paymentMethod">روش پرداخت</label>
+            <p-dropdown inputId="paymentMethod" formControlName="paymentMethod" [options]="paymentMethods"
+                optionLabel="name" optionValue="id" [showClear]="true" [filter]="true" placeholder="بدون انتخاب"
+                styleClass="w-full"></p-dropdown>
+        </div>
+
+        <div class="field col-12 md:col-6">
+            <label for="requestedRepaymentDuration">مدت بازپرداخت (ماه)</label>
+            <p-inputNumber id="requestedRepaymentDuration" formControlName="requestedRepaymentDuration" [useGrouping]="false"
+                [min]="1" styleClass="w-full"></p-inputNumber>
+        </div>
+    </div>
+
+    <div class="flex justify-content-between mt-3">
+        <button pButton type="button" label="بازگشت" icon="pi pi-arrow-right" class="p-button-outlined"
+            (click)="prevStep()"></button>
+        <button pButton type="button" label="بازبینی و ارسال" icon="pi pi-arrow-left" class="p-button-success"
+            (click)="nextStep()"></button>
+    </div>
+</div>
+
+<!-- ------------------------------------------------ ۳) بازبینی و ارسال -->
+<div class="card" *ngIf="activeStep === 2">
+    <h6 class="m-0 mb-3">بازبینی و ارسال</h6>
+
+    <div class="formgrid grid mb-2">
+        <div class="field col-12 md:col-6 flex align-items-center gap-2">
+            <span class="text-color-secondary" style="min-width: 9rem">شماره پرسنلی:</span>
+            <span class="font-medium">{{ fm.value.personnelId || '—' }}</span>
+        </div>
+        <div class="field col-12 md:col-6 flex align-items-center gap-2">
+            <span class="text-color-secondary" style="min-width: 9rem">نوع وام:</span>
+            <span class="font-medium">{{ loanTypeName() }}</span>
+        </div>
+        <div class="field col-12 md:col-6 flex align-items-center gap-2">
+            <span class="text-color-secondary" style="min-width: 9rem">تاریخ ارزیابی:</span>
+            <span class="font-medium">{{ fm.value.evaluationDate ? (fm.value.evaluationDate | toPersianDate) : '—'
+                }}</span>
+        </div>
+        <div class="field col-12 md:col-6 flex align-items-center gap-2">
+            <span class="text-color-secondary" style="min-width: 9rem">مبلغ درخواستی:</span>
+            <span class="font-medium">{{ formatAmount() }}</span>
+        </div>
+        <div class="field col-12 md:col-6 flex align-items-center gap-2">
+            <span class="text-color-secondary" style="min-width: 9rem">تاریخ درخواست:</span>
+            <span class="font-medium">{{ fm.value.requestedDate ? (fm.value.requestedDate | toPersianDate) : '—'
+                }}</span>
+        </div>
+        <div class="field col-12 md:col-6 flex align-items-center gap-2">
+            <span class="text-color-secondary" style="min-width: 9rem">روش پرداخت:</span>
+            <span class="font-medium">{{ paymentMethodName() }}</span>
+        </div>
+        <div class="field col-12 md:col-6 flex align-items-center gap-2">
+            <span class="text-color-secondary" style="min-width: 9rem">مدت بازپرداخت:</span>
+            <span class="font-medium">{{ formatDuration() }}</span>
+        </div>
+    </div>
+
+    <p class="text-color-secondary text-sm mt-0 mb-2">
+        با ارسال، درخواست به صورت واقعی به سرور فرستاده می‌شود (نیازمند لاگین معتبر).
+    </p>
+
+    <div class="flex justify-content-between mt-3">
+        <button pButton type="button" label="بازگشت" icon="pi pi-arrow-right" class="p-button-outlined"
+            (click)="prevStep()" [disabled]="submitting"></button>
+        <button pButton type="button" label="ارسال و ارزیابی" icon="pi pi-send" class="p-button-success"
+            (click)="submit()" [loading]="submitting" [disabled]="submitting"></button>
+    </div>
+</div>
+
+<!-- ------------------------------------------------ ۴) نتیجه -->
+<div class="card" *ngIf="activeStep === 3">
+    <h6 class="m-0 mb-3">نتیجه ارزیابی</h6>
+
+    <!-- خطای فنی -->
+    <div *ngIf="technicalError && technicalError.kind === 'technical'"
+        class="bg-red-100 border-round p-3 mb-3">
+        <div class="flex align-items-center mb-2">
+            <i class="pi pi-times-circle text-red-600 mr-2 text-xl"></i>
+            <span class="text-xl font-semibold text-red-600">خطای فنی – نتیجه صلاحیت صادر نشد</span>
+        </div>
+        <p class="line-height-3 m-0">{{ technicalError.description }}</p>
+
+        <div class="mt-3 flex flex-wrap align-items-center gap-2">
+            <span class="text-color-secondary text-sm">کد خطا:</span>
+            <span class="font-medium" dir="ltr">{{ technicalError.code }}</span>
+            <span *ngIf="!technicalError.fromServer" class="text-color-secondary text-sm">
+                (کد توسط رابط کاربری تعیین شد؛ سرور کد ماشینی نفرستاده است)
+            </span>
+        </div>
+
+        <div *ngIf="technicalError.statusCode !== null" class="flex flex-wrap align-items-center gap-2 mt-1">
+            <span class="text-color-secondary text-sm">کد HTTP:</span>
+            <span class="font-medium" dir="ltr">{{ technicalError.statusCode }}</span>
+        </div>
+
+        <div *ngIf="technicalError.rawMessage" class="mt-1">
+            <span class="text-color-secondary text-sm">پیام سرور: </span>
+            <span>{{ technicalError.rawMessage }}</span>
+        </div>
+
+        <div *ngIf="technicalError.candidateRuleIds?.length" class="mt-2 flex flex-wrap align-items-center gap-2">
+            <span class="text-color-secondary text-sm">شناسه قوانین کاندیدا:</span>
+            <span *ngFor="let ruleId of technicalError.candidateRuleIds" dir="ltr"
+                class="bg-red-200 text-red-900 text-sm border-round px-2 py-1">{{ ruleId }}</span>
+        </div>
+
+        <p class="text-color-secondary text-sm mt-3 mb-0">
+            این وضعیت رد صلاحیت (eligible=false) نیست؛ هیچ نتیجه‌ای برای متقاضی ثبت نشده است.
+        </p>
+    </div>
+
+    <!-- بدون قانون مناسب (404 / پیکربندی) -->
+    <div *ngIf="technicalError && technicalError.kind === 'no-rule'"
+        class="bg-orange-100 border-round p-3 mb-3">
+        <div class="flex align-items-center mb-2">
+            <i class="pi pi-exclamation-triangle text-orange-700 mr-2 text-xl"></i>
+            <span class="text-xl font-semibold text-orange-700">هیچ قانون وام مناسبی یافت نشد</span>
+        </div>
+        <p class="line-height-3 m-0">{{ technicalError.description }}</p>
+
+        <div class="mt-3 flex flex-wrap align-items-center gap-2">
+            <span class="text-color-secondary text-sm">کد خطا:</span>
+            <span class="font-medium" dir="ltr">{{ technicalError.code }}</span>
+            <span *ngIf="technicalError.statusCode !== null" class="text-color-secondary text-sm">
+                (HTTP {{ technicalError.statusCode }})
+            </span>
+        </div>
+
+        <div *ngIf="technicalError.rawMessage" class="mt-1">
+            <span class="text-color-secondary text-sm">پیام سرور: </span>
+            <span>{{ technicalError.rawMessage }}</span>
+        </div>
+
+        <div *ngIf="technicalError.candidateRuleIds?.length" class="mt-2 flex flex-wrap align-items-center gap-2">
+            <span class="text-color-secondary text-sm">شناسه قوانین کاندیدا:</span>
+            <span *ngFor="let ruleId of technicalError.candidateRuleIds" dir="ltr"
+                class="bg-orange-200 text-orange-900 text-sm border-round px-2 py-1">{{ ruleId }}</span>
+        </div>
+
+        <p class="text-color-secondary text-sm mt-3 mb-0">
+            نبود قانون، نتیجه صلاحیت صادر نمی‌کند و رد صلاحیت متقاضی محسوب نمی‌شود.
+        </p>
+    </div>
+
+    <!-- نتیجه کسب‌وکار (فقط پاسخ 200 معتبر) -->
+    <div *ngIf="!technicalError && hasResult">
+        <div class="border-round p-3 mb-3" [ngClass]="result.eligible ? 'bg-green-100' : 'bg-red-100'">
+            <div class="flex align-items-center mb-1">
+                <i class="pi mr-2 text-xl"
+                    [ngClass]="result.eligible ? 'pi-check-circle text-green-500' : 'pi-times-circle text-red-600'"></i>
+                <span class="text-xl font-semibold"
+                    [ngClass]="result.eligible ? 'text-green-500' : 'text-red-600'">{{
+                    result.eligible ? 'واجد شرایط است' : 'واجد شرایط نیست' }}</span>
+            </div>
+            <div class="text-color-secondary text-sm mb-0">
+                نتیجه واقعی دریافت‌شده از سرور با کد HTTP 200.
+            </div>
+            <div *ngIf="result.ruleId !== null && result.ruleId !== undefined" class="mt-1">
+                قانون اعمال‌شده: شماره <span dir="ltr" class="font-medium">{{ result.ruleId }}</span>
+            </div>
+        </div>
+
+        <div *ngIf="hasReasons" class="mb-3">
+            <h6 class="m-0 mb-2">دلایل اعلام‌شده توسط سرور</h6>
+            <p-table [value]="result.reasons" styleClass="p-datatable-striped">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 3rem">ردیف</th>
+                        <th>پیام</th>
+                        <th *ngIf="hasReasonDetails()">کد</th>
+                        <th *ngIf="hasReasonDetails()">منبع</th>
+                        <th *ngIf="hasReasonDetails()">شرط</th>
+                        <th *ngIf="hasReasonDetails()">مقدار فعلی</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-reason let-rowIndex="rowIndex">
+                    <tr>
+                        <td>{{ rowIndex + 1 }}</td>
+                        <td>{{ reasonMessage(reason) }}</td>
+                        <td *ngIf="hasReasonDetails()"><span dir="ltr">{{ reasonCode(reason) }}</span></td>
+                        <td *ngIf="hasReasonDetails()"><span dir="ltr">{{ reasonSource(reason) }}</span></td>
+                        <td *ngIf="hasReasonDetails()"><span dir="ltr">{{ reasonCondition(reason) }}</span></td>
+                        <td *ngIf="hasReasonDetails()"><span dir="ltr">{{ reasonActual(reason) }}</span></td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+
+        <div *ngIf="!hasReasons" class="mb-3 text-color-secondary">
+            پاسخ سرور بدون فهرست دلایل (reasons) دریافت شد.
+        </div>
+
+        <div *ngIf="hasDeferredChecks" class="mb-2">
+            <h6 class="m-0 mb-2">بررسی‌های موکول‌شده</h6>
+            <div class="flex flex-wrap gap-2 mb-1">
+                <span *ngFor="let check of result.deferredChecks"
+                    class="bg-gray-100 text-gray-900 text-sm border-round px-2 py-1">{{ deferredText(check)
+                    }}</span>
+            </div>
+            <p class="text-color-secondary text-sm m-0">
+                این موارد در این ارزیابی بررسی نشدند و به خودی خود رد صلاحیت محسوب نمی‌شوند.
+            </p>
+        </div>
+    </div>
+
+    <div *ngIf="!technicalError && !hasResult" class="bg-orange-100 border-round p-3 mb-3 text-orange-700">
+        پاسخ موفقی از سرور دریافت نشد؛ نتیجه‌ای برای نمایش وجود ندارد.
+    </div>
+
+    <div class="flex justify-content-end gap-2 mt-3">
+        <button pButton type="button" label="بازبینی اطلاعات" class="p-button-outlined"
+            (click)="activeStep = 2"></button>
+        <button pButton type="button" label="ارزیابی مجدد" icon="pi pi-refresh" class="p-button-primary"
+            (click)="restart()"></button>
+    </div>
+</div>
