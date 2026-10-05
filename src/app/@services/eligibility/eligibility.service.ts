@@ -1,9 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { HttpClient } from '@angular/common/http';
+import { HttpErrorResponse, HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {
+    EligibilityDemoStatus,
     EligibilityResult,
     EvaluateEligibilityRequest,
 } from '@/@interfaces/eligibility/eligibility.interface';
@@ -19,6 +19,7 @@ import {
 })
 export class EligibilityService {
     protected endpointUrl: string = `${environment.apiUrl}eligibility/evaluate`;
+    protected demoStatusUrl: string = `${environment.apiUrl}eligibility/demo-status`;
 
     constructor(private httpClient: HttpClient) {}
 
@@ -33,6 +34,21 @@ export class EligibilityService {
         return this.httpClient.post<any>(this.endpointUrl, request).pipe(
             map((res) => this.extractResult(res)),
             catchError((error: HttpErrorResponse) => throwError(() => error))
+        );
+    }
+
+    /**
+     * GET /eligibility/demo-status
+     * آیا Backend در «حالت آزمایشی» (ELIGIBILITY_DEMO_MODE) اجرا می‌شود؟
+     * در صورت خطا/نبود endpoint حالت آزمایشی را خاموش تلقی می‌کند (رفتار واقعی).
+     */
+    getDemoStatus(): Observable<boolean> {
+        return this.httpClient.get<any>(this.demoStatusUrl).pipe(
+            map((res) => {
+                const body = res?.data ?? res;
+                return body?.demoMode === true;
+            }),
+            catchError(() => throwError(() => new Error('demo-status')))
         );
     }
 

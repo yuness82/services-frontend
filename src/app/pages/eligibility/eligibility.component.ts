@@ -2,9 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MenuItem } from 'primeng/api';
+import { AttributeDefinitionService } from '@/pages/basic-info/attribute-definition/attribute-definition.service';
 import { BaseItemId } from '@/@enums/BaseItem.enum';
 import { ApiErrorBody } from '@/@interfaces/common/ApiError.interface';
 import {
+    DemoPersonnelInput,
     EligibilityDeferredCheck,
     EligibilityReason,
     EligibilityResult,
@@ -44,9 +46,9 @@ const TECHNICAL_MESSAGES: Record<string, string> = {
     MISSING_RUNTIME_DATA:
         'بخشی از داده‌های موردنیاز اجرای ارزیابی در دسترس نیست.',
     APPLICABLE_LOAN_RULE_NOT_FOUND:
-        'هیچ قانون وام مناسبی برای این شرایط یافت نشد. این وضعیت ناشی از پیکربندی/داده است و نتیجه صلاحیت صادر نشده است.',
+        'برای نوع وام و تاریخ انتخاب‌شده قانون فعالی وجود ندارد.',
     AMBIGUOUS_APPLICABLE_LOAN_RULE:
-        'چند قانون وام مناسب یافت شده و امکان انتخاب یکتای قانون وجود ندارد؛ نتیجه صلاحیت صادر نشده است.',
+        'بیش از یک قانون برای این شرایط معتبر است؛ نتیجه صلاحیت صادر نشده است.',
     CONNECTION_FAILED:
         'ارتباط با سرور برقرار نشد (شبکه، TLS یا CORS). هیچ نتیجه‌ای ثبت نشده است.',
     UNAUTHORIZED:
@@ -55,22 +57,95 @@ const TECHNICAL_MESSAGES: Record<string, string> = {
     INVALID_RESPONSE_BODY:
         'پاسخ دریافتی از سرور فاقد ساختار مورد انتظار است.',
     UNKNOWN_ERROR:
-        'خطای فنی غیرمنتظره‌ای هنگام ارزیابی رخ داد و هیچ نتیجه‌ای صادر نشد.',
+        'نتیجه صلاحیت صادر نشد؛ خطای فنی غیرمنتظره‌ای رخ داد.',
 };
+
+/** ترجمه کد دلیل به جمله فارسی قابل ارائه (بخش ۱۲). */
+const REASON_TITLES: Record<string, string> = {
+    MAX_PERSON_AGE_EXCEEDED: 'سن متقاضی بیشتر از حد مجاز است',
+    MIN_YEAR_OF_SERVICE_NOT_MET: 'سابقه خدمت کافی نیست',
+    MAX_YEARS_OF_SERVICE_MALE_EXCEEDED:
+        'حداکثر سنوات مجاز آقایان رعایت نشده است',
+    MAX_YEARS_OF_SERVICE_FEMALE_EXCEEDED:
+        'حداکثر سنوات مجاز بانوان رعایت نشده است',
+    MAX_LOAN_VALUE_EXCEEDED: 'مبلغ درخواستی بیشتر از حداکثر مجاز است',
+    MAX_REPAYMENT_DURATION_EXCEEDED:
+        'مدت بازپرداخت بیشتر از حداکثر مجاز است',
+    MAX_PAYMENT_TIMES_EXCEEDED:
+        'تعداد دفعات دریافت این وام از حد مجاز گذشته است',
+    MIN_INTERVAL_OF_PAYMENTS_NOT_MET:
+        'فاصله پرداخت‌های قبلی کمتر از حداقل مجاز است',
+    MIN_REPAID_PERCENT_NOT_MET:
+        'درصد بازپرداخت وام قبلی کمتر از حداقل مجاز است',
+    MIN_REPAID_INSTAL_COUNT_NOT_MET:
+        'تعداد اقساط بازپرداخت‌شده کمتر از حداقل مجاز است',
+};
+
+/** ترجمه کد بررسی موکول‌شده به فارسی. */
+const DEFERRED_TITLES: Record<string, string> = {
+    MAX_LOAN_VALUE_NOT_EVALUATED:
+        'بررسی حداکثر مبلغ وام انجام نشد (مبلغ درخواستی ارسال نشده است)',
+    MAX_REPAYMENT_DURATION_NOT_EVALUATED:
+        'بررسی حداکثر مدت بازپرداخت انجام نشد (مدت بازپرداخت ارسال نشده است)',
+};
+
+/** ترجمه attributeها به فارسی برای نمایش دلایل. */
+const ATTRIBUTE_TITLES: Record<string, string> = {
+    Age: 'سن',
+    Gender: 'جنسیت',
+    YearsOfService: 'سابقه خدمت',
+    EmploymentStatus: 'وضعیت استخدام',
+    HoghughSabet: 'حقوق ثابت',
+    requestedAmount: 'مبلغ درخواستی',
+    requestedRepaymentDuration: 'مدت بازپرداخت',
+    sameLoanPaymentCount: 'تعداد بازپرداخت همین وام',
+    paymentIntervalDays: 'فاصله پرداخت‌ها (روز)',
+    previousSameLoanRepaidPercent: 'درصد بازپرداخت وام قبلی',
+    previousSameLoanRepaidInstallmentCount:
+        'اقساط بازپرداخت‌شده وام قبلی',
+};
+
+const OPERATOR_EXPECTED_LABELS: Record<string, string> = {
+    '>=': 'حداقل مجاز',
+    '<=': 'حداکثر مجاز',
+    '>': 'باید بیشتر از',
+    '<': 'باید کمتر از',
+    '=': 'مقدار مورد انتظار',
+    '!=': 'نباید برابر باشد با',
+};
+
+interface StepDef {
+    key: 'base' | 'demo' | 'request' | 'review' | 'result';
+    label: string;
+}
 
 @Component({
     selector: 'aja-eligibility',
     templateUrl: './eligibility.component.html',
 })
 export class EligibilityComponent implements OnInit {
-    stepItems: MenuItem[] = [];
-    activeStep = 0;
-    fm: FormGroup;
+    activeIndex = 0;
+
+    baseForm: FormGroup;
+    demoForm: FormGroup;
+    requestForm: FormGroup;
+
+    /** true ← حالت آزمایشی فعال، false ← غیرفعال، null ← هنوز status نرسیده. */
+    demoMode: boolean | null = null;
+    statusLoading = true;
 
     loanTypes: Partial<BaseItemModel>[] = [];
     paymentMethods: Partial<BaseItemModel>[] = [];
+    /** BaseItemهای واقعی attribute «EmploymentStatus» (از base table خود attribute). */
+    employmentStatusItems: Partial<BaseItemModel>[] = [];
     lookupError = false;
+    employmentLookupError = false;
     submitting = false;
+
+    genderOptions = [
+        { label: 'مرد', value: 'MALE' },
+        { label: 'زن', value: 'FEMALE' },
+    ];
 
     /** فقط زمانی مقدار دارد که پاسخ 200 واقعاً `eligible` داشته باشد. */
     result: EligibilityResult | null = null;
@@ -80,21 +155,32 @@ export class EligibilityComponent implements OnInit {
     constructor(
         private fb: FormBuilder,
         private baseInfoItemService: BaseInfoItemService,
+        private attributeDefinitionService: AttributeDefinitionService,
         private eligibilityService: EligibilityService
     ) {}
 
     ngOnInit(): void {
-        this.stepItems = [
-            { label: 'اطلاعات پایه' },
-            { label: 'شرایط درخواست' },
-            { label: 'بازبینی و ارسال' },
-            { label: 'نتیجه ارزیابی' },
-        ];
-
-        this.fm = this.fb.group({
+        this.baseForm = this.fb.group({
             personnelId: [null, [Validators.required, Validators.min(1)]],
             loanTypeId: [null, Validators.required],
             evaluationDate: [this.todayIso(), Validators.required],
+        });
+
+        this.demoForm = this.fb.group({
+            demoAge: [null, [Validators.required, Validators.min(0), Validators.max(120)]],
+            demoGender: [null, Validators.required],
+            demoYearsOfService: [
+                null,
+                [Validators.required, Validators.min(0), Validators.max(70)],
+            ],
+            demoHoghughSabet: [
+                null,
+                [Validators.required, Validators.min(0)],
+            ],
+            demoEmploymentStatus: [null, Validators.required],
+        });
+
+        this.requestForm = this.fb.group({
             requestedAmount: [null],
             requestedDate: [null],
             paymentMethod: [null],
@@ -102,9 +188,88 @@ export class EligibilityComponent implements OnInit {
         });
 
         this.loadLookups();
+        this.loadDemoStatus();
+    }
+
+    // ---------------------------------------------------------------- steps
+
+    get steps(): StepDef[] {
+        const steps: StepDef[] = [{ key: 'base', label: 'اطلاعات پایه' }];
+        if (this.demoMode === true)
+            steps.push({ key: 'demo', label: 'اطلاعات پرسنلی (آزمایشی)' });
+        steps.push(
+            { key: 'request', label: 'شرایط درخواست' },
+            { key: 'review', label: 'بازبینی و ارسال' },
+            { key: 'result', label: 'نتیجه ارزیابی' }
+        );
+        return steps;
+    }
+
+    get stepItems(): MenuItem[] {
+        return this.steps.map((s) => ({ label: s.label }));
+    }
+
+    get currentStep(): StepDef {
+        return this.steps[Math.min(this.activeIndex, this.steps.length - 1)];
+    }
+
+    stepPosition(key: StepDef['key']): number {
+        return this.steps.findIndex((s) => s.key === key);
+    }
+
+    nextStep(): void {
+        if (this.statusLoading) return;
+        const step = this.currentStep;
+        if (step.key === 'base' && this.baseForm.invalid) {
+            this.baseForm.markAllAsTouched();
+            return;
+        }
+        if (step.key === 'demo' && this.demoForm.invalid) {
+            this.demoForm.markAllAsTouched();
+            return;
+        }
+        if (this.activeIndex < this.steps.length - 2)
+            this.activeIndex++;
+    }
+
+    prevStep(): void {
+        if (this.submitting) return;
+        this.activeIndex = Math.max(this.activeIndex - 1, 0);
+    }
+
+    restart(): void {
+        this.result = null;
+        this.technicalError = null;
+        this.activeIndex = 0;
+    }
+
+    /** بازنشانی فقط بخش حالت آزمایشی (دکمه Reset داخل بنر). */
+    resetDemoPersonnel(): void {
+        this.demoForm.reset({
+            demoAge: null,
+            demoGender: null,
+            demoYearsOfService: null,
+            demoHoghughSabet: null,
+            demoEmploymentStatus: null,
+        });
     }
 
     // ---------------------------------------------------------------- lookups
+
+    private loadDemoStatus(): void {
+        this.statusLoading = true;
+        this.eligibilityService.getDemoStatus().subscribe({
+            next: (enabled) => {
+                this.demoMode = enabled;
+                this.statusLoading = false;
+                if (enabled) this.loadEmploymentItems();
+            },
+            error: () => {
+                this.demoMode = false;
+                this.statusLoading = false;
+            },
+        });
+    }
 
     loadLookups(): void {
         this.lookupError = false;
@@ -124,32 +289,54 @@ export class EligibilityComponent implements OnInit {
             });
     }
 
-    // --------------------------------------------------------------- wizard
-
-    nextStep(): void {
-        if (this.activeStep === 0 && this.fm.invalid) {
-            this.fm.markAllAsTouched();
-            return;
-        }
-        this.activeStep = Math.min(this.activeStep + 1, 2);
-    }
-
-    prevStep(): void {
-        if (this.submitting) return;
-        this.activeStep = Math.max(this.activeStep - 1, 0);
-    }
-
-    restart(): void {
-        this.result = null;
-        this.technicalError = null;
-        this.activeStep = 0;
+    /**
+     * BaseItemهای وضعیت استخدام از base table خودِ AttributeDefinition خوانده
+     * می‌شوند (هاردکد نیست) تا مقدار ارسالی دقیقاً با قرارداد شرط‌ها یکی باشد.
+     */
+    private loadEmploymentItems(): void {
+        this.employmentLookupError = false;
+        this.attributeDefinitionService
+            .getAllAttributeDefinition()
+            .subscribe({
+                next: (res: any) => {
+                    const list = Array.isArray(res?.data)
+                        ? res.data
+                        : Array.isArray(res)
+                        ? res
+                        : [];
+                    const attr = list.find(
+                        (a: any) => a?.code === 'EmploymentStatus'
+                    );
+                    const tableId = attr?.baseTableId;
+                    if (!tableId) {
+                        this.employmentLookupError = true;
+                        return;
+                    }
+                    this.baseInfoItemService
+                        .getAllBaseItemByBaseInfoId(+tableId)
+                        .subscribe({
+                            next: (items) =>
+                                (this.employmentStatusItems =
+                                    items as BaseItemModel[]),
+                            error: () => (this.employmentLookupError = true),
+                        });
+                },
+                error: () => (this.employmentLookupError = true),
+            });
     }
 
     // --------------------------------------------------------------- submit
 
     submit(): void {
-        if (this.fm.invalid || this.submitting) {
-            this.fm.markAllAsTouched();
+        if (this.submitting) return;
+        if (this.baseForm.invalid) {
+            this.baseForm.markAllAsTouched();
+            this.activeIndex = this.stepPosition('base');
+            return;
+        }
+        if (this.demoMode === true && this.demoForm.invalid) {
+            this.demoForm.markAllAsTouched();
+            this.activeIndex = this.stepPosition('demo');
             return;
         }
 
@@ -166,40 +353,54 @@ export class EligibilityComponent implements OnInit {
                     this.technicalError =
                         this.buildViewFromHttpStatus(null, null, null);
                 }
-                this.activeStep = 3;
+                this.activeIndex = this.stepPosition('result');
             },
             error: (err) => {
                 this.submitting = false;
                 this.technicalError = this.toTechnicalError(err);
-                this.activeStep = 3;
+                this.activeIndex = this.stepPosition('result');
             },
         });
     }
 
     /** فقط فیلدهای پر شده ارسال می‌شوند (فیلدهای اختیاری خالی حذف می‌شوند). */
     private buildRequest(): EvaluateEligibilityRequest {
-        const v = this.fm.getRawValue();
+        const base = this.baseForm.getRawValue();
+        const req = this.requestForm.getRawValue();
+
         const request: EvaluateEligibilityRequest = {
-            personnelId: Number(v.personnelId),
-            loanTypeId: Number(v.loanTypeId),
-            evaluationDate: v.evaluationDate,
+            personnelId: Number(base.personnelId),
+            loanTypeId: Number(base.loanTypeId),
+            evaluationDate: base.evaluationDate,
         };
 
-        if (this.isPresent(v.requestedAmount))
-            request.requestedAmount = Number(v.requestedAmount);
-        if (this.isPresent(v.requestedDate))
-            request.requestedDate = v.requestedDate;
-        if (this.isPresent(v.paymentMethod))
-            request.paymentMethod = v.paymentMethod;
-        if (this.isPresent(v.requestedRepaymentDuration))
+        if (this.isPresent(req.requestedAmount))
+            request.requestedAmount = Number(req.requestedAmount);
+        if (this.isPresent(req.requestedDate))
+            request.requestedDate = req.requestedDate;
+        if (this.isPresent(req.paymentMethod))
+            request.paymentMethod = Number(req.paymentMethod);
+        if (this.isPresent(req.requestedRepaymentDuration))
             request.requestedRepaymentDuration = Number(
-                v.requestedRepaymentDuration
+                req.requestedRepaymentDuration
             );
+
+        if (this.demoMode === true) {
+            const d = this.demoForm.getRawValue();
+            const demoPersonnel: DemoPersonnelInput = {
+                Age: Number(d.demoAge),
+                Gender: d.demoGender,
+                YearsOfService: Number(d.demoYearsOfService),
+                HoghughSabet: Number(d.demoHoghughSabet),
+                EmploymentStatus: Number(d.demoEmploymentStatus),
+            };
+            request.demoPersonnel = demoPersonnel;
+        }
 
         return request;
     }
 
-    private isPresent(value: any): boolean {
+    isPresent(value: any): boolean {
         return value !== null && value !== undefined && value !== '';
     }
 
@@ -300,14 +501,14 @@ export class EligibilityComponent implements OnInit {
     // ------------------------------------------------------------ template
 
     loanTypeName(): string {
-        const id = this.fm?.value?.loanTypeId;
+        const id = this.baseForm?.value?.loanTypeId;
         if (!this.isPresent(id)) return '—';
         const item = this.loanTypes.find((i) => Number(i.id) === Number(id));
         return item?.name ?? String(id);
     }
 
     paymentMethodName(): string {
-        const id = this.fm?.value?.paymentMethod;
+        const id = this.requestForm?.value?.paymentMethod;
         if (!this.isPresent(id)) return '—';
         const item = this.paymentMethods.find(
             (i) => Number(i.id) === Number(id)
@@ -315,74 +516,95 @@ export class EligibilityComponent implements OnInit {
         return item?.name ?? String(id);
     }
 
+    employmentStatusName(id: any): string {
+        if (!this.isPresent(id)) return '—';
+        const item = this.employmentStatusItems.find(
+            (i) => Number(i.id) === Number(id)
+        );
+        return item?.name ?? `شناسه ${id}`;
+    }
+
+    get selectedEmploymentName(): string {
+        return this.employmentStatusName(
+            this.demoForm?.value?.demoEmploymentStatus
+        );
+    }
+
     formatAmount(): string {
-        const value = this.fm?.value?.requestedAmount;
+        const value = this.requestForm?.value?.requestedAmount;
         if (!this.isPresent(value)) return '—';
         const num = Number(value);
         return isNaN(num) ? String(value) : num.toLocaleString('en-US');
     }
 
     formatDuration(): string {
-        const value = this.fm?.value?.requestedRepaymentDuration;
+        const value = this.requestForm?.value?.requestedRepaymentDuration;
         if (!this.isPresent(value)) return '—';
         return `${value} ماه`;
     }
 
-    reasonMessage(reason: EligibilityReason | string): string {
-        if (typeof reason === 'string') return reason || '—';
-        if (!reason) return '—';
-        return (
-            this.messageToText(reason.message) ??
-            (typeof reason.code === 'string' ? reason.code : null) ??
-            '—'
-        );
+    formatNumber(value: any): string {
+        if (typeof value === 'number') return value.toLocaleString('en-US');
+        return String(value);
     }
 
-    reasonCode(reason: EligibilityReason | string): string {
-        if (!reason || typeof reason === 'string') return '—';
-        return typeof reason.code === 'string' && reason.code
-            ? reason.code
-            : '—';
+    // ------------------------------------------------- result presentation
+
+    reasonTitle(reason: EligibilityReason): string {
+        if (!reason || typeof reason !== 'object') return 'دلیل';
+        const attr = this.attributeTitle(reason.attribute);
+        if (reason.code === 'CONDITION_NOT_MET')
+            return `شرط «${attr}» برقرار نیست`;
+        if (reason.code && REASON_TITLES[reason.code])
+            return REASON_TITLES[reason.code];
+        if (attr && attr !== '—') return `شرط «${attr}» برآورده نشده است`;
+        return reason.code || 'دلیل اعلام‌شده';
     }
 
-    reasonSource(reason: EligibilityReason | string): string {
-        if (!reason || typeof reason === 'string') return '—';
-        return typeof reason.source === 'string' && reason.source
-            ? reason.source
-            : '—';
+    attributeTitle(attribute?: string): string {
+        if (!attribute) return '—';
+        return ATTRIBUTE_TITLES[attribute] ?? attribute;
     }
 
-    reasonCondition(reason: EligibilityReason | string): string {
-        if (!reason || typeof reason === 'string') return '—';
-        const parts = [reason.attribute, reason.operator, reason.expected]
-            .filter((part) => this.isPresent(part))
-            .map((part) => String(part));
-        return parts.length ? parts.join(' ') : '—';
+    reasonActual(reason: EligibilityReason): string {
+        if (!reason || typeof reason !== 'object') return '—';
+        return this.resolveValue(reason.attribute, reason.actual);
     }
 
-    reasonActual(reason: EligibilityReason | string): string {
-        if (!reason || typeof reason === 'string') return '—';
-        return this.isPresent(reason.actual) ? String(reason.actual) : '—';
+    reasonExpectedLabel(reason: EligibilityReason): string {
+        const op = reason?.operator;
+        if (op && OPERATOR_EXPECTED_LABELS[op])
+            return OPERATOR_EXPECTED_LABELS[op];
+        return 'مقدار مورد انتظار';
     }
 
-    hasReasonDetails(): boolean {
-        const reasons = this.result?.reasons;
-        if (!reasons?.length) return false;
-        return reasons.some(
-            (r) =>
-                !!r &&
-                typeof r === 'object' &&
-                (this.isPresent(r.attribute) ||
-                    this.isPresent(r.source) ||
-                    this.isPresent(r.operator) ||
-                    this.isPresent(r.actual) ||
-                    this.isPresent(r.expected))
-        );
+    reasonExpected(reason: EligibilityReason): string {
+        if (!reason || typeof reason !== 'object') return '—';
+        return this.resolveValue(reason.attribute, reason.expected);
     }
 
-    deferredText(check: string | EligibilityDeferredCheck): string {
-        if (typeof check === 'string') return check || '—';
+    private resolveValue(attribute: string | undefined, value: any): string {
+        if (value === null || value === undefined || value === '') return '—';
+        if (attribute === 'EmploymentStatus')
+            return this.employmentStatusName(value);
+        if (attribute === 'Gender')
+            return value === 'MALE' ? 'مرد' : value === 'FEMALE' ? 'زن' : String(value);
+        if (typeof value === 'boolean') return value ? 'بله' : 'خیر';
+        if (typeof value === 'number') return this.formatNumber(value);
+        return String(value);
+    }
+
+    sourceLabel(source?: string): string {
+        if (source === 'FIXED_RULE') return 'قانون ثابت';
+        if (source === 'CONDITION') return 'شرط پویا';
+        return source ?? '—';
+    }
+
+    deferredTitle(check: string | EligibilityDeferredCheck): string {
+        if (typeof check === 'string') return DEFERRED_TITLES[check] ?? check;
         if (!check) return '—';
+        if (check.code && DEFERRED_TITLES[check.code])
+            return DEFERRED_TITLES[check.code];
         return (
             this.messageToText(check.message) ??
             (typeof check.code === 'string' ? check.code : null) ??
@@ -400,6 +622,10 @@ export class EligibilityComponent implements OnInit {
 
     get hasResult(): boolean {
         return !!this.result && typeof this.result.eligible === 'boolean';
+    }
+
+    get deferredCount(): number {
+        return this.result?.deferredChecks?.length ?? 0;
     }
 
     private todayIso(): string {
