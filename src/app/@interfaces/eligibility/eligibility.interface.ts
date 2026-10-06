@@ -22,27 +22,6 @@ export interface EvaluateEligibilityRequest {
     paymentMethod?: number | string;
     /** مدت بازپرداخت به ماه (optional) */
     requestedRepaymentDuration?: number;
-    /**
-     * حالت آزمایشی (Demo Mode): اطلاعات دستی پرسنل که فقط زمانی توسط Backend
-     * پذیرفته می‌شود که `ELIGIBILITY_DEMO_MODE=true` باشد؛ در غیر این صورت
-     * Backend آن را نادیده می‌گیرد و رفتار واقعی (PERSONNEL_PROVIDER_NOT_REGISTERED)
-     * پابرجاست.
-     */
-    demoPersonnel?: DemoPersonnelInput;
-}
-
-/**
- * اطلاعات پرسنل در «حالت آزمایشی» — دقیقاً همان قرارداد `PersonnelData`
- * سمت Backend (formula-engine/formula-context.providers.ts).
- * `EmploymentStatus` شناسه واقعی BaseItem است (عدد)، نه متن آزاد.
- */
-export interface DemoPersonnelInput {
-    Age: number;
-    Gender: 'MALE' | 'FEMALE';
-    YearsOfService: number;
-    HoghughSabet: number;
-    /** شناسه BaseItem واقعی (attribute «EmploymentStatus» از base table مربوطه) */
-    EmploymentStatus: number;
 }
 
 /** یک دلیل رد شدن (یا اطلاعات شرط) در پاسخ موفق – اعضای غیرفعال ممکن است ارسال نشوند. */
@@ -51,16 +30,16 @@ export interface EligibilityReason {
     code?: string;
     message?: string;
     attribute?: string;
-    actual?: string | number | boolean | null;
+    actual?: string | number | null;
     operator?: string;
-    expected?: string | number | boolean | null;
+    expected?: string | number | null;
     [key: string]: unknown;
 }
 
 /** بررسی‌هایی که در این ارزیابی انجام نشده و به بعد موکول شده‌اند. */
 export interface EligibilityDeferredCheck {
+    source?: string;
     code?: string;
-    dependency?: string;
     message?: string;
     [key: string]: unknown;
 }
@@ -72,9 +51,4 @@ export interface EligibilityResult {
     ruleId?: number | string | null;
     deferredChecks?: (string | EligibilityDeferredCheck)[];
     [key: string]: unknown;
-}
-
-/** پاسخ GET {apiUrl}eligibility/demo-status */
-export interface EligibilityDemoStatus {
-    demoMode: boolean;
 }
