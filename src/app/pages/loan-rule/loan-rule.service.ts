@@ -18,6 +18,14 @@ export class LoanRuleEngineService {
         private httpClient: HttpClient,
         private messageService: MessageService) { }
 
+    getConfiguration(id: number): Observable<any> {
+        return this.httpClient.get(this.endpointUrl + `configuration/${id}`);
+    }
+    saveConfiguration(id: number | null, body: any): Observable<any> {
+        return id ? this.httpClient.put(this.endpointUrl + `configuration/${id}`, body)
+            : this.httpClient.post(this.endpointUrl + 'configuration', body);
+    }
+
     getAllLoanRuleEngine(params?): Observable<any> {
         return this.httpClient.get(this.endpointUrl + `get-all/${ObjectToQueryString(params)}`).pipe(
             map((res: any) => res

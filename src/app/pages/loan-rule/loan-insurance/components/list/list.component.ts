@@ -102,6 +102,7 @@ export class LoanInsuranceListComponent implements OnInit {
         });
     }
     fetchData() {
+        if (this.loanRuleFormService.configurationRevision && Number(this.loanRuleFormService.loanRuleId) === Number(this.loanInsuranceId)) return;
         this.ruleLoanTypeSharedInsuranceService.getRuleLoanTypeSharedInsuranceId(this.loanInsuranceId).subscribe({
             next: (res) => {
                 this.loanTypeSharedFrom.patchValue({ loanTypeId: res.data.map(s => s.loanTypeId) });

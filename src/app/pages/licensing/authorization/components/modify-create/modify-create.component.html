@@ -2,8 +2,7 @@
     <ng-template pTemplate="header">
         <span class="w-full flex justify-between">
 
-            <span class="flex items-center">{{authorizationId != NaN ? "ویرایش پرونده" : "افزودن
-                پرونده"}}</span>
+            <span class="flex items-center">{{isAddPage ? 'صدور مجوز' : 'ویرایش مجوز'}}</span>
             <button pButton pRipple type="button" icon="pi pi-arrow-right" class="p-button-danger p-button-sm"
                 label="انصراف" (click)="returnToListPage()"></button>
         </span>
@@ -25,6 +24,10 @@
                 <span class="flex flex-column px-1 gap-2 w-1/5">
                     <label for="title"> شماره نامه: </label>
                     <input formControlName="letterNo" type="number" pInputText id="letterNo" placeholder="شماره :">
+                </span>
+                <span class="flex flex-column px-1 gap-2 w-1/5">
+                    <label for="authorisedUsageNo">تعداد دفعات استفاده مجاز</label>
+                    <input id="authorisedUsageNo" formControlName="authorisedUsageNo" type="number" min="1" step="1" pInputText>
                 </span>
 
                 <span class="flex flex-column px-1 gap-2 w-1">
@@ -60,11 +63,11 @@
 
             <div class="md:col-12 flex justify-content-end mt-4">
                 <button *ngIf="isAddPage" pButton type="button" status="success"
-                    class="p-button-warning p-button-outlined" (click)="storeAndAddAgain()" [disabled]="fm.invalid">
+                    class="p-button-warning p-button-outlined" (click)="storeAndAddAgain()" [disabled]="fm.invalid || submitting">
                     ذخیره و اضافه مجدد
                 </button>
                 <button pButton type="submit" status="primary" class="mr-2 p-button-success p-button-outlined"
-                    (click)="Affect()" [disabled]="fm.invalid">
+                    (click)="Affect()" [disabled]="fm.invalid || submitting" [loading]="submitting">
                     ذخیره
                 </button>
             </div>

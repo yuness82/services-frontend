@@ -1,0 +1,38 @@
+<section class="card" dir="rtl">
+    <h1 class="text-2xl">گزارش اقساط برنامه‌ریزی‌شده</h1>
+    <p class="text-600">جمع اقساط کارکنان تا تاریخ انتخابی، در محدوده واحد سازمانی شما. برای گزارش یک کارمند، شماره پرسنلی را وارد کنید.</p>
+    <form [formGroup]="form" (ngSubmit)="search()">
+        <div class="grid p-fluid">
+            <div class="col-12 md:col-3 field"><label for="personnelNo">شماره پرسنلی (اختیاری)</label><p-inputNumber inputId="personnelNo" formControlName="personnelNo" [min]="1" [useGrouping]="false" [maxFractionDigits]="0"></p-inputNumber></div>
+            <div class="col-12 md:col-3 field"><label for="loanTypeId">کد نوع وام (اختیاری)</label><p-inputNumber inputId="loanTypeId" formControlName="loanTypeId" [min]="1" [useGrouping]="false" [maxFractionDigits]="0"></p-inputNumber></div>
+            <div class="col-12 md:col-3 field"><label for="fromDate">از تاریخ (اختیاری)</label><aja-persian-date-picker id="fromDate" formControlName="fromDate"></aja-persian-date-picker></div>
+            <div class="col-12 md:col-3 field"><label for="toDate">تا تاریخ</label><aja-persian-date-picker id="toDate" formControlName="toDate"></aja-persian-date-picker></div>
+            <div class="col-12 md:col-3 field"><label for="sort">مرتب‌سازی بر اساس</label><p-dropdown inputId="sort" formControlName="sort" [options]="sorts" optionLabel="label" optionValue="value"></p-dropdown></div>
+            <div class="col-12 md:col-3 field"><label for="order">ترتیب</label><p-dropdown inputId="order" formControlName="order" [options]="orders" optionLabel="label" optionValue="value"></p-dropdown></div>
+        </div>
+        <button pButton type="submit" label="دریافت گزارش" [disabled]="form.invalid || loading" [loading]="loading"></button>
+    </form><p *ngIf="error" role="alert" class="p-error">{{error}}</p>
+</section>
+<section *ngIf="report as r" class="card" dir="rtl" aria-live="polite">
+    <p class="p-3 bg-blue-50 text-blue-900 border-round">{{r.notice}}</p>
+    <div class="grid">
+        <div class="col-12 md:col-4"><p>جمع کل اقساط فیلترشده (ریال)</p><strong class="text-xl">{{amount(r.summary.totalAmount)}}</strong></div>
+        <div class="col-12 md:col-4"><p>جمع اصل (ریال)</p><strong>{{amount(r.summary.totalPrincipal)}}</strong></div>
+        <div class="col-12 md:col-4"><p>جمع سود (ریال)</p><strong>{{amount(r.summary.totalInterest)}}</strong></div>
+        <div class="col-12 md:col-4"><p>اقساط دارای توقف فعال (ریال)</p><strong>{{amount(r.summary.suspendedAmount)}}</strong></div>
+    </div>
+    <div class="flex flex-wrap gap-2 my-3">
+        <button pButton type="button" label="Excel صفحه جاری (XML)" icon="pi pi-file-excel" [disabled]="loading || !r.data.length" (click)="exportExcel()"></button>
+        <button pButton type="button" label="چاپ / ذخیره PDF صفحه جاری" icon="pi pi-print" class="p-button-outlined" [disabled]="loading || !r.data.length" (click)="print()"></button>
+    </div>
+    <p-table [value]="r.data" [loading]="loading" [tableStyle]="{'min-width':'55rem'}">
+        <ng-template pTemplate="header"><tr><th>شماره پرسنلی</th><th>درخواست</th><th>نوع وام</th><th>قسط</th><th>سررسید</th><th>مبلغ (ریال)</th><th>اصل</th><th>سود</th><th>توقف</th></tr></ng-template>
+        <ng-template pTemplate="body" let-row><tr><td>{{row.personnelNo}}</td><td>{{row.requestNo}}</td><td>{{row.loanTypeId}}</td><td>{{row.installmentNumber}}</td><td>{{row.dueDate | IsoStringToPersianDatePipe}}</td><td>{{amount(row.amount)}}</td><td>{{amount(row.principal)}}</td><td>{{amount(row.interest)}}</td><td>{{row.isSuspended ? 'متوقف' : 'بدون توقف'}}</td></tr></ng-template>
+        <ng-template pTemplate="emptymessage"><tr><td colspan="9">قسطی در این بازه ثبت نشده است.</td></tr></ng-template>
+    </p-table>
+    <div class="flex align-items-center gap-3 mt-3">
+        <button pButton type="button" label="صفحه قبل" [disabled]="loading || r.page <= 1" (click)="fetch(r.page - 1)"></button>
+        <span>صفحه {{r.page}} · {{r.total}} قسط</span>
+        <button pButton type="button" label="صفحه بعد" [disabled]="loading || r.page * r.limit >= r.total" (click)="fetch(r.page + 1)"></button>
+    </div>
+</section>

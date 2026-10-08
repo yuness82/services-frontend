@@ -5,4 +5,6 @@ export const environment = {
   apiUrl: window['apiUrl'],
   fileUploaderUrl: window['fileUploaderUrl'],
   oauthApiUrl: window['oauthApiUrl'],
+  originOauthApiUrl: window['originOauthApiUrl'],
+  frontUrl: window['frontUrl'] || window.location.origin,
 };

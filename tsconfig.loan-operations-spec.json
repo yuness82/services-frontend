@@ -1,0 +1,13 @@
+{
+    "extends": "./tsconfig.spec.json",
+    "include": [
+        "src/app/pages/loan-calculator/**/*.spec.ts",
+        "src/app/pages/loan-settings/**/*.spec.ts",
+        "src/app/pages/loan-reports/**/*.spec.ts",
+        "src/app/pages/loan-rule/loan-rule-form.service.spec.ts",
+        "src/app/pages/formula-evaluator/**/*.spec.ts",
+        "src/app/pages/installment-suspensions/**/*.spec.ts",
+        "src/app/components/persian-date-picker/**/*.spec.ts",
+        "src/**/*.d.ts"
+    ]
+}

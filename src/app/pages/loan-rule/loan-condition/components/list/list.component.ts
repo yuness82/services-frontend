@@ -98,6 +98,7 @@ export class LoanConditionListComponent implements OnInit {
     }
 
     fetchData() {
+        if (this.loanRuleFormService.configurationRevision && Number(this.loanRuleFormService.loanRuleId) === Number(this.loanConditionId)) return;
         this.loanConditionServis.getLoanConditionById(this.loanConditionId).subscribe({
             next: (res) => {
                 this.sorted = res.data.sort();

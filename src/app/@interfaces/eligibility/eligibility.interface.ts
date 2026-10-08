@@ -46,6 +46,7 @@ export interface EligibilityDeferredCheck {
 
 /** پاسخ موفق ارزیابی (HTTP 200). */
 export interface EligibilityResult {
+    evaluationStatus?: 'PASSED_REVIEWED_CHECKS' | 'PARTIAL' | 'REJECTED';
     eligible: boolean;
     reasons: EligibilityReason[];
     ruleId?: number | string | null;

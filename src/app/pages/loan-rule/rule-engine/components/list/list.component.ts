@@ -124,6 +124,7 @@ export class RuleEngineListComponent implements OnInit {
     }
 
     handleClickAddEdit(id: number): void {
+        this.loanRuleFormService.resetAllForms();
         // this.loanRuleComponent.disableSteps();
         this.router.navigate(id == 0 ? ["loan-rule-engine", "rule-engine", "create"] : [`loan-rule-engine/rule-engine/edit/${id}`]);
     }

@@ -13,6 +13,13 @@ export class VariableDetailsService {
 
     constructor(private httpClient: HttpClient, private messageService: MessageService) { }
 
+    getDefinition(id: number): Observable<any> {
+        return this.httpClient.get(this.endpointUrl + `definition/${id}`);
+    }
+    replaceDefinition(id: number, body: { variableIds: number[]; expectedRevision: string }): Observable<any> {
+        return this.httpClient.put(this.endpointUrl + `definition/${id}`, body);
+    }
+
     getAllVariableDetails(params?): Observable<any> {
         return this.httpClient
             .get(this.endpointUrl + `get-all`, {

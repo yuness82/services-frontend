@@ -1,0 +1,28 @@
+<section class="card" dir="rtl">
+    <h1 class="text-2xl">توقف موردی اقساط</h1>
+    <p class="text-600 line-height-3">توقف را برای سررسیدهای یک بازه و برای یک یا چند کارمند دارای پرونده در واحد خود ثبت کنید. این عملیات تاریخ اقساط یا سود آن‌ها را تغییر نمی‌دهد.</p>
+    <p class="p-3 bg-blue-50 text-blue-900">توقف در گزارش اقساط نمایش داده می‌شود. تا راه‌اندازی اتصال حقوق، اعمال آن در کسر از حقوق باید از مسیر فعلی واحد حقوق پیگیری شود.</p>
+    <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="grid p-fluid">
+            <div class="col-12 md:col-6 field"><label for="people">شماره‌های پرسنلی</label><textarea id="people" pInputTextarea formControlName="personnelList" rows="5" placeholder="هر شماره در یک سطر"></textarea><small>می‌توانید ستون شماره پرسنلی را بدون عنوان از Excel کپی کنید؛ تکراری‌ها حذف می‌شوند.</small></div>
+            <div class="col-12 md:col-6 field"><label for="reason">دلیل توقف</label><textarea id="reason" pInputTextarea formControlName="reason" rows="5" maxlength="1000"></textarea></div>
+            <div class="col-12 md:col-4 field"><label for="loanType">کد نوع وام (خالی: همه انواع)</label><p-inputNumber inputId="loanType" formControlName="loanTypeId" [useGrouping]="false" [min]="1" [maxFractionDigits]="0"></p-inputNumber></div>
+            <div class="col-12 md:col-4 field"><label for="start">از سررسید</label><aja-persian-date-picker id="start" formControlName="fromDate"></aja-persian-date-picker></div>
+            <div class="col-12 md:col-4 field"><label for="end">تا سررسید</label><aja-persian-date-picker id="end" formControlName="toDate"></aja-persian-date-picker></div>
+        </div>
+        <div class="flex flex-wrap align-items-center gap-3"><button pButton type="submit" label="ثبت توقف" [loading]="saving" [disabled]="saving || loading || form.invalid"></button><label for="csv">ورود فهرست تک‌ستونی CSV</label><input id="csv" type="file" accept=".csv,.txt" [disabled]="saving" (change)="importCsv($event)"></div>
+    </form><p *ngIf="error" role="alert" class="p-error">{{error}}</p><p *ngIf="message" role="status" class="text-green-700">{{message}}</p>
+</section>
+<section class="card" dir="rtl">
+    <h2>سوابق توقف در واحد شما</h2>
+    <p-table [value]="rows" [loading]="loading" [tableStyle]="{'min-width':'55rem'}">
+        <ng-template pTemplate="header"><tr><th>کارمند</th><th>نوع وام</th><th>از تاریخ</th><th>تا تاریخ</th><th>دلیل</th><th>وضعیت / عملیات</th></tr></ng-template>
+        <ng-template pTemplate="body" let-row><tr><td>{{row.personnelNo}}</td><td>{{row.loanTypeId || 'همه انواع'}}</td><td>{{row.fromDate | IsoStringToPersianDatePipe}}</td><td>{{row.toDate | IsoStringToPersianDatePipe}}</td><td>{{row.reason}}</td><td>
+            <span *ngIf="row.revokedAt">لغوشده</span>
+            <button *ngIf="!row.revokedAt && pendingRevoke !== row.id" pButton type="button" label="لغو توقف" class="p-button-outlined p-button-danger" [disabled]="saving || loading" (click)="pendingRevoke = row.id"></button>
+            <span *ngIf="pendingRevoke === row.id && !row.revokedAt">توقف این کارمند لغو شود؟ <button pButton type="button" label="بله، لغو شود" [disabled]="saving || loading" (click)="revoke(row.id)"></button><button pButton type="button" label="انصراف" class="p-button-text" [disabled]="saving" (click)="pendingRevoke = null"></button></span>
+        </td></tr></ng-template>
+        <ng-template pTemplate="emptymessage"><tr><td colspan="6">توقفی ثبت نشده است.</td></tr></ng-template>
+    </p-table>
+    <div class="flex align-items-center gap-3 mt-3"><button pButton label="قبلی" [disabled]="loading || saving || page === 1" (click)="load(page - 1)"></button><span>صفحه {{page}} · {{total}} مورد</span><button pButton label="بعدی" [disabled]="loading || saving || page * 25 >= total" (click)="load(page + 1)"></button></div>
+</section>

@@ -88,9 +88,13 @@ export class AppMenuComponent implements OnInit {
                 this.menuService.getMenu().pipe(
                     map((res: any) => res?.data?.data)
                 ).subscribe((res: any) => {                    
-                    const convertedData = this.mapDataToPrimeMenuItemModel(res)
-                    this.permissionService.permissionsRoutes = flat({ children: res });
-                    this.model = [
+                    this.menuService.setCurrentMenu(res)
+                })
+            }
+            if (menus) {
+                const convertedData = this.mapDataToPrimeMenuItemModel(menus);
+                this.permissionService.permissionsRoutes = flat({ children: menus });
+                this.model = [
                         {
                             label: 'صفحه اصلی',
                             icon: 'pi pi-fw pi-home',
@@ -101,14 +105,17 @@ export class AppMenuComponent implements OnInit {
                             icon: 'pi pi-fw pi-check-circle',
                             routerLink: ['/eligibility'],
                         },
+                        {
+                            label: 'ماشین‌حساب تسهیلات',
+                            icon: 'pi pi-fw pi-calculator',
+                            routerLink: ['/loan-calculator'],
+                        },
                         ...convertedData,
+                        { label: 'آزمودن فرمول ثبت‌شده', icon: 'pi pi-fw pi-calculator', routerLink: ['/formula-evaluator'] },
+                        { label: 'توقف موردی اقساط', icon: 'pi pi-fw pi-pause', routerLink: ['/installment-suspensions'] },
+                        { label: 'گزارش اقساط', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/loan-reports'] },
+                        { label: 'تنظیمات سامانه وام', icon: 'pi pi-fw pi-cog', routerLink: ['/loan-settings'] },
                     ];
-                    this.menuService.setCurrentMenu(res)
-                    this.permissionService.permissionsRoutes = flat({ children: res });
-                })
-            }
-            if (menus) {
-                this.permissionService.permissionsRoutes = flat({ children: menus });
             }
         })
     }

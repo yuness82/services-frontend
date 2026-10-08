@@ -1,0 +1,49 @@
+<section class="card" dir="rtl" aria-labelledby="calculator-title">
+    <h1 id="calculator-title" class="text-2xl">ماشین‌حساب تسهیلات</h1>
+    <p class="text-600 line-height-3">اصل وام، نرخ سالانه و مدت بازپرداخت را وارد کنید تا مبلغ بدهی و اقساط را ببینید. همه مبالغ به ریال هستند.</p>
+    <div class="p-3 mb-4 border-round bg-blue-50 text-blue-900 line-height-3">
+        این محاسبه برآورد است. مبلغ نهایی وام طبق فرمول مصوب بانک تعیین می‌شود و ممکن است شامل بیمه، هزینه‌ها و شرایط توقف اقساط باشد.
+    </div>
+    <form [formGroup]="form" (ngSubmit)="calculate()">
+        <div class="grid p-fluid">
+            <div class="col-12 md:col-6 field">
+                <label for="principal">اصل وام (ریال)</label>
+                <p-inputNumber inputId="principal" formControlName="principal" [min]="1" [max]="1000000000000" [maxFractionDigits]="0"></p-inputNumber>
+                <small class="p-error" *ngIf="form.controls.principal.touched && form.controls.principal.invalid">مبلغ صحیح بین ۱ تا ۱٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال وارد کنید.</small>
+            </div>
+            <div class="col-12 md:col-6 field">
+                <label for="annualRate">نرخ سود / کارمزد سالانه (درصد)</label>
+                <p-inputNumber inputId="annualRate" formControlName="annualRate" [min]="0" [max]="100" [maxFractionDigits]="4"></p-inputNumber>
+                <small class="p-error" *ngIf="form.controls.annualRate.touched && form.controls.annualRate.invalid">نرخ بین صفر تا ۱۰۰ درصد وارد کنید.</small>
+            </div>
+            <div class="col-12 md:col-6 field">
+                <label for="months">مدت بازپرداخت (ماه)</label>
+                <p-inputNumber inputId="months" formControlName="months" [min]="1" [max]="600" [maxFractionDigits]="0" [useGrouping]="false"></p-inputNumber>
+                <small class="p-error" *ngIf="form.controls.months.touched && form.controls.months.invalid">تعداد صحیح بین ۱ تا ۶۰۰ ماه وارد کنید.</small>
+            </div>
+            <div class="col-12 md:col-6 field">
+                <label for="method">روش محاسبه برآورد</label>
+                <p-dropdown inputId="method" formControlName="method" [options]="methods" optionLabel="label" optionValue="value" placeholder="روش محاسبه را انتخاب کنید"></p-dropdown>
+                <small class="p-error" *ngIf="form.controls.method.touched && form.controls.method.invalid">روش محاسبه را انتخاب کنید.</small>
+            </div>
+        </div>
+        <p class="text-600" *ngIf="form.controls.method.value === 'FLAT'">سود ساده = اصل وام × نرخ سالانه × تعداد ماه ÷ ۱۲۰۰</p>
+        <p class="text-600" *ngIf="form.controls.method.value === 'ANNUITY'">محاسبه با اقساط ماهانه مساوی و نرخ ماهانه برابر با نرخ سالانه تقسیم بر ۱۲ انجام می‌شود.</p>
+        <button pButton type="submit" label="محاسبه اقساط" icon="pi pi-calculator" [loading]="loading" [disabled]="loading"></button>
+    </form>
+    <p *ngIf="error" role="alert" class="p-error mt-4">{{ error }}</p>
+</section>
+<section *ngIf="result as r" class="card" dir="rtl" aria-live="polite" aria-labelledby="result-title">
+    <h2 id="result-title">نتیجه برآورد</h2>
+    <div class="grid">
+        <div class="col-12 md:col-3"><p class="text-600">کل بدهی (ریال)</p><strong class="text-xl">{{ r.totalDebt | number:'1.0-0' }}</strong></div>
+        <div class="col-12 md:col-3"><p class="text-600">کل سود / کارمزد (ریال)</p><strong class="text-xl">{{ r.totalInterest | number:'1.0-0' }}</strong></div>
+        <div class="col-12 md:col-3"><p class="text-600">قسط اول (ریال)</p><strong class="text-xl">{{ r.firstInstallment | number:'1.0-0' }}</strong></div>
+        <div class="col-12 md:col-3" *ngIf="r.months > 1"><p class="text-600">هر یک از سایر اقساط (ریال)</p><strong class="text-xl">{{ r.regularInstallment | number:'1.0-0' }}</strong></div>
+    </div>
+    <p class="text-600 mt-4">مبالغ به ریال کامل گرد شده‌اند و باقیمانده تقسیم به قسط اول اضافه شده است.</p>
+    <p-table [value]="r.installments" [paginator]="r.months > 12" [rows]="12" [tableStyle]="{'min-width': '20rem'}">
+        <ng-template pTemplate="header"><tr><th>شماره قسط</th><th>مبلغ قسط (ریال)</th></tr></ng-template>
+        <ng-template pTemplate="body" let-row><tr><td>{{ row.number | number }}</td><td>{{ row.amount | number:'1.0-0' }}</td></tr></ng-template>
+    </p-table>
+</section>

@@ -8,6 +8,8 @@
         "build": "set NODE_OPTIONS=--max_old_space_size=4048 && ng build --configuration production --output-hashing=all --aot --base-href=/",
         "deploy": "set NODE_OPTIONS=--max_old_space_size=4048 && node ./node_modules/@angular/cli/bin/ng  build --configuration production --output-hashing=all --aot --base-href=/",
         "test": "ng test",
+        "test:loan-operations": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.loan-operations-spec.json --include=src/app/pages/loan-*/**/*.spec.ts --include=src/app/pages/formula-evaluator/**/*.spec.ts --include=src/app/pages/installment-suspensions/**/*.spec.ts --include=src/app/components/persian-date-picker/**/*.spec.ts",
+        "test:calculator": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.calculator-spec.json --include=src/app/pages/loan-calculator/loan-calculator.component.spec.ts",
         "lint": "ng lint",
         "e2e": "ng e2e"
     },

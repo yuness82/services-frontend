@@ -101,6 +101,7 @@ export class RuleFeeRateListComponent implements OnInit {
     }
 
     fetchData() {
+        if (this.loanRuleFormService.configurationRevision && Number(this.loanRuleFormService.loanRuleId) === Number(this.ruleFeeRateId)) return;
         this.ruleFeeRateService.getRuleFeeRateById(this.ruleFeeRateId).subscribe((res) => {
             this.ruleFeeRateForm.patchValue(res)
             this.btnCheck();
