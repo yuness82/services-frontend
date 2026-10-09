@@ -28,25 +28,6 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
     ): Observable<HttpEvent<any>> {
         return next.handle(this.addAuthToken(request)).pipe(
             catchError((requestError: HttpErrorResponse) => {
-                if (Array.isArray(requestError?.error?.message))
-                    this.toastService.toastSubject.next(
-                        requestError.error.message
-                    );
-
-                // 400: قبلاً JSON.parse روی بدنه اجرا می‌شد (روی آبجکت crash می‌کرد).
-                // حالا هم رشته JSON و هم آبجکت به صورت امن خوانده می‌شود.
-                if (requestError?.status === 400) {
-                    const message400 = this.extractErrorMessage(
-                        requestError.error
-                    );
-                    if (Array.isArray(message400))
-                        this.toastService.toastSubject.next(message400);
-                    else if (typeof message400 === 'string' && message400)
-                        this.toastService.toastSubject.next([
-                            { message: message400 },
-                        ]);
-                }
-
                 if (requestError && requestError.status === 401) {
                     const token = this.authService.accessToken;
 
@@ -74,7 +55,7 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
                                 }),
                                 catchError(() => {
                                     this.authService.login();
-                                    return throwError(requestError.error);
+                                    return throwError(() => requestError);
                                 }),
                                 finalize(
                                     () => (this.refreshTokenInProgress = false)
@@ -91,26 +72,6 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
                 return throwError(() => requestError);
             })
         );
-    }
-
-    /**
-     * استخراج امن پیام از بدنه خطا. اگر بدنه رشته JSON باشد parse می‌شود؛
-     * روی آبجکت هرگز JSON.parse اجرا نمی‌شود.
-     */
-    private extractErrorMessage(body: any): unknown {
-        if (body == null) return null;
-        if (typeof body === 'string') {
-            try {
-                const parsed = JSON.parse(body);
-                return parsed && typeof parsed === 'object'
-                    ? parsed.message ?? null
-                    : null;
-            } catch {
-                return null;
-            }
-        }
-        if (typeof body === 'object') return body.message ?? null;
-        return null;
     }
 
     addAuthToken(request: HttpRequest<any>) {

@@ -13,7 +13,8 @@
         "lint": "ng lint",
         "e2e": "ng e2e",
         "check:artifacts": "node scripts/check-public-artifacts.cjs dist",
-        "test:security": "node --test scripts/check-public-artifacts.test.cjs"
+        "test:security": "node --test scripts/check-public-artifacts.test.cjs",
+        "test:foundation": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.foundation-spec.json --include=src/app/foundation/**/*.spec.ts"
     },
     "private": true,
     "dependencies": {

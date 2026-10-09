@@ -1,3 +1,5 @@
+import { environment } from '../../../environments/environment';
+import { developmentNavigation } from '../../foundation/navigation/loan-navigation';
 import { MenuItemRes } from '@/@interfaces/system-interfaces/MenuItem.interface';
 import MenuResponse from '@/@interfaces/system-interfaces/MenuResponse.interface';
 import { Component, OnInit } from '@angular/core';
@@ -37,7 +39,13 @@ export class AppMenuComponent implements OnInit {
 
     }
 
+    readonly development = !environment.production;
+
     ngOnInit() {
+        if (this.development) {
+            this.model = [{ label: 'پیش‌نمایش ساختار سامانه', routerLink: ['/development/catalog'] }, ...developmentNavigation(false)];
+            return;
+        }
         this.getRoutes();
         this.securitycontextService.decodeJwtToken();
         // this.sseService.getAllSystemNotifications();
