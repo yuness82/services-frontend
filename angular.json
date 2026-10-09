@@ -32,7 +32,33 @@
                         "aot": true,
                         "assets": [
                             "src/favicon.ico",
-                            "src/assets"
+                            {
+                                "glob": "**/*",
+                                "input": "src/assets",
+                                "output": "/assets/",
+                                "ignore": [
+                                    "crt/**",
+                                    "**/*.key",
+                                    "**/*.pem",
+                                    "**/*.p12",
+                                    "**/*.pfx",
+                                    "**/*.jks",
+                                    "**/.env",
+                                    "**/.env.*",
+                                    "**/.npmrc",
+                                    "**/.git/**",
+                                    "**/.ssh/**",
+                                    "**/.aws/**",
+                                    "**/credentials*.json",
+                                    "**/service-account*.json",
+                                    "**/serviceAccount*.json"
+                                ]
+                            },
+                            {
+                                "glob": "license.key",
+                                "input": "src/assets/stimulsoft",
+                                "output": "/assets/stimulsoft/"
+                            }
                         ],
                         "styles": [
                             "src/styles.scss"
@@ -75,8 +101,8 @@
                     "options": {
                         "browserTarget": "sakai-ng:build",
                         "ssl": true,
-                        "sslKey": "src/assets/crt/ssl.key",
-                        "sslCert": "src/assets/crt/ssl.crt"
+                        "sslKey": ".local/tls/ssl.key",
+                        "sslCert": ".local/tls/ssl.crt"
                     },
                     "configurations": {
                         "production": {
@@ -112,7 +138,33 @@
                         "assets": [
                             "src/favicon.ico",
                             "src/upload.php",
-                            "src/assets"
+                            {
+                                "glob": "**/*",
+                                "input": "src/assets",
+                                "output": "/assets/",
+                                "ignore": [
+                                    "crt/**",
+                                    "**/*.key",
+                                    "**/*.pem",
+                                    "**/*.p12",
+                                    "**/*.pfx",
+                                    "**/*.jks",
+                                    "**/.env",
+                                    "**/.env.*",
+                                    "**/.npmrc",
+                                    "**/.git/**",
+                                    "**/.ssh/**",
+                                    "**/.aws/**",
+                                    "**/credentials*.json",
+                                    "**/service-account*.json",
+                                    "**/serviceAccount*.json"
+                                ]
+                            },
+                            {
+                                "glob": "license.key",
+                                "input": "src/assets/stimulsoft",
+                                "output": "/assets/stimulsoft/"
+                            }
                         ]
                     }
                 },
