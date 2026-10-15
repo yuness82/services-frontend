@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
-/** A separate no-data preview, never an auth bypass for existing pages. */
+/** Isolated previews, never an auth bypass for existing pages. */
 export function developmentRoutes(production: boolean): Routes {
-  return production ? [] : [{ path: 'development/catalog', loadComponent: () => import('./catalog-preview.component').then(m => m.CatalogPreviewComponent) }];
+  return production ? [] : [
+    { path: 'development/catalog', loadComponent: () => import('./catalog-preview.component').then(m => m.CatalogPreviewComponent) },
+    { path: 'development/loan-groups', loadChildren: () => import('../../pages/loan-groups/loan-groups-preview.routes').then(m => m.LOAN_GROUPS_PREVIEW_ROUTES) },
+  ];
 }

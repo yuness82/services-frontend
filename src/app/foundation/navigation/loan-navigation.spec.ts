@@ -17,7 +17,7 @@ describe('catalog navigation boundary',()=>{
     expect(menus.length).toBe(8);
     const pages=menus.flatMap(m=>m.items);
     for(const page of pages) {
-      expect(page.disabled).toBe(!EXISTING_PAGE_ROUTES[page.id]);
+      expect(page.disabled).toBe(page.id !== 'loan.page.loan-groups' && !EXISTING_PAGE_ROUTES[page.id]);
       if(page.disabled)expect(page.routerLink).toBeUndefined();
     }
   });

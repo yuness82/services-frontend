@@ -25,9 +25,10 @@ export function developmentNavigation(production: boolean): MenuItem[] {
       id: parent.stable_id, label: parent.title_fa,
       items: LOAN_MENU_CATALOG.entries.filter(e => e.parent_menu_id === parent.stable_id)
         .sort((a,b) => a.display_order-b.display_order).map(page => ({
-          id: page.stable_id, label: page.title_fa + (EXISTING_PAGE_ROUTES[page.stable_id] ? '' : ' — در برنامه توسعه'),
-          routerLink: EXISTING_PAGE_ROUTES[page.stable_id] ? [EXISTING_PAGE_ROUTES[page.stable_id]] : undefined,
-          disabled: !EXISTING_PAGE_ROUTES[page.stable_id],
+          id: page.stable_id,
+          label: page.title_fa + (page.stable_id === 'loan.page.loan-groups' ? ' — پیش‌نمایش مصنوعی توسعه' : EXISTING_PAGE_ROUTES[page.stable_id] ? '' : ' — در برنامه توسعه'),
+          routerLink: page.stable_id === 'loan.page.loan-groups' ? ['/development/loan-groups'] : EXISTING_PAGE_ROUTES[page.stable_id] ? [EXISTING_PAGE_ROUTES[page.stable_id]] : undefined,
+          disabled: page.stable_id !== 'loan.page.loan-groups' && !EXISTING_PAGE_ROUTES[page.stable_id],
         })),
     }));
 }
