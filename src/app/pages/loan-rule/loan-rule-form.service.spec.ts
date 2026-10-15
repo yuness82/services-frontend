@@ -44,4 +44,21 @@ describe('Whole rule wizard persistence', () => {
         expect(service.loanCondition.length).toBe(0); expect(service.ruleInstallmentPeriods.length).toBe(0);
         expect(service.step_4.value.hasInsur).toBeFalse(); expect(service.configurationRevision).toBeNull();
     });
+    it('blocks overlapping prior-loan sets before saving and retains all edits', () => {
+        service.loadConfiguration(7).subscribe();
+        service.ruleLoanTypeNeedSettlement.patchValue({ loanTypeId: [17, 23] });
+        service.ruleLoanTypeNeedDeductRemain.patchValue({ loanTypeId: [23, 31] });
+        let message = '';
+        service.updateLoanRule(7).subscribe({ error: error => message = error.message });
+        expect(message).toContain('هم‌زمان'); expect(api.saveConfiguration).not.toHaveBeenCalled();
+        expect(service.saving).toBeFalse(); expect(service.ruleLoanTypeNeedSettlement.value.loanTypeId).toEqual([17, 23]);
+    });
+    it('allows corrected disjoint sets using the unchanged aggregate contract', () => {
+        service.loadConfiguration(7).subscribe();
+        service.ruleLoanTypeNeedSettlement.patchValue({ loanTypeId: [17] });
+        service.ruleLoanTypeNeedDeductRemain.patchValue({ loanTypeId: [23] });
+        service.updateLoanRule(7).subscribe();
+        expect(api.saveConfiguration.calls.mostRecent().args[1].sections.settleLoanTypes).toEqual([{ loanTypeId: 17, isDeleted: false }]);
+        expect(api.saveConfiguration.calls.mostRecent().args[1].sections.deductLoanTypes).toEqual([{ loanTypeId: 23, isDeleted: false }]);
+    });
 });

@@ -6,6 +6,7 @@ import { MessageService } from "primeng/api";
 import { Observable, catchError, map, tap, throwError, defer, finalize, of } from "rxjs";
 import { environment } from "src/environments/environment";
 import { LoanRuleEngineService } from "./loan-rule.service";
+import { validatePriorLoanSelection } from './prior-loan-selection';
 
 @Injectable({
     providedIn: "root",
@@ -389,8 +390,10 @@ export class LoanRuleFormService {
         return defer(() => {
             if (this.saving) return throwError(() => new Error('ذخیره در حال انجام است.'));
             if (id && (this.loanRuleId !== Number(id) || !this.configurationRevision)) return throwError(() => new Error('قاعده را از مرحله اول بازخوانی کنید.'));
+            const body = this.configurationBody();
+            validatePriorLoanSelection(body.sections.settleLoanTypes, body.sections.deductLoanTypes);
             this.saving = true;
-            return this.loanRuleEngineService.saveConfiguration(id, this.configurationBody()).pipe(
+            return this.loanRuleEngineService.saveConfiguration(id, body).pipe(
                 tap(result => { this.loanRuleId = result.rule.id; this.configurationRevision = result.revision; }),
                 finalize(() => this.saving = false));
         });

@@ -7,6 +7,7 @@ import { RuleSuretyDataValueModel } from '../../rule-surety.data-model';
 import { BaseItemId } from '@/@enums/BaseItem.enum';
 import { BaseInfoItemService } from '@/@services/base-info-item/base-info-item.service';
 import { LoanRuleFormService } from '@/pages/loan-rule/loan-rule-form.service';
+import { RuleDraftValidationError } from '@/pages/loan-rule/prior-loan-selection';
 @Component({
     selector: 'aja-rule-surety-modify-create',
     templateUrl: './modify-create.component.html',
@@ -90,7 +91,7 @@ export class RuleSuretyModifyCreateComponent implements OnInit {
                 this.messageService.add({ severity: 'success', detail: 'قاعده و تمام اجزای آن ذخیره شد.' });
                 this.router.navigateByUrl('loan-rule-engine/rule-engine');
             },
-            error: error => this.messageService.add({ severity: 'error', detail: error.status === 409
+            error: error => this.messageService.add({ severity: 'error', detail: error instanceof RuleDraftValidationError ? error.message : error.status === 409
                 ? 'قاعده تغییر کرده یا در پرونده استفاده شده است؛ بازخوانی یا نسخه جدید لازم است.'
                 : 'ذخیره کامل انجام نشد؛ مقادیر مراحل را بررسی کنید. اطلاعات قبلی حفظ شد.' }),
         });
