@@ -32,6 +32,7 @@ export interface CreateDraftInput {
         <button pButton type="submit" label="ایجاد پیش‌نویس" [disabled]="form.invalid">ایجاد پیش‌نویس</button>
       </fieldset>
     </form>
+    <p *ngIf="pending">شناسه پیگیری عملیات: {{pending.operationId}}؛ برای پیگیری در نشست دیگر نگه دارید.</p>
     <button *ngIf="pending && !loading" pButton type="button" (click)="sendPending()">پیگیری همان عملیات</button>
     <p *ngIf="created" role="status">پیش‌نویس ذخیره شد. شناسه فنی: {{created.id}} — شماره رسمی درخواست صادر نشده است.</p>
     <a *ngIf="created" [routerLink]="['/development/application-drafts', created.id]">ادامه ویرایش پیش‌نویس</a>

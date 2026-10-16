@@ -10,12 +10,16 @@ import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { environment } from '../../../environments/environment';
 import type { CreateDraftInput } from './create-draft.component';
 
-export interface DraftView { id: string; notes: string; revision: string; archivedAt: string | null; }
+export interface DraftView { id: string; notes: string; revision: string; archivedAt: string | null; lifecycle?: 'draft' | 'archived'; }
+export interface DraftListItem extends DraftView { loanTypeRef: string; lastOperationId: string | null; }
+export interface DraftOperation { operationId: string; draftId: string; action: string; outcome: 'completed'; result: DraftView; currentRevision: string; currentLifecycle: 'draft' | 'archived'; }
 @Injectable({ providedIn: 'root' })
 export class ApplicationDraftClient {
   constructor(private http: HttpClient) {}
   private url(id: string) { return `${environment.apiUrl}application-drafts/${encodeURIComponent(id)}`; }
   read(id: string) { return this.http.get<DraftView>(this.url(id)); }
+  list(query: { offset: string; limit: string; state: string; loanTypeRef?: string }) { return this.http.get<{items: DraftListItem[]; offset: number; limit: number; hasMore: boolean}>(`${environment.apiUrl}application-drafts`, {params: query}); }
+  recover(operationId: string) { return this.http.get<DraftOperation>(`${environment.apiUrl}application-drafts/operations/${encodeURIComponent(operationId)}`); }
   create(command: { operationId: string; body: CreateDraftInput }) {
     return this.http.post<DraftView>(`${environment.apiUrl}application-drafts`, command.body, { headers: { 'Idempotency-Key': command.operationId } });
   }
@@ -34,6 +38,7 @@ export class ApplicationDraftClient {
       <button pButton type="submit" label="ذخیره" [disabled]="loading || !!pending || !!draft.archivedAt"></button>
       <button pButton type="button" label="بایگانی بدون حذف" (click)="submit('archive')" [disabled]="loading || !!pending || !!draft.archivedAt"></button>
     </form>
+    <p *ngIf="pending">شناسه پیگیری عملیات: {{pending.operationId}}؛ برای پیگیری در نشست دیگر نگه دارید.</p>
     <button *ngIf="pending && !loading" pButton type="button" label="پیگیری همان عملیات" (click)="sendPending()"></button>
     <p role="status" *ngIf="message">{{message}}</p>
   </loan-page-frame>` })
