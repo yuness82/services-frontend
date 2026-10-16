@@ -8,7 +8,7 @@ import { FormulaClient,FormulaCommand,FormulaDefinition,FormulaVariable,FormulaV
 import { ExpressionEditorComponent,literal } from './expression-editor.component';
 @Component({standalone:true,imports:[CommonModule,FormsModule,HttpClientModule,RouterModule,PageFrameComponent,ExpressionEditorComponent],template:`
 <loan-page-frame title="تعریف نسخه‌دار فرمول" description="پیش‌نویس و آزمایش؛ اجرای مالی مسدود است." [loading]="loading" [error]="error"><div dir="rtl">
-<a routerLink="/loan/configuration/loan-policies">قوانین وام</a><p role="status">TEST / SIMULATION — نتیجه آزمایش، پیشنهاد وام یا مجوز پرداخت نیست. تأیید بانکی، نمونه‌های مرجع، واحد و دقت، Q02/Q05/Q06/Q07 و IAM واقعی لازم‌اند.</p>
+<a routerLink="/loan/configuration/loan-policies">قوانین وام</a> <a routerLink="/loan/configuration/review-cases">کارتابل بازبینی</a><p role="status">TEST / SIMULATION — نتیجه آزمایش، پیشنهاد وام یا مجوز پرداخت نیست. تأیید بانکی، نمونه‌های مرجع، واحد و دقت، Q02/Q05/Q06/Q07 و IAM واقعی لازم‌اند.</p>
 <button (click)="load()" [disabled]="busy">بازخوانی</button><button (click)="newDraft()" [disabled]="busy">فرمول جدید</button>
 <p *ngIf="!loading&&!items.length&&!error">فرمولی یافت نشد.</p>
 <ul><li *ngFor="let v of items"><button (click)="open(v)" [disabled]="busy">{{categoryLabel(v.definition.purpose)}} — نسخه {{v.version}} / بازبینی {{v.revision}}</button><span>پیش‌نویس تأییدنشده</span></li></ul>
