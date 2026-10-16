@@ -10,10 +10,11 @@ import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { apiErrorMessages } from '../../foundation/http/api-error';
 import { CatalogClient,CatalogRecord } from '../loan-catalog/catalog.client';
 import { PolicyClient,PolicyVersion,PolicyField,PolicyCommand } from './policy.client';
+import { PolicyFormulaPickerComponent } from '../versioned-formulas/policy-formula-picker.component';
 interface FieldEditor{field:PolicyField;raw:string;unit:string;}
-@Component({standalone:true,imports:[CommonModule,FormsModule,HttpClientModule,RouterModule,ButtonModule,InputTextModule,PageFrameComponent],template:`
+@Component({standalone:true,imports:[CommonModule,FormsModule,HttpClientModule,RouterModule,ButtonModule,InputTextModule,PageFrameComponent,PolicyFormulaPickerComponent],template:`
 <loan-page-frame title="نسخه‌های قوانین وام" description="تنها پیش‌نویس تعریف قانون؛انتشار و اجرای مالی مسدود است." [loading]="loading" [error]="error">
-<div dir="rtl"><nav><a routerLink="/loan/configuration/loan-types">انواع وام</a></nav>
+<div dir="rtl"><nav><a routerLink="/loan/configuration/loan-types">انواع وام</a> <a routerLink="/loan/configuration/formula-definitions">تعریف فرمول‌ها</a></nav>
 <p role="status">تأیید سازمانی، سیاست تاریخ اثر Q02، تقویم Q05، تخصیص Q06 و فرمول/گردکردن Q07 هنوز لازم‌اند. پیش‌نویس قانون فعال مالی نیست.</p>
 <form (ngSubmit)="load(0)"><label for="policy-type-search">جستجوی نوع وام</label><input id="policy-type-search" name="search" [(ngModel)]="typeSearch" [disabled]="busy"><button type="button" (click)="loadTypes()" [disabled]="busy">جستجوی نوع</button>
 <label for="policy-type">نوع وام</label><select id="policy-type" name="type" [(ngModel)]="loanTypeId" [disabled]="busy"><option value="">همه / انتخاب کنید</option><option *ngFor="let t of types" [value]="t.id">{{t.code}} — {{t.title}}</option></select><p>تا ۱۰۰ نتیجه؛برای محدود کردن،جستجو کنید. رکورد غیرفعال حذف نشده است.</p><button pButton [disabled]="busy">نمایش</button></form>
@@ -26,6 +27,7 @@ interface FieldEditor{field:PolicyField;raw:string;unit:string;}
 <p>فرمت تاریخ صرفاً قرارداد انتقال است؛تقویم و مرز اعتبار بانکی تأیید نشده‌اند. پارامتر حذف‌شده در پیش‌نویس به معنی مجوز اجرای بدون شرط نیست.</p>
 <ng-container *ngIf="!copying"><label for="policy-field">پارامتر رسمی</label><select id="policy-field" name="field" [(ngModel)]="fieldKey"><option value="">انتخاب</option><option *ngFor="let f of fields" [value]="f.key">{{f.label}} — خط {{f.line}}</option></select><button type="button" (click)="addField()">افزودن پارامتر</button>
 <section *ngFor="let e of editors;let i=index"><label [for]="'policy-value-'+i">{{e.field.label}} ({{e.field.shape}})</label>
+<loan-policy-formula-picker *ngIf="e.field.shape==='reference'&&e.field.key.toLowerCase().includes('formula')" [field]="e.field.key" (reference)="e.raw=$event"/>
 <select *ngIf="e.field.shape==='boolean'||e.field.shape.includes('|');else textValue" [id]="'policy-value-'+i" [name]="'value'+i" [(ngModel)]="e.raw" required><option value="">انتخاب کنید</option><option *ngFor="let option of choices(e.field)" [value]="option">{{option}}</option></select>
 <ng-template #textValue><textarea [id]="'policy-value-'+i" [name]="'value'+i" [(ngModel)]="e.raw" required [attr.aria-describedby]="'policy-help-'+i" dir="ltr"></textarea></ng-template>
 <p [id]="'policy-help-'+i">{{help(e.field)}}</p><ng-container *ngIf="e.field.shape==='decimal'"><label [for]="'policy-unit-'+i">واحد صریح مقدار</label><input [id]="'policy-unit-'+i" [name]="'unit'+i" [(ngModel)]="e.unit" required></ng-container><button type="button" (click)="editors.splice(i,1)">حذف از این پیش‌نویس</button></section></ng-container>

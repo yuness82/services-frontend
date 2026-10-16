@@ -11,7 +11,7 @@ export const EXISTING_PAGE_ROUTES: Readonly<Record<string,string>> = {
   'loan.page.loan-groups': '/loan/configuration/loan-groups',
   'loan.page.loan-types': '/loan/configuration/loan-types',
   'loan.page.loan-rules': '/loan/configuration/loan-policies',
-  'loan.page.formulas': '/formula-management/formula',
+  'loan.page.formulas': '/loan/configuration/formula-definitions',
   'loan.page.headings': '/account-heading',
   'loan.page.business-authorizations': '/licensing',
   'loan.page.loan-calculator': '/loan-calculator',
