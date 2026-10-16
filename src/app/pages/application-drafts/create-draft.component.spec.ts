@@ -1,0 +1,49 @@
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CreateDraftComponent } from './create-draft.component';
+import { developmentRoutes } from '../../foundation/navigation/development-routes';
+
+describe('Create draft controlled UI (synthetic HTTP fixtures only)', () => {
+  let fixture: ComponentFixture<CreateDraftComponent>; let http: HttpTestingController;
+  const matches = (r: { url: string }) => r.url.endsWith('/application-drafts');
+  const result = { id: '11111111-1111-4111-8111-111111111111', notes: '', revision: '1', archivedAt: null };
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [CreateDraftComponent, HttpClientTestingModule, RouterTestingModule] }).compileComponents();
+    fixture = TestBed.createComponent(CreateDraftComponent); http = TestBed.inject(HttpTestingController); fixture.detectChanges();
+  });
+  afterEach(() => { fixture.destroy(); http.verify(); });
+  function fill() { const c = fixture.componentInstance; c.input.employeeRef = 'test-employee'; c.input.loanTypeRef = 'test-product'; c.input.calculationDate = '2026-10-16'; return c; }
+  it('renders labelled RTL fields and blocks empty submission without requests', async () => {
+    await fixture.whenStable(); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[dir="rtl"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBeTrue();
+    for (const control of fixture.nativeElement.querySelectorAll('input,select,textarea')) expect(fixture.nativeElement.querySelector(`label[for="${control.id}"]`)).toBeTruthy();
+    fixture.componentInstance.submit(false); http.expectNone(matches);
+  });
+  it('creates with technical result and separate employee reference; duplicate click does not write twice', () => {
+    const c = fill(); c.submit(true); c.submit(true); const r = http.expectOne(matches);
+    expect(r.request.method).toBe('POST'); expect(r.request.body.beneficiary).toEqual({ kind: 'employee', ref: 'test-employee' });
+    expect(r.request.headers.get('Idempotency-Key')).toBeTruthy(); r.flush(result); fixture.detectChanges();
+    expect(c.created?.id).toBe(result.id); expect(fixture.nativeElement.textContent).toContain('شماره رسمی درخواست صادر نشده');
+    c.submit(true); http.expectNone(matches);
+  });
+  it('preserves dependent identity without invented share or HR values', () => {
+    const c = fill(); c.input.beneficiary = { kind: 'dependent', ref: 'test-dependent' }; c.submit(true);
+    const r = http.expectOne(matches); expect(r.request.body.beneficiary.ref).toBe('test-dependent'); expect(r.request.body.hrSnapshotRef).toBeUndefined(); expect(r.request.body.share).toBeUndefined(); r.flush(result);
+  });
+  it('unavailable contracts/unknown response retain exact key and payload with no mock success', () => {
+    const c = fill(); c.submit(true); const r = http.expectOne(matches); const key = r.request.headers.get('Idempotency-Key'); const body = r.request.body;
+    r.flush({}, { status: 503, statusText: 'Unavailable' }); c.input.notes = 'changed after request'; c.input.beneficiary.ref = 'changed'; c.submit(true); http.expectNone(matches);
+    expect(c.created).toBeNull(); expect(c.error).toContain('IAM/HR'); c.sendPending(); const retry = http.expectOne(matches);
+    expect(retry.request.headers.get('Idempotency-Key')).toBe(key); expect(retry.request.body).toEqual(body); retry.flush(result);
+  });
+  it('shows conflict without simulated success', () => {
+    const c = fill(); c.submit(true); http.expectOne(matches).flush({}, { status: 409, statusText: 'Conflict' });
+    expect(c.created).toBeNull(); expect(c.pending).toBeNull(); expect(c.error).toContain('متعارض');
+  });
+  it('new route precedes UUID route and no development routes exist in production', () => {
+    const routes = developmentRoutes(false); expect(routes.findIndex(r => r.path === 'development/application-drafts/new')).toBeLessThan(routes.findIndex(r => r.path === 'development/application-drafts/:id'));
+    expect(developmentRoutes(true)).toEqual([]);
+  });
+});

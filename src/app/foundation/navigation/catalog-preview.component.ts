@@ -6,6 +6,7 @@ import { developmentNavigation } from './loan-navigation';
 import { environment } from '../../../environments/environment';
 @Component({ standalone: true, imports: [CommonModule, RouterModule, PageFrameComponent],
   template: `<loan-page-frame title="پیش‌نمایش ساختار سامانه وام" description="محیط توسعه؛ این صفحه هیچ داده یا عملیات واقعی وام ندارد. مشاهده منو مجوز دسترسی نیست و ورود به صفحات موجود همچنان نیازمند احراز هویت است.">
+  <p><a routerLink="/development/application-drafts/new">ایجاد پیش‌نویس درخواست وام — اتصال عملیاتی مسدود</a></p>
   <div class="catalog"><nav *ngFor="let group of groups" [attr.aria-label]="group.label"><h2>{{group.label}}</h2>
   <ul><li *ngFor="let item of group.items"><a *ngIf="!item.disabled; else planned" [routerLink]="item.routerLink">{{item.label}}</a><ng-template #planned><span>{{item.label}}</span></ng-template></li></ul>
   </nav></div></loan-page-frame>`,

@@ -8,6 +8,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { environment } from '../../../environments/environment';
+import type { CreateDraftInput } from './create-draft.component';
 
 export interface DraftView { id: string; notes: string; revision: string; archivedAt: string | null; }
 @Injectable({ providedIn: 'root' })
@@ -15,6 +16,9 @@ export class ApplicationDraftClient {
   constructor(private http: HttpClient) {}
   private url(id: string) { return `${environment.apiUrl}application-drafts/${encodeURIComponent(id)}`; }
   read(id: string) { return this.http.get<DraftView>(this.url(id)); }
+  create(command: { operationId: string; body: CreateDraftInput }) {
+    return this.http.post<DraftView>(`${environment.apiUrl}application-drafts`, command.body, { headers: { 'Idempotency-Key': command.operationId } });
+  }
   mutate(id: string, command: { action: 'edit' | 'archive'; operationId: string; body: { expectedRevision: string; notes?: string } }) {
     const options = { headers: { 'Idempotency-Key': command.operationId } };
     return command.action === 'archive' ? this.http.post<DraftView>(`${this.url(id)}/archive`, command.body, options) : this.http.patch<DraftView>(this.url(id), command.body, options);
