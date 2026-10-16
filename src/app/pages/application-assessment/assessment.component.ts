@@ -16,6 +16,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
         [error]="error"
         ><div dir="rtl">
             <a routerLink="/loan/applications">ادامه مراحل درخواست</a>
+            <a routerLink="/loan/applications/evidence">مدارک و استعلام‌های درخواست</a>
             <p role="status">نتایج آزمایشی،تأیید بانکی نیستند. ارسال رسمی و شماره درخواست در این صفحه فعال نیست.</p>
             <label for="assessment-view">نمای درخواستی</label
             ><select id="assessment-view" [(ngModel)]="view" (ngModelChange)="switchView()" [disabled]="busy">
