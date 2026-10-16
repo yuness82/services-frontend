@@ -21,5 +21,5 @@ describe('Policy review actual RTL/API/PostgreSQL journey',()=>{
    await ready(()=>c.history.some(h=>h.id===simulationId));click('آمادگی بررسی');await ready(()=>!c.busy&&c.result?.kind==='readiness');expect(c.result!['organizationalReviewReady']).toBe(false);
    c.toggleSimulation(simulationId);input('review-rationale','دلیل کاملاً مصنوعی برای آزمون بسته شواهد');click('تولید بسته شواهد بدون تأیید');await ready(()=>!c.busy&&c.result?.kind==='evidence');expect(c.result!['constitutesApproval']).toBe(false);expect((c.result!['simulationEvidence'] as any[]).length).toBe(1);expect(c.error).toBe('');expect(fixture.nativeElement.textContent).toContain('فعال‌سازی و اجرای مالی مسدود');
   }finally{fixture.destroy();}
- });
+ },25000); // The bounded real-browser waits may exceed Jasmine's default 5s; assertions are unchanged.
 });

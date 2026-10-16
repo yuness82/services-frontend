@@ -7,6 +7,7 @@ import { Subscription } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { ApplicationDraftClient, DraftView } from './application-draft.component';
+import { JourneyClient } from '../application-journey/journey.client';
 
 export interface CreateDraftInput {
   initiationChannel: 'employee' | 'invitation' | 'administrative';
@@ -26,6 +27,7 @@ export interface CreateDraftInput {
         <label for="create-kind">ذی‌نفع</label><select id="create-kind" name="kind" [(ngModel)]="input.beneficiary.kind" required><option value="employee">خود کارمند</option><option value="dependent">وابسته / مستمری‌بگیر</option></select>
         <label for="create-beneficiary">مرجع مستقل وابسته / مستمری‌بگیر</label><input id="create-beneficiary" name="beneficiary" [(ngModel)]="input.beneficiary.ref" [required]="input.beneficiary.kind === 'dependent'" [disabled]="input.beneficiary.kind === 'employee'" maxlength="256">
         <label for="create-product">مرجع نوع وام</label><input id="create-product" name="product" [(ngModel)]="input.loanTypeRef" required maxlength="256">
+        <button type="button" (click)="loadLoanTypes()">دریافت انواع وام مجاز برای انتخاب</button><label for="create-catalog-product">نوع وام</label><select id="create-catalog-product" name="catalogType" [(ngModel)]="input.loanTypeRef"><option value="">انتخاب کنید</option><option *ngFor="let t of loanTypes" [value]="t.id">{{t.code}} — {{t.title}}</option></select><p>نمایش در کاتالوگ،صلاحیت دریافت یا انتخاب قانون معتبر را اثبات نمی‌کند.</p>
         <label for="create-date">تاریخ مبنای محاسبه</label><input id="create-date" type="date" name="date" [(ngModel)]="input.calculationDate" required>
         <label for="create-notes">توضیحات</label><textarea id="create-notes" name="notes" [(ngModel)]="input.notes" maxlength="10000"></textarea>
         <p *ngIf="form.invalid && form.touched" role="alert">کارمند، نوع وام، تاریخ و در صورت لزوم مرجع مستقل ذی‌نفع را تکمیل کنید.</p>
@@ -35,14 +37,16 @@ export interface CreateDraftInput {
     <p *ngIf="pending">شناسه پیگیری عملیات: {{pending.operationId}}؛ برای پیگیری در نشست دیگر نگه دارید.</p>
     <button *ngIf="pending && !loading" pButton type="button" (click)="sendPending()">پیگیری همان عملیات</button>
     <p *ngIf="created" role="status">پیش‌نویس ذخیره شد. شناسه فنی: {{created.id}} — شماره رسمی درخواست صادر نشده است.</p>
-    <a *ngIf="created" [routerLink]="['/development/application-drafts', created.id]">ادامه ویرایش پیش‌نویس</a>
+    <a *ngIf="created" [routerLink]="['/loan/applications/drafts', created.id]">ادامه ویرایش پیش‌نویس</a> <a *ngIf="created" routerLink="/loan/applications">ادامه سفر درخواست وام</a>
   </loan-page-frame>` })
 export class CreateDraftComponent implements OnDestroy {
   input: CreateDraftInput = { initiationChannel: 'employee', employeeRef: '', beneficiary: { kind: 'employee', ref: '' }, loanTypeRef: '', calculationDate: '', notes: '' };
   pending: { operationId: string; body: CreateDraftInput } | null = null;
   created: DraftView | null = null; loading = false; error = '';
   private subscriptions = new Subscription();
-  constructor(private client: ApplicationDraftClient) {}
+  loanTypes:{id:string;code:string;title:string}[]=[];
+  constructor(private client: ApplicationDraftClient,private journey:JourneyClient) {}
+  loadLoanTypes(){this.journey.loanTypes('applicant').subscribe({next:r=>this.loanTypes=r.items,error:()=>{this.loanTypes=[];this.error='انواع وام در دامنه مجاز قابل دریافت نیستند.';}});}
   submit(valid: boolean) {
     if (!valid || this.pending || this.loading || this.created) return;
     const body = { ...this.input, beneficiary: { ...this.input.beneficiary, ref: this.input.beneficiary.kind === 'employee' ? this.input.employeeRef : this.input.beneficiary.ref } };
