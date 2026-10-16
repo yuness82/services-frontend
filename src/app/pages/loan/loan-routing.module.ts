@@ -5,6 +5,8 @@ import { NonPaymentListComponent } from "./non-payment/components/list/list.comp
 import { NonPaymentModifyCreateComponent } from "./non-payment/components/modify-create/modify-create.component";
 import { AuthGuard } from "@/@services/auth.guard";
 const routes: Routes = [
+  {path:'configuration/loan-groups',loadComponent:()=>import('../loan-catalog/catalog.component').then(m=>m.CatalogComponent),data:{catalogKind:'groups'},canActivate:[AuthGuard]},
+  {path:'configuration/loan-types',loadComponent:()=>import('../loan-catalog/catalog.component').then(m=>m.CatalogComponent),data:{catalogKind:'types'},canActivate:[AuthGuard]},
   {
 
     path: 'loan-info',

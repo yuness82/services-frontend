@@ -32,14 +32,14 @@ describe('Loan Groups data and production boundary', () => {
     loanGroupsPreviewData(true).read().subscribe({ next: () => fail('Production fixture leak'), error: () => denied = true });
     expect(denied).toBeTrue();
   });
-  it('registers the isolated preview and keeps the operational catalog route disabled', async () => {
+  it('preserves the isolated preview while navigation uses the approved real catalog page', async () => {
     TestBed.configureTestingModule({ imports: [RouterTestingModule.withRoutes(developmentRoutes(false))] });
     await TestBed.inject(Router).navigateByUrl('/development/loan-groups');
     expect(TestBed.inject(Router).url).toBe('/development/loan-groups');
     const item = developmentNavigation(false).flatMap(menu => menu.items).find(page => page.id === 'loan.page.loan-groups');
-    expect(item.routerLink).toEqual(['/development/loan-groups']);
-    expect(item.label).toContain('مصنوعی');
-    expect(EXISTING_PAGE_ROUTES['loan.page.loan-groups']).toBeUndefined();
+    expect(item.routerLink).toEqual(['/loan/configuration/loan-groups']);
+    expect(item.label).not.toContain('مصنوعی');
+    expect(EXISTING_PAGE_ROUTES['loan.page.loan-groups']).toBe('/loan/configuration/loan-groups');
   });
   it('provides no development route or fallback menu in production, including direct URL', async () => {
     expect(developmentRoutes(true)).toEqual([]); expect(developmentNavigation(true)).toEqual([]);
