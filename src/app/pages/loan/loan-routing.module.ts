@@ -5,6 +5,7 @@ import { NonPaymentListComponent } from "./non-payment/components/list/list.comp
 import { NonPaymentModifyCreateComponent } from "./non-payment/components/modify-create/modify-create.component";
 import { AuthGuard } from "@/@services/auth.guard";
 const routes: Routes = [
+  {path:'applications/collateral',loadComponent:()=>import('../collateral/collateral.component').then(m=>m.CollateralComponent),canActivate:[AuthGuard]},
   {path:'applications/evidence',loadComponent:()=>import('../application-evidence/evidence.component').then(m=>m.EvidenceComponent),canActivate:[AuthGuard]},
   {path:'applications/readiness',loadComponent:()=>import('../application-assessment/assessment.component').then(m=>m.AssessmentComponent),canActivate:[AuthGuard]},
   {path:'applications/new-draft',loadComponent:()=>import('../application-drafts/create-draft.component').then(m=>m.CreateDraftComponent),canActivate:[AuthGuard]},
