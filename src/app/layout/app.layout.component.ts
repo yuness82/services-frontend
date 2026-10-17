@@ -58,6 +58,11 @@ export class AppLayoutComponent implements OnDestroy {
             });
     }
 
+    focusMain(event: Event) {
+        event.preventDefault();
+        document.getElementById('main-content')?.focus();
+    }
+
     hideMenu() {
         this.layoutService.state.overlayMenuActive = false;
         this.layoutService.state.staticMenuMobileActive = false;

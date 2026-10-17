@@ -1,2 +1,1 @@
-<p *ngIf="development" role="note">ناوبری توسعه؛ نمایش منو مجوز انجام عملیات نیست.</p>
-<p-panelMenu [model]="model" ></p-panelMenu>
+<div class="sidebar-heading"><strong>میز کار وام کارکنان</strong><small>خدمات در محدوده دسترسی تأییدشده</small></div><p *ngIf="development" class="sidebar-note" role="note">ناوبری توسعه؛ نمایش منو مجوز انجام عملیات نیست.</p><p *ngIf="!development && !model.length" class="sidebar-note" role="status">منوی مجاز مرکزی هنوز در دسترس نیست.</p><p-panelMenu [model]="model"></p-panelMenu>

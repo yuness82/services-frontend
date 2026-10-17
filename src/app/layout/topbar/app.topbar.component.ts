@@ -10,6 +10,7 @@ import { SystemResourceService } from '@/@services/system-id.service';
 import { skip } from 'rxjs';
 import { SecurityContextService } from '@/@services/security-context.service';
 import { AuthService } from '@/@services/auth-service/auth.service';
+import { EnterpriseThemeService } from '../../foundation/ui/enterprise-theme.service';
 
 @Component({
     selector: 'app-topbar',
@@ -35,6 +36,7 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
 
     constructor(
         public layoutService: LayoutService,
+        public theme: EnterpriseThemeService,
         private router: Router,
         private localstorageService: LocalstorageService,
         private systemResourceService: SystemResourceService,

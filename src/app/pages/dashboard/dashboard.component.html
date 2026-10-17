@@ -1,21 +1,129 @@
-<section class="card" dir="rtl">
-    <h1 class="text-3xl">سامانه وام کارکنان</h1>
-    <p class="text-600 line-height-3">برای شروع، شرایط دریافت وام را بررسی کنید یا مبلغ اقساط را برآورد کنید.</p>
-    <div class="grid mt-4">
-        <div class="col-12 md:col-6">
-            <a routerLink="/eligibility" class="block p-4 border-1 surface-border border-round hover:surface-100 text-color no-underline">
-                <i class="pi pi-check-circle text-primary text-2xl" aria-hidden="true"></i>
-                <h2 class="text-xl">بررسی شرایط دریافت وام</h2>
-                <p class="text-600 line-height-3">انتخاب نوع وام و بررسی شرایط متقاضی بر اساس قوانین ثبت‌شده.</p>
-            </a>
+<loan-page-frame
+    title="میز کار من"
+    description="درخواست‌ها، اقدام‌های لازم و مسیر ادامه پرونده در یک نگاه"
+    [loading]="loading"
+    [error]="error"
+>
+    <div class="worklist-toolbar">
+        <p class="muted">
+            این نما فقط درخواست‌های قابل دسترسی خود شما را نمایش می‌دهد.
+        </p>
+        <button (click)="load()" [disabled]="loading">
+            <i class="pi pi-refresh" aria-hidden="true"></i> بازخوانی
+        </button>
+    </div>
+    <div class="metric-grid" *ngIf="!loading && !error">
+        <div class="metric">
+            <small>درخواست‌های این صفحه</small
+            ><strong>{{ items.length }}</strong
+            ><small>{{
+                hasMore
+                    ? "ادامه در فهرست درخواست‌ها"
+                    : "داده دریافت‌شده از کارتابل"
+            }}</small>
         </div>
-        <div class="col-12 md:col-6">
-            <a routerLink="/loan-calculator" class="block p-4 border-1 surface-border border-round hover:surface-100 text-color no-underline">
-                <i class="pi pi-calculator text-primary text-2xl" aria-hidden="true"></i>
-                <h2 class="text-xl">ماشین‌حساب تسهیلات</h2>
-                <p class="text-600 line-height-3">برآورد کل بدهی، سود و مبلغ اقساط با انتخاب روش محاسبه.</p>
-            </a>
+        <div class="metric">
+            <small>پیش‌نویس در این صفحه</small><strong>{{ drafts }}</strong
+            ><small>قابل ادامه؛ بدون شماره رسمی</small>
+        </div>
+        <div class="metric">
+            <small>نیازمند اصلاح در این صفحه</small
+            ><strong>{{ corrections }}</strong
+            ><small>جزئیات اقدام را در پرونده ببینید</small>
         </div>
     </div>
-    <p class="text-600">برای مدیریت درخواست‌ها، پرداخت‌ها و اطلاعات پایه از منوی سامانه استفاده کنید.</p>
-</section>
+    <div class="dashboard-grid">
+        <section class="workspace-panel">
+            <div class="worklist-toolbar">
+                <h2>ادامه درخواست‌های من</h2>
+                <a routerLink="/loan/applications"
+                    >همه درخواست‌ها
+                    <i class="pi pi-arrow-left" aria-hidden="true"></i
+                ></a>
+            </div>
+            <div
+                class="empty-state"
+                *ngIf="!loading && !error && !items.length"
+            >
+                <i class="pi pi-inbox" aria-hidden="true"></i>
+                <h3>درخواستی برای نمایش نیست</h3>
+                <p>
+                    می‌توانید پیش‌نویس‌های ذخیره‌شده را بازیابی یا پیش‌نویس تازه
+                    ایجاد کنید؛ دسترسی هر اقدام سمت سرور بررسی می‌شود.
+                </p>
+            </div>
+            <table *ngIf="items.length">
+                <caption>
+                    آخرین درخواست‌های قابل دسترسی؛ بدون آمار مالی تخمینی
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">نوع وام / مرجع</th>
+                        <th scope="col">وضعیت</th>
+                        <th scope="col">نسخه</th>
+                        <th scope="col">اقدام</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of items">
+                        <td data-label="مرجع نوع وام">
+                            <bdi>{{ item.loanTypeRef }}</bdi>
+                        </td>
+                        <td data-label="وضعیت">
+                            <span
+                                class="status-pill"
+                                [class.warning]="
+                                    item.state === 'CORRECTION_REQUIRED'
+                                "
+                                >{{ stateLabel(item.state) }}</span
+                            >
+                        </td>
+                        <td data-label="نسخه">
+                            <bdi>{{ item.revision }}</bdi>
+                        </td>
+                        <td>
+                            <a
+                                routerLink="/loan/applications"
+                                [queryParams]="{ application: item.id }"
+                                >بازکردن و ادامه</a
+                            >
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <nav aria-label="پیش‌نویس‌ها">
+                <a
+                    class="action-link primary-action"
+                    routerLink="/loan/applications/new-draft"
+                    >ایجاد پیش‌نویس</a
+                ><a class="action-link" routerLink="/loan/applications/drafts"
+                    >بازیابی پیش‌نویس‌های من</a
+                >
+            </nav>
+        </section>
+        <aside class="workspace-panel">
+            <span class="eyebrow">راهنمای اقدام</span>
+            <h2>برای تکمیل پرونده</h2>
+            <ol>
+                <li>پیش‌نویس و ذی‌نفع را بررسی کنید.</li>
+                <li>شرایط و تصمیم‌های مرتبط را تکمیل کنید.</li>
+                <li>مدارک، استعلام‌ها و موانع آمادگی را ببینید.</li>
+            </ol>
+            <div class="security-notice">
+                <i class="pi pi-lock" aria-hidden="true"></i> پیش‌نویس یا تأیید
+                فنی، تصویب وام نیست. ارسال رسمی و پرداخت تا احراز پیش‌نیازها
+                مسدود است.
+            </div>
+            <h3>خدمات منوی مرکزی</h3>
+            <nav *ngIf="links.length" aria-label="خدمات تخصیص‌یافته">
+                <a *ngFor="let link of links" [routerLink]="link.path">{{
+                    link.title
+                }}</a>
+            </nav>
+            <p class="muted" *ngIf="!links.length">
+                منوی معتبر مرکزی در دسترس نیست. هیچ نقش یا دسترسی محلی ایجاد
+                نشده است.
+            </p>
+        </aside>
+    </div>
+</loan-page-frame>

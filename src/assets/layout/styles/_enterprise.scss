@@ -1,0 +1,660 @@
+/* RE-UIUX-01: shared visual system. No financial values or authorization rules. */
+:root {
+    --loan-bg: #f3f5f9;
+    --loan-surface: #fff;
+    --loan-subtle: #f8fafc;
+    --loan-text: #172b44;
+    --loan-muted: #52647a;
+    --loan-line: #dce3ed;
+    --loan-primary: #163e68;
+    --loan-accent: #087f82;
+    --loan-on-primary: #fff;
+    --loan-warning: #865500;
+    --loan-warning-bg: #fff5df;
+    --loan-danger: #ae283b;
+    --loan-danger-bg: #fff1f3;
+    --loan-focus: #168aab;
+    --loan-radius: 0.75rem;
+    --loan-shadow: 0 4px 18px #152d4e08;
+    --loan-space-1: 0.5rem;
+    --loan-space-2: 1rem;
+    --loan-space-3: 1.5rem;
+    --loan-space-4: 2rem;
+    --font-family: iransans, Tahoma, sans-serif;
+}
+:root[data-loan-theme="dark"] {
+    color-scheme: dark;
+    --loan-bg: #101c2a;
+    --loan-surface: #19293c;
+    --loan-subtle: #203248;
+    --loan-text: #e7edf5;
+    --loan-muted: #b0bfd1;
+    --loan-line: #3b4c62;
+    --loan-primary: #a7cbf6;
+    --loan-accent: #72d4cb;
+    --loan-on-primary: #122c47;
+    --loan-warning: #f3cc85;
+    --loan-warning-bg: #3b3020;
+    --loan-danger: #ffacb9;
+    --loan-danger-bg: #432530;
+    --loan-shadow: 0 4px 18px #0002;
+}
+html {
+    scroll-padding-block-start: 7rem;
+}
+body {
+    background: var(--loan-bg);
+    color: var(--loan-text);
+    font-family: var(--font-family);
+    line-height: 1.8;
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--loan-focus);
+    outline-offset: 3px;
+}
+.skip-link {
+    position: fixed;
+    inset-block-start: -8rem;
+    inset-inline-start: 1rem;
+    z-index: 1200;
+    background: var(--loan-primary);
+    color: var(--loan-on-primary);
+    padding: 0.75rem 1rem;
+}
+.skip-link:focus {
+    inset-block-start: 0.5rem;
+}
+.layout-topbar {
+    height: 5rem;
+    background: var(--loan-surface);
+    border-block-end: 1px solid var(--loan-line);
+    box-shadow: none;
+    padding: 0 2rem;
+    gap: 1rem;
+}
+.layout-topbar .layout-topbar-logo {
+    width: 17rem;
+    color: var(--loan-text);
+    gap: 0.75rem;
+    font-size: 1.1rem;
+}
+.brand-emblem {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.65rem;
+    background: #163e68;
+    color: white;
+}
+.layout-topbar .layout-topbar-button {
+    color: var(--loan-muted);
+    border: 1px solid var(--loan-line);
+    border-radius: 0.65rem;
+}
+.layout-topbar .layout-topbar-button:hover {
+    background: var(--loan-subtle);
+    color: var(--loan-text);
+}
+.layout-topbar .layout-topbar-menu {
+    margin-inline-start: auto;
+    gap: 0.6rem;
+}
+.layout-topbar .toolbar-title {
+    color: var(--loan-muted);
+    width: auto;
+    max-width: 14rem;
+    align-items: start;
+    text-align: start;
+}
+.layout-sidebar {
+    top: 6rem;
+    height: calc(100vh - 7rem);
+    width: 18rem;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: var(--loan-radius);
+    box-shadow: none;
+    padding: 1rem;
+}
+.layout-main-container {
+    padding: 6rem 21rem 1.5rem 2rem;
+}
+.layout-static-inactive .layout-main-container {
+    padding-inline-start: 2rem;
+}
+.layout-main {
+    min-width: 0;
+}
+.layout-footer {
+    color: var(--loan-muted);
+    border-color: var(--loan-line);
+    margin-block-start: 2rem;
+}
+.sidebar-heading {
+    padding: 0.75rem 0.5rem 1rem;
+    border-block-end: 1px solid var(--loan-line);
+    margin-block-end: 1rem;
+}
+.sidebar-heading strong {
+    display: block;
+    color: var(--loan-text);
+}
+.sidebar-heading small,
+.sidebar-note {
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+}
+.layout-sidebar .p-panelmenu .p-panelmenu-header > a,
+.layout-sidebar .p-panelmenu .p-panelmenu-content {
+    background: transparent;
+    border: 0;
+    color: var(--loan-text);
+}
+.layout-sidebar .p-panelmenu .p-menuitem-link {
+    padding-block: 0.8rem;
+    border-radius: 0.5rem;
+    color: var(--loan-muted);
+}
+.layout-sidebar .p-panelmenu .p-menuitem-link:hover {
+    background: var(--loan-subtle);
+}
+.layout-sidebar .p-panelmenu .p-menuitem-link-active {
+    background: var(--loan-subtle);
+    border-inline-start: 3px solid var(--loan-accent);
+}
+.layout-sidebar .p-menuitem-text {
+    line-height: 1.7;
+}
+.enterprise-page {
+    max-width: 1500px;
+    margin-inline: auto;
+    min-width: 0;
+}
+.page-heading {
+    margin-block-end: 1.75rem;
+    padding-block-end: 1.25rem;
+    border-block-end: 1px solid var(--loan-line);
+}
+.page-heading h1 {
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    letter-spacing: -0.025em;
+    margin: 0.4rem 0;
+    color: var(--loan-text);
+}
+.page-heading p {
+    margin: 0;
+    max-width: 80ch;
+    color: var(--loan-muted);
+}
+.eyebrow {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--loan-accent);
+}
+.page-content {
+    min-width: 0;
+}
+.page-content > div > section,
+.page-content > section,
+.workspace-panel,
+.workflow-summary {
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: var(--loan-radius);
+    padding: var(--loan-space-3);
+    margin-block: 1rem;
+    box-shadow: var(--loan-shadow);
+}
+.page-content section section {
+    border-block-start: 1px solid var(--loan-line);
+    padding-block: 1.25rem;
+    margin-block: 1rem;
+}
+.page-content h2 {
+    font-size: 1.2rem;
+    margin-block: 0 1rem;
+    color: var(--loan-text);
+}
+.page-content h3 {
+    font-size: 1rem;
+    margin-block: 1.5rem 0.75rem;
+    color: var(--loan-text);
+}
+.page-content label {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: bottom;
+    gap: 0.4rem;
+    min-width: min(13rem, 100%);
+    max-width: 100%;
+    margin: 0.5rem 0 0.5rem 1rem;
+    color: var(--loan-muted);
+    font-size: 0.88rem;
+}
+.page-content
+    :where(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        select,
+        textarea
+    ) {
+    min-height: 2.8rem;
+    width: 100%;
+    max-width: 100%;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 0.5rem;
+    color: var(--loan-text);
+    padding: 0.6rem 0.8rem;
+}
+.page-content :where(input, select, textarea):focus {
+    border-color: var(--loan-focus);
+}
+.page-content input:disabled,
+.page-content select:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+.page-content textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+.page-content [dir="ltr"],
+.technical-id {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.page-content button:not(.p-button),
+.action-link {
+    min-height: 2.7rem;
+    border-radius: 0.5rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--loan-line);
+    background: var(--loan-surface);
+    color: var(--loan-primary);
+    margin: 0.3rem 0.3rem 0.3rem 0;
+    cursor: pointer;
+}
+.page-content button:not(.p-button):hover {
+    background: var(--loan-subtle);
+    border-color: var(--loan-primary);
+}
+.page-content button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.page-content .primary-action {
+    background: var(--loan-primary) !important;
+    color: var(--loan-on-primary) !important;
+    border-color: var(--loan-primary) !important;
+}
+.page-content a {
+    color: var(--loan-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+.page-content nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block: 1rem;
+}
+.page-content table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: var(--loan-radius);
+    margin-block: 1rem;
+    overflow: hidden;
+}
+.page-content caption {
+    text-align: start;
+    color: var(--loan-muted);
+    padding-block: 0.75rem;
+    font-size: 0.85rem;
+}
+.page-content th {
+    background: var(--loan-subtle);
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: start;
+}
+.page-content td,
+.page-content th {
+    padding: 0.8rem 1rem;
+    border-block-end: 1px solid var(--loan-line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.page-content tr:last-child td {
+    border-block-end: 0;
+}
+.page-content tbody tr:hover {
+    background: var(--loan-subtle);
+}
+.page-content pre {
+    background: var(--loan-subtle);
+    color: var(--loan-text);
+    padding: 1rem;
+    border: 1px solid var(--loan-line);
+    max-width: 100%;
+    overflow: auto;
+    font-size: 0.8rem;
+    border-radius: 0.5rem;
+}
+.page-content article {
+    padding: 1rem;
+    border-inline-start: 2px solid var(--loan-line);
+    margin-block: 0.75rem;
+    background: var(--loan-subtle);
+    overflow-wrap: anywhere;
+}
+.page-content details {
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 0.65rem;
+    padding: 1rem;
+    margin-block: 1rem;
+}
+.page-content summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--loan-primary);
+}
+.feedback,
+.page-content [role="alert"] {
+    display: flex;
+    align-items: start;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.65rem;
+    background: var(--loan-warning-bg);
+    color: var(--loan-warning);
+    border-inline-start: 3px solid currentColor;
+    margin-block: 1rem;
+}
+.feedback-error {
+    background: var(--loan-danger-bg);
+    color: var(--loan-danger);
+}
+.feedback p {
+    margin: 0.35rem 0;
+}
+.page-content > div > p[role="status"],
+.page-content > p[role="status"],
+.security-notice {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--loan-line);
+    background: var(--loan-subtle);
+    border-radius: 0.5rem;
+    color: var(--loan-muted);
+    font-size: 0.85rem;
+}
+.loading-state,
+.empty-state {
+    padding: 2rem;
+    text-align: center;
+    color: var(--loan-muted);
+    background: var(--loan-surface);
+    border: 1px dashed var(--loan-line);
+    border-radius: var(--loan-radius);
+    margin-block: 1rem;
+}
+.empty-state .pi {
+    font-size: 2rem;
+}
+.skeleton-line {
+    height: 0.5rem;
+    margin: 1rem auto 0;
+    background: var(--loan-line);
+    width: min(22rem, 80%);
+    border-radius: 1rem;
+    animation: loan-pulse 1.6s ease infinite;
+}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    gap: 1.5rem;
+}
+.dashboard-grid .workspace-panel {
+    margin: 0;
+}
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block: 1.5rem;
+}
+.metric {
+    padding: 1.25rem;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: var(--loan-radius);
+}
+.metric strong {
+    display: block;
+    font-size: 1.9rem;
+    color: var(--loan-primary);
+    line-height: 1.5;
+}
+.metric small,
+.muted {
+    color: var(--loan-muted);
+}
+.status-pill {
+    display: inline-block;
+    border: 1px solid var(--loan-line);
+    background: var(--loan-subtle);
+    border-radius: 2rem;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.78rem;
+    color: var(--loan-text);
+}
+.status-pill.warning {
+    background: var(--loan-warning-bg);
+    color: var(--loan-warning);
+}
+.workflow-steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0;
+    margin-block: 1.5rem;
+}
+.workflow-steps li {
+    padding-block-start: 1rem;
+    border-block-start: 2px solid var(--loan-line);
+}
+.workflow-steps strong,
+.workflow-steps small {
+    display: block;
+}
+.workflow-steps small {
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+}
+.step-index {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 50%;
+    margin-block-end: 0.65rem;
+    color: var(--loan-primary);
+}
+.is-blocked .step-index {
+    color: var(--loan-warning);
+    background: var(--loan-warning-bg);
+}
+.next-action {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    background: var(--loan-subtle);
+    border-radius: 0.5rem;
+    padding: 0.8rem 1rem;
+}
+.next-action p {
+    margin: 0;
+}
+.worklist-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.6rem;
+    justify-content: space-between;
+}
+.worklist-toolbar label {
+    flex: 1;
+}
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+    margin-block-end: 1rem;
+}
+.breadcrumb a {
+    color: var(--loan-muted);
+}
+.notification-panel {
+    inset-inline-end: 0;
+    inset-inline-start: auto !important;
+    transform: none !important;
+    width: min(25rem, 90vw) !important;
+}
+.p-menu .p-menuitem-link:not(.p-disabled):hover {
+    background: var(--loan-subtle) !important;
+}
+.p-menu .p-menuitem-link:not(.p-disabled):hover .p-menuitem-text,
+.p-menu .p-menuitem-link:not(.p-disabled):hover .p-menuitem-icon {
+    color: var(--loan-primary) !important;
+}
+@keyframes loan-pulse {
+    50% {
+        opacity: 0.4;
+    }
+}
+@media (max-width: 991px) {
+    .layout-main-container {
+        padding: 6rem 1.25rem 1.25rem;
+    }
+    .layout-sidebar {
+        width: min(20rem, 88vw);
+    }
+    .layout-topbar {
+        padding-inline: 1rem;
+    }
+    .layout-topbar .layout-topbar-logo {
+        width: auto;
+    }
+    .layout-topbar .layout-topbar-menu {
+        background: var(--loan-surface);
+        border: 1px solid var(--loan-line);
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .workflow-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .page-content caption { display: block; width: 100%; text-align: start; }
+    .page-content caption { display: block; width: 100%; text-align: start; }
+    .layout-main-container {
+        padding-inline: 0.8rem;
+    }
+    .page-heading h1 {
+        font-size: 1.45rem;
+    }
+    .page-content > div > section,
+    .page-content > section,
+    .workspace-panel,
+    .workflow-summary {
+        padding: 1rem;
+    }
+    .metric-grid {
+        gap: 0.5rem;
+    }
+    .metric {
+        padding: 0.7rem;
+    }
+    .metric strong {
+        font-size: 1.5rem;
+    }
+    .workflow-steps {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+    .workflow-steps li {
+        display: grid;
+        grid-template-columns: 2rem 1fr;
+        column-gap: 0.75rem;
+    }
+    .workflow-steps small {
+        grid-column: 2;
+    }
+    .step-index {
+        grid-row: span 2;
+    }
+    .page-content label {
+        width: 100%;
+        margin-inline-end: 0;
+    }
+    .page-content table,
+    .page-content tbody,
+    .page-content tr,
+    .page-content td {
+        display: block;
+        width: 100%;
+    }
+    .page-content thead {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    .page-content tr {
+        border-block-end: 2px solid var(--loan-line);
+        padding-block: 0.5rem;
+    }
+    .page-content td {
+        border: 0;
+        padding-block: 0.4rem;
+    }
+    .page-content td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--loan-muted);
+        font-size: 0.8rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.identity-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:1rem;background:var(--loan-subtle);padding:1rem;border-radius:.5rem;}
+.identity-grid dt{color:var(--loan-muted);font-size:.8rem}.identity-grid dd{margin:0;overflow-wrap:anywhere;font-size:.9rem}

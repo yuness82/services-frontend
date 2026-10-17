@@ -1,17 +1,46 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 @Component({
-  selector: 'loan-page-frame', standalone: true, imports: [CommonModule],
-  template: `<section dir="rtl" [attr.aria-busy]="loading"><header><h1>{{ title }}</h1><p *ngIf="description">{{ description }}</p></header>
-    <p *ngIf="loading" role="status" aria-live="polite">در حال دریافت اطلاعات…</p>
-    <p *ngIf="error" role="alert">{{ error }}</p><p *ngIf="empty && !loading && !error">اطلاعاتی برای نمایش وجود ندارد.</p>
-    <ng-content></ng-content></section>`,
-  styles: [`:host{display:block}section{max-width:100%;padding:1rem}h1{font-size:1.5rem;margin-block:0 1rem}header p{line-height:1.8}[role=alert]{border-inline-start:4px solid var(--red-500);padding:1rem}`],
+    selector: 'loan-page-frame',
+    standalone: true,
+    imports: [CommonModule],
+    template: `<section class="enterprise-page" dir="rtl" [attr.aria-busy]="loading">
+        <header class="page-heading">
+            <span class="eyebrow">سامانه وام کارکنان</span>
+            <h1>{{ title }}</h1>
+            <p *ngIf="description">{{ description }}</p>
+        </header>
+        <div *ngIf="loading" class="loading-state" role="status" aria-live="polite">
+            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> در حال دریافت اطلاعات…
+            <div class="skeleton-line" aria-hidden="true"></div>
+        </div>
+        <div *ngIf="error" class="feedback feedback-error" role="alert">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+            <div>
+                <strong>امکان تکمیل درخواست وجود ندارد</strong>
+                <p>{{ error }}</p>
+                <small>اطلاعات واردشده را حفظ کنید؛ نتیجه نامشخص را پیش از ثبت دوباره بازیابی کنید.</small>
+            </div>
+        </div>
+        <div *ngIf="empty && !loading && !error" class="empty-state">
+            <i class="pi pi-inbox" aria-hidden="true"></i>
+            <p>اطلاعاتی برای نمایش وجود ندارد.</p>
+        </div>
+        <div class="page-content"><ng-content></ng-content></div>
+    </section>`,
+    styles: [
+        `
+            :host {
+                display: block;
+                min-width: 0;
+            }
+        `,
+    ],
 })
 export class PageFrameComponent {
-  @Input() title = '';
-  @Input() description = '';
-  @Input() loading = false;
-  @Input() empty = false;
-  @Input() error = '';
+    @Input() title = '';
+    @Input() description = '';
+    @Input() loading = false;
+    @Input() empty = false;
+    @Input() error = '';
 }

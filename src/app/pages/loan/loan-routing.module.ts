@@ -5,6 +5,9 @@ import { NonPaymentListComponent } from "./non-payment/components/list/list.comp
 import { NonPaymentModifyCreateComponent } from "./non-payment/components/modify-create/modify-create.component";
 import { AuthGuard } from "@/@services/auth.guard";
 const routes: Routes = [
+  {path:'applications/guarantees',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'guarantor'},canActivate:[AuthGuard]},
+  {path:'applications/manager',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'manager'},canActivate:[AuthGuard]},
+  {path:'applications/drafts',loadComponent:()=>import('../application-drafts/my-drafts.component').then(m=>m.MyDraftsComponent),canActivate:[AuthGuard]},
   {path:'applications/collateral',loadComponent:()=>import('../collateral/collateral.component').then(m=>m.CollateralComponent),canActivate:[AuthGuard]},
   {path:'applications/evidence',loadComponent:()=>import('../application-evidence/evidence.component').then(m=>m.EvidenceComponent),canActivate:[AuthGuard]},
   {path:'applications/readiness',loadComponent:()=>import('../application-assessment/assessment.component').then(m=>m.AssessmentComponent),canActivate:[AuthGuard]},

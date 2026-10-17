@@ -1,14 +1,14 @@
 <div class="layout-topbar">
-    <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
+    <button #menubutton class="p-link layout-menu-button layout-topbar-button" aria-label="باز و بسته کردن ناوبری" aria-controls="primary-navigation" [attr.aria-expanded]="layoutService.isDesktop() ? !layoutService.state.staticMenuDesktopInactive : layoutService.state.staticMenuMobileActive" (click)="layoutService.onMenuToggle()">
         <i class="pi pi-bars"></i>
     </button>
 
-    <a class="layout-topbar-logo" routerLink="">
-        <img src="../../assets/layout/images/New-Army-Sign.jpg" alt="logo" />
-        <span>سیستم جامع خدمات</span>
+    <a class="layout-topbar-logo" routerLink="/dashboard">
+        <span class="brand-emblem"><i class="pi pi-building" aria-hidden="true"></i></span>
+        <span>سامانه وام کارکنان</span>
     </a>
 
-    <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button"
+    <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button" aria-label="گزینه‌های حساب"
         (click)="layoutService.showProfileSidebar()">
         <i class="pi pi-ellipsis-v"></i>
     </button>
@@ -18,12 +18,12 @@
                 layoutService.state.profileSidebarVisible
         }">
         <div class="relative">
-            <button class="p-link layout-topbar-button" (click)="toggleNotificationPanel()">
+            <button class="p-link layout-topbar-button" (click)="toggleNotificationPanel()" aria-label="اعلان‌های داخلی" [attr.aria-expanded]="notificationVisibility">
                 <i class="pi pi-bell p-text-secondary show-span" pBadge [value]="unreadNotificationCount"></i>
             </button>
             <p-card #notifBoxHolderEl *ngIf="notificationVisibility"
                 class="notification-panel block max-h-30rem rounded-3xl overflow-scroll scrollbar-none shadow-2xl"
-                tabindex="1" (focusout)="toggleNotificationPanel()">
+                tabindex="-1" (keydown.escape)="notificationVisibility=false">
                 <div>
                     <span *ngFor="let item of systemMessages; let i = index">
                         <aja-notification-item [title]="''" [time]="''" [id]="item.id" [status]="item.isRead"
@@ -36,20 +36,15 @@
             </p-card>
         </div>
 
-        <button class="p-link layout-topbar-button">
-            <i class="pi pi-calendar"></i>
-            <span>Calendar</span>
-        </button>
-
-
+        <button class="p-link layout-topbar-button" (click)="theme.toggle()" [attr.aria-label]="theme.dark ? 'تغییر به نمای روشن' : 'تغییر به نمای تیره'" [attr.aria-pressed]="theme.dark"><i [class]="theme.dark ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i></button>
         <p-menu #profileMenu [popup]="true" [model]="profileMenuItems" id="user-menu"></p-menu>
-        <button class="p-link layout-topbar-button" (click)="onConfigButtonClick()">
+        <button class="p-link layout-topbar-button" (click)="onConfigButtonClick()" aria-label="تنظیمات نمایش">
             <i class="pi pi-cog"></i>
-            <span>Settings</span>
+            <span>تنظیمات</span>
         </button>
-        <button class="p-link layout-topbar-button" (click)="profileMenu.toggle($event)">
+        <button class="p-link layout-topbar-button" (click)="profileMenu.toggle($event)" aria-label="حساب کاربری">
             <i class="pi pi-user"></i>
-            <span>Profile</span>
+            <span>حساب کاربری</span>
         </button>
         <div class="p-link toolbar-title">
             <span class="toolbar-organ font-bold" [pTooltip]="'نام کاربر : \n' + userInfo?.name">{{ userInfo?.name

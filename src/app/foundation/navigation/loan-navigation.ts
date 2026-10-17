@@ -5,7 +5,15 @@ export const LOAN_MENU_CATALOG = catalog;
 /** Compatibility links only. Never derive permissions from this map or bypass route guards. */
 export const EXISTING_PAGE_ROUTES: Readonly<Record<string,string>> = {
   'loan.page.worklist': '/dashboard',
-  'loan.page.applications': '/loan-requests',
+  'loan.page.applicant-requests': '/loan/applications',
+  'loan.page.applicant-detail': '/loan/applications/new-draft',
+  'loan.page.guarantor-consents': '/loan/applications/guarantees',
+  'loan.page.manager-reviews': '/loan/applications/manager',
+  'loan.page.application-review': '/loan/applications/readiness',
+  'loan.page.application-documents': '/loan/applications/evidence',
+  'loan.page.appraisers': '/loan/applications/collateral',
+  'loan.page.appraiser-organizations': '/loan/applications/collateral',
+  'loan.page.applications': '/loan/applications',
   'loan.page.disbursements': '/loan-payments',
   'loan.page.schedules': '/installment',
   'loan.page.loan-groups': '/loan/configuration/loan-groups',
