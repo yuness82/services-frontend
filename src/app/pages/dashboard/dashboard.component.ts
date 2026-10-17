@@ -6,6 +6,7 @@ import { JourneyClient, JourneyView } from '../application-journey/journey.clien
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { MenuService } from '../../layout/menu/app.menu.service';
 import { centralLinks, NavigationLink } from '../../foundation/ui/authorized-navigation';
+import { environment } from '../../../environments/environment';
 import { RouterModule } from '@angular/router';
 
 @Component({
@@ -15,6 +16,8 @@ import { RouterModule } from '@angular/router';
     templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+    readonly development = !environment.production;
+    canNavigate(path:string){return this.development || this.links.some(link=>link.path===path);}
     items: JourneyView[] = [];
     links: NavigationLink[] = [];
     loading = false;

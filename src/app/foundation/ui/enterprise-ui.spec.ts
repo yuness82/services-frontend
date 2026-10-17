@@ -87,6 +87,18 @@ describe('Authorized employee dashboard', () => {
         http = TestBed.inject(HttpTestingController);
     });
     afterEach(() => http.verify());
+    it('requires central navigation entries for production dashboard actions',()=>{
+        const previous=environment.production;environment.production=true;
+        const f=TestBed.createComponent(DashboardComponent);
+        try{
+            f.detectChanges();http.expectOne(q=>q.url.endsWith('/application-journeys')).flush({items:[],hasMore:false});f.detectChanges();
+            expect(f.nativeElement.querySelector('a[href="/loan/applications/new-draft"]')).toBeNull();
+            expect(f.componentInstance.canNavigate('/loan/applications')).toBeFalse();
+            f.componentInstance.links=[{title:'Synthetic central navigation',path:'/loan/applications/new-draft'}];f.detectChanges();
+            expect(f.nativeElement.querySelector('a[href="/loan/applications/new-draft"]')).toBeTruthy();
+            http.expectNone(q=>q.method==='POST');
+        }finally{f.destroy();environment.production=previous;}
+    });
     it('loads actual applicant API and limits metrics to the returned page', () => {
         const f = TestBed.createComponent(DashboardComponent);
         f.detectChanges();

@@ -36,7 +36,7 @@
         <section class="workspace-panel">
             <div class="worklist-toolbar">
                 <h2>ادامه درخواست‌های من</h2>
-                <a routerLink="/loan/applications"
+                <a *ngIf="canNavigate('/loan/applications')" routerLink="/loan/applications"
                     >همه درخواست‌ها
                     <i class="pi pi-arrow-left" aria-hidden="true"></i
                 ></a>
@@ -83,7 +83,7 @@
                         </td>
                         <td>
                             <a
-                                routerLink="/loan/applications"
+                                *ngIf="canNavigate('/loan/applications')" routerLink="/loan/applications"
                                 [queryParams]="{ application: item.id }"
                                 >بازکردن و ادامه</a
                             >
@@ -94,9 +94,9 @@
             <nav aria-label="پیش‌نویس‌ها">
                 <a
                     class="action-link primary-action"
-                    routerLink="/loan/applications/new-draft"
+                    *ngIf="canNavigate('/loan/applications/new-draft')" routerLink="/loan/applications/new-draft"
                     >ایجاد پیش‌نویس</a
-                ><a class="action-link" routerLink="/loan/applications/drafts"
+                ><a class="action-link" *ngIf="canNavigate('/loan/applications/drafts')" routerLink="/loan/applications/drafts"
                     >بازیابی پیش‌نویس‌های من</a
                 >
             </nav>
