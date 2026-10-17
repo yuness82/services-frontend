@@ -42,7 +42,7 @@ import {
             <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز موجود نیست.</p>
             <ul>
                 <li *ngFor="let item of items">
-                    <button (click)="open(item)" [disabled]="busy">{{ item.loanTypeRef }} / {{ item.id }}</button>
+                    <button (click)="open(item)" [disabled]="busy">{{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} / <bdi>{{ item.id }}</bdi></button>
                 </li>
             </ul>
             <section *ngIf="selected">
@@ -303,7 +303,7 @@ import {
                     </ul>
                 </section>
             </section>
-            <section *ngIf="view === 'administrator'">
+            <section *ngIf="view === 'administrator' && referenceAdministration">
                 <h2>کاتالوگ مرجع وثیقه</h2>
                 <label for="reference-kind">کاتالوگ</label
                 ><select id="reference-kind" [(ngModel)]="kind" (ngModelChange)="loadCatalog()" [disabled]="busy">
@@ -400,6 +400,8 @@ import {
     >`,
 })
 export class CollateralComponent implements OnInit {
+    loanTypeTitles: Record<string, string> = {};
+    referenceAdministration = true;
     view: CollateralView = 'applicant';
     items: JourneyView[] = [];
     selected: JourneyView | null = null;
@@ -489,6 +491,7 @@ export class CollateralComponent implements OnInit {
     ngOnInit() {
         this.newReference();
         this.load();
+        if(this.view === 'administrator' && this.referenceAdministration) this.loadCatalog();
     }
     switchView() {
         this.selected = null;

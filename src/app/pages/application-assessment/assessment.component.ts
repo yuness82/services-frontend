@@ -36,7 +36,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                             [disabled]="busy"
                         />انتخاب برای ارزیابی مستقل</label
                     ><button (click)="open(item)" [disabled]="busy">
-                        {{ item.loanTypeRef }} — {{ item.id }} / {{ item.revision }}
+                        {{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} — <bdi>{{ item.id }}</bdi> / {{ item.revision }}
                     </button>
                 </li>
             </ul>
@@ -120,8 +120,8 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                 <p>مرجع موجود با سند تأییدشده متفاوت است؛بارگذاری یا اسکن واقعی در نبود قرارداد فایل ادعا نمی‌شود.</p>
                 <ul>
                     <li *ngFor="let e of result.evidenceProvenance">
-                        {{ e.kind }}؛{{ e.sourceRef || 'ناموجود' }}؛نسخه {{ e.revision }}؛تأیید
-                        {{ e.verified ? 'شده' : 'نشده' }}؛زمان {{ e.observedAt }}
+                        {{ e.kind }}؛{{ e.sourceRef || 'ناموجود' }}؛نسخه {{ e.revision }}؛
+                        {{ syntheticContext ? 'شاهد مصنوعی دمو؛ فاقد اعتبار رسمی' : (e.verified ? 'تأیید شده' : 'تأیید نشده') }}؛زمان {{ e.observedAt }}
                     </li>
                 </ul>
                 <h3>موانع فعال‌سازی</h3>
@@ -130,14 +130,15 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                 </ul>
                 <p dir="ltr">{{ result.fingerprint }}</p>
             </section>
-            <section *ngIf="pendingBatch">
+            <p *ngIf="(pending || pendingBatch) && loading" role="status">در حال ثبت ارزیابی؛ لطفاً منتظر پاسخ بمانید.</p>
+            <section *ngIf="pendingBatch && !loading">
                 <p role="alert">نتیجه گروه نامشخص؛شناسه مستقل هر مورد محفوظ است.</p>
                 <ul>
                     <li *ngFor="let item of pendingBatch">{{ item.id }} / {{ item.operationId }}</li>
                 </ul>
                 <button (click)="batch()" [disabled]="loading">تکرار همان موارد با شناسه‌های قبلی</button>
             </section>
-            <p *ngIf="pending" role="alert">
+            <p *ngIf="pending && !loading" role="alert">
                 نتیجه نامشخص؛{{ pending.key }}<button (click)="retry()" [disabled]="loading">تکرار همان ارزیابی</button
                 ><button (click)="recover()" [disabled]="loading">بازیابی همان عملیات</button>
             </p>
@@ -153,6 +154,8 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
     >`,
 })
 export class AssessmentComponent implements OnInit {
+    loanTypeTitles: Record<string, string> = {};
+    syntheticContext = false;
     view: AssessmentAudience = 'applicant';
     items: JourneyView[] = [];
     selected: JourneyView | null = null;

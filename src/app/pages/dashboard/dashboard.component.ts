@@ -16,6 +16,8 @@ import { RouterModule } from '@angular/router';
     templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+    loanTypeTitles:Record<string,string>={};
+    navigationTitle='خدمات منوی مرکزی';
     readonly development = !environment.production;
     canNavigate(path:string){return this.development || this.links.some(link=>link.path===path);}
     items: JourneyView[] = [];

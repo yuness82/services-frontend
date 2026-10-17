@@ -30,7 +30,7 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
             <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز موجود نیست.</p>
             <ul>
                 <li *ngFor="let item of items">
-                    <button (click)="open(item)" [disabled]="busy">{{ item.loanTypeRef }} / {{ item.id }}</button>
+                    <button (click)="open(item)" [disabled]="busy">{{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} / <bdi>{{ item.id }}</bdi></button>
                 </li>
             </ul>
             <section *ngIf="checklist">
@@ -160,6 +160,7 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
     >`,
 })
 export class EvidenceComponent implements OnInit, OnDestroy {
+    loanTypeTitles: Record<string, string> = {};
     view: EvidenceView = 'applicant';
     items: JourneyView[] = [];
     selected: JourneyView | null = null;

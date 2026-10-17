@@ -92,6 +92,23 @@
                             "extractLicenses": false,
                             "sourceMap": true,
                             "namedChunks": true
+                        },
+                        "local-demo": {
+                            "main": "src/main.demo.ts",
+                            "tsConfig": "tsconfig.demo.json",
+                            "outputPath": "dist-local-demo",
+                            "buildOptimizer": false,
+                            "optimization": false,
+                            "vendorChunk": true,
+                            "extractLicenses": false,
+                            "sourceMap": true,
+                            "namedChunks": true,
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.local-demo.ts"
+                                }
+                            ]
                         }
                     },
                     "defaultConfiguration": "production"
@@ -110,6 +127,11 @@
                         },
                         "development": {
                             "browserTarget": "sakai-ng:build:development"
+                        },
+                        "local-demo": {
+                            "browserTarget": "sakai-ng:build:local-demo",
+                            "proxyConfig": "scripts/local-demo-proxy.cjs",
+                            "ssl": false
                         }
                     },
                     "defaultConfiguration": "development"

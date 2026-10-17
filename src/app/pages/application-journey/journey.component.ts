@@ -59,7 +59,7 @@ import { JourneyAudience, JourneyClient, JourneyCommand, JourneyView } from './j
                 <tbody>
                     <tr *ngFor="let w of items">
                         <td data-label="نوع وام">
-                            <bdi>{{ w.loanTypeRef }}</bdi>
+                            {{loanTypeTitles[w.loanTypeRef] || w.loanTypeRef}}
                         </td>
                         <td data-label="وضعیت">
                             <span class="status-pill">{{ stateLabel(w.state) }}</span>
@@ -257,7 +257,8 @@ import { JourneyAudience, JourneyClient, JourneyCommand, JourneyView } from './j
                     </details>
                 </article>
             </section>
-            <p *ngIf="pending" role="alert">
+            <p *ngIf="pending && loading" role="status">در حال ثبت تصمیم؛ لطفاً منتظر پاسخ بمانید.</p>
+            <p *ngIf="pending && !loading" role="alert">
                 نتیجه نامشخص؛عملیات تازه نفرستید. {{ pending.key }}
                 <button (click)="retry()" [disabled]="loading">تکرار همان عملیات</button>
             </p>
@@ -268,6 +269,7 @@ import { JourneyAudience, JourneyClient, JourneyCommand, JourneyView } from './j
     >`,
 })
 export class JourneyComponent implements OnInit {
+    loanTypeTitles:Record<string,string>={};
     view: JourneyAudience = 'applicant';
     items: JourneyView[] = [];
     selected: JourneyView | null = null;

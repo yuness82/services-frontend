@@ -67,7 +67,7 @@
                 <tbody>
                     <tr *ngFor="let item of items">
                         <td data-label="مرجع نوع وام">
-                            <bdi>{{ item.loanTypeRef }}</bdi>
+                            {{loanTypeTitles[item.loanTypeRef] || item.loanTypeRef}}
                         </td>
                         <td data-label="وضعیت">
                             <span
@@ -114,7 +114,7 @@
                 فنی، تصویب وام نیست. ارسال رسمی و پرداخت تا احراز پیش‌نیازها
                 مسدود است.
             </div>
-            <h3>خدمات منوی مرکزی</h3>
+            <h3>{{navigationTitle}}</h3>
             <nav *ngIf="links.length" aria-label="خدمات تخصیص‌یافته">
                 <a *ngFor="let link of links" [routerLink]="link.path">{{
                     link.title
