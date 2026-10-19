@@ -1,54 +1,38 @@
 import { CommonModule } from '@angular/common';
-import { Component,OnInit } from '@angular/core';
+import { Component,OnInit,ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { FormulaClient,FormulaCommand,FormulaDefinition,FormulaVariable,FormulaVersion } from './formula.client';
 import { ExpressionEditorComponent,literal } from './expression-editor.component';
-@Component({standalone:true,imports:[CommonModule,FormsModule,HttpClientModule,RouterModule,PageFrameComponent,ExpressionEditorComponent],template:`
-<loan-page-frame title="تعریف نسخه‌دار فرمول" description="پیش‌نویس و آزمایش؛ اجرای مالی مسدود است." [loading]="loading" [error]="error"><div dir="rtl">
-<a routerLink="/loan/configuration/loan-policies">قوانین وام</a> <a routerLink="/loan/configuration/review-cases">کارتابل بازبینی</a><p role="status">TEST / SIMULATION — نتیجه آزمایش، پیشنهاد وام یا مجوز پرداخت نیست. تأیید بانکی، نمونه‌های مرجع، واحد و دقت، Q02/Q05/Q06/Q07 و IAM واقعی لازم‌اند.</p>
-<button (click)="load()" [disabled]="busy">بازخوانی</button><button (click)="newDraft()" [disabled]="busy">فرمول جدید</button>
-<section *ngIf="!loading&&!items.length&&!error" aria-labelledby="formula-start-heading">
-<h2 id="formula-start-heading">هنوز فرمولی در این فهرست نیست</h2>
-<p>برای شروع، «فرمول جدید» را انتخاب کنید و این مراحل را دنبال کنید:</p>
-<ol>
-<li>هدف فرمول را انتخاب کنید؛ مثلاً مبلغ کل وام یا مدت بازپرداخت.</li>
-<li>واحد نتیجه و عبارت را با گزینه‌های فرم مشخص کنید؛ واحد پول یا نرخ را حدس نزنید.</li>
-<li>پیش‌نویس را ذخیره کنید؛ سپس همان نسخه ذخیره‌شده را اعتبارسنجی و با ورودی‌های مصنوعی آزمایش کنید.</li>
-</ol>
-<p>ذخیره و آزمایش به معنی تصویب بانکی نیست و اجرای مالی را فعال نمی‌کند.</p>
-</section>
-<ul><li *ngFor="let v of items"><button (click)="open(v)" [disabled]="busy">{{categoryLabel(v.definition.purpose)}} — نسخه {{v.version}} / بازبینی {{v.revision}}</button><span>پیش‌نویس تأییدنشده</span></li></ul>
-<section aria-label="ویرایش فرمول"><label>هدف فرمول <select [(ngModel)]="definition.purpose" [disabled]="!!selected||busy"><option *ngFor="let p of purposes" [value]="p">{{categoryLabel(p)}}</option></select></label><label>واحد نتیجه <input [(ngModel)]="definition.result.unit" [disabled]="busy"></label>
-<loan-expression-editor [node]="definition.expression" [variables]="variables" [versions]="items"/>
-<button (click)="save()" [disabled]="busy||!!pending">ذخیره پیش‌نویس</button><button *ngIf="selected" (click)="run('copy')" [disabled]="busy||!!pending">کپی نسخه</button>
-<ng-container *ngIf="selected"><button (click)="run('validate')" [disabled]="busy||!!pending">اعتبارسنجی نسخه ذخیره‌شده</button><button (click)="run('readiness')" [disabled]="busy||!!pending">آمادگی بررسی</button><button (click)="history()" [disabled]="busy">تاریخچه</button>
-<label>نسخه مقایسه <select [(ngModel)]="comparisonId"><option value="">انتخاب کنید</option><option *ngFor="let v of items" [value]="v.id">{{v.definition.purpose}} / {{v.version}} / {{v.revision}}</option></select></label><button (click)="run('compare')" [disabled]="busy||!!pending||!comparisonId">مقایسه</button>
-<fieldset><legend>ورودی‌های مصنوعی آزمایش</legend><div *ngFor="let v of variables"><label>{{v.label}} ({{v.unit}} / {{v.availability}})<input [(ngModel)]="inputs[v.id]" placeholder="خالی = فراهم نشده"></label></div></fieldset><button (click)="run('preview')" [disabled]="busy||!!pending">آزمایش نسخه ذخیره‌شده</button></ng-container></section>
-<p *ngIf="pending" role="alert">نتیجه نامشخص است؛ عملیات جدید نفرستید. شناسه: {{pending.key}} <button (click)="retry()" [disabled]="busy">تکرار همان درخواست</button></p>
-<label>شناسه عملیات برای بازیابی <input [(ngModel)]="recoveryKey"></label><button (click)="recover()" [disabled]="busy||!recoveryKey">بازیابی</button>
-<button *ngIf="selected" (click)="run('impact')" [disabled]="busy||!!pending">اثر بر نسخه‌های قوانین</button><p role="status">{{message}}</p>
-<section *ngIf="result?.preview" aria-label="نتیجه آزمایش"><h2>نتیجه آزمایشی</h2><p *ngIf="result.preview.result">{{result.preview.result.value}} — واحد {{result.preview.result.unit}}</p><p *ngIf="result.preview.status==='BLOCKED'" role="alert">محاسبه مسدود: {{diagnostic(result.preview.code)}}</p><p>اثر انگشت: {{result.preview.fingerprint}}</p></section>
-<section *ngIf="result?.readiness"><h2>آمادگی بررسی</h2><p>ساختار معتبر؛ قابل آزمایش فنی. نمونه بانکی مرجع و تأیید بانکی موجود نیست. آمادگی تأیید سازمانی و فعال‌سازی مالی: مسدود.</p><ul><li *ngFor="let variable of result.externalDependencies">قرارداد خارجی موجود نیست: {{variable}}</li></ul></section>
-<section *ngIf="result?.comparison"><h2>مقایسه نسخه‌ها</h2><p *ngIf="!result.comparison.changed">تعریف‌ها برابرند.</p><ul><li *ngFor="let change of result.comparison.changes">{{change.parameter}} تغییر کرده است؛ نیازمند بررسی تأیید.</li></ul></section>
-<section *ngIf="result?.impact"><h2>ارجاع‌های تاریخی قوانین</h2><ul><li *ngFor="let p of result.impact.affectedPolicySnapshots">نسخه قانون {{p.policyVersionId}} / بازبینی {{p.policyRevision}}</li></ul><p>اثر بر درخواست‌ها و اسناد مالی تأیید نشده؛ بازمحاسبه انجام نمی‌شود.</p></section>
-<details *ngIf="output"><summary>شواهد کامل نسخه، ورودی‌ها و تاریخچه</summary><pre dir="ltr">{{output|json}}</pre></details></div></loan-page-frame>`})
+import { EditBoundaryDirective,allowEditLeave } from '../../foundation/ui/unsaved-changes';
+import { expressionInputs,readableExpression,unitLabel,variableHelp,decimalInputValid } from './formula-presentation';
+@Component({standalone:true,imports:[CommonModule,FormsModule,HttpClientModule,RouterModule,PageFrameComponent,ExpressionEditorComponent,EditBoundaryDirective],templateUrl:'./formula.component.html',styleUrls:['../../foundation/ui/application-workspace.scss','../../foundation/ui/admin-workspace.scss','./formula-workspace.scss']})
 export class FormulaComponent implements OnInit{
+ @ViewChild(EditBoundaryDirective) edits?:EditBoundaryDirective;
+ unit=unitLabel;help=variableHelp;validDecimal=decimalInputValid;previewSignature='';
+ changed(){this.edits?.mark('formula');}
+ get expressionText(){return readableExpression(this.definition.expression,this.variables,this.items);}
+ get localIssues(){return expressionInputs(this.definition.expression,this.variables,this.items).issues;}
+ get savedDefinitionMatches(){return !!this.selected&&JSON.stringify(this.selected.definition)===JSON.stringify(this.definition);}
+ get requiredInputs(){return expressionInputs((this.selected?.definition??this.definition).expression,this.variables,this.items);}
+ get simulationIssues(){return [...this.requiredInputs.issues,...this.requiredInputs.variables.filter(v=>!decimalInputValid(this.inputs[v.id])).map(v=>'ورودی مصنوعی «'+v.label+'» لازم است؛ عدد اعشاری معتبر وارد کنید.')];}
+ get resultIsStale(){return !this.savedDefinitionMatches||this.result?.formulaSnapshot?.id!==this.selected?.id||this.result?.formulaSnapshot?.revision!==this.selected?.revision||this.previewSignature!==JSON.stringify(this.previewBody());}
+ previewBody(){const values:Record<string,unknown>={};for(const v of this.requiredInputs.variables)if(this.inputs[v.id]!==undefined&&this.inputs[v.id]!=='')values[v.id]={type:v.type,unit:v.unit,value:this.inputs[v.id]};return {expectedRevision:this.selected?.revision,inputs:values};}
  loading=false;busy=false;error='';message='';items:FormulaVersion[]=[];variables:FormulaVariable[]=[];purposes:string[]=[];selected:FormulaVersion|null=null;comparisonId='';inputs:Record<string,string>={};output:unknown=null;pending:FormulaCommand|null=null;recoveryKey='';
  definition:FormulaDefinition={language:'loan-ast-v1',purpose:'total-loan',result:{type:'decimal',unit:'scalar'},expression:literal()};
  constructor(private client:FormulaClient){}ngOnInit(){this.load();}
  get result():any{return this.output;}
- diagnostic(code:string){const messages:Record<string,string>={ROUNDING_APPROVAL_REQUIRED:'تقسیم به گردکردن مصوب نیاز دارد.',DIVISION_BY_ZERO:'تقسیم بر صفر مجاز نیست.',INVALID_AST:'متغیر یا ورودی لازم فراهم نشده است.',INPUT_TYPE_UNIT_MISMATCH:'نوع یا واحد ورودی با متغیر سازگار نیست.',UNEXPECTED_VARIABLE_INPUT:'ورودی اضافی در عبارت استفاده نشده است.'};return messages[code]??code;}
+ diagnostic(code:string){const messages:Record<string,string>={ROUNDING_APPROVAL_REQUIRED:'تقسیم به گردکردن مصوب نیاز دارد؛ سیاست حدسی اعمال نمی‌شود.',DIVISION_BY_ZERO:'تقسیم بر صفر مجاز نیست.',INVALID_AST:'متغیر یا ورودی لازم فراهم نشده است.',INVALID_EXACT_DECIMAL:'مقدار اعشاری معتبر لازم است.',UNKNOWN_VARIABLE:'متغیر در فهرست مجاز نیست.',UNIT_MISMATCH:'واحد دو عبارت با هم سازگار نیست.',RESULT_TYPE_UNIT_MISMATCH:'نوع یا واحد نتیجه با عبارت سازگار نیست.',UNSUPPORTED_UNIT_PRODUCT:'ضرب این واحدها پشتیبانی نمی‌شود.',UNSUPPORTED_UNIT_DIVISION:'تقسیم این واحدها پشتیبانی نمی‌شود.',FORMULA_REFERENCE_MISSING:'نسخه دقیق فرمول مرجع در دسترس نیست.',CIRCULAR_FORMULA_DEPENDENCY:'ارجاع دوری بین فرمول‌ها مجاز نیست.',EXPRESSION_RESOURCE_LIMIT:'پیچیدگی عبارت از حد فنی فراتر است.',INPUT_TYPE_UNIT_MISMATCH:'نوع یا واحد ورودی با متغیر سازگار نیست.',UNEXPECTED_VARIABLE_INPUT:'ورودی اضافی در عبارت استفاده نشده است.'};return messages[code]??'بررسی سرور با این تشخیص متوقف شد: '+code;}
  categories:{id:string;label:string}[]=[];categoryLabel(id:string){return this.categories.find(c=>c.id===id)?.label??id;}
  load(){this.loading=true;this.error='';this.client.catalog().subscribe({next:r=>{this.variables=r.variables;this.purposes=r.purposes;this.categories=r.categories??[];},error:()=>{this.error='مجوز یا قرارداد سرویس قابل تأیید نیست.';}});this.client.list().subscribe({next:r=>{this.items=r.items;this.loading=false;},error:()=>{this.items=[];this.loading=false;this.error='دریافت فرمول‌ها ناموفق بود؛ داده جایگزین نمایش داده نمی‌شود.';}});}
- newDraft(){this.selected=null;this.definition={language:'loan-ast-v1',purpose:'total-loan',result:{type:'decimal',unit:'scalar'},expression:literal()};this.output=null;}
- open(v:FormulaVersion){this.busy=true;this.client.read(v.id).subscribe({next:r=>{this.selected=r;this.definition=JSON.parse(JSON.stringify(r.definition));this.busy=false;},error:()=>{this.busy=false;this.error='نسخه قابل دریافت نیست.';}});}
- save(){this.command(this.selected?'edit':'create',{definition:JSON.parse(JSON.stringify(this.definition)),...(this.selected?{expectedRevision:this.selected.revision}:{})});}
- run(action:string){if(!this.selected)return;const body:Record<string,unknown>={expectedRevision:this.selected.revision};if(action==='preview'){const values:Record<string,unknown>={};for(const v of this.variables)if(this.inputs[v.id]!==undefined&&this.inputs[v.id]!=='')values[v.id]={type:v.type,unit:v.unit,value:this.inputs[v.id]};body['inputs']=values;}if(action==='compare'){const c=this.items.find(v=>v.id===this.comparisonId);if(!c)return;body['comparison']={id:c.id,revision:c.revision};}this.command(action,body);}
+ newDraft(confirmed=false){if(this.busy||this.pending||!confirmed&&!allowEditLeave(this.edits,()=>this.newDraft(true)))return;this.selected=null;this.definition={language:'loan-ast-v1',purpose:'total-loan',result:{type:'decimal',unit:'scalar'},expression:literal()};this.output=null;this.message='';this.edits?.saved();}
+ open(v:FormulaVersion,confirmed=false){if(this.busy||this.pending||!confirmed&&!allowEditLeave(this.edits,()=>this.open(v,true)))return;this.busy=true;this.client.read(v.id).subscribe({next:r=>{this.selected=r;this.definition=JSON.parse(JSON.stringify(r.definition));this.output=null;this.message='نسخه دریافت شد؛ داده ذخیره‌شده مبنای بررسی است.';this.edits?.saved();this.busy=false;},error:()=>{this.busy=false;this.error='نسخه قابل دریافت نیست؛ ورودی محلی محفوظ است.';}});}
+ save(){if(this.localIssues.length){this.error='بخش‌های ناقص عبارت را پیش از ذخیره اصلاح کنید.';return;}this.command(this.selected?'edit':'create',{definition:JSON.parse(JSON.stringify(this.definition)),...(this.selected?{expectedRevision:this.selected.revision}:{})});}
+ run(action:string){if(!this.selected)return;if(!this.savedDefinitionMatches){this.error='ابتدا تغییرات را ذخیره کنید؛ بررسی فقط روی نسخه ذخیره‌شده انجام می‌شود.';return;}const body:Record<string,unknown>={expectedRevision:this.selected.revision};if(action==='preview'){if(this.simulationIssues.length){this.error='ورودی‌های مصنوعی موردنیاز را کامل کنید؛ مقدار خالی صفر نیست.';return;}Object.assign(body,this.previewBody());}if(action==='compare'){const c=this.items.find(v=>v.id===this.comparisonId);if(!c)return;body['comparison']={id:c.id,revision:c.revision};}this.command(action,body);}
  command(action:string,body:Record<string,unknown>){if(this.pending||this.busy)return;this.pending={action,id:this.selected?.id??null,key:crypto.randomUUID(),body};this.retry();}
- retry(){if(!this.pending||this.busy)return;this.busy=true;this.error='';this.client.execute(this.pending).subscribe({next:r=>{this.output=r;this.message='نتیجه ثبت شد؛ فعال‌سازی مالی انجام نشده است.';if(r.id&&r.definition){this.selected=r;this.definition=JSON.parse(JSON.stringify(r.definition));}this.pending=null;this.busy=false;this.load();},error:e=>{this.busy=false;this.error=e.status===409?'تعارض نسخه یا شناسه عملیات؛ نسخه را بازخوانی کنید.':e.error?.code?'خطای ساختار: '+e.error.code:'عملیات ناموفق یا نتیجه نامشخص؛ شناسه را پیگیری کنید.';if(e.status>=400&&e.status<500)this.pending=null;}});}
+ retry(){if(!this.pending||this.busy)return;this.busy=true;this.error='';const command=this.pending;this.client.execute(command).subscribe({next:r=>{this.output=r;if(command.action==='preview')this.previewSignature=JSON.stringify(command.body);this.message='نتیجه ثبت شد؛ فعال‌سازی مالی انجام نشده است.';if(r.id&&r.definition){this.selected=r;this.definition=JSON.parse(JSON.stringify(r.definition));this.edits?.saved();}this.pending=null;this.busy=false;this.load();},error:e=>{this.busy=false;const code=e.error?.code??e.error?.message;this.error=e.status===409?'تعارض نسخه یا شناسه عملیات؛ ورودی محلی محفوظ است. نسخه را بدون بازنویسی خودکار بررسی کنید.':typeof code==='string'?this.diagnostic(code):'عملیات ناموفق یا نتیجه نامشخص؛ شناسه را پیگیری کنید.';if(e.status>=400&&e.status<500)this.pending=null;}});}
  recover(){this.busy=true;this.client.recover(this.recoveryKey).subscribe({next:r=>{this.output=r;this.busy=false;if(this.pending?.key===this.recoveryKey)this.pending=null;},error:()=>{this.busy=false;this.error='نتیجه قابل بازیابی نیست؛ عدم ثبت اثبات نمی‌شود.';}});}
  history(){if(this.selected)this.client.history(this.selected.id).subscribe({next:r=>this.output=r,error:()=>this.error='تاریخچه قابل دریافت نیست.'});}
 }

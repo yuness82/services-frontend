@@ -1,0 +1,43 @@
+<loan-page-frame title="ساخت و آزمایش فرمول" description="فرمول را با متغیرها و عملگرهای مجاز بسازید؛ سپس نسخه ذخیره‌شده را آزمایش کنید." [loading]="loading" [error]="error">
+<div dir="rtl" class="admin-workspace formula-workspace" loanEditBoundary #edits="loanEdits" [pending]="pending">
+ <nav aria-label="مسیر فرمول"><a routerLink="/loan/configuration/loan-policies">قوانین وام</a> / مدیریت فرمول <a routerLink="/loan/configuration/review-cases">کارتابل بازبینی</a></nav>
+ <p class="workspace-alert" role="note"><strong>TEST / SIMULATION — صرفاً آزمایش</strong>؛ نتیجه، پیشنهاد وام یا مجوز پرداخت نیست. واحدها، دقت، نمونه بانکی مرجع و تصمیم‌های Q02/Q05/Q06/Q07 و IAM واقعی همچنان نیازمند تأییدند.</p>
+ <div class="admin-toolbar"><h2>نسخه‌های فرمول</h2><div><button type="button" (click)="load()" [disabled]="busy">بازخوانی</button><button type="button" (click)="newDraft()" [disabled]="busy">فرمول جدید</button></div></div>
+ <p>حداکثر ۱۰۰ نسخه دریافت می‌شود؛ این فهرست جای جستجوی سراسری را نمی‌گیرد.</p>
+ <section *ngIf="!loading&&!items.length&&!error" aria-labelledby="formula-start-heading"><h2 id="formula-start-heading">هنوز فرمولی در این فهرست نیست</h2><p>برای شروع، «فرمول جدید» را انتخاب کنید و این مراحل را دنبال کنید:</p><ol><li>هدف فرمول را انتخاب کنید؛ مثلاً مبلغ کل وام یا مدت بازپرداخت.</li><li>واحد نتیجه و عبارت را با گزینه‌های فرم مشخص کنید؛ واحد پول یا نرخ را حدس نزنید.</li><li>پیش‌نویس را ذخیره کنید؛ سپس همان نسخه ذخیره‌شده را اعتبارسنجی و با ورودی‌های مصنوعی آزمایش کنید.</li></ol><p>ذخیره و آزمایش به معنی تصویب بانکی نیست و اجرای مالی را فعال نمی‌کند.</p></section>
+ <div class="formula-versions"><button type="button" *ngFor="let v of items" (click)="open(v)" [disabled]="busy" [attr.aria-pressed]="selected?.id===v.id">{{categoryLabel(v.definition.purpose)}} · نسخه {{v.version}}<small>پیش‌نویس؛ تصویب بانکی نیست</small></button></div>
+ <section aria-label="ویرایش فرمول" data-edit-group="formula" class="formula-panel">
+ <h2>{{selected?'ویرایش نسخه '+selected.version:'پیش‌نویس جدید'}}</h2>
+ <p role="status">{{edits.dirty?'تغییرات ذخیره‌نشده دارید':'ورودی محلی ذخیره‌نشده‌ای علامت‌گذاری نشده است'}} · {{busy?'در حال پیگیری عملیات':'آماده ویرایش'}}</p>
+ <h3>۱. هدف و واحد نتیجه</h3><div class="admin-form-grid"><label>هدف فرمول<select [(ngModel)]="definition.purpose" [disabled]="!!selected||busy||!!pending" (ngModelChange)="changed()"><option *ngFor="let p of purposes" [value]="p">{{categoryLabel(p)}}</option></select></label><label>کد واحد نتیجه<input [(ngModel)]="definition.result.unit" (ngModelChange)="changed()" [disabled]="busy||!!pending" dir="ltr" list="formula-units"></label></div>
+ <datalist id="formula-units"><option value="scalar">عدد بدون واحد</option><option *ngFor="let v of variables" [value]="v.unit">{{unit(v.unit)}}</option></datalist><p>{{unit(definition.result.unit)}}؛ انتخاب این کد، تصویب واحد پول یا نرخ نیست.</p>
+ <h3>۲. ساخت عبارت</h3><p>نوع بخش را انتخاب کنید. برای ترکیب متغیر با یک مقدار ثابت، پس از درج متغیر «افزودن عملگر به این عبارت» را بزنید. برای جستجو یا ویرایش، همان بخش عبارت را باز کنید.</p>
+ <loan-expression-editor [node]="definition.expression" [variables]="variables" [versions]="items" [disabled]="busy||!!pending" (changed)="changed()"/>
+ <section class="formula-readable" aria-label="نمای خوانای عبارت"><h3>عبارت شما</h3><p aria-live="polite" dir="ltr">{{expressionText}}</p><small>ترتیب ریاضی از چپ به راست است. نمای خواندنی است؛ محاسبه و تأیید سازگاری واحدها فقط در سرور انجام می‌شود.</small></section>
+ <ul *ngIf="localIssues.length" role="alert"><li *ngFor="let issue of localIssues">{{issue}}</li></ul>
+ <button type="button" (click)="save()" [disabled]="busy||!!pending||!!localIssues.length">ذخیره پیش‌نویس</button>
+ <ng-container *ngIf="selected"><button type="button" (click)="run('copy')" [disabled]="busy||!!pending">کپی نسخه</button><button type="button" (click)="run('validate')" [disabled]="busy||!!pending">اعتبارسنجی نسخه ذخیره‌شده</button><button type="button" (click)="run('readiness')" [disabled]="busy||!!pending">آمادگی بررسی</button></ng-container>
+ <p *ngIf="selected&&!savedDefinitionMatches" role="note">عبارت با نسخه ذخیره‌شده متفاوت است؛ ابتدا ذخیره کنید. آزمایش، ورودی ذخیره‌نشده را اجرا نمی‌کند.</p>
+ <details><summary>نمای فنی عبارت و شناسه نسخه</summary><bdi>{{selected?.id}} / {{selected?.revision}}</bdi><pre dir="ltr">{{definition|json}}</pre></details>
+ </section>
+ <section class="formula-panel" aria-label="آزمایش مصنوعی فرمول"><h2>۳. آزمایش نسخه ذخیره‌شده</h2>
+ <p>این ورودی‌ها فقط مصنوعی‌اند؛ جایگزین اطلاعات رسمی HR یا مصوبه بانک نمی‌شوند. مقادیر خالی صفر محسوب نمی‌شوند.</p>
+ <p *ngIf="!selected">برای آزمایش ابتدا پیش‌نویس را ذخیره کنید.</p>
+ <ng-container *ngIf="selected"><p *ngIf="!requiredInputs.variables.length&&!requiredInputs.issues.length">این عبارت متغیر ورودی ندارد؛ فقط مقادیر ثابت ثبت‌شده استفاده می‌شوند.</p>
+ <ul *ngIf="requiredInputs.issues.length" role="alert"><li *ngFor="let issue of requiredInputs.issues">{{issue}}</li></ul>
+ <fieldset><legend>فقط متغیرهای موردنیاز همین نسخه</legend><div class="admin-form-grid"><label *ngFor="let v of requiredInputs.variables">{{v.label}} — {{unit(v.unit)}}<input [(ngModel)]="inputs[v.id]" inputmode="decimal" dir="ltr" placeholder="خالی = فراهم نشده" [attr.aria-invalid]="inputs[v.id]!==undefined&&!validDecimal(inputs[v.id])"><small>{{help(v)}}</small></label></div></fieldset>
+ <ul *ngIf="simulationIssues.length" role="alert"><li *ngFor="let issue of simulationIssues">{{issue}}</li></ul>
+ <button type="button" (click)="run('preview')" [disabled]="busy||!!pending||!savedDefinitionMatches||!!simulationIssues.length">آزمایش نسخه ذخیره‌شده</button></ng-container>
+ <section *ngIf="result?.preview" aria-label="نتیجه آزمایش"><h3>نتیجه صرفاً آزمایشی</h3><p *ngIf="resultIsStale" role="alert">این نتیجه به ویرایش یا ورودی فعلی تعلق ندارد؛ دوباره ذخیره و آزمایش کنید.</p>
+ <p *ngIf="result.preview.result"><bdi>{{result.preview.result.value}}</bdi> — {{unit(result.preview.result.unit)}}</p><p *ngIf="result.preview.status==='BLOCKED'" role="alert">آزمایش قابل انجام نیست: {{diagnostic(result.preview.code)}}</p><p>این نتیجه تصویب بانکی یا مجوز اجرای مالی نیست.</p></section>
+ <p *ngIf="result?.validationState" role="status">ساختار نسخه ذخیره‌شده توسط سرور بررسی شد؛ این نتیجه تأیید بانکی نیست.</p>
+ </section>
+ <p role="status">{{message}}</p>
+ <section *ngIf="pending" role="alert"><h3>نتیجه عملیات هنوز مشخص نیست</h3><p>ورودی و شناسه پیگیری محفوظ است؛ عملیات تازه نفرستید.</p><button type="button" (click)="retry()" [disabled]="busy">تکرار همان درخواست</button><details><summary>شناسه پیگیری</summary><bdi>{{pending.key}}</bdi></details></section>
+ <details class="formula-panel"><summary>مقایسه، تاریخچه و جزئیات فنی</summary>
+ <ng-container *ngIf="selected"><button type="button" (click)="history()" [disabled]="busy">تاریخچه</button><label>نسخه مقایسه<select [(ngModel)]="comparisonId"><option value="">انتخاب کنید</option><option *ngFor="let v of items" [value]="v.id">{{categoryLabel(v.definition.purpose)}} · نسخه {{v.version}}</option></select></label><button type="button" (click)="run('compare')" [disabled]="busy||!!pending||!comparisonId">مقایسه</button><button type="button" (click)="run('impact')" [disabled]="busy||!!pending">اثر بر نسخه‌های قوانین</button></ng-container>
+ <label>شناسه عملیات برای بازیابی<input [(ngModel)]="recoveryKey" dir="ltr"></label><button type="button" (click)="recover()" [disabled]="busy||!recoveryKey">بازیابی</button>
+ <section *ngIf="result?.readiness"><h3>آمادگی بررسی</h3><p>تأیید بانکی و نمونه مرجع موجود نیست؛ فعال‌سازی مالی مسدود است.</p></section>
+ <section *ngIf="result?.comparison"><h3>مقایسه نسخه‌ها</h3><p *ngIf="!result.comparison.changed">تعریف‌ها برابرند.</p><p *ngFor="let change of result.comparison.changes">{{change.parameter}} تغییر کرده است؛ نیازمند بررسی.</p></section>
+ <pre *ngIf="output" dir="ltr">{{output|json}}</pre></details>
+</div></loan-page-frame>

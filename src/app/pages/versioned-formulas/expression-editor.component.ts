@@ -1,22 +1,23 @@
 import { CommonModule } from '@angular/common';
-import { Component,Input } from '@angular/core';
+import { Component,Input,Output,EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormulaNode,FormulaVariable,FormulaVersion } from './formula.client';
+import { VariableExplorerComponent } from './variable-explorer.component';
+import { operatorLabels,unitLabel,decimalInputValid,readableExpression } from './formula-presentation';
 export const literal=():FormulaNode=>({kind:'literal',type:'decimal',unit:'scalar',value:'0'});
-@Component({selector:'loan-expression-editor',standalone:true,imports:[CommonModule,FormsModule],template:`
-<fieldset *ngIf="depth<24"><legend>عبارت {{depth+1}}</legend>
-<label>نوع عبارت <select [ngModel]="node.kind" (ngModelChange)="change($event)"><option value="literal">عدد صریح</option><option value="variable">متغیر</option><option value="formula">نسخه فرمول</option><option value="binary">عملگر</option><option value="function">تابع</option><option value="if">شرط</option></select></label>
-<ng-container *ngIf="node.kind==='literal'"><label>عدد ده‌دهی <input [(ngModel)]="node.value" inputmode="decimal"></label><label>واحد صریح <input [(ngModel)]="node.unit"></label></ng-container>
-<label *ngIf="node.kind==='variable'">متغیر <select [(ngModel)]="node.id"><option value="">انتخاب کنید</option><option *ngFor="let v of variables" [value]="v.id">{{v.label}} — {{v.unit}} — {{v.availability}}</option></select></label>
-<ng-container *ngIf="node.kind==='formula'"><label>نسخه مرجع <select [(ngModel)]="node.id" (ngModelChange)="pin(node)"><option value="">انتخاب کنید</option><option *ngFor="let v of versions" [value]="v.id">{{v.definition.purpose}} / {{v.version}} / {{v.revision}}</option></select></label><span>بازبینی ثابت: {{node.revision}}</span></ng-container>
-<ng-container *ngIf="node.kind==='binary'"><label>عملگر <select [(ngModel)]="node.op"><option *ngFor="let op of operators" [value]="op">{{op}}</option></select></label><loan-expression-editor [node]="node.left" [variables]="variables" [versions]="versions" [depth]="depth+1"/><loan-expression-editor [node]="node.right" [variables]="variables" [versions]="versions" [depth]="depth+1"/></ng-container>
-<ng-container *ngIf="node.kind==='function'"><label>تابع <select [(ngModel)]="node.name" (ngModelChange)="functionArgs(node)"><option value="abs">قدر مطلق</option><option value="min">کمینه</option><option value="max">بیشینه</option></select></label><loan-expression-editor *ngFor="let a of node.args" [node]="a" [variables]="variables" [versions]="versions" [depth]="depth+1"/></ng-container>
-<ng-container *ngIf="node.kind==='if'"><p>شرط / نتیجه درست / نتیجه نادرست</p><loan-expression-editor [node]="node.condition" [variables]="variables" [versions]="versions" [depth]="depth+1"/><loan-expression-editor [node]="node.then" [variables]="variables" [versions]="versions" [depth]="depth+1"/><loan-expression-editor [node]="node.else" [variables]="variables" [versions]="versions" [depth]="depth+1"/></ng-container>
-</fieldset><p *ngIf="depth>=24" role="alert">حد عمق عبارت رسیده است.</p>`})
+@Component({selector:'loan-expression-editor',standalone:true,imports:[CommonModule,FormsModule,VariableExplorerComponent],templateUrl:'./expression-editor.component.html',
+ styles:[`:host{display:block;min-width:0}fieldset{border:1px solid var(--loan-line);border-radius:.6rem;margin-block:.75rem;padding:1rem;min-width:0;background:var(--loan-surface)}legend{font-weight:700;padding-inline:.4rem}label{display:block;margin-block:.5rem}input,select{max-width:100%;width:100%}.operands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}button{margin:.3rem}p{line-height:1.8}.invalid{color:var(--loan-danger,#a32828)}@media(max-width:760px){.operands{grid-template-columns:1fr}}`]})
 export class ExpressionEditorComponent{
- @Input()node:FormulaNode=literal();@Input()variables:FormulaVariable[]=[];@Input()versions:FormulaVersion[]=[];@Input()depth=0;
+ @Input()node:FormulaNode=literal();@Input()variables:FormulaVariable[]=[];@Input()versions:FormulaVersion[]=[];@Input()depth=0;@Input()disabled=false;@Input()context='عبارت اصلی';@Output()changed=new EventEmitter<void>();
+ labels=operatorLabels;unit=unitLabel;validDecimal=decimalInputValid;exploring=false;
  operators=['+','-','*','/','<','>','=','<=','>='];
- change(kind:string){const next=kind==='variable'?{kind,id:''}:kind==='formula'?{kind,id:'',revision:'1'}:kind==='binary'?{kind,op:'+',left:literal(),right:literal()}:kind==='function'?{kind,name:'abs',args:[literal()]}:kind==='if'?{kind,condition:{kind:'binary',op:'=',left:literal(),right:literal()},then:literal(),else:literal()}:literal();Object.keys(this.node).forEach(k=>delete(this.node as any)[k]);Object.assign(this.node,next);}
+ replace(next:FormulaNode){if(this.disabled)return;Object.keys(this.node).forEach(k=>delete(this.node as any)[k]);Object.assign(this.node,next);this.changed.emit();}
+ change(kind:string){const next:any=kind==='variable'?{kind,id:''}:kind==='formula'?{kind,id:'',revision:'1'}:kind==='binary'?{kind,op:'+',left:literal(),right:literal()}:kind==='function'?{kind,name:'abs',args:[literal()]}:kind==='if'?{kind,condition:{kind:'binary',op:'=',left:literal(),right:literal()},then:literal(),else:literal()}:literal();this.replace(next);this.exploring=kind==='variable';}
+ insert(v:FormulaVariable){this.replace({kind:'variable',id:v.id});this.exploring=false;}
+ wrap(){this.replace({kind:'binary',op:'+',left:JSON.parse(JSON.stringify(this.node)),right:literal()});}
+ variableName(id:string){return this.variables.find(v=>v.id===id)?.label??'متغیر انتخاب نشده';}
+ referenceLabel(v:FormulaVersion){return `نسخه ${v.version} · ${readableExpression(v.definition.expression,this.variables,this.versions).slice(0,80)} · ${unitLabel(v.definition.result.unit)}`;}
+ booleanConstant(){this.replace({kind:'literal',type:'boolean',unit:'boolean',value:false});}
  pin(n:{id:string;revision:string}){n.revision=this.versions.find(v=>v.id===n.id)?.revision??'1';}
  functionArgs(n:{name:string;args:FormulaNode[]}){n.args=n.name==='abs'?[n.args[0]??literal()]:[n.args[0]??literal(),n.args[1]??literal()];}
 }
