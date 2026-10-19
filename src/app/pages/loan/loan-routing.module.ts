@@ -1,3 +1,4 @@
+import { protectEdits } from '../../foundation/ui/unsaved-changes';
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 import { LoanInfoListComponent } from "./loan-info/component/list/list.component";
@@ -5,21 +6,21 @@ import { NonPaymentListComponent } from "./non-payment/components/list/list.comp
 import { NonPaymentModifyCreateComponent } from "./non-payment/components/modify-create/modify-create.component";
 import { AuthGuard } from "@/@services/auth.guard";
 const routes: Routes = [
-  {path:'applications/guarantees',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'guarantor'},canActivate:[AuthGuard]},
-  {path:'applications/manager',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'manager'},canActivate:[AuthGuard]},
-  {path:'applications/drafts',loadComponent:()=>import('../application-drafts/my-drafts.component').then(m=>m.MyDraftsComponent),canActivate:[AuthGuard]},
-  {path:'applications/collateral',loadComponent:()=>import('../collateral/collateral.component').then(m=>m.CollateralComponent),canActivate:[AuthGuard]},
-  {path:'applications/evidence',loadComponent:()=>import('../application-evidence/evidence.component').then(m=>m.EvidenceComponent),canActivate:[AuthGuard]},
-  {path:'applications/readiness',loadComponent:()=>import('../application-assessment/assessment.component').then(m=>m.AssessmentComponent),canActivate:[AuthGuard]},
-  {path:'applications/new-draft',loadComponent:()=>import('../application-drafts/create-draft.component').then(m=>m.CreateDraftComponent),canActivate:[AuthGuard]},
-  {path:'applications/drafts/:id',loadComponent:()=>import('../application-drafts/application-draft.component').then(m=>m.ApplicationDraftComponent),canActivate:[AuthGuard]},
-  {path:'applications',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),canActivate:[AuthGuard]},
-  {path:'configuration/review-cases',loadComponent:()=>import('../review-workflow/review.component').then(m=>m.ReviewComponent),canActivate:[AuthGuard]},
-  {path:'configuration/formula-definitions',loadComponent:()=>import('../versioned-formulas/formula.component').then(m=>m.FormulaComponent),canActivate:[AuthGuard]},
-  {path:'configuration/loan-policies/:id/review',loadComponent:()=>import('../loan-policies/policy-review.component').then(m=>m.PolicyReviewComponent),canActivate:[AuthGuard]},
-  {path:'configuration/loan-policies',loadComponent:()=>import('../loan-policies/policy.component').then(m=>m.PolicyComponent),canActivate:[AuthGuard]},
-  {path:'configuration/loan-groups',loadComponent:()=>import('../loan-catalog/catalog.component').then(m=>m.CatalogComponent),data:{catalogKind:'groups'},canActivate:[AuthGuard]},
-  {path:'configuration/loan-types',loadComponent:()=>import('../loan-catalog/catalog.component').then(m=>m.CatalogComponent),data:{catalogKind:'types'},canActivate:[AuthGuard]},
+  {path:'applications/guarantees',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'guarantor'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/manager',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'manager'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/drafts',loadComponent:()=>import('../application-drafts/my-drafts.component').then(m=>m.MyDraftsComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/collateral',loadComponent:()=>import('../collateral/collateral.component').then(m=>m.CollateralComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/evidence',loadComponent:()=>import('../application-evidence/evidence.component').then(m=>m.EvidenceComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/readiness',loadComponent:()=>import('../application-assessment/assessment.component').then(m=>m.AssessmentComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/new-draft',loadComponent:()=>import('../application-drafts/create-draft.component').then(m=>m.CreateDraftComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/drafts/:id',loadComponent:()=>import('../application-drafts/application-draft.component').then(m=>m.ApplicationDraftComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'configuration/review-cases',loadComponent:()=>import('../review-workflow/review.component').then(m=>m.ReviewComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'configuration/formula-definitions',loadComponent:()=>import('../versioned-formulas/formula.component').then(m=>m.FormulaComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'configuration/loan-policies/:id/review',loadComponent:()=>import('../loan-policies/policy-review.component').then(m=>m.PolicyReviewComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'configuration/loan-policies',loadComponent:()=>import('../loan-policies/policy.component').then(m=>m.PolicyComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'configuration/loan-groups',loadComponent:()=>import('../loan-catalog/catalog.component').then(m=>m.CatalogComponent),data:{catalogKind:'groups'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'configuration/loan-types',loadComponent:()=>import('../loan-catalog/catalog.component').then(m=>m.CatalogComponent),data:{catalogKind:'types'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {
 
     path: 'loan-info',

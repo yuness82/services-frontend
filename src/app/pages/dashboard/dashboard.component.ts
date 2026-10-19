@@ -16,10 +16,22 @@ import { RouterModule } from '@angular/router';
     templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-    loanTypeTitles:Record<string,string>={};
-    navigationTitle='خدمات منوی مرکزی';
+    nextSection(item: JourneyView) {
+        if (item.state === 'INVITED') return { id: 'terms', label: 'بررسی دعوت‌نامه و اعلام نظر' };
+        const blockers: string[] = item.readiness?.transitionBlockers ?? [];
+        if (blockers.includes('GUARANTOR_ACCEPTANCE_INCOMPLETE'))
+            return { id: 'guarantors', label: 'پیگیری ضامن؛ تصمیم مستقل لازم است' };
+        if (blockers.includes('MANAGER_REVIEW_INCOMPLETE_OR_STALE'))
+            return { id: 'manager', label: 'پیگیری بررسی مدیر' };
+        if (item.state === 'CORRECTION_REQUIRED') return { id: 'terms', label: 'بررسی دلیل اصلاح و شرایط' };
+        return { id: 'overview', label: 'مرور پرونده و پیش‌نیازها' };
+    }
+    loanTypeTitles: Record<string, string> = {};
+    navigationTitle = 'خدمات منوی مرکزی';
     readonly development = !environment.production;
-    canNavigate(path:string){return this.development || this.links.some(link=>link.path===path);}
+    canNavigate(path: string) {
+        return this.development || this.links.some((link) => link.path === path);
+    }
     items: JourneyView[] = [];
     links: NavigationLink[] = [];
     loading = false;

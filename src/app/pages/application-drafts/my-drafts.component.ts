@@ -9,6 +9,7 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
 @Component({
     standalone: true,
     imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
+    styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
         title="پیش‌نویس‌های من"
         description="پیش‌نویس‌های دارای مالکیت و دسترسی تأییدشده؛ اتصال IAM تولیدی هنوز مسدود است."
@@ -39,8 +40,8 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
             </caption>
             <thead>
                 <tr>
-                    <th scope="col">شناسه فنی</th>
-                    <th scope="col">نوع وام</th>
+                    <th scope="col">نوع وام و مرجع پرونده</th>
+                    <th scope="col">یادداشت پیش‌نویس</th>
                     <th scope="col">نسخه</th>
                     <th scope="col">وضعیت</th>
                     <th scope="col">ادامه / بازیابی</th>
@@ -48,10 +49,26 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
             </thead>
             <tbody>
                 <tr *ngFor="let draft of items">
-                    <td>{{ draft.id }}</td>
-                    <td>{{ draft.loanTypeRef }}</td>
+                    <td>
+                        {{ loanTypeTitles[draft.loanTypeRef] || draft.loanTypeRef }}
+                        <details class="advanced-panel">
+                            <summary>شناسه فنی</summary>
+                            <bdi>{{ draft.id }}</bdi>
+                        </details>
+                    </td>
+                    <td>
+                        <details *ngIf="draft.notes; else noNotes">
+                            <summary>{{ draft.notes.slice(0, 60) }}{{ draft.notes.length > 60 ? '…' : '' }}</summary>
+                            <p>{{ draft.notes }}</p>
+                        </details>
+                        <ng-template #noNotes>توضیحی ثبت نشده است</ng-template>
+                    </td>
                     <td>{{ draft.revision }}</td>
-                    <td>{{ draft.lifecycle === 'archived' ? 'بایگانی‌شده' : 'پیش‌نویس' }}</td>
+                    <td>
+                        <span class="status-pill">{{
+                            draft.lifecycle === 'archived' ? 'بایگانی‌شده؛ سابقه محفوظ' : 'قابل ادامه'
+                        }}</span>
+                    </td>
                     <td>
                         <a [routerLink]="[draftBase, draft.id]">{{
                             draft.lifecycle === 'archived' ? 'مشاهده سابقه' : 'بازکردن و ادامه'
@@ -95,6 +112,7 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
     </loan-page-frame>`,
 })
 export class MyDraftsComponent implements OnInit, OnDestroy {
+    loanTypeTitles: Record<string, string> = {};
     items: DraftListItem[] = [];
     state = 'active';
     product = '';

@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { importProvidersFrom } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { DemoIdentityChangeInterceptor } from './local-demo/demo-identity-change';
 import { provideRouter } from '@angular/router';
 import { environment } from './environments/environment';
 import { DemoShellComponent } from './local-demo/demo-shell.component';
@@ -15,6 +16,7 @@ bootstrapApplication(DemoShellComponent, {
     providers: [
         provideAnimations(),
         importProvidersFrom(HttpClientModule),
+        { provide: HTTP_INTERCEPTORS, useClass: DemoIdentityChangeInterceptor, multi: true },
         provideRouter(demoRoutes),
         {
             provide: MenuService,

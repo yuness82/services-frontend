@@ -1,71 +1,87 @@
+import { PersianTimestampPipe } from '../../foundation/ui/persian-presentation';
+import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
+import { ApplicationSectionNavComponent } from '../../foundation/ui/application-section-nav.component';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Optional, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { JourneyClient, JourneyView } from '../application-journey/journey.client';
 import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView } from './assessment.client';
 @Component({
     standalone: true,
-    imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        HttpClientModule,
+        RouterModule,
+        PageFrameComponent,
+        EditBoundaryDirective,
+        ApplicationSectionNavComponent,
+        PersianTimestampPipe,
+    ],
+    styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
         title="احراز شرایط و آمادگی درخواست وام"
         description="ارزیابی مستند؛بدون ارسال رسمی یا تعهد مالی"
         [loading]="loading"
         [error]="error"
-        ><div dir="rtl">
-            <a routerLink="/loan/applications">ادامه مراحل درخواست</a>
-            <a routerLink="/loan/applications/collateral">ملک و آمادگی رهن</a> | <a routerLink="/loan/applications/evidence">مدارک و استعلام‌های درخواست</a>
+        ><div dir="rtl" class="application-workspace" loanEditBoundary [pending]="pending || pendingBatch">
+            <loan-application-section-nav [application]="selected"></loan-application-section-nav>
+            <a routerLink="/loan/applications/collateral" [queryParams]="{ application: selected?.id }"
+                >ملک و آمادگی رهن</a
+            >
             <p role="status">نتایج آزمایشی،تأیید بانکی نیستند. ارسال رسمی و شماره درخواست در این صفحه فعال نیست.</p>
-            <label for="assessment-view">نمای درخواستی</label
-            ><select id="assessment-view" [(ngModel)]="view" (ngModelChange)="switchView()" [disabled]="busy">
-                <option value="applicant">درخواست‌های خودم</option>
-                <option value="administrator">کارتابل کارشناس مجاز</option>
-            </select>
-            <p>انتخاب نما مجوز ایجاد نمی‌کند؛دامنه سمت سرور کنترل می‌شود.</p>
-            <button (click)="load()" [disabled]="busy">بازخوانی کارتابل</button>
-            <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز نیست.</p>
-            <ul>
-                <li *ngFor="let item of items">
-                    <label *ngIf="view === 'administrator'"
-                        ><input
-                            type="checkbox"
-                            [checked]="chosen.has(item.id)"
-                            (change)="toggle(item.id)"
-                            [disabled]="busy"
-                        />انتخاب برای ارزیابی مستقل</label
-                    ><button (click)="open(item)" [disabled]="busy">
-                        {{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} — <bdi>{{ item.id }}</bdi> / {{ item.revision }}
-                    </button>
-                </li>
-            </ul>
-            <button (click)="page(-20)" [disabled]="busy || offset === 0">قبلی</button
-            ><button (click)="page(20)" [disabled]="busy || !hasMore">بعدی</button>
-            <section *ngIf="view === 'administrator'">
-                <p>هر مورد تراکنش و نتیجه مستقل دارد؛این عملیات بررسی رسمی گروهی نیست و قانون یکسان فرض نمی‌کند.</p>
-                <button (click)="batch()" [disabled]="busy || !chosen.size">ارزیابی موارد منتخب</button>
-                <article *ngFor="let item of batchResults">
-                    <p>{{ item.id }} — {{ item.status }} {{ item.message }}</p>
-                    <button *ngIf="item.result" (click)="showBatch(item.result)" [disabled]="busy">
-                        نمایش نتیجه این مورد
-                    </button>
-                </article>
-            </section>
+            <details class="advanced-panel" [open]="!selected">
+                <summary>انتخاب پرونده و نمای مجاز</summary>
+                <label for="assessment-view">نمای درخواستی</label
+                ><select id="assessment-view" [ngModel]="view" (ngModelChange)="changeView($event)" [disabled]="busy">
+                    <option value="applicant">درخواست‌های خودم</option>
+                    <option value="administrator">کارتابل کارشناس مجاز</option>
+                </select>
+                <p>انتخاب نما مجوز ایجاد نمی‌کند؛دامنه سمت سرور کنترل می‌شود.</p>
+                <button (click)="load()" [disabled]="busy">بازخوانی کارتابل</button>
+                <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز نیست.</p>
+                <ul>
+                    <li *ngFor="let item of items">
+                        <label *ngIf="view === 'administrator'"
+                            ><input
+                                type="checkbox"
+                                [checked]="chosen.has(item.id)"
+                                (change)="toggle(item.id)"
+                                [disabled]="busy"
+                            />انتخاب برای ارزیابی مستقل</label
+                        ><button (click)="open(item)" [disabled]="busy">
+                            {{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} — <bdi>{{ item.id }}</bdi> /
+                            {{ item.revision }}
+                        </button>
+                    </li>
+                </ul>
+                <button (click)="page(-20)" [disabled]="busy || offset === 0">قبلی</button
+                ><button (click)="page(20)" [disabled]="busy || !hasMore">بعدی</button>
+                <section *ngIf="view === 'administrator'">
+                    <p>هر مورد تراکنش و نتیجه مستقل دارد؛این عملیات بررسی رسمی گروهی نیست و قانون یکسان فرض نمی‌کند.</p>
+                    <button (click)="batch()" [disabled]="busy || !chosen.size">ارزیابی موارد منتخب</button>
+                    <article *ngFor="let item of batchResults">
+                        <p>{{ item.id }} — {{ item.status }} {{ item.message }}</p>
+                        <button *ngIf="item.result" (click)="showBatch(item.result)" [disabled]="busy">
+                            نمایش نتیجه این مورد
+                        </button>
+                    </article>
+                </section>
+            </details>
             <section *ngIf="selected">
                 <h2>پیش‌نیازهای درخواست</h2>
-                <p>
-                    متقاضی {{ selected.subject?.applicantRef }}؛کارمند {{ selected.subject?.employeeRef }}؛ذی‌نفع
-                    {{ selected.subject?.beneficiaryRef }}؛منطقه {{ selected.subject?.regionRef }}
-                </p>
+                <dl class="identity-grid"><div><dt>کارمند</dt><dd><bdi>{{selected.subject?.employeeRef}}</bdi></dd></div><div><dt>متقاضی</dt><dd><bdi>{{selected.subject?.applicantRef}}</bdi></dd></div><div><dt>ذی‌نفع مستقل</dt><dd><bdi>{{selected.subject?.beneficiaryRef}}</bdi></dd></div><div><dt>منطقه</dt><dd><bdi>{{selected.subject?.regionRef}}</bdi></dd></div></dl>
                 <p>بازبینی فعلی {{ selected.revision }}</p>
                 <button (click)="assess()" [disabled]="busy">ارزیابی شرایط و آمادگی</button>
                 <h3>سوابق ارزیابی</h3>
                 <p *ngIf="!history.length">ارزیابی ثبت‌شده‌ای نیست.</p>
-                <ul>
+                <ul class="assessment-history">
                     <li *ngFor="let h of history">
                         <button (click)="read(h.id)" [disabled]="busy">
-                            {{ h.assessedAt }} — نسخه {{ h.applicationRevision }}
+                            {{ h.assessedAt | persianTimestamp }} — نسخه {{ h.applicationRevision }}
                         </button>
                     </li>
                 </ul>
@@ -73,19 +89,29 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
             <section *ngIf="result">
                 <h2>نتیجه مستند</h2>
                 <p>
-                    درخواست {{ result.applicationId }}؛نسخه {{ result.applicationRevision }}؛زمان
-                    {{ result.assessedAt }}
+                    نسخه ارزیابی‌شده {{ result.applicationRevision }}؛زمان
+                    {{ result.assessedAt | persianTimestamp }}
                 </p>
                 <p *ngIf="result.requiresFreshAssessment || result.freshness?.state === 'STALE'" role="alert">
                     این نتیجه بازیابی‌شده یا کهنه است؛برای ادامه ارزیابی تازه لازم است.
                 </p>
                 <p *ngFor="let reason of result.freshness?.reasons">{{ reason }}</p>
                 <p>
-                    گردش فنی: {{ (result.currentReadiness || result.readiness).technicalWorkflow }}؛شرایط کسب‌وکار:
-                    {{ (result.currentReadiness || result.readiness).businessChecks }}؛آمادگی بررسی:
-                    {{ (result.currentReadiness || result.readiness).furtherReview }}
+                    گردش فنی:
+                    {{ readinessLabel((result.currentReadiness || result.readiness).technicalWorkflow) }}؛شرایط
+                    کسب‌وکار: {{ readinessLabel((result.currentReadiness || result.readiness).businessChecks) }}؛آمادگی
+                    بررسی:
+                    {{ readinessLabel((result.currentReadiness || result.readiness).furtherReview) }}
                 </p>
                 <p role="status">ارسال رسمی: غیرمجاز؛شماره رسمی صادر نشده؛تعهد مالی ایجاد نشده</p>
+                <label class="workspace-actions"
+                    ><input type="checkbox" [(ngModel)]="showAllChecks" /> نمایش همه کنترل‌ها، شامل موارد موفق و غیرقابل
+                    اعمال</label
+                >
+                <p class="workspace-hint">
+                    {{ visibleChecks.length }} مورد از {{ result.checks.length }} کنترل؛ موانع و هشدارها در اولویت
+                    نمایش‌اند.
+                </p>
                 <table>
                     <caption>
                         کنترل‌های صلاحیت و شواهد
@@ -99,8 +125,15 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let check of result.checks">
-                            <td>{{ check.id }} / {{ check.requirement }} {{ check.parameter }}</td>
+                        <tr *ngFor="let check of visibleChecks">
+                            <td>
+                                <strong>{{ checkTitle(check.id) }}</strong>
+                                <p>{{ check.requirement }}</p>
+                                <details>
+                                    <summary>مرجع کنترل</summary>
+                                    <bdi>{{ check.id }} / {{ check.parameter }}</bdi>
+                                </details>
+                            </td>
                             <td>
                                 {{ label(check.result) }}؛{{
                                     check.blocksProgression ? 'مانع پیشرفت' : 'بدون منع این کنترل'
@@ -108,29 +141,54 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                             </td>
                             <td>
                                 {{ check.reason }}
+                                <p *ngIf="findingDestination(check.id) as destination">
+                                    <a
+                                        [routerLink]="destination.path"
+                                        [queryParams]="{
+                                            application: result.applicationId,
+                                            section: destination.section,
+                                        }"
+                                        >{{ destination.label }}</a
+                                    >
+                                </p>
                                 <ul>
                                     <li *ngFor="let dep of check.missingDependencies">{{ dep }}</li>
                                 </ul>
                             </td>
-                            <td>{{ check.evidenceSource || 'شاهد موجود نیست' }} / {{ check.evidenceTimestamp }}</td>
+                            <td>
+                                {{ check.evidenceSource || 'شاهد موجود نیست' }} /
+                                {{ check.evidenceTimestamp | persianTimestamp }}
+                            </td>
                         </tr>
                     </tbody>
                 </table>
-                <h3>مدارک و منشأ شواهد</h3>
-                <p>مرجع موجود با سند تأییدشده متفاوت است؛بارگذاری یا اسکن واقعی در نبود قرارداد فایل ادعا نمی‌شود.</p>
-                <ul>
-                    <li *ngFor="let e of result.evidenceProvenance">
-                        {{ e.kind }}؛{{ e.sourceRef || 'ناموجود' }}؛نسخه {{ e.revision }}؛
-                        {{ syntheticContext ? 'شاهد مصنوعی دمو؛ فاقد اعتبار رسمی' : (e.verified ? 'تأیید شده' : 'تأیید نشده') }}؛زمان {{ e.observedAt }}
-                    </li>
-                </ul>
+                <details class="advanced-panel">
+                    <summary>مدارک و منشأ شواهد؛ جزئیات قابل پیگیری</summary>
+                    <p>
+                        مرجع موجود با سند تأییدشده متفاوت است؛بارگذاری یا اسکن واقعی در نبود قرارداد فایل ادعا نمی‌شود.
+                    </p>
+                    <ul>
+                        <li *ngFor="let e of result.evidenceProvenance">
+                            {{ e.kind }}؛{{ e.sourceRef || 'ناموجود' }}؛نسخه {{ e.revision }}؛
+                            {{
+                                syntheticContext
+                                    ? 'شاهد مصنوعی دمو؛ فاقد اعتبار رسمی'
+                                    : e.verified
+                                      ? 'تأیید شده'
+                                      : 'تأیید نشده'
+                            }}؛زمان {{ e.observedAt | persianTimestamp }}
+                        </li>
+                    </ul>
+                </details>
                 <h3>موانع فعال‌سازی</h3>
                 <ul>
                     <li *ngFor="let b of result.readiness.activationBlockers">{{ b }}</li>
                 </ul>
-                <p dir="ltr">{{ result.fingerprint }}</p>
+                <details class="advanced-panel"><summary>شناسه و اثر انگشت ارزیابی</summary><p><bdi>{{result.applicationId}}</bdi></p><p><bdi>{{ result.fingerprint }}</bdi></p></details>
             </section>
-            <p *ngIf="(pending || pendingBatch) && loading" role="status">در حال ثبت ارزیابی؛ لطفاً منتظر پاسخ بمانید.</p>
+            <p *ngIf="(pending || pendingBatch) && loading" role="status">
+                در حال ثبت ارزیابی؛ لطفاً منتظر پاسخ بمانید.
+            </p>
             <section *ngIf="pendingBatch && !loading">
                 <p role="alert">نتیجه گروه نامشخص؛شناسه مستقل هر مورد محفوظ است.</p>
                 <ul>
@@ -154,6 +212,110 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
     >`,
 })
 export class AssessmentComponent implements OnInit {
+    showAllChecks = false;
+    get visibleChecks() {
+        return (
+            this.result?.checks.filter((c) => this.showAllChecks || c.blocksProgression || c.result === 'WARNING') ?? []
+        );
+    }
+    readinessLabel(value: string) {
+        return (
+            (
+                {
+                    COMPLETE: 'کامل در این ارزیابی',
+                    INCOMPLETE: 'نیازمند تکمیل',
+                    PASSED: 'کنترل‌های این ارزیابی عبور کرده‌اند',
+                    FAILED: 'کنترل ناموفق وجود دارد',
+                    STALE_REASSESSMENT_REQUIRED: 'نتیجه کهنه؛ ارزیابی تازه لازم است',
+                    BLOCKED: 'مسدود؛ موانع را بررسی کنید',
+                    READY: 'آماده بررسی فنی؛ فاقد تأیید رسمی',
+                    MISSING_EVIDENCE: 'شواهد ناقص است',
+                    POLICY_UNRESOLVED: 'سیاست تأیید نشده',
+                } as Record<string, string>
+            )[value] ?? value
+        );
+    }
+    checkTitle(id: string) {
+        if(id.startsWith('collateral:')) return 'وثیقه — '+(({policy:'سیاست وثیقه',property:'مشخصات ملک','physical-identity':'هویت فیزیکی ملک',usage:'سابقه استفاده از ملک',valuation:'ارزیابی ملک','latest-valuation':'آخرین ارزیابی','valuation-review':'بررسی ارزیابی',value:'کفایت ارزش',seller:'رابطه فروشنده',owner:'مالک قانونی','document-DEED':'سند ملک','document-VALUATION':'مدرک ارزیابی','document-MORTGAGE':'مدرک رهن',legal:'تأیید قانونی'} as Record<string,string>)[id.split(':').pop()!] ?? 'کنترل تکمیلی');
+        if (id.startsWith('document-') || id === 'documents') return 'مدارک مورد نیاز سیاست';
+        if (id.startsWith('inquiry-') || id === 'inquiries') return 'شواهد استعلام';
+        return (
+            (
+                {
+                    'applicant-decision': 'تصمیم متقاضی',
+                    'manager-decision': 'بررسی مسئول مستقیم',
+                    'guarantor-decisions': 'تصمیم‌های ضامنین',
+                    scope: 'دامنه سازمانی',
+                    identity: 'هویت و رابطه ذی‌نفع',
+                    employmentStatusRefs: 'وضعیت اشتغال',
+                    employmentTypeRefs: 'نوع استخدام',
+                    postRefs: 'پست سازمانی',
+                    organizationRefs: 'واحد سازمانی',
+                    minimumServiceYears: 'حداقل سابقه خدمت',
+                    minimumPostYears: 'سابقه پست',
+                    ageServiceLimits: 'محدودیت سن و سابقه',
+                    maximumPayments: 'حداکثر دفعات پرداخت',
+                    minimumRepeatInterval: 'فاصله پرداخت مجدد',
+                    minimumRepaidPercent: 'درصد بازپرداخت قبلی',
+                    minimumRepaidInstallments: 'تعداد اقساط بازپرداخت‌شده',
+                    requireChangedCeiling: 'تغییر سقف مبلغ',
+                    settleLoanTypeIds: 'وام‌های لازم به تسویه',
+                    deductLoanTypeIds: 'وام‌های لازم به کسر مانده',
+                    minimumRetirementFundBalance: 'موجودی صندوق بازنشستگی',
+                    collateralRefs: 'وثیقه مورد نیاز',
+                    transactionTypeRef: 'نوع مورد معامله',
+                    'same-region-applications': 'درخواست در منطقه جاری',
+                    'cross-region-applications': 'درخواست در سایر مناطق',
+                    'repayment-history': 'سابقه بازپرداخت',
+                    'guarantor-eligibility': 'صلاحیت مستقل ضامن',
+                    'special-groups': 'گروه‌های ویژه',
+                    workflow: 'تکمیل گردش فنی',
+                    catalog: 'وضعیت نوع وام',
+                    policy: 'سیاست قابل اعمال',
+                    personnel: 'اطلاعات منابع انسانی',
+                    'current-applications': 'درخواست‌های در جریان',
+                    'previous-loans': 'سوابق وام و بازپرداخت',
+                } as Record<string, string>
+            )[id] ?? id
+        );
+    }
+    findingDestination(id: string): { path: string; section: string; label: string } | null {
+        if (id === 'documents' || id.startsWith('document-'))
+            return { path: '/loan/applications/evidence', section: 'documents', label: 'بررسی مدارک همین پرونده' };
+        if (id === 'inquiries' || id.startsWith('inquiry-'))
+            return { path: '/loan/applications/evidence', section: 'inquiries', label: 'پیگیری استعلام همین پرونده' };
+        if (id === 'guarantor-decisions')
+            return { path: '/loan/applications', section: 'guarantors', label: 'بررسی تصمیم ضامنین' };
+        return null;
+    }
+    ngOnDestroy() {
+        this.contextSubscription?.unsubscribe();
+    }
+    @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
+    private openedContext = '';
+    private contextSubscription?: import('rxjs').Subscription;
+    private followContext() {
+        const id = this.route?.snapshot?.queryParamMap.get('application');
+        this.section = this.route?.snapshot?.queryParamMap.get('section') === 'inquiries' ? 'inquiries' : 'documents';
+        if (!id || id === this.openedContext) return;
+        if (!allowEditLeave(this.edits, () => this.followContext())) return;
+        this.openedContext = id;
+        this.loading = true;
+        this.journeys.read(id, this.view).subscribe({
+            next: (item) => {
+                if (this.openedContext === id) this.open(item);
+            },
+            error: () => {
+                if (this.openedContext !== id) return;
+                this.selected = null;
+                this.result = null;
+                this.history = [];
+                this.loading = false;
+                this.error = 'پرونده در دامنه مجاز قابل دریافت نیست.';
+            },
+        });
+    }
+    section = 'documents';
     loanTypeTitles: Record<string, string> = {};
     syntheticContext = false;
     view: AssessmentAudience = 'applicant';
@@ -174,11 +336,14 @@ export class AssessmentComponent implements OnInit {
     constructor(
         private client: AssessmentClient,
         private journeys: JourneyClient,
+        @Optional() private route: ActivatedRoute,
+        @Optional() private router: Router,
     ) {}
     get busy() {
         return this.loading || !!this.pending || !!this.pendingBatch;
     }
     ngOnInit() {
+        this.contextSubscription = this.route?.queryParamMap?.subscribe(() => this.followContext());
         this.load();
     }
     label(v: string) {
@@ -196,7 +361,13 @@ export class AssessmentComponent implements OnInit {
             )[v] ?? v
         );
     }
+    changeView(view: typeof this.view) {
+        if (!allowEditLeave(this.edits, () => this.changeView(view))) return;
+        this.view = view;
+        this.switchView();
+    }
     switchView() {
+        this.openedContext = '';
         this.items = [];
         this.selected = null;
         this.result = null;
@@ -212,6 +383,7 @@ export class AssessmentComponent implements OnInit {
         this.journeys.list(this.view, this.offset).subscribe({
             next: (r) => {
                 this.items = r.items;
+                this.followContext();
                 this.hasMore = r.hasMore;
                 this.loading = false;
             },
@@ -228,7 +400,18 @@ export class AssessmentComponent implements OnInit {
         this.load();
     }
     open(item: JourneyView) {
+        if (!allowEditLeave(this.edits, () => this.open(item))) return;
+        this.section = this.route?.snapshot?.queryParamMap.get('section') === 'inquiries' ? 'inquiries' : 'documents';
+        this.openedContext = item.id;
         this.selected = item;
+        this.loading = false;
+        if (this.router)
+            void this.router.navigate([], {
+                relativeTo: this.route,
+                queryParams: { application: item.id },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
         this.result = null;
         this.history = [];
         this.loadHistory();

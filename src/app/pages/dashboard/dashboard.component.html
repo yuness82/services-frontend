@@ -36,7 +36,9 @@
         <section class="workspace-panel">
             <div class="worklist-toolbar">
                 <h2>ادامه درخواست‌های من</h2>
-                <a *ngIf="canNavigate('/loan/applications')" routerLink="/loan/applications"
+                <a
+                    *ngIf="canNavigate('/loan/applications')"
+                    routerLink="/loan/applications"
                     >همه درخواست‌ها
                     <i class="pi pi-arrow-left" aria-hidden="true"></i
                 ></a>
@@ -61,13 +63,17 @@
                         <th scope="col">نوع وام / مرجع</th>
                         <th scope="col">وضعیت</th>
                         <th scope="col">نسخه</th>
+                        <th scope="col">اقدام بعدی</th>
                         <th scope="col">اقدام</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr *ngFor="let item of items">
                         <td data-label="مرجع نوع وام">
-                            {{loanTypeTitles[item.loanTypeRef] || item.loanTypeRef}}
+                            {{
+                                loanTypeTitles[item.loanTypeRef] ||
+                                    item.loanTypeRef
+                            }}
                         </td>
                         <td data-label="وضعیت">
                             <span
@@ -83,8 +89,23 @@
                         </td>
                         <td>
                             <a
-                                *ngIf="canNavigate('/loan/applications')" routerLink="/loan/applications"
-                                [queryParams]="{ application: item.id }"
+                                *ngIf="canNavigate('/loan/applications')"
+                                routerLink="/loan/applications"
+                                [queryParams]="{
+                                    application: item.id,
+                                    section: nextSection(item).id,
+                                }"
+                                >{{ nextSection(item).label }}</a
+                            >
+                        </td>
+                        <td>
+                            <a
+                                *ngIf="canNavigate('/loan/applications')"
+                                routerLink="/loan/applications"
+                                [queryParams]="{
+                                    application: item.id,
+                                    section: 'overview',
+                                }"
                                 >بازکردن و ادامه</a
                             >
                         </td>
@@ -94,9 +115,13 @@
             <nav aria-label="پیش‌نویس‌ها">
                 <a
                     class="action-link primary-action"
-                    *ngIf="canNavigate('/loan/applications/new-draft')" routerLink="/loan/applications/new-draft"
+                    *ngIf="canNavigate('/loan/applications/new-draft')"
+                    routerLink="/loan/applications/new-draft"
                     >ایجاد پیش‌نویس</a
-                ><a class="action-link" *ngIf="canNavigate('/loan/applications/drafts')" routerLink="/loan/applications/drafts"
+                ><a
+                    class="action-link"
+                    *ngIf="canNavigate('/loan/applications/drafts')"
+                    routerLink="/loan/applications/drafts"
                     >بازیابی پیش‌نویس‌های من</a
                 >
             </nav>
@@ -114,7 +139,7 @@
                 فنی، تصویب وام نیست. ارسال رسمی و پرداخت تا احراز پیش‌نیازها
                 مسدود است.
             </div>
-            <h3>{{navigationTitle}}</h3>
+            <h3>{{ navigationTitle }}</h3>
             <nav *ngIf="links.length" aria-label="خدمات تخصیص‌یافته">
                 <a *ngFor="let link of links" [routerLink]="link.path">{{
                     link.title

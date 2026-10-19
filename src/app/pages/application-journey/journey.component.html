@@ -1,0 +1,820 @@
+<loan-page-frame
+    [title]="workspaceTitle"
+    description="پرونده، اقدام بعدی و سوابق تصمیم‌ها در یک مسیر روشن"
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        dir="rtl"
+        class="application-workspace"
+        loanEditBoundary
+        #ed="loanEdits"
+        [pending]="pending"
+    >
+        <div class="workspace-toolbar">
+            <div>
+                <span class="eyebrow">کارتابل شخصی • داده مجاز سمت سرور</span>
+                <p>پیش‌نویس و تأیید فنی،درخواست رسمی یا تعهد مالی نیستند.</p>
+            </div>
+            <a
+                class="workspace-link"
+                *ngIf="view === 'applicant'"
+                routerLink="/loan/applications/new-draft"
+                ><i class="pi pi-plus" aria-hidden="true"></i> درخواست جدید</a
+            >
+            <button (click)="load()" [disabled]="busy">
+                <i class="pi pi-refresh" aria-hidden="true"></i> بازخوانی فهرست
+            </button>
+        </div>
+        <details class="advanced-panel">
+            <summary>تغییر نمای درخواستی و بازیابی پیش‌نویس</summary>
+            <label
+                >نمای درخواستی<select
+                    [ngModel]="view"
+                    (ngModelChange)="changeAudience($event)"
+                    [disabled]="busy"
+                >
+                    <option value="applicant">درخواست‌های من</option>
+                    <option value="guarantor">درخواست‌های ضمانت من</option>
+                    <option value="manager">کارتابل مدیر</option>
+                    <option value="administrator">پایش اداری مجاز</option>
+                </select></label
+            >
+            <p>
+                انتخاب نما هیچ مجوزی ایجاد نمی‌کند؛ هویت و دامنه در سرور بررسی
+                می‌شوند.
+            </p>
+            <div *ngIf="view === 'applicant' || view === 'administrator'">
+                <a routerLink="/loan/applications/drafts">پیش‌نویس‌های من</a
+                ><button (click)="loadDrafts()" [disabled]="busy">
+                    پیش‌نویس‌های قابل ادامه
+                </button>
+                <label
+                    >پیش‌نویس<select [(ngModel)]="draftId">
+                        <option value="">انتخاب کنید</option>
+                        <option *ngFor="let d of drafts" [value]="d.id">
+                            {{ loanTypeTitles[d.loanTypeRef] || d.loanTypeRef }}
+                            — بازبینی {{ d.revision }}
+                        </option>
+                    </select></label
+                >
+                <button (click)="start()" [disabled]="busy || !draftId">
+                    شروع گردش این پیش‌نویس</button
+                ><a
+                    *ngIf="draftId"
+                    [routerLink]="['/loan/applications/drafts', draftId]"
+                    >ویرایش و بایگانی پیش‌نویس</a
+                >
+            </div>
+        </details>
+        <button
+            *ngIf="selected"
+            class="case-picker-toggle"
+            (click)="caseListOpen = !caseListOpen"
+            [attr.aria-expanded]="caseListOpen"
+            aria-controls="case-list"
+        >
+            <i class="pi pi-folder-open" aria-hidden="true"></i> تغییر پرونده
+        </button>
+        <div class="case-layout" [class.has-selection]="!!selected">
+            <aside
+                id="case-list"
+                class="case-picker"
+                [class.is-collapsed]="selected && !caseListOpen"
+                aria-label="درخواست‌های قابل دسترسی"
+            >
+                <h2>
+                    {{
+                        view === "manager"
+                            ? "صف بررسی من"
+                            : view === "guarantor"
+                              ? "درخواست‌های ضمانت من"
+                              : "پرونده‌های من"
+                    }}
+                </h2>
+                <p
+                    *ngIf="!loading && !items.length && !error"
+                    class="workspace-empty"
+                >
+                    درخواستی در دامنه مجاز یافت نشد.
+                </p>
+                <button
+                    class="case-option"
+                    *ngFor="let w of items"
+                    (click)="open(w.id)"
+                    [disabled]="busy"
+                    [class.is-selected]="selected?.id === w.id"
+                    [attr.aria-pressed]="selected?.id === w.id"
+                >
+                    <strong>{{
+                        loanTypeTitles[w.loanTypeRef] || w.loanTypeRef
+                    }}</strong
+                    ><span class="status-pill">{{ stateLabel(w.state) }}</span
+                    ><small
+                        >بازبینی {{ w.revision }}
+                        <i class="pi pi-arrow-left" aria-hidden="true"></i
+                    ></small>
+                </button>
+                <div class="workspace-actions">
+                    <button
+                        (click)="page(-20)"
+                        [disabled]="busy || offset === 0"
+                    >
+                        قبلی</button
+                    ><button (click)="page(20)" [disabled]="busy || !hasMore">
+                        بعدی
+                    </button>
+                </div>
+            </aside>
+            <main class="case-content" *ngIf="selected as a; else chooseCase">
+                <header class="case-heading">
+                    <div>
+                        <span class="eyebrow"
+                            >پرونده در حال تکمیل • شماره رسمی صادر نشده</span
+                        >
+                        <h2>
+                            {{
+                                loanTypeTitles[a.loanTypeRef] ||
+                                    "جزئیات درخواست"
+                            }}
+                        </h2>
+                        <span class="status-pill">{{
+                            stateLabel(a.state)
+                        }}</span>
+                    </div>
+                    <button (click)="open(a.id)" [disabled]="busy">
+                        بازخوانی درخواست
+                    </button>
+                </header>
+                <div class="next-task">
+                    <i class="pi pi-compass" aria-hidden="true"></i>
+                    <div>
+                        <strong>اقدام بعدی و مسئول پیگیری</strong>
+                        <p>{{ nextTask }}</p>
+                    </div>
+                </div>
+                <p
+                    *ngIf="
+                        a.draftSourceChanged ||
+                        a.sourceArchived ||
+                        a.policySourceChanged
+                    "
+                    role="alert"
+                    class="workspace-alert"
+                >
+                    منبع پرونده تغییر کرده یا بایگانی شده است؛ پیش از تصمیم،
+                    نسخه جدید را بررسی کنید.
+                </p>
+                <nav class="journey-tabs" aria-label="مراحل پرونده">
+                    <button
+                        *ngFor="let s of steps; let i = index"
+                        (click)="selectStep(s.id)"
+                        [attr.aria-current]="step === s.id ? 'step' : null"
+                        [class.is-current]="step === s.id"
+                        [attr.aria-label]="i + 1 + ' ' + s.label"
+                        [title]="stepEvidence(s.id)"
+                    >
+                        <span>{{ i + 1 }}</span
+                        ><span
+                            >{{ s.label
+                            }}<small class="step-evidence">{{
+                                stepEvidence(s.id)
+                            }}</small></span
+                        >
+                    </button>
+                    <a
+                        *ngIf="view === 'applicant' || view === 'administrator'"
+                        routerLink="/loan/applications/evidence"
+                        [queryParams]="{
+                            application: a.id,
+                            section: 'documents',
+                        }"
+                        ><i class="pi pi-file" aria-hidden="true"></i> مدارک</a
+                    >
+                    <a
+                        *ngIf="view === 'applicant' || view === 'administrator'"
+                        routerLink="/loan/applications/evidence"
+                        [queryParams]="{
+                            application: a.id,
+                            section: 'inquiries',
+                        }"
+                        ><i class="pi pi-search" aria-hidden="true"></i>
+                        استعلام‌ها</a
+                    >
+                    <a
+                        *ngIf="view === 'applicant' || view === 'administrator'"
+                        routerLink="/loan/applications/readiness"
+                        [queryParams]="{ application: a.id }"
+                        ><i class="pi pi-list" aria-hidden="true"></i> احراز
+                        شرایط</a
+                    >
+                </nav>
+                <section
+                    class="step-panel"
+                    [hidden]="step !== 'overview'"
+                    aria-labelledby="overview-title"
+                >
+                    <h3 id="overview-title">خلاصه پرونده</h3>
+                    <p>
+                        اطلاعات ثبت‌شده و هویت‌های مستقل را مرور کنید. نمایش
+                        مرجع سیاست به معنی تأیید بانکی آن نیست.
+                    </p>
+                    <dl class="identity-grid" *ngIf="a.subject">
+                        <div>
+                            <dt>کارمند</dt>
+                            <dd>
+                                <bdi>{{ a.subject.employeeRef }}</bdi>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>متقاضی</dt>
+                            <dd>
+                                <bdi>{{ a.subject.applicantRef }}</bdi>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>ذی‌نفع مستقل</dt>
+                            <dd>
+                                <bdi>{{ a.subject.beneficiaryRef }}</bdi>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>منطقه</dt>
+                            <dd>
+                                <bdi>{{ a.subject.regionRef }}</bdi>
+                            </dd>
+                        </div>
+                    </dl>
+                    <dl class="identity-grid">
+                        <div>
+                            <dt>مبلغ درخواستی ثبت‌شده</dt>
+                            <dd>
+                                {{
+                                    a.terms?.amount
+                                        ? (a.terms.amount.value | exactAmount)
+                                        : "هنوز ثبت نشده"
+                                }}
+                                <bdi>{{ a.terms?.amount?.unit }}</bdi>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>مدت درخواستی</dt>
+                            <dd>{{ a.terms?.months ?? "ثبت نشده" }} ماه</dd>
+                        </div>
+                        <div>
+                            <dt>تصمیم متقاضی</dt>
+                            <dd>
+                                {{
+                                    decisionLabel(
+                                        a.applicantDecision?.value ||
+                                            a.applicantDecision?.decision
+                                    )
+                                }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>نسخه پرونده</dt>
+                            <dd>
+                                {{ a.revision }} • اطلاعات مؤثر
+                                {{ a.materialRevision }}
+                            </dd>
+                        </div>
+                    </dl>
+                    <details class="advanced-panel">
+                        <summary>مراحل ثبت‌شده و پیش‌نیازهای مستقل</summary>
+                        <loan-workflow-progress
+                            [application]="a"
+                        ></loan-workflow-progress>
+                    </details>
+                    <details class="advanced-panel">
+                        <summary>شناسه‌ها و مراجع فنی</summary>
+                        <p>
+                            شناسه فنی <bdi>{{ a.id }}</bdi
+                            >؛ این شناسه شماره رسمی درخواست نیست.
+                        </p>
+                        <p>
+                            سیاست <bdi>{{ a.policyReference?.id }}</bdi> /
+                            {{ a.policyReference?.revision }}
+                        </p>
+                        <div
+                            *ngIf="
+                                view === 'applicant' || view === 'administrator'
+                            "
+                            data-edit-group="references"
+                        >
+                            <label
+                                >شناسه نسخه سیاست<input
+                                    [(ngModel)]="policyId" /></label
+                            ><label
+                                >بازبینی سیاست<input
+                                    [(ngModel)]="policyRevision" /></label
+                            ><button
+                                (click)="
+                                    run('bind-policy', {
+                                        reference: {
+                                            id: policyId,
+                                            revision: policyRevision,
+                                        },
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                ثبت مرجع صریح سیاست</button
+                            ><label
+                                >بازبینی فعلی پیش‌نویس<input
+                                    [(ngModel)]="draftRevision" /></label
+                            ><button
+                                (click)="
+                                    run('refresh-draft', {
+                                        expectedDraftRevision: draftRevision,
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                تطبیق مجدد پیش‌نویس</button
+                            ><label
+                                >مرجع دعوت‌نامه<input
+                                    [(ngModel)]="invitationReference" /></label
+                            ><button
+                                (click)="
+                                    run('bind-invitation', {
+                                        invitationReference:
+                                            invitationReference,
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                دریافت دعوت‌نامه معتبر
+                            </button>
+                        </div>
+                    </details>
+                </section>
+                <section
+                    class="step-panel"
+                    [hidden]="step !== 'terms'"
+                    aria-labelledby="terms-title"
+                >
+                    <h3 id="terms-title">شرایط و تصمیم متقاضی</h3>
+                    <div *ngIf="a.invitation" class="offer-summary">
+                        <strong>پیشنهاد مرجع</strong>
+                        <p>
+                            {{ a.invitation.offer?.value | exactAmount }}
+                            <bdi>{{ a.invitation.offer?.unit }}</bdi>
+                        </p>
+                        <small
+                            >مقایسه کاهشی فقط با شواهد پیشنهاد معتبر انجام
+                            می‌شود.</small
+                        >
+                    </div>
+                    <div *ngIf="view === 'applicant'; else readOnlyTerms">
+                        <div class="workspace-actions">
+                            <button
+                                (click)="
+                                    run('applicant-decision', {
+                                        decision: 'ACCEPTED',
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                پذیرش صریح متقاضی</button
+                            ><button
+                                class="secondary"
+                                (click)="
+                                    run('applicant-decision', {
+                                        decision: 'REJECTED',
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                رد دعوت / درخواست
+                            </button>
+                        </div>
+                        <form
+                            #termsForm="ngForm"
+                            (ngSubmit)="saveTerms()"
+                            data-edit-group="terms"
+                        >
+                            <fieldset [disabled]="busy">
+                                <legend>شرایط درخواستی</legend>
+                                <div class="form-grid">
+                                    <label for="journey-amount"
+                                        >مبلغ درخواستی دقیق<input
+                                            id="journey-amount"
+                                            name="amount"
+                                            dir="ltr"
+                                            [(ngModel)]="amount"
+                                            inputmode="decimal"
+                                            pattern="[0-9]+(\.[0-9]+)?"
+                                            aria-describedby="amount-help"
+                                        /><small id="amount-help"
+                                            >بدون تبدیل ریال و تومان؛ مقدار دقیق
+                                            حفظ می‌شود.</small
+                                        ></label
+                                    >
+                                    <label
+                                        >واحد مبلغ<input
+                                            name="unit"
+                                            [(ngModel)]="unit"
+                                            [required]="!!amount"
+                                            aria-describedby="unit-help"
+                                        /><small id="unit-help"
+                                            >همان واحد صریح پیشنهاد یا مرجع
+                                            معتبر</small
+                                        ></label
+                                    >
+                                    <label
+                                        >مدت درخواستی (ماه)<input
+                                            name="months"
+                                            type="number"
+                                            [(ngModel)]="months"
+                                            step="1"
+                                        /><small
+                                            >حدود مجاز فقط توسط سیاست معتبر
+                                            بررسی می‌شوند.</small
+                                        ></label
+                                    >
+                                </div>
+                                <p *ngIf="termsForm.invalid" role="alert">
+                                    مبلغ را با ارقام و نقطه اعشار و همراه واحد
+                                    صریح وارد کنید.
+                                </p>
+                                <div class="workspace-actions">
+                                    <button
+                                        type="submit"
+                                        [disabled]="termsForm.invalid"
+                                    >
+                                        ذخیره شرایط درخواستی</button
+                                    ><button
+                                        type="button"
+                                        class="secondary"
+                                        (click)="
+                                            run('reduce-amount', {
+                                                amount: {
+                                                    value: amount,
+                                                    unit: unit,
+                                                },
+                                            })
+                                        "
+                                        [disabled]="
+                                            !amount || !unit || !a.invitation
+                                        "
+                                    >
+                                        درخواست کاهش نسبت به پیشنهاد
+                                    </button>
+                                </div>
+                            </fieldset>
+                        </form>
+                        <p class="workspace-hint">
+                            نبود پیشنهاد معتبر یا قواعد مدت، پیشرفت رسمی را
+                            مسدود می‌کند؛ ذخیره پیش‌نویس تأیید مبلغ نیست.
+                        </p>
+                    </div>
+                    <ng-template #readOnlyTerms
+                        ><p>
+                            ویرایش شرایط فقط با اختیار متقاضی انجام می‌شود؛
+                            خلاصه مجاز در نمای کلی پرونده قابل مشاهده است.
+                        </p></ng-template
+                    >
+                </section>
+                <section
+                    class="step-panel"
+                    [hidden]="step !== 'guarantors'"
+                    aria-labelledby="guarantors-title"
+                >
+                    <h3 id="guarantors-title">ضامنین و تصمیم‌های مستقل</h3>
+                    <p>
+                        تعداد و شرایط ضامن از سیاست می‌آید؛ پذیرش ضمانت جایگزین
+                        احراز صلاحیت مالی ضامن نیست.
+                    </p>
+                    <div
+                        *ngIf="view === 'applicant'"
+                        data-edit-group="guarantor"
+                    >
+                        <label
+                            >مرجع پیشنهادی ضامن<input
+                                [(ngModel)]="candidateReference"
+                                aria-describedby="candidate-help" /></label
+                        ><small id="candidate-help"
+                            >مرجع توسط سرویس مجاز بررسی می‌شود؛ واردکردن شناسه
+                            مجوز ایجاد نمی‌کند.</small
+                        ><button
+                            (click)="
+                                run('propose-guarantor', {
+                                    candidateReference: candidateReference,
+                                })
+                            "
+                            [disabled]="busy || !candidateReference"
+                        >
+                            پیشنهاد ضامن
+                        </button>
+                    </div>
+                    <article
+                        class="decision-card"
+                        *ngFor="let g of a.guarantors"
+                    >
+                        <div>
+                            <strong
+                                ><bdi>{{ g.personRef }}</bdi></strong
+                            ><span class="status-pill">{{
+                                decisionLabel(g.state)
+                            }}</span>
+                        </div>
+                        <small
+                            >تصمیم برای نسخه اطلاعات
+                            {{
+                                g.decisionMaterialRevision || "ثبت نشده"
+                            }}</small
+                        ><button
+                            *ngIf="
+                                g.state === 'REJECTED' && view === 'applicant'
+                            "
+                            (click)="
+                                run('replace-guarantor', {
+                                    relationshipId: g.id,
+                                    candidateReference: candidateReference,
+                                })
+                            "
+                            [disabled]="busy || !candidateReference"
+                        >
+                            جایگزین‌کردن ضامن ردکننده
+                        </button>
+                    </article>
+                    <p
+                        *ngIf="view === 'applicant' && !a.guarantors?.length"
+                        class="workspace-empty"
+                    >
+                        هنوز ضامنی در این پرونده معرفی نشده است.
+                    </p>
+                    <article
+                        class="decision-card"
+                        *ngFor="let g of a.guaranteeRequests"
+                    >
+                        <strong>درخواست ضمانت خودم</strong>
+                        <p>
+                            {{ decisionLabel(g.state) }} • نسخه تصمیم
+                            {{ g.decisionMaterialRevision || "ثبت نشده" }}
+                        </p>
+                        <div class="workspace-actions">
+                            <button
+                                (click)="guarantor(g.id, 'ACCEPTED')"
+                                [disabled]="busy || g.state === 'REPLACED'"
+                            >
+                                پذیرش ضمانت خودم</button
+                            ><button
+                                class="secondary"
+                                (click)="guarantor(g.id, 'REJECTED')"
+                                [disabled]="busy || g.state === 'REPLACED'"
+                            >
+                                رد ضمانت خودم
+                            </button>
+                        </div>
+                    </article>
+                </section>
+                <section
+                    class="step-panel"
+                    [hidden]="step !== 'manager'"
+                    aria-labelledby="manager-title"
+                >
+                    <h3 id="manager-title">بررسی مسئول مستقیم</h3>
+                    <p>
+                        لزوم بررسی و هویت مدیر باید از سیاست و رابطه معتبر
+                        IAM/HR تعیین شوند.
+                    </p>
+                    <article class="decision-card" *ngIf="a.managerDecision">
+                        <span class="status-pill">{{
+                            decisionLabel(a.managerDecision.value)
+                        }}</span>
+                        <p>
+                            {{
+                                a.managerDecision.reason || "بدون توضیح ثبت‌شده"
+                            }}
+                        </p>
+                        <small
+                            >تصمیم برای نسخه اطلاعات
+                            {{ a.managerDecision.materialRevision }}؛ نسخه فعلی
+                            {{ a.materialRevision }}</small
+                        >
+                        <p
+                            *ngIf="
+                                a.managerDecision.materialRevision !==
+                                a.materialRevision
+                            "
+                            role="alert"
+                        >
+                            اطلاعات مؤثر تغییر کرده است؛ تصمیم قبلی نیازمند
+                            بازبینی است.
+                        </p>
+                    </article>
+                    <p *ngIf="!a.managerDecision">
+                        تصمیم مدیر هنوز ثبت نشده است؛ الزام این مرحله باید از
+                        سیاست معتبر بررسی شود.
+                    </p>
+                    <div *ngIf="view === 'manager'" data-edit-group="manager">
+                        <label for="manager-reason"
+                            >دلیل رد / اصلاح<textarea
+                                id="manager-reason"
+                                [(ngModel)]="reason"
+                                [disabled]="busy"
+                                aria-describedby="manager-help"
+                            ></textarea></label
+                        ><small id="manager-help"
+                            >برای رد یا درخواست اصلاح، دلیل روشن ثبت
+                            کنید.</small
+                        >
+                        <div class="workspace-actions">
+                            <button
+                                (click)="manager('APPROVED')"
+                                [disabled]="busy"
+                            >
+                                تأیید مرحله مدیر</button
+                            ><button
+                                class="secondary"
+                                (click)="manager('REJECTED')"
+                                [disabled]="busy || !reason.trim()"
+                            >
+                                رد با دلیل</button
+                            ><button
+                                class="secondary"
+                                (click)="
+                                    run('request-correction', {
+                                        reason: reason,
+                                    })
+                                "
+                                [disabled]="busy || !reason.trim()"
+                            >
+                                بازگشت برای اصلاح مجاز
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                <section
+                    class="step-panel"
+                    [hidden]="step !== 'review'"
+                    aria-labelledby="review-title"
+                >
+                    <h3 id="review-title">بازبینی پیش از ارسال</h3>
+                    <p class="workspace-alert">
+                        ارسال رسمی مسدود است. این مرحله شماره رسمی، تعهد مالی یا
+                        پرداخت ایجاد نمی‌کند.
+                    </p>
+                    <div *ngIf="a.readiness">
+                        <h4>
+                            آمادگی فنی:
+                            {{
+                                a.readiness.technicalReady
+                                    ? "کامل"
+                                    : "نیازمند اقدام"
+                            }}
+                        </h4>
+                        <ul class="finding-list">
+                            <li
+                                *ngFor="let b of a.readiness.transitionBlockers"
+                            >
+                                {{ blockerLabel(b) }}
+                            </li>
+                            <li
+                                *ngFor="
+                                    let b of a.readiness
+                                        .officialSubmissionBlockers
+                                "
+                            >
+                                {{ blockerLabel(b) }}
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="workspace-actions" *ngIf="view === 'applicant'">
+                        <button (click)="run('prepare', {})" [disabled]="busy">
+                            بازبینی نهایی پیش از ارسال</button
+                        ><button
+                            (click)="run('confirm', {})"
+                            [disabled]="
+                                busy || a.state !== 'PRE_SUBMISSION_REVIEW'
+                            "
+                        >
+                            تأیید فنی متقاضی؛بدون ارسال رسمی
+                        </button>
+                    </div>
+                    <a
+                        routerLink="/loan/applications/readiness"
+                        [queryParams]="{ application: a.id }"
+                        >جزئیات احراز شرایط و شواهد</a
+                    >
+                </section>
+                <section
+                    class="step-panel"
+                    [hidden]="step !== 'history'"
+                    aria-labelledby="history-title"
+                >
+                    <h3 id="history-title">تاریخچه تصمیم‌های قابل دسترسی</h3>
+                    <ol class="case-timeline">
+                        <li *ngFor="let e of events">
+                            <strong>{{ actionLabel(e.action) }}</strong
+                            ><time>{{ e.recordedAt | persianTimestamp }}</time>
+                            <details *ngIf="e.payload">
+                                <summary>منشأ و جزئیات فنی</summary>
+                                <p>
+                                    <bdi>{{
+                                        e.actorRef || "هویت خارج از نمای مجاز"
+                                    }}</bdi>
+                                </p>
+                                <pre dir="ltr">{{ e.payload | json }}</pre>
+                            </details>
+                        </li>
+                    </ol>
+                    <h3>اعلان‌های داخلی خودم</h3>
+                    <article class="decision-card" *ngFor="let n of notices">
+                        <strong>{{ blockerLabel(n.kind) }}</strong
+                        ><time>{{ n.createdAt | persianTimestamp }}</time>
+                        <div class="workspace-actions">
+                            <button
+                                (click)="
+                                    run('notification-received', {
+                                        notificationId: n.id,
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                ثبت دریافت در پنل خودم</button
+                            ><button
+                                (click)="
+                                    run('notification-view', {
+                                        notificationId: n.id,
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                ثبت مشاهده خودم</button
+                            ><button
+                                (click)="
+                                    run('notification-ack', {
+                                        notificationId: n.id,
+                                    })
+                                "
+                                [disabled]="busy"
+                            >
+                                تأیید دریافت خودم
+                            </button>
+                        </div>
+                        <details>
+                            <summary>سوابق اعلان</summary>
+                            <p *ngFor="let e of n.history">
+                                {{ e.kind }} — {{ e.recordedAt }}
+                            </p>
+                        </details>
+                    </article>
+                    <p class="workspace-hint">
+                        ایجاد اعلان مبدأ مهلت نیست؛ مشاهده اداری از طرف کاربر،
+                        تأیید دریافت کارمند محسوب نمی‌شود. مهلت قانونی تعیین
+                        نشده است.
+                    </p>
+                </section>
+                <footer class="save-feedback" aria-live="polite">
+                    <span *ngIf="ed.dirty && !pending"
+                        ><i class="pi pi-pencil" aria-hidden="true"></i> ورودی
+                        ذخیره‌نشده دارید.</span
+                    ><span *ngIf="!ed.dirty && !pending"
+                        >نسخه دریافت‌شده: {{ a.revision }}</span
+                    ><span>{{ message }}</span>
+                </footer>
+            </main>
+            <ng-template #chooseCase
+                ><div class="workspace-empty">
+                    <i class="pi pi-folder-open" aria-hidden="true"></i>
+                    <h2>یک پرونده را باز کنید</h2>
+                    <p>
+                        مراحل، تصمیم‌ها و اقدام بعدی همان پرونده اینجا نمایش
+                        داده می‌شوند.
+                    </p>
+                </div></ng-template
+            >
+        </div>
+        <div *ngIf="pending && loading" class="save-feedback" role="status">
+            در حال ثبت تصمیم؛ لطفاً منتظر پاسخ بمانید.
+        </div>
+        <div *ngIf="pending && !loading" class="workspace-alert" role="alert">
+            نتیجه نامشخص؛عملیات تازه نفرستید. <bdi>{{ pending.key }}</bdi
+            ><button (click)="retry()" [disabled]="loading">
+                تکرار همان عملیات</button
+            ><button
+                (click)="recoveryKey = pending.key; recover()"
+                [disabled]="loading"
+            >
+                بازیابی نتیجه همین عملیات
+            </button>
+        </div>
+        <details class="advanced-panel">
+            <summary>پیگیری عملیات در نشست دیگر</summary>
+            <label
+                >شناسه عملیات برای بازیابی<input
+                    [(ngModel)]="recoveryKey"
+                    dir="ltr" /></label
+            ><button (click)="recover()" [disabled]="loading || !recoveryKey">
+                بازیابی نتیجه
+            </button>
+            <p>
+                شناسه عملیات به‌تنهایی مجوز دسترسی نیست؛ مالکیت و دامنه دوباره
+                در سرور کنترل می‌شوند.
+            </p>
+        </details>
+    </div>
+</loan-page-frame>

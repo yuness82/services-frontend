@@ -2,6 +2,8 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
+import { UnsavedChanges } from '../app/foundation/ui/unsaved-changes';
+import { DemoIdentityChange } from './demo-identity-change';
 export interface DemoIdentity {
     persona: string;
     label: string;
@@ -17,7 +19,14 @@ export interface DemoIdentity {
     policyRevision: string;
     policies: Record<string, { id: string; revision: string }>;
     loanTypes: Record<string, string>;
-    payrollPreview?: {mode:'LOCAL_DEMO';sourceRef:string;employeeRef:string;unit:string;authoritative:false;inputs:Record<string,string>}|null;
+    payrollPreview?: {
+        mode: 'LOCAL_DEMO';
+        sourceRef: string;
+        employeeRef: string;
+        unit: string;
+        authoritative: false;
+        inputs: Record<string, string>;
+    } | null;
     synthetic: true;
     financialExecution: false;
 }
@@ -42,9 +51,15 @@ export class DemoSession implements OnDestroy {
     readonly current = new BehaviorSubject<DemoIdentity | null>(null);
     error = '';
     private reload = (event: StorageEvent) => {
-        if (event.key === 'loan-local-demo-persona-change') location.reload();
+        if (event.key !== 'loan-local-demo-persona-change') return;
+        if (this.edits.active?.dirty || this.edits.active?.pending) this.identityChange.blocked = true;
+        else location.reload();
     };
-    constructor(private http: HttpClient) {
+    constructor(
+        private http: HttpClient,
+        private edits: UnsavedChanges,
+        public identityChange: DemoIdentityChange,
+    ) {
         window.addEventListener('storage', this.reload);
     }
     title(path: string) {

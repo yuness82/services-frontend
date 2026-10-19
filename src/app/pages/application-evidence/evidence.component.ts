@@ -1,52 +1,85 @@
+import { PersianTimestampPipe } from '../../foundation/ui/persian-presentation';
+import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
+import { ApplicationSectionNavComponent } from '../../foundation/ui/application-section-nav.component';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Optional, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { JourneyClient, JourneyView } from '../application-journey/journey.client';
 import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client';
 @Component({
     standalone: true,
-    imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        HttpClientModule,
+        RouterModule,
+        PageFrameComponent,
+        EditBoundaryDirective,
+        ApplicationSectionNavComponent,
+        PersianTimestampPipe,
+    ],
+    styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
         title="مدارک و شواهد درخواست وام"
         description="نسخه‌های پایدار؛ذخیره فایل،اسکن و پذیرش کارشناس مستقل هستند"
         [loading]="loading"
         [error]="error"
-        ><div dir="rtl">
-            <a routerLink="/loan/applications/readiness">احراز شرایط و آمادگی</a>
+        ><div dir="rtl" class="application-workspace" loanEditBoundary [pending]="pending">
+            <loan-application-section-nav [application]="selected"></loan-application-section-nav>
+
             <p role="status">
                 ارسال رسمی،شماره درخواست و تعهد مالی فعال نیست. اتصال واقعی ذخیره‌ساز،اسکن،IAM و استعلامات تأیید نشده
                 است.
             </p>
-            <label for="evidence-view">نمای درخواستی</label
-            ><select id="evidence-view" [(ngModel)]="view" (ngModelChange)="switchView()" [disabled]="busy">
-                <option value="applicant">مدارک خودم</option>
-                <option value="guarantor">مدارک ضمانت خودم</option>
-                <option value="administrator">بررسی کارشناس مجاز</option></select
-            ><button (click)="load()" [disabled]="busy">بازخوانی درخواست‌ها</button>
-            <p>انتخاب نما مجوز ایجاد نمی‌کند.</p>
-            <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز موجود نیست.</p>
-            <ul>
-                <li *ngFor="let item of items">
-                    <button (click)="open(item)" [disabled]="busy">{{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} / <bdi>{{ item.id }}</bdi></button>
-                </li>
-            </ul>
-            <section *ngIf="checklist">
+            <details class="advanced-panel" [open]="!selected">
+                <summary>انتخاب پرونده و نمای مجاز</summary>
+                <label for="evidence-view">نمای درخواستی</label
+                ><select id="evidence-view" [ngModel]="view" (ngModelChange)="changeView($event)" [disabled]="busy">
+                    <option value="applicant">مدارک خودم</option>
+                    <option value="guarantor">مدارک ضمانت خودم</option>
+                    <option value="administrator">بررسی کارشناس مجاز</option></select
+                ><button (click)="load()" [disabled]="busy">بازخوانی درخواست‌ها</button>
+                <p>انتخاب نما مجوز ایجاد نمی‌کند.</p>
+                <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز موجود نیست.</p>
+                <ul>
+                    <li *ngFor="let item of items">
+                        <button (click)="open(item)" [disabled]="busy">
+                            {{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} / <bdi>{{ item.id }}</bdi>
+                        </button>
+                    </li>
+                </ul>
+            </details>
+            <div *ngIf="selected" class="journey-tabs">
+                <button (click)="setSection('documents')" [attr.aria-current]="section === 'documents' ? 'page' : null">
+                    مدارک پرونده</button
+                ><button
+                    (click)="setSection('inquiries')"
+                    [attr.aria-current]="section === 'inquiries' ? 'page' : null"
+                >
+                    استعلام‌های پرونده
+                </button>
+            </div>
+            <section *ngIf="checklist" [hidden]="section !== 'documents'">
                 <p>
                     نسخه درخواست {{ checklist.applicationRevision }}؛سیاست {{ checklist.policyReference?.id }} /
                     {{ checklist.policyReference?.revision }}
                 </p>
                 <p *ngFor="let blocker of checklist.blockers" role="alert">{{ blocker }}</p>
                 <p *ngIf="!checklist.documents.length">دامنه مدارک تأیید نشده یا مدرکی در نمای مجاز تعریف نشده است.</p>
-                <article *ngFor="let entry of checklist.documents">
-                    <h2>{{ entry.target.typeRef }} — {{ entry.target.required ? 'اجباری' : 'اختیاری' }}</h2>
-                    <p>موضوع {{ entry.target.kind }} / {{ entry.target.subjectRef }}</p>
+                <article class="decision-card" *ngFor="let entry of checklist.documents">
+                    <h2>
+                        {{ documentTypeTitles[entry.target.typeRef] || entry.target.typeRef }} —
+                        {{ entry.target.required ? 'اجباری' : 'اختیاری' }}
+                    </h2>
+                    <p>موضوع {{ subjectLabel(entry.target.kind) }} / {{ entry.target.subjectRef }}</p>
                     <p *ngIf="entry.document.state === 'MISSING'" role="alert">مدرک دریافت نشده است.</p>
                     <label [attr.for]="'file-' + entry.target.key">فایل جدید؛PDF/PNG/JPEG</label
                     ><input
                         [id]="'file-' + entry.target.key"
+                        [attr.data-edit-group]="'file:' + entry.target.key"
                         type="file"
                         accept="application/pdf,image/png,image/jpeg"
                         (change)="choose(entry.target.key, $event)"
@@ -56,29 +89,43 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
                     </button>
                     <p>حد فنی فعلی8MiB؛این کنترل،سیاست بانکی یا اسکن بدافزار نیست.</p>
                     <section *ngFor="let version of entry.document.versions">
-                        <h3>{{ version.originalFilename }} — {{ version.state }}</h3>
+                        <h3>{{ version.originalFilename }} — {{ evidenceLabel(version.state) }}</h3>
                         <p>
-                            نسخه فایل {{ version.fileVersion }}؛حجم {{ version.size }}؛زمان
-                            {{ version.uploadedAt }}؛منشأ {{ version.evidenceSource }}
+                            فایل ثبت‌شده؛حجم {{ version.size }}؛زمان
+                            {{ version.uploadedAt | persianTimestamp }}
                         </p>
                         <p>
-                            یکپارچگی {{ version.storageIntegrity }}؛اسکن {{ version.malwareScan.result }}؛بررسی
-                            {{ version.businessVerification.status }}
+                            یکپارچگی: {{ evidenceLabel(version.storageIntegrity) }}؛اسکن:
+                            {{ evidenceLabel(version.malwareScan.result) }}؛بررسی:
+                            {{ evidenceLabel(version.businessVerification.status) }}
                         </p>
                         <p *ngIf="version.businessVerification.reason">
                             دلیل {{ version.businessVerification.reason }}؛کارشناس
                             {{ version.businessVerification.reviewerActor }}؛زمان
-                            {{ version.businessVerification.reviewedAt }}
+                            {{ version.businessVerification.reviewedAt | persianTimestamp }}
                         </p>
                         <p *ngIf="version.supersedes || version.supersededBy">
                             نسخه قبلی و سابقه جایگزینی حفظ شده است.
                         </p>
+                        <details class="advanced-panel">
+                            <summary>شناسه نسخه و منشأ نگهداری</summary>
+                            <p>
+                                <bdi>{{ version.fileVersion }}</bdi>
+                            </p>
+                            <p>
+                                <bdi>{{ version.evidenceSource }}</bdi>
+                            </p>
+                        </details>
                         <button (click)="download(entry.document.id, version)" [disabled]="busy">
                             دریافت نسخه مجاز
                         </button>
                         <section *ngIf="view === 'administrator' && version.state !== 'SUPERSEDED'">
                             <label [attr.for]="'reason-' + version.id">دلیل بررسی</label
-                            ><input [id]="'reason-' + version.id" [(ngModel)]="reasons[version.id]" /><button
+                            ><input
+                                [id]="'reason-' + version.id"
+                                [attr.data-edit-group]="'review:' + version.id"
+                                [(ngModel)]="reasons[version.id]"
+                            /><button
                                 (click)="review(entry, version, true)"
                                 [disabled]="busy || version.state === 'ACCEPTED' || version.state === 'REJECTED'"
                             >
@@ -101,7 +148,7 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
                     </button>
                 </article>
             </section>
-            <section *ngIf="inquiryChecklist && checklist">
+            <section *ngIf="inquiryChecklist && checklist" [hidden]="section !== 'inquiries'">
                 <h2>استعلام‌های مجاز سیاست</h2>
                 <p>اتصال {{ inquiryChecklist.connection }}؛ثبت صف به معنی پاسخ یا صلاحیت نیست.</p>
                 <p *ngFor="let b of inquiryChecklist.blockers">{{ b }}</p>
@@ -109,16 +156,19 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
                     <p>{{ target.typeRef }}؛{{ target.kind }} / {{ target.subjectRef }}</p>
                     <button (click)="requestInquiry(target)" [disabled]="busy">ثبت درخواست استعلام</button>
                 </article>
-                <article *ngFor="let job of checklist.inquiries">
-                    <h3>{{ job.target.typeRef }} — {{ job.state }}</h3>
-                    <p *ngIf="job.evidenceFreshness==='EXPIRED'" role="alert">اعتبار شاهد استعلام منقضی شده؛ارزیابی تازه لازم است.</p>
+                <article class="decision-card" *ngFor="let job of checklist.inquiries">
+                    <h3>{{ job.target.typeRef }} — {{ evidenceLabel(job.state) }}</h3>
+                    <p *ngIf="job.evidenceFreshness === 'EXPIRED'" role="alert">
+                        اعتبار شاهد استعلام منقضی شده؛ارزیابی تازه لازم است.
+                    </p>
                     <p>
-                        نسخه {{ job.revision }}؛درخواست {{ job.requestedAt }}؛مبنای درخواست
+                        نسخه {{ job.revision }}؛درخواست {{ job.requestedAt | persianTimestamp }}؛مبنای درخواست
                         {{ job.request.applicationRevision }}
                     </p>
                     <p *ngIf="job.result">
-                        دریافت {{ job.result.receivedAt }}؛تأیید {{ job.result.verified ? 'شده' : 'نشده' }}؛منشأ
-                        {{ job.result.proof?.sourceRef }}؛اعتبار تا {{ job.result.proof?.validUntil || 'تعیین نشده' }}
+                        دریافت {{ job.result.receivedAt | persianTimestamp }}؛تأیید
+                        {{ job.result.verified ? 'شده' : 'نشده' }}؛منشأ {{ job.result.proof?.sourceRef }}؛اعتبار تا
+                        {{ job.result.proof?.validUntil || 'تعیین نشده' }}
                     </p>
                     <p *ngIf="job.result?.proof && !job.result.proof.decision">
                         پاسخ دریافت شده ولی تفسیر مصوب موجود نیست.
@@ -142,9 +192,10 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
             </section>
             <h2 *ngIf="events.length">تاریخچه شاهد مجاز</h2>
             <ul>
-                <li *ngFor="let e of events">{{ e.action }} — {{ e.recordedAt }}</li>
+                <li *ngFor="let e of events">{{ e.action }} — {{ e.recordedAt | persianTimestamp }}</li>
             </ul>
-            <p *ngIf="pending" role="alert">
+            <p *ngIf="pending && loading" role="status">در حال ثبت فایل یا تصمیم؛ منتظر نتیجه بمانید.</p>
+            <p *ngIf="pending && !loading" role="alert">
                 نتیجه نامشخص؛{{ pending.key }}<button (click)="retry()" [disabled]="loading">تکرار همان عملیات</button
                 ><button (click)="recover(pending.key)" [disabled]="loading">بازیابی همان عملیات</button>
             </p>
@@ -160,7 +211,70 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
     >`,
 })
 export class EvidenceComponent implements OnInit, OnDestroy {
+    evidenceLabel(value: string) {
+        return (
+            (
+                {
+                    MISSING: 'دریافت نشده',
+                    RECEIVED: 'دریافت شده؛ نیازمند بررسی',
+                    ACCEPTED: 'پذیرش ثبت‌شده توسط بررسی‌کننده',
+                    REJECTED: 'رد شده با حفظ سابقه',
+                    SUPERSEDED: 'نسخه قبلی؛ جایگزین شده',
+                    QUEUED: 'در صف پایدار',
+                    PENDING: 'در انتظار پاسخ',
+                    DISPATCHING: 'در حال ارسال',
+                    UNKNOWN: 'نتیجه نامشخص؛ نیازمند تطبیق',
+                    FAILED: 'ناموفق',
+                    COMPLETED: 'پاسخ دریافت شده؛ بررسی اعتبار مستقل است',
+                    CANCELED: 'لغوشده با حفظ سابقه',
+                    CANCELLED: 'لغوشده با حفظ سابقه',
+                    VERIFIED: 'یکپارچگی تأیید شده',
+                    NOT_CONNECTED: 'سرویس واقعی متصل نیست',
+                    EXTERNAL_UNAVAILABLE: 'بررسی خارجی در دسترس نیست',
+                    EXTERNAL_VERIFICATION_UNAVAILABLE: 'بررسی خارجی در دسترس نیست',
+                    PENDING_BUSINESS_VERIFICATION: 'در انتظار بررسی کارشناس',
+                } as Record<string, string>
+            )[value] ?? value
+        );
+    }
+    @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
+    private openedContext = '';
+    private contextSubscription?: import('rxjs').Subscription;
+    private followContext() {
+        const id = this.route?.snapshot?.queryParamMap.get('application');
+        this.section = this.route?.snapshot?.queryParamMap.get('section') === 'inquiries' ? 'inquiries' : 'documents';
+        if (!id || id === this.openedContext) return;
+        if (!allowEditLeave(this.edits, () => this.followContext())) return;
+        this.openedContext = id;
+        this.loading = true;
+        this.journeys.read(id, this.view).subscribe({
+            next: (item) => {
+                if (this.openedContext === id) this.open(item);
+            },
+            error: () => {
+                if (this.openedContext !== id) return;
+                this.selected = null;
+                this.checklist = null;
+                this.inquiryChecklist = null;
+                this.events = [];
+                this.loading = false;
+                this.error = 'پرونده در دامنه مجاز قابل دریافت نیست.';
+            },
+        });
+    }
+    section = 'documents';
     loanTypeTitles: Record<string, string> = {};
+    documentTypeTitles: Record<string, string> = {};
+    subjectLabel(kind: string) {
+        return (
+            (
+                { applicant: 'متقاضی', guarantor: 'ضامن', beneficiary: 'ذی‌نفع', collateral: 'وثیقه' } as Record<
+                    string,
+                    string
+                >
+            )[kind] ?? kind
+        );
+    }
     view: EvidenceView = 'applicant';
     items: JourneyView[] = [];
     selected: JourneyView | null = null;
@@ -179,14 +293,33 @@ export class EvidenceComponent implements OnInit, OnDestroy {
     constructor(
         private client: EvidenceClient,
         private journeys: JourneyClient,
+        @Optional() private route: ActivatedRoute,
+        @Optional() private router: Router,
     ) {}
     get busy() {
         return this.loading || !!this.pending;
     }
     ngOnInit() {
+        this.contextSubscription = this.route?.queryParamMap?.subscribe(() => this.followContext());
         this.load();
     }
+    setSection(section: string) {
+        this.section = section;
+        if (this.router)
+            void this.router.navigate([], {
+                relativeTo: this.route,
+                queryParams: { application: this.selected?.id, section },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
+    }
+    changeView(view: typeof this.view) {
+        if (!allowEditLeave(this.edits, () => this.changeView(view))) return;
+        this.view = view;
+        this.switchView();
+    }
     switchView() {
+        this.openedContext = '';
         this.selected = null;
         this.checklist = null;
         this.events = [];
@@ -199,6 +332,7 @@ export class EvidenceComponent implements OnInit, OnDestroy {
         this.journeys.list(this.view, 0).subscribe({
             next: (r) => {
                 this.items = r.items;
+                this.followContext();
                 this.loading = false;
             },
             error: () => {
@@ -209,7 +343,19 @@ export class EvidenceComponent implements OnInit, OnDestroy {
         });
     }
     open(item: JourneyView) {
+        if (!allowEditLeave(this.edits, () => this.open(item))) return;
+        this.files = {};
+        this.reasons = {};
+        this.section = this.route?.snapshot?.queryParamMap.get('section') === 'inquiries' ? 'inquiries' : 'documents';
+        this.openedContext = item.id;
         this.selected = item;
+        if (this.router)
+            void this.router.navigate([], {
+                relativeTo: this.route,
+                queryParams: { application: item.id },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
         this.events = [];
         this.refresh();
     }
@@ -260,6 +406,7 @@ export class EvidenceComponent implements OnInit, OnDestroy {
             }, 2000);
     }
     ngOnDestroy() {
+        this.contextSubscription?.unsubscribe();
         this.destroyed = true;
         if (this.pollTimer) clearTimeout(this.pollTimer);
     }
@@ -339,6 +486,7 @@ export class EvidenceComponent implements OnInit, OnDestroy {
         this.error = '';
         this.client.execute(this.pending).subscribe({
             next: () => {
+                this.clearSavedInput();
                 this.pending = null;
                 this.loading = false;
                 this.message = 'نسخه/تصمیم و حسابرسی ثبت شد؛ارسال رسمی انجام نشد.';
@@ -346,6 +494,22 @@ export class EvidenceComponent implements OnInit, OnDestroy {
             },
             error: (e) => this.failure(e),
         });
+    }
+    private clearSavedInput() {
+        const command = this.pending;
+        if (!command) return;
+        if (command.action === 'upload') {
+            const key = String(command.body['targetKey']);
+            delete this.files[key];
+            const input = document.getElementById('file-' + key);
+            if (input instanceof HTMLInputElement) input.value = '';
+            this.edits?.saved('file:' + key);
+        }
+        if (command.action === 'accept' || command.action === 'reject') {
+            const version = String(command.body['versionId']);
+            delete this.reasons[version];
+            this.edits?.saved('review:' + version);
+        }
     }
     failure(e: any) {
         this.loading = false;
@@ -367,10 +531,17 @@ export class EvidenceComponent implements OnInit, OnDestroy {
     }
     recover(key: string) {
         if (!this.selected) return;
+        if (this.pending && key !== this.pending.key) {
+            this.error = 'ابتدا همان عملیات جاری را بازیابی کنید؛ فایل و شناسه پیگیری حفظ شده‌اند.';
+            return;
+        }
         this.loading = true;
         this.client.recover(this.selected.id, key, this.view).subscribe({
             next: () => {
-                if (this.pending?.key === key) this.pending = null;
+                if (this.pending?.key === key) {
+                    this.clearSavedInput();
+                    this.pending = null;
+                }
                 this.loading = false;
                 this.message = 'نتیجه قبلی بازیابی شد؛نسخه تازه ایجاد نشد.';
                 this.refresh();

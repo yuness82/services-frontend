@@ -658,3 +658,9 @@ textarea {
 
 .identity-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:1rem;background:var(--loan-subtle);padding:1rem;border-radius:.5rem;}
 .identity-grid dt{color:var(--loan-muted);font-size:.8rem}.identity-grid dd{margin:0;overflow-wrap:anywhere;font-size:.9rem}
+/* Native modal dialog supplies focus containment and Escape behavior for local edit protection. */
+.loan-unsaved-dialog { max-width:min(32rem,calc(100vw - 2rem)); padding:1.5rem; border:1px solid var(--loan-line); border-radius:1rem; background:var(--loan-surface); color:var(--loan-text); font-family:inherit; }
+.loan-unsaved-dialog::backdrop { background:rgba(12,24,43,.5); }
+.loan-unsaved-dialog p { line-height:1.9; }
+.loan-unsaved-dialog button { font-family:inherit; padding:.75rem 1rem; margin:.4rem; border:1px solid var(--loan-line); border-radius:.5rem; background:var(--loan-subtle); color:var(--loan-primary); cursor:pointer; }
+.loan-unsaved-dialog button:focus-visible { outline:3px solid var(--loan-primary); outline-offset:3px; }

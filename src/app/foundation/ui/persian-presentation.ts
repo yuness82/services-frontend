@@ -11,6 +11,14 @@ export class ExactAmountPipe implements PipeTransform {
         return exactAmount(value);
     }
 }
+@Pipe({name:'persianTimestamp',standalone:true})
+export class PersianTimestampPipe implements PipeTransform {
+    transform(value:unknown):string {
+        if(typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return 'زمان ثبت در دسترس نیست';
+        const date=new Date(value); if(!Number.isFinite(date.getTime())) return 'زمان نامعتبر';
+        return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(date)+' (تهران)';
+    }
+}
 /** ISO date-only stays date-only. UTC is a conversion anchor, not a due-date/calendar policy. */
 export function jalaliDateOnly(value: string): string {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'تاریخ نامعتبر';

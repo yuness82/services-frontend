@@ -1,3 +1,4 @@
+import { protectEdits } from '../app/foundation/ui/unsaved-changes';
 import { inject, Component } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { DemoSession } from './demo-session';
@@ -19,19 +20,19 @@ export const demoRoutes: Routes = [
     {
         path: 'dashboard',
         loadComponent: () => import('../app/pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/new-draft',
         loadComponent: () =>
             import('../app/pages/application-drafts/create-draft.component').then((m) => m.CreateDraftComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/drafts',
         loadComponent: () =>
             import('../app/pages/application-drafts/my-drafts.component').then((m) => m.MyDraftsComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/drafts/:id',
@@ -39,78 +40,78 @@ export const demoRoutes: Routes = [
             import('../app/pages/application-drafts/application-draft.component').then(
                 (m) => m.ApplicationDraftComponent,
             ),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/guarantees',
         loadComponent: () =>
             import('../app/pages/application-journey/journey.component').then((m) => m.JourneyComponent),
         data: { audience: 'guarantor' },
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/manager',
         loadComponent: () =>
             import('../app/pages/application-journey/journey.component').then((m) => m.JourneyComponent),
         data: { audience: 'manager' },
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/readiness',
         loadComponent: () =>
             import('../app/pages/application-assessment/assessment.component').then((m) => m.AssessmentComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/evidence',
         loadComponent: () =>
             import('../app/pages/application-evidence/evidence.component').then((m) => m.EvidenceComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications/collateral',
         loadComponent: () => import('../app/pages/collateral/collateral.component').then((m) => m.CollateralComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/applications',
         loadComponent: () =>
             import('../app/pages/application-journey/journey.component').then((m) => m.JourneyComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/configuration/loan-groups',
         loadComponent: () => import('../app/pages/loan-catalog/catalog.component').then((m) => m.CatalogComponent),
         data: { catalogKind: 'groups' },
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/configuration/loan-types',
         loadComponent: () => import('../app/pages/loan-catalog/catalog.component').then((m) => m.CatalogComponent),
         data: { catalogKind: 'types' },
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/configuration/loan-policies',
         loadComponent: () => import('../app/pages/loan-policies/policy.component').then((m) => m.PolicyComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/configuration/loan-policies/:id/review',
         loadComponent: () =>
             import('../app/pages/loan-policies/policy-review.component').then((m) => m.PolicyReviewComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/configuration/formula-definitions',
         loadComponent: () =>
             import('../app/pages/versioned-formulas/formula.component').then((m) => m.FormulaComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     {
         path: 'loan/configuration/review-cases',
         loadComponent: () => import('../app/pages/review-workflow/review.component').then((m) => m.ReviewComponent),
-        canActivate: [guard],
+        canActivate: [guard], canDeactivate: [protectEdits],
     },
     { path: '**', redirectTo: '' },
 ];
