@@ -16,6 +16,8 @@ import { ApplicationPeople } from './personnel-presentation';
                     ><i class="pi pi-map-marker" aria-hidden="true"></i>
                     {{ p.employee.regionTitle || region(p.employee.regionRef) }}</span
                 ><span>{{ status(p.employee.employmentStatus) }}</span
+                ><span *ngIf="p.employee.personnelNumber"
+                    >شماره پرسنلی: <bdi>{{ p.employee.personnelNumber }}</bdi></span
                 ><span *ngIf="p.manager">مدیر مستقیم: {{ p.manager.fullName }}</span>
             </div>
             <p *ngIf="p.beneficiary" class="beneficiary-note">

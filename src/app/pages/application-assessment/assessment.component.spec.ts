@@ -152,4 +152,29 @@ describe('Persian application readiness', () => {
         expect(c.batchResults.length).toBe(2);
         expect(c.batchResults[1].status).toBe('NOT_ASSESSED');
     });
+    it('keeps employee explanations separate from exact support diagnostics without mutating findings', () => {
+        c.result = {
+            ...result,
+            checks: [
+                {
+                    ...result.checks[0],
+                    id: 'documents',
+                    reason: 'PRIVATE_SOURCE_REASON',
+                    requirement: 'R6.18.24',
+                    evidenceSource: 'PRIVATE_SOURCE',
+                },
+            ],
+        };
+        const before = JSON.stringify(c.result);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.textContent).toContain('مدارک شما هنوز کامل');
+        expect(fixture.nativeElement.textContent).not.toContain('PRIVATE_SOURCE_REASON');
+        expect(JSON.stringify(c.result)).toBe(before);
+        c.view = 'administrator';
+        fixture.detectChanges();
+        expect(fixture.nativeElement.textContent).toContain('PRIVATE_SOURCE_REASON');
+        expect(fixture.nativeElement.textContent).toContain('R6.18.24');
+        expect(fixture.nativeElement.textContent).toContain('FAIL');
+        expect(c.result!.readiness.officialSubmission).toBe('NOT_PERMITTED');
+    });
 });

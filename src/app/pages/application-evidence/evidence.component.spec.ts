@@ -28,7 +28,7 @@ describe('Application documents and inquiries RTL', () => {
         http.verify();
     });
     const refresh = () => {
-        http.expectOne((r) => r.url.endsWith('/application-evidence/application')).flush(checklist);
+        http.expectOne((r) => r.url.endsWith('/application-evidence/application')).flush(structuredClone(checklist));
         http.expectOne((r) => r.url.endsWith('/inquiry-checklist')).flush({
             connection: 'NOT_CONNECTED',
             targets: [],
@@ -40,7 +40,7 @@ describe('Application documents and inquiries RTL', () => {
         refresh();
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('[dir="rtl"]')).toBeTruthy();
-        expect(fixture.nativeElement.textContent).toContain('مدرک دریافت نشده');
+        expect(fixture.nativeElement.textContent).toContain('دریافت نشده');
         expect(fixture.nativeElement.textContent).toContain('تعهد مالی فعال نیست');
     });
     it('uses multipart File and durable key without client actor or reviewer claims', () => {
@@ -83,6 +83,19 @@ describe('Application documents and inquiries RTL', () => {
         expect(c.pending).toBeNull();
         expect(c.checklist.inquiries).toEqual([]);
     });
+    it('clears only the persisted inquiry reason after an operational save', () => {
+        c.open(application);
+        refresh();
+        c.reasons['job'] = 'synthetic retry reason';
+        c.reasons['other'] = 'unrelated unsaved reason';
+        const saved = spyOn(c.edits!, 'saved');
+        c.operateInquiry({ id: 'job', revision: '2' }, 'cancel');
+        http.expectOne(r => r.url.endsWith('/job/cancel')).flush({});
+        refresh();
+        expect(c.reasons['job']).toBeUndefined();
+        expect(c.reasons['other']).toBe('unrelated unsaved reason');
+        expect(saved).toHaveBeenCalledWith('inquiry:job');
+    });
     it('missing IAM never substitutes synthetic data', () => {
         c.load();
         http.expectOne((r) => r.url.endsWith('/application-journeys')).flush(
@@ -91,5 +104,54 @@ describe('Application documents and inquiries RTL', () => {
         );
         expect(c.items).toEqual([]);
         expect(c.error).toContain('هویت');
+    });
+    it('shows no technical metadata to employee and retains replacement history', () => {
+        c.open(application);
+        refresh();
+        c.checklist.documents[0].document = {
+            id: 'document',
+            revision: 'SECRET_REVISION',
+            versions: [
+                {
+                    id: 'old',
+                    state: 'SUPERSEDED',
+                    fileVersion: 'PRIVATE_STORAGE',
+                    originalFilename: 'old.pdf',
+                    uploadedAt: '2026-10-19',
+                    businessVerification: {},
+                },
+                {
+                    id: 'new',
+                    state: 'RECEIVED',
+                    fileVersion: 'PRIVATE_NEW',
+                    originalFilename: 'new.pdf',
+                    uploadedAt: '2026-10-19',
+                    businessVerification: { status: 'PENDING_BUSINESS_VERIFICATION' },
+                },
+            ],
+        };
+        fixture.detectChanges();
+        expect(fixture.nativeElement.textContent).toContain('نسخه‌های قبلی');
+        expect(fixture.nativeElement.textContent).not.toContain('PRIVATE_STORAGE');
+        expect(fixture.nativeElement.textContent).not.toContain('SECRET_REVISION');
+        expect(c.latest(c.checklist.documents[0]).id).toBe('new');
+        expect(c.checklist.documents[0].document.versions.length).toBe(2);
+    });
+    it('explains inquiry outage rather than showing a completed or empty-success state', () => {
+        c.open(application);
+        http.expectOne((r) => r.url.endsWith('/application-evidence/application')).flush(checklist);
+        http.expectOne((r) => r.url.endsWith('/inquiry-checklist')).flush(
+            {},
+            { status: 503, statusText: 'Unavailable' },
+        );
+        expect(c.inquiryError).toContain('نبود پاسخ');
+        expect(c.inquiryChecklist).toBeNull();
+    });
+    it('does not offer fresh duplicate inquiry commands for existing pending or uncertain work', () => {
+        c.open(application);
+        refresh();
+        c.checklist.inquiries = [{ target: { key: 'debt' }, state: 'UNKNOWN' }];
+        expect(c.canRequest({ key: 'debt' })).toBeFalse();
+        expect(c.canRequest({ key: 'new' })).toBeTrue();
     });
 });

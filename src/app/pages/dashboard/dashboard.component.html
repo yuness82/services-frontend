@@ -94,6 +94,21 @@
                         }"
                         >سوابق درخواست</a
                     >
+                    <a
+                        *ngIf="canNavigate('/loan/applications/evidence')"
+                        routerLink="/loan/applications/evidence"
+                        [queryParams]="{
+                            application: item.id,
+                            section: 'documents',
+                        }"
+                        >مدارک این درخواست</a
+                    >
+                    <a
+                        *ngIf="canNavigate('/loan/applications/readiness')"
+                        routerLink="/loan/applications/readiness"
+                        [queryParams]="{ application: item.id }"
+                        >موارد باقی‌مانده</a
+                    >
                 </div>
             </article>
             <a

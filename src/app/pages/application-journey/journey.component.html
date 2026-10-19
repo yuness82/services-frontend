@@ -240,6 +240,67 @@
                     aria-labelledby="overview-title"
                 >
                     <h3 id="overview-title">خلاصه درخواست شما</h3>
+                    <div
+                        class="tracking-board"
+                        aria-label="وضعیت تکمیل درخواست"
+                    >
+                        <h3>درخواست من تا کجا پیش رفته است؟</h3>
+                        <div class="tracking-grid">
+                            <article *ngIf="view === 'applicant' || view === 'administrator'">
+                                <strong>اطلاعات و شرایط درخواستی</strong>
+                                <p>{{ stepEvidence("terms") }}</p>
+                                <button (click)="selectStep('terms')">
+                                    مشاهده شرایط
+                                </button>
+                            </article>
+                            <article *ngIf="view !== 'manager'">
+                                <strong>پاسخ ضامن</strong>
+                                <p>{{ stepEvidence("guarantors") }}</p>
+                                <button (click)="selectStep('guarantors')">
+                                    پیگیری ضامن
+                                </button>
+                            </article>
+                            <article *ngIf="view !== 'guarantor'">
+                                <strong>بررسی مدیر</strong>
+                                <p>{{ stepEvidence("manager") }}</p>
+                                <button (click)="selectStep('manager')">
+                                    مشاهده بررسی مدیر
+                                </button>
+                            </article>
+                            <article
+                                *ngIf="
+                                    view === 'applicant' ||
+                                    view === 'administrator'
+                                "
+                            >
+                                <strong>مدارک و پاسخ استعلام‌ها</strong>
+                                <p>
+                                    وضعیت دریافت و بررسی را در فهرست همین پرونده
+                                    ببینید.
+                                </p>
+                                <a
+                                    routerLink="/loan/applications/evidence"
+                                    [queryParams]="{
+                                        application: a.id,
+                                        section: 'documents',
+                                    }"
+                                    >تکمیل و پیگیری مدارک</a
+                                ><a
+                                    routerLink="/loan/applications/evidence"
+                                    [queryParams]="{
+                                        application: a.id,
+                                        section: 'inquiries',
+                                    }"
+                                    >پیگیری استعلام‌ها</a
+                                >
+                            </article>
+                        </div>
+                        <p class="workspace-hint">
+                            این خلاصه از اطلاعات ثبت‌شده پرونده است؛ الزام هر
+                            مرحله طبق ضوابط همان وام بررسی می‌شود. تکمیل این
+                            موارد، تصویب یا ارسال رسمی نیست.
+                        </p>
+                    </div>
                     <p>
                         اطلاعات ثبت‌شده و هویت‌های مستقل را مرور کنید. نمایش
                         مرجع سیاست به معنی تأیید بانکی آن نیست.

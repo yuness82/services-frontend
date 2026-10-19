@@ -30,8 +30,8 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
     ],
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
-        title="احراز شرایط و آمادگی درخواست وام"
-        description="ارزیابی مستند؛بدون ارسال رسمی یا تعهد مالی"
+        title="بررسی شرایط و موارد باقی‌مانده"
+        description="بدانید چه چیزی کامل شده و برای ادامه چه اقدامی لازم است"
         [loading]="loading"
         [error]="error"
         ><div dir="rtl" class="application-workspace" loanEditBoundary [pending]="pending || pendingBatch">
@@ -107,8 +107,9 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                     </div>
                 </dl>
                 <p *ngIf="diagnosticsAllowed">بازبینی فعلی {{ selected.revision }}</p>
-                <button (click)="assess()" [disabled]="busy">ارزیابی شرایط و آمادگی</button>
-                <h3>سوابق ارزیابی</h3>
+                <p>بررسی تازه، مدارک و پاسخ‌های فعلی را کنترل می‌کند؛ نبود اطلاعات به معنی رد صلاحیت نیست.</p>
+                <button (click)="assess()" [disabled]="busy">بررسی دوباره شرایط پرونده</button>
+                <h3>نتیجه بررسی‌های قبلی</h3>
                 <p *ngIf="!history.length">ارزیابی ثبت‌شده‌ای نیست.</p>
                 <ul class="assessment-history">
                     <li *ngFor="let h of history">
@@ -119,7 +120,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                 </ul>
             </section>
             <section *ngIf="result">
-                <h2>نتیجه مستند</h2>
+                <h2>چه چیزی مانع ادامه درخواست است؟</h2>
                 <p>
                     آخرین بررسی در
                     {{ result.assessedAt | persianTimestamp }}
@@ -129,10 +130,9 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                 </p>
                 <p *ngFor="let reason of result.freshness?.reasons">{{ freshnessReason(reason) }}</p>
                 <p>
-                    گردش فنی:
-                    {{ readinessLabel((result.currentReadiness || result.readiness).technicalWorkflow) }}؛شرایط
-                    کسب‌وکار: {{ readinessLabel((result.currentReadiness || result.readiness).businessChecks) }}؛آمادگی
-                    بررسی:
+                    تکمیل مراحل درخواست:
+                    {{ readinessLabel((result.currentReadiness || result.readiness).technicalWorkflow) }}؛ بررسی شرایط:
+                    {{ readinessLabel((result.currentReadiness || result.readiness).businessChecks) }}؛آمادگی بررسی:
                     {{ readinessLabel((result.currentReadiness || result.readiness).furtherReview) }}
                 </p>
                 <p role="status">ارسال رسمی: غیرمجاز؛شماره رسمی صادر نشده؛تعهد مالی ایجاد نشده</p>
@@ -147,7 +147,33 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                     {{ specializedChecks }} بررسی تخصصی وثیقه نیز نیازمند پیگیری کارشناس است. این موارد همچنان در نتیجه
                     آمادگی لحاظ شده‌اند.
                 </p>
-                <table>
+                <div *ngIf="view === 'applicant'" class="finding-list">
+                    <article class="finding-card" *ngFor="let check of visibleChecks">
+                        <header>
+                            <h3>{{ checkTitle(check.id) }}</h3>
+                            <span class="status-pill">{{ label(check.result) }}</span>
+                        </header>
+                        <p>{{ employeeReason(check) }}</p>
+                        <p>
+                            {{
+                                check.blocksProgression
+                                    ? 'این مورد هنوز مانع ادامه است.'
+                                    : 'این مورد به‌تنهایی مانع ادامه نیست.'
+                            }}
+                        </p>
+                        <a
+                            *ngIf="findingDestination(check.id) as destination"
+                            [routerLink]="destination.path"
+                            [queryParams]="{ application: result.applicationId, section: destination.section }"
+                            >{{ destination.label }}</a
+                        >
+                    </article>
+                    <p *ngIf="!visibleChecks.length">
+                        در فهرست فعلی مانعی نمایش داده نشده است؛ این به معنی مجازبودن ثبت رسمی نیست. نتیجه کامل و سایر
+                        پیش‌نیازها باید بررسی شوند.
+                    </p>
+                </div>
+                <table *ngIf="supportView">
                     <caption>
                         کنترل‌های صلاحیت و شواهد
                     </caption>
@@ -163,8 +189,8 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                         <tr *ngFor="let check of visibleChecks">
                             <td>
                                 <strong>{{ checkTitle(check.id) }}</strong>
-                                <p *ngIf="diagnosticsAllowed">{{ check.requirement }}</p>
-                                <details *ngIf="diagnosticsAllowed">
+                                <p>{{ check.requirement }}</p>
+                                <details>
                                     <summary>مرجع کنترل</summary>
                                     <bdi>{{ check.id }} / {{ check.parameter }}</bdi>
                                 </details>
@@ -173,8 +199,14 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                                 {{ label(check.result) }}؛{{
                                     check.blocksProgression ? 'مانع پیشرفت' : 'بدون منع این کنترل'
                                 }}
+                                <p>
+                                    <bdi>{{ check.result }}</bdi>
+                                </p>
                             </td>
                             <td>
+                                <p>
+                                    <bdi>{{ check.evidenceSource }}</bdi>
+                                </p>
                                 {{ check.reason }}
                                 <p *ngIf="findingDestination(check.id) as destination">
                                     <a
@@ -186,7 +218,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                                         >{{ destination.label }}</a
                                     >
                                 </p>
-                                <ul *ngIf="diagnosticsAllowed">
+                                <ul>
                                     <li *ngFor="let dep of check.missingDependencies">{{ dep }}</li>
                                 </ul>
                             </td>
@@ -208,7 +240,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                         </tr>
                     </tbody>
                 </table>
-                <details class="advanced-panel" *ngIf="diagnosticsAllowed">
+                <details class="advanced-panel" *ngIf="supportView">
                     <summary>مدارک و منشأ شواهد؛ جزئیات قابل پیگیری</summary>
                     <p>
                         مرجع موجود با سند تأییدشده متفاوت است؛بارگذاری یا اسکن واقعی در نبود قرارداد فایل ادعا نمی‌شود.
@@ -273,6 +305,30 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
     >`,
 })
 export class AssessmentComponent implements OnInit {
+    get supportView() {
+        return this.diagnosticsAllowed || this.view === 'administrator';
+    }
+    employeeReason(check: import('./assessment.client').CheckView) {
+        if (check.result === 'PASS') return 'این کنترل با شواهد همین بررسی عبور کرده است؛ تصویب وام محسوب نمی‌شود.';
+        if (check.result === 'NOT_APPLICABLE') return 'این شرط طبق اطلاعات این بررسی برای پرونده اعمال نشده است.';
+        if (check.id.startsWith('document') || check.id === 'documents')
+            return 'مدارک شما هنوز کامل یا تأیید نشده است. فهرست مدارک و نظر بررسی‌کننده را ببینید.';
+        if (check.id.startsWith('inquiry') || check.id === 'inquiries')
+            return 'استعلام موردنیاز هنوز تکمیل یا تأیید نشده است؛ وضعیت پاسخ را پیگیری کنید.';
+        if (check.id === 'guarantor-decisions') return 'در انتظار تکمیل پاسخ ضامن هستیم؛ وضعیت ضمانت را بررسی کنید.';
+        if (check.id === 'same-region-applications' && check.result === 'FAIL')
+            return 'در منطقه جاری درخواست در جریان وجود دارد.';
+        if (check.id === 'cross-region-applications' && check.result === 'FAIL')
+            return 'در منطقه دیگری درخواست مرتبط در جریان است؛ کارشناس باید تعارض را بررسی کند.';
+        if (check.result === 'POLICY_UNRESOLVED')
+            return 'ضابطه لازم هنوز تأیید یا تعیین نشده است؛ پیگیری با کارشناس و مرجع مجاز است.';
+        if (check.result === 'AUTHORIZATION_REQUIRED') return 'ادامه این مورد به مجوز معتبر از مرجع مجاز نیاز دارد.';
+        if (check.result === 'EVIDENCE_UNAVAILABLE')
+            return 'اطلاعات معتبر این بررسی در دسترس نیست؛ باید از مرجع مربوط دریافت شود. این وضعیت رد صلاحیت نیست.';
+        if (check.result === 'WARNING')
+            return 'این مورد نیازمند توجه و بررسی است؛ اثر آن بر ادامه درخواست طبق نتیجه ثبت‌شده مشخص شده است.';
+        return 'این کنترل عبور نکرده است؛ کارشناس باید علت ثبت‌شده و راه اصلاح را با شما بررسی کند.';
+    }
     freshnessReason(code: string) {
         return (
             (
@@ -322,7 +378,7 @@ export class AssessmentComponent implements OnInit {
                     MISSING_EVIDENCE: 'شواهد ناقص است',
                     POLICY_UNRESOLVED: 'سیاست تأیید نشده',
                 } as Record<string, string>
-            )[value] ?? value
+            )[value] ?? (this.supportView ? value : 'نیازمند بررسی')
         );
     }
     checkTitle(id: string) {
@@ -387,7 +443,7 @@ export class AssessmentComponent implements OnInit {
                     'current-applications': 'درخواست‌های در جریان',
                     'previous-loans': 'سوابق وام و بازپرداخت',
                 } as Record<string, string>
-            )[id] ?? id
+            )[id] ?? (this.supportView ? id : 'بررسی تکمیلی پرونده')
         );
     }
     findingDestination(id: string): { path: string; section: string; label: string } | null {
@@ -397,6 +453,10 @@ export class AssessmentComponent implements OnInit {
             return { path: '/loan/applications/evidence', section: 'inquiries', label: 'پیگیری استعلام همین پرونده' };
         if (id === 'guarantor-decisions')
             return { path: '/loan/applications', section: 'guarantors', label: 'بررسی تصمیم ضامنین' };
+        if (id === 'manager-decision' || id === 'manager-review')
+            return { path: '/loan/applications', section: 'manager', label: 'پیگیری بررسی مدیر' };
+        if (id.startsWith('collateral:'))
+            return { path: '/loan/applications/collateral', section: 'readiness', label: 'پیگیری وثیقه با کارشناس' };
         return null;
     }
     ngOnDestroy() {
@@ -465,7 +525,7 @@ export class AssessmentComponent implements OnInit {
                     FAIL: 'ناموفق',
                     WARNING: 'هشدار',
                     AUTHORIZATION_REQUIRED: 'مجوز معتبر لازم است',
-                    EVIDENCE_UNAVAILABLE: 'شاهد معتبر در دسترس نیست',
+                    EVIDENCE_UNAVAILABLE: 'اطلاعات تأییدشده در دسترس نیست',
                     POLICY_UNRESOLVED: 'سیاست تعیین نشده',
                     NOT_APPLICABLE: 'این شرط اعمال نمی‌شود',
                 } as Record<string, string>
