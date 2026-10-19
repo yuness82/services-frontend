@@ -41,14 +41,15 @@
                 >
                     <option value="">انتخاب کنید</option>
                     <option *ngFor="let t of loanTypes" [value]="t.id">
-                        {{ t.code }} — {{ t.title }}
+                        {{ diagnosticsAllowed ? t.code + " — " : ""
+                        }}{{ t.title }}
                     </option>
                 </select>
                 <small
                     >نمایش در کاتالوگ به معنی تأیید دریافت وام یا انتخاب قانون
                     مؤثر نیست.</small
                 >
-                <details class="advanced-panel">
+                <details class="advanced-panel" *ngIf="diagnosticsAllowed">
                     <summary>مرجع نوع وام، برای پیگیری فنی</summary>
                     <label for="create-product"
                         >مرجع نوع وام<input
@@ -67,7 +68,14 @@
                     ذی‌نفع وابسته یا مستمری‌بگیر مستقل از کارمند نگهداری می‌شود؛
                     اطلاعات واردشده جایگزین تأیید منابع انسانی نیست.
                 </p>
-                <div class="form-grid">
+                <loan-employee-profile
+                    [people]="people"
+                ></loan-employee-profile>
+                <p *ngIf="!people" role="status">
+                    مشخصات پرسنلی برای نمایش دریافت نشده است. نبود این اطلاعات
+                    به معنی رد درخواست نیست.
+                </p>
+                <div class="form-grid" *ngIf="diagnosticsAllowed">
                     <label for="create-employee"
                         >مرجع کارمند *<input
                             id="create-employee"
@@ -121,7 +129,7 @@
                             required
                         />
                     </div>
-                    <label for="create-channel"
+                    <label for="create-channel" *ngIf="diagnosticsAllowed"
                         >کانال آغاز *<select
                             id="create-channel"
                             name="channel"
@@ -155,7 +163,9 @@
                         pButton
                         type="submit"
                         label="ایجاد پیش‌نویس"
-                        [disabled]="form.invalid || !input.calculationDate"
+                        [disabled]="
+                            form.invalid || !input.calculationDate || !people
+                        "
                     ></button
                     ><a routerLink="/loan/applications/drafts"
                         >پیش‌نویس‌های قبلی من</a

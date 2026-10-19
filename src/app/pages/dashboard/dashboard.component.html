@@ -1,154 +1,141 @@
 <loan-page-frame
-    title="میز کار من"
-    description="درخواست‌ها، اقدام‌های لازم و مسیر ادامه پرونده در یک نگاه"
+    title="خدمات وام من"
+    description="درخواست خود را شروع کنید، ادامه دهید و از اقدام بعدی باخبر شوید."
     [loading]="loading"
     [error]="error"
 >
-    <div class="worklist-toolbar">
-        <p class="muted">
-            این نما فقط درخواست‌های قابل دسترسی خود شما را نمایش می‌دهد.
-        </p>
-        <button (click)="load()" [disabled]="loading">
-            <i class="pi pi-refresh" aria-hidden="true"></i> بازخوانی
-        </button>
+    <loan-employee-profile [people]="people"></loan-employee-profile>
+    <div class="portal-intro">
+        <div>
+            <h2>امروز چه کاری می‌خواهید انجام دهید؟</h2>
+            <p>
+                برای ادامه، درخواست موردنظر را باز کنید. اقدام بعدی در همان
+                پرونده مشخص است.
+            </p>
+        </div>
+        <a
+            class="portal-primary"
+            *ngIf="canNavigate('/loan/applications/new-draft')"
+            routerLink="/loan/applications/new-draft"
+            ><i class="pi pi-plus" aria-hidden="true"></i> درخواست وام جدید</a
+        >
     </div>
-    <div class="metric-grid" *ngIf="!loading && !error">
-        <div class="metric">
-            <small>درخواست‌های این صفحه</small
-            ><strong>{{ items.length }}</strong
-            ><small>{{
-                hasMore
-                    ? "ادامه در فهرست درخواست‌ها"
-                    : "داده دریافت‌شده از کارتابل"
-            }}</small>
-        </div>
-        <div class="metric">
-            <small>پیش‌نویس در این صفحه</small><strong>{{ drafts }}</strong
-            ><small>قابل ادامه؛ بدون شماره رسمی</small>
-        </div>
-        <div class="metric">
-            <small>نیازمند اصلاح در این صفحه</small
-            ><strong>{{ corrections }}</strong
-            ><small>جزئیات اقدام را در پرونده ببینید</small>
-        </div>
-    </div>
-    <div class="dashboard-grid">
-        <section class="workspace-panel">
+    <div class="portal-layout">
+        <section aria-labelledby="my-applications-heading">
             <div class="worklist-toolbar">
-                <h2>ادامه درخواست‌های من</h2>
-                <a
-                    *ngIf="canNavigate('/loan/applications')"
-                    routerLink="/loan/applications"
-                    >همه درخواست‌ها
-                    <i class="pi pi-arrow-left" aria-hidden="true"></i
-                ></a>
+                <h2 id="my-applications-heading">
+                    درخواست‌ها و دعوت‌نامه‌های من
+                </h2>
+                <button
+                    (click)="load()"
+                    [disabled]="loading"
+                    aria-label="به‌روزرسانی درخواست‌ها"
+                >
+                    <i class="pi pi-refresh" aria-hidden="true"></i> به‌روزرسانی
+                </button>
             </div>
             <div
-                class="empty-state"
                 *ngIf="!loading && !error && !items.length"
+                class="empty-state"
             >
                 <i class="pi pi-inbox" aria-hidden="true"></i>
-                <h3>درخواستی برای نمایش نیست</h3>
+                <h3>هنوز درخواستی در این فهرست ندارید</h3>
                 <p>
-                    می‌توانید پیش‌نویس‌های ذخیره‌شده را بازیابی یا پیش‌نویس تازه
-                    ایجاد کنید؛ دسترسی هر اقدام سمت سرور بررسی می‌شود.
+                    اگر قبلاً پیش‌نویسی ذخیره کرده‌اید، از «پیش‌نویس‌های من» آن
+                    را ادامه دهید.
+                </p>
+                <a
+                    routerLink="/loan/applications/drafts"
+                    *ngIf="canNavigate('/loan/applications/drafts')"
+                    >رفتن به پیش‌نویس‌های من</a
+                >
+            </div>
+            <article class="portal-application" *ngFor="let item of items">
+                <div class="portal-application-heading">
+                    <span class="portal-loan-icon" aria-hidden="true"
+                        ><i class="pi pi-folder"></i
+                    ></span>
+                    <div>
+                        <h3>
+                            {{
+                                friendlyTitle(loanTypeTitles[item.loanTypeRef])
+                            }}
+                        </h3>
+                        <span
+                            class="status-pill"
+                            [class.warning]="
+                                item.state === 'CORRECTION_REQUIRED'
+                            "
+                            >{{ stateLabel(item.state) }}</span
+                        >
+                    </div>
+                </div>
+                <p class="portal-next">
+                    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+                    {{ nextSection(item).label }}
+                </p>
+                <div class="portal-application-actions">
+                    <a
+                        class="portal-primary"
+                        *ngIf="canNavigate('/loan/applications')"
+                        routerLink="/loan/applications"
+                        [queryParams]="{
+                            application: item.id,
+                            section: nextSection(item).id,
+                        }"
+                        >ادامه و پیگیری
+                        <i class="pi pi-arrow-left" aria-hidden="true"></i></a
+                    ><a
+                        *ngIf="canNavigate('/loan/applications')"
+                        routerLink="/loan/applications"
+                        [queryParams]="{
+                            application: item.id,
+                            section: 'history',
+                        }"
+                        >سوابق درخواست</a
+                    >
+                </div>
+            </article>
+            <a
+                *ngIf="hasMore && canNavigate('/loan/applications')"
+                routerLink="/loan/applications"
+                >مشاهده ادامه فهرست درخواست‌ها</a
+            >
+        </section>
+        <aside class="portal-help">
+            <h2>مسیر دریافت خدمت</h2>
+            <ol>
+                <li>
+                    <strong>درخواست را تکمیل کنید</strong>
+                    <p>نوع وام و مشخصات خود یا ذی‌نفع را بررسی کنید.</p>
+                </li>
+                <li>
+                    <strong>اقدام‌های لازم را انجام دهید</strong>
+                    <p>
+                        شرایط درخواستی، ضامن و مدارک را در پرونده پیگیری کنید.
+                    </p>
+                </li>
+                <li>
+                    <strong>نتیجه بررسی را ببینید</strong>
+                    <p>
+                        اگر اطلاعات یا اقدام دیگری لازم باشد، دلیل و مسیر پیگیری
+                        نمایش داده می‌شود.
+                    </p>
+                </li>
+            </ol>
+            <a
+                *ngIf="canNavigate('/loan/applications/drafts')"
+                routerLink="/loan/applications/drafts"
+                ><i class="pi pi-file-edit" aria-hidden="true"></i> پیش‌نویس‌های
+                ذخیره‌شده من</a
+            >
+            <div class="portal-notice">
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <p>
+                    این محیط برای آشنایی و آزمایش است. تکمیل مراحل به معنی تصویب
+                    وام نیست؛ ثبت رسمی و پرداخت هنوز در دسترس نیست.
                 </p>
             </div>
-            <table *ngIf="items.length">
-                <caption>
-                    آخرین درخواست‌های قابل دسترسی؛ بدون آمار مالی تخمینی
-                </caption>
-                <thead>
-                    <tr>
-                        <th scope="col">نوع وام / مرجع</th>
-                        <th scope="col">وضعیت</th>
-                        <th scope="col">نسخه</th>
-                        <th scope="col">اقدام بعدی</th>
-                        <th scope="col">اقدام</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let item of items">
-                        <td data-label="مرجع نوع وام">
-                            {{
-                                loanTypeTitles[item.loanTypeRef] ||
-                                    item.loanTypeRef
-                            }}
-                        </td>
-                        <td data-label="وضعیت">
-                            <span
-                                class="status-pill"
-                                [class.warning]="
-                                    item.state === 'CORRECTION_REQUIRED'
-                                "
-                                >{{ stateLabel(item.state) }}</span
-                            >
-                        </td>
-                        <td data-label="نسخه">
-                            <bdi>{{ item.revision }}</bdi>
-                        </td>
-                        <td>
-                            <a
-                                *ngIf="canNavigate('/loan/applications')"
-                                routerLink="/loan/applications"
-                                [queryParams]="{
-                                    application: item.id,
-                                    section: nextSection(item).id,
-                                }"
-                                >{{ nextSection(item).label }}</a
-                            >
-                        </td>
-                        <td>
-                            <a
-                                *ngIf="canNavigate('/loan/applications')"
-                                routerLink="/loan/applications"
-                                [queryParams]="{
-                                    application: item.id,
-                                    section: 'overview',
-                                }"
-                                >بازکردن و ادامه</a
-                            >
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            <nav aria-label="پیش‌نویس‌ها">
-                <a
-                    class="action-link primary-action"
-                    *ngIf="canNavigate('/loan/applications/new-draft')"
-                    routerLink="/loan/applications/new-draft"
-                    >ایجاد پیش‌نویس</a
-                ><a
-                    class="action-link"
-                    *ngIf="canNavigate('/loan/applications/drafts')"
-                    routerLink="/loan/applications/drafts"
-                    >بازیابی پیش‌نویس‌های من</a
-                >
-            </nav>
-        </section>
-        <aside class="workspace-panel">
-            <span class="eyebrow">راهنمای اقدام</span>
-            <h2>برای تکمیل پرونده</h2>
-            <ol>
-                <li>پیش‌نویس و ذی‌نفع را بررسی کنید.</li>
-                <li>شرایط و تصمیم‌های مرتبط را تکمیل کنید.</li>
-                <li>مدارک، استعلام‌ها و موانع آمادگی را ببینید.</li>
-            </ol>
-            <div class="security-notice">
-                <i class="pi pi-lock" aria-hidden="true"></i> پیش‌نویس یا تأیید
-                فنی، تصویب وام نیست. ارسال رسمی و پرداخت تا احراز پیش‌نیازها
-                مسدود است.
-            </div>
-            <h3>{{ navigationTitle }}</h3>
-            <nav *ngIf="links.length" aria-label="خدمات تخصیص‌یافته">
-                <a *ngFor="let link of links" [routerLink]="link.path">{{
-                    link.title
-                }}</a>
-            </nav>
-            <p class="muted" *ngIf="!links.length">
-                منوی معتبر مرکزی در دسترس نیست. هیچ نقش یا دسترسی محلی ایجاد
-                نشده است.
-            </p>
         </aside>
     </div>
 </loan-page-frame>

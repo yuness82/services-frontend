@@ -2,7 +2,13 @@ import { PersianTimestampPipe } from '../../foundation/ui/persian-presentation';
 import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
 import { ApplicationSectionNavComponent } from '../../foundation/ui/application-section-nav.component';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy, Optional, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, Optional, ViewChild, inject } from '@angular/core';
+import {
+    PERSONNEL_PRESENTATION,
+    ApplicationPeople,
+    friendlyLoanTitle,
+} from '../../foundation/ui/personnel-presentation';
+import { EmployeeProfileComponent } from '../../foundation/ui/employee-profile.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -20,6 +26,7 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
         EditBoundaryDirective,
         ApplicationSectionNavComponent,
         PersianTimestampPipe,
+        EmployeeProfileComponent,
     ],
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
@@ -47,11 +54,12 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
                 <ul>
                     <li *ngFor="let item of items">
                         <button (click)="open(item)" [disabled]="busy">
-                            {{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} / <bdi>{{ item.id }}</bdi>
+                            {{ friendlyTitle(loanTypeTitles[item.loanTypeRef]) }}
                         </button>
                     </li>
                 </ul>
             </details>
+            <loan-employee-profile [people]="people" [context]="true"></loan-employee-profile>
             <div *ngIf="selected" class="journey-tabs">
                 <button (click)="setSection('documents')" [attr.aria-current]="section === 'documents' ? 'page' : null">
                     مدارک پرونده</button
@@ -63,7 +71,7 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
                 </button>
             </div>
             <section *ngIf="checklist" [hidden]="section !== 'documents'">
-                <p>
+                <p *ngIf="diagnosticsAllowed">
                     نسخه درخواست {{ checklist.applicationRevision }}؛سیاست {{ checklist.policyReference?.id }} /
                     {{ checklist.policyReference?.revision }}
                 </p>
@@ -74,7 +82,7 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
                         {{ documentTypeTitles[entry.target.typeRef] || entry.target.typeRef }} —
                         {{ entry.target.required ? 'اجباری' : 'اختیاری' }}
                     </h2>
-                    <p>موضوع {{ subjectLabel(entry.target.kind) }} / {{ entry.target.subjectRef }}</p>
+                    <p>مربوط به {{ subjectLabel(entry.target.kind) }}</p>
                     <p *ngIf="entry.document.state === 'MISSING'" role="alert">مدرک دریافت نشده است.</p>
                     <label [attr.for]="'file-' + entry.target.key">فایل جدید؛PDF/PNG/JPEG</label
                     ><input
@@ -153,7 +161,10 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
                 <p>اتصال {{ inquiryChecklist.connection }}؛ثبت صف به معنی پاسخ یا صلاحیت نیست.</p>
                 <p *ngFor="let b of inquiryChecklist.blockers">{{ b }}</p>
                 <article *ngFor="let target of inquiryChecklist.targets">
-                    <p>{{ target.typeRef }}؛{{ target.kind }} / {{ target.subjectRef }}</p>
+                    <p>
+                        استعلام {{ subjectLabel(target.kind)
+                        }}<span *ngIf="diagnosticsAllowed"> — {{ target.typeRef }} / {{ target.subjectRef }}</span>
+                    </p>
                     <button (click)="requestInquiry(target)" [disabled]="busy">ثبت درخواست استعلام</button>
                 </article>
                 <article class="decision-card" *ngFor="let job of checklist.inquiries">
@@ -211,6 +222,10 @@ import { EvidenceClient, EvidenceView, EvidenceCommand } from './evidence.client
     >`,
 })
 export class EvidenceComponent implements OnInit, OnDestroy {
+    private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
+    people: ApplicationPeople | null = null;
+    diagnosticsAllowed = false;
+    friendlyTitle = friendlyLoanTitle;
     evidenceLabel(value: string) {
         return (
             (
@@ -349,6 +364,15 @@ export class EvidenceComponent implements OnInit, OnDestroy {
         this.section = this.route?.snapshot?.queryParamMap.get('section') === 'inquiries' ? 'inquiries' : 'documents';
         this.openedContext = item.id;
         this.selected = item;
+        this.people = null;
+        this.personnel?.application(item.id).subscribe({
+            next: (p) => {
+                if (!this.destroyed && this.selected?.id === item.id) this.people = p;
+            },
+            error: () => {
+                this.people = null;
+            },
+        });
         if (this.router)
             void this.router.navigate([], {
                 relativeTo: this.route,

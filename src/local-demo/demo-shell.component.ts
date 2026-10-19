@@ -63,8 +63,12 @@ import { BreadcrumbComponent } from '../app/foundation/ui/breadcrumb.component';
                 </header>
                 <aside class="layout-sidebar">
                     <div class="sidebar-heading">
-                        <strong>{{ session.current.value?.label || 'محیط محلی دمو' }}</strong
-                        ><small>مجوز سمت سرور برای هر عملیات بررسی می‌شود</small>
+                        <strong>{{
+                            session.current.value?.hr?.profile?.fullName ||
+                                session.current.value?.label ||
+                                'محیط محلی دمو'
+                        }}</strong
+                        ><small>{{ session.current.value?.hr?.profile?.unitTitle || 'خدمات وام کارکنان' }}</small>
                     </div>
                     <nav aria-label="خدمات مجاز شخصیت دمو">
                         <a
@@ -79,7 +83,10 @@ import { BreadcrumbComponent } from '../app/foundation/ui/breadcrumb.component';
                 <main class="layout-main-container">
                     <loan-breadcrumb></loan-breadcrumb>
                     <p *ngIf="error" role="alert">{{ error }}</p>
-                    <details *ngIf="session.current.value as s" class="demo-guide">
+                    <details
+                        *ngIf="session.current.value?.persona === 'administrator' && session.current.value as s"
+                        class="demo-guide"
+                    >
                         <summary>راهنمای داده نمونه این شخصیت</summary>
                         <p>این اطلاعات فقط برای تجربه تعاملی مصنوعی هستند؛ شواهد رسمی بانکی یا منابع انسانی نیستند.</p>
                         <p>
@@ -249,11 +256,36 @@ import { BreadcrumbComponent } from '../app/foundation/ui/breadcrumb.component';
                 }
             }
             @media (max-width: 600px) {
-                .demo-layout .layout-topbar { display:grid;grid-template-columns:2.75rem 2.75rem minmax(0,1fr) 2.75rem;gap:.35rem; }
-                .demo-layout .layout-topbar-logo { order:0!important;position:static!important;transform:none!important;width:2.75rem!important;margin:0!important; }
-                .demo-layout .layout-topbar-button { flex-shrink:0;width:2.75rem;height:2.75rem;margin:0;background:var(--loan-surface);color:var(--loan-primary);border:1px solid var(--loan-line); }
-                .demo-layout .demo-persona { margin:0;min-width:0;width:100%; }
-                .demo-layout .demo-persona select { width:100%;max-width:none; }
+                .demo-layout .layout-topbar {
+                    display: grid;
+                    grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem;
+                    gap: 0.35rem;
+                }
+                .demo-layout .layout-topbar-logo {
+                    order: 0 !important;
+                    position: static !important;
+                    transform: none !important;
+                    width: 2.75rem !important;
+                    margin: 0 !important;
+                }
+                .demo-layout .layout-topbar-button {
+                    flex-shrink: 0;
+                    width: 2.75rem;
+                    height: 2.75rem;
+                    margin: 0;
+                    background: var(--loan-surface);
+                    color: var(--loan-primary);
+                    border: 1px solid var(--loan-line);
+                }
+                .demo-layout .demo-persona {
+                    margin: 0;
+                    min-width: 0;
+                    width: 100%;
+                }
+                .demo-layout .demo-persona select {
+                    width: 100%;
+                    max-width: none;
+                }
                 .demo-brand-title {
                     display: none;
                 }
@@ -270,7 +302,7 @@ import { BreadcrumbComponent } from '../app/foundation/ui/breadcrumb.component';
                 }
                 .demo-ribbon {
                     line-height: 1.1;
-                    padding: .3rem;
+                    padding: 0.3rem;
                 }
                 .layout-main-container {
                     padding-inline: 0.8rem;
@@ -357,6 +389,7 @@ export class DemoShellComponent implements OnInit, DoCheck {
         const s = this.session.current.value;
         if (!s) return;
         if ('view' in c) c.view = s.audience;
+        if ('diagnosticsAllowed' in c) c.diagnosticsAllowed = s.persona === 'administrator';
         if ('syntheticContext' in c) c.syntheticContext = true;
         if ('referenceAdministration' in c) c.referenceAdministration = s.persona === 'administrator';
         if ('documentTypeTitles' in c)
@@ -372,14 +405,14 @@ export class DemoShellComponent implements OnInit, DoCheck {
             c.input.employeeRef = s.subject.employeeRef;
             c.input.beneficiary = { kind: s.subject.beneficiaryKind, ref: s.subject.beneficiaryRef };
             c.input.loanTypeRef = s.loanTypeId;
-            c.input.calculationDate = '2026-10-17';
-            c.input.notes = 'LOCAL DEMO — synthetic draft';
+            c.input.calculationDate = new Date().toISOString().slice(0, 10);
+            c.input.notes = '';
         }
         if ('policyId' in c) {
             c.policyId = s.policyId;
             c.policyRevision = s.policyRevision;
             c.invitationReference = 'LOCAL-DEMO-INVITATION-' + s.personRef;
-            c.candidateReference = 'DEMO-GUARANTOR-NORTH';
+            c.candidateReference = '';
         }
     }
 }

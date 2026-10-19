@@ -1,7 +1,13 @@
 import { ExactAmountPipe, PersianTimestampPipe } from '../../foundation/ui/persian-presentation';
 import { WorkflowProgressComponent } from '../../foundation/ui/workflow-progress.component';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy, Optional, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, Optional, ViewChild, inject } from '@angular/core';
+import {
+    PERSONNEL_PRESENTATION,
+    ApplicationPeople,
+    friendlyLoanTitle,
+} from '../../foundation/ui/personnel-presentation';
+import { EmployeeProfileComponent } from '../../foundation/ui/employee-profile.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -23,11 +29,43 @@ import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsav
         ExactAmountPipe,
         PersianTimestampPipe,
         EditBoundaryDirective,
+        EmployeeProfileComponent,
     ],
     templateUrl: './journey.component.html',
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
 })
 export class JourneyComponent implements OnInit, OnDestroy {
+    private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
+    people: ApplicationPeople | null = null;
+    peopleError = '';
+    candidates: { reference: string; label: string; unit: string }[] = [];
+    diagnosticsAllowed = false;
+    friendlyTitle = friendlyLoanTitle;
+    unitLabel(unit: string | undefined) {
+        return unit === 'DEMO_UNIT_NOT_BANK_CURRENCY' ? 'واحد آزمایشی (ریال یا تومان نیست)' : unit || 'واحد تعیین نشده';
+    }
+    loadPeople(id: string) {
+        this.people = null;
+        this.peopleError = '';
+        this.personnel?.application(id).subscribe({
+            next: (p) => {
+                if (!this.destroyed && this.selected?.id === id) this.people = p;
+            },
+            error: () => {
+                if (this.selected?.id === id)
+                    this.peopleError = 'مشخصات پرسنلی فعلاً در دسترس نیست؛ این وضعیت به معنی رد درخواست نیست.';
+            },
+        });
+        if (this.view === 'applicant')
+            this.personnel?.candidates().subscribe({
+                next: (r) => {
+                    if (!this.destroyed && this.selected?.id === id) this.candidates = r;
+                },
+                error: () => {
+                    this.candidates = [];
+                },
+            });
+    }
     @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
     step = 'overview';
     caseListOpen = false;
@@ -74,7 +112,7 @@ export class JourneyComponent implements OnInit, OnDestroy {
         }
         if (id === 'manager')
             return a.managerDecision
-                ? a.managerDecision.materialRevision === a.materialRevision
+                ? a.managerDecision.materialRevision === a.materialRevision && !this.people?.managerReviewChanged
                     ? 'تصمیم ثبت‌شده'
                     : 'تصمیم مربوط به نسخه قدیمی'
                 : 'تصمیم ثبت نشده';
@@ -83,9 +121,30 @@ export class JourneyComponent implements OnInit, OnDestroy {
         return this.events.length + ' رویداد در نمای مجاز';
     }
     get nextTask() {
-        if (this.view === 'guarantor')
+        if (this.view === 'guarantor') {
+            const active = this.selected?.guaranteeRequests?.filter((g) => g.state !== 'REPLACED') ?? [];
+            if (
+                active.length &&
+                active.every(
+                    (g) =>
+                        ['ACCEPTED', 'REJECTED'].includes(g.state) &&
+                        g.decisionMaterialRevision === this.selected?.materialRevision,
+                )
+            )
+                return 'پاسخ شما ثبت شده است؛ ادامه پیگیری با متقاضی است. تغییر اطلاعات درخواست ممکن است به بازبینی دوباره شما نیاز داشته باشد.';
             return 'مسئول اقدام: شما؛ درخواست ضمانت متعلق به خود را بررسی و تصمیم مستقل ثبت کنید.';
-        if (this.view === 'manager') return 'مسئول اقدام: مدیر مجاز؛ اطلاعات پرونده و نسخه تصمیم را بررسی کنید.';
+        }
+        if (this.view === 'manager') {
+            if (
+                this.people &&
+                !this.people.managerReviewChanged &&
+                this.selected?.managerDecision?.materialRevision === this.selected?.materialRevision
+            )
+                return this.selected?.managerDecision?.value === 'REJECTED'
+                    ? 'نظر و دلیل شما ثبت شده است؛ متقاضی باید درخواست را اصلاح و پیگیری کند.'
+                    : 'بررسی شما ثبت شده است؛ در این مرحله اقدام دوباره لازم نیست. ادامه پیگیری با متقاضی و کارشناس وام است.';
+            return 'مسئول اقدام: مدیر مجاز؛ اطلاعات پرونده و نسخه تصمیم را بررسی کنید.';
+        }
         if (this.selected?.sourceArchived || this.selected?.draftSourceChanged)
             return 'مسئول اقدام: متقاضی و کارشناس مجاز؛ منبع پرونده تغییر کرده است. نسخه را تطبیق دهید.';
         if (!this.selected?.policyReference) return 'مسئول اقدام: کارشناس مجاز؛ مرجع سیاست ثبت نشده است.';
@@ -299,7 +358,7 @@ export class JourneyComponent implements OnInit, OnDestroy {
                 this.selected = r;
                 this.caseListOpen = false;
                 this.amount = r.terms?.amount?.value ?? '';
-                this.unit = r.terms?.amount?.unit ?? '';
+                this.unit = r.terms?.amount?.unit ?? r.invitation?.offer?.unit ?? '';
                 this.months = r.terms?.months ?? null;
                 this.reason = '';
                 this.loading = false;
@@ -324,6 +383,7 @@ export class JourneyComponent implements OnInit, OnDestroy {
     }
     details() {
         if (!this.selected) return;
+        this.loadPeople(this.selected.id);
         const id = this.selected.id;
         const view = this.view;
         this.client.history(id, this.view).subscribe({
@@ -386,14 +446,14 @@ export class JourneyComponent implements OnInit, OnDestroy {
         this.error = '';
         this.client.execute(this.pending).subscribe({
             next: (r) => {
-                  this.acknowledgeSavedGroup();
-                  this.selected = r;
-                  this.pending = null;
-                  this.loading = false;
-                  this.message = 'تصمیم ثبت شد؛شماره رسمی،تعهد و پرداخت ایجاد نشده است.';
-                  this.details();
-                  this.load();
-              },
+                this.acknowledgeSavedGroup();
+                this.selected = r;
+                this.pending = null;
+                this.loading = false;
+                this.message = 'تصمیم ثبت شد؛شماره رسمی،تعهد و پرداخت ایجاد نشده است.';
+                this.details();
+                this.load();
+            },
             error: (e) => {
                 this.loading = false;
                 this.error =
@@ -411,10 +471,15 @@ export class JourneyComponent implements OnInit, OnDestroy {
     private acknowledgeSavedGroup() {
         const action = this.pending?.action;
         this.edits?.saved(
-            action === 'save-terms' || action === 'reduce-amount' ? 'terms'
-                : action === 'propose-guarantor' || action === 'replace-guarantor' ? 'guarantor'
-                : action === 'manager-decision' || action === 'request-correction' ? 'manager'
-                : action?.startsWith('bind-') || action === 'refresh-draft' ? 'references' : 'no-edit-group',
+            action === 'save-terms' || action === 'reduce-amount'
+                ? 'terms'
+                : action === 'propose-guarantor' || action === 'replace-guarantor'
+                  ? 'guarantor'
+                  : action === 'manager-decision' || action === 'request-correction'
+                    ? 'manager'
+                    : action?.startsWith('bind-') || action === 'refresh-draft'
+                      ? 'references'
+                      : 'no-edit-group',
         );
     }
     recover() {

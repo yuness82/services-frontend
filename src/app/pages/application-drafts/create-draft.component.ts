@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { PERSONNEL_PRESENTATION, ApplicationPeople } from '../../foundation/ui/personnel-presentation';
+import { EmployeeProfileComponent } from '../../foundation/ui/employee-profile.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
@@ -30,12 +32,17 @@ import { JalaliDateInputComponent } from '../../foundation/ui/jalali-date-input.
         PageFrameComponent,
         EditBoundaryDirective,
         JalaliDateInputComponent,
+        EmployeeProfileComponent,
     ],
     templateUrl: './create-draft.component.html',
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
 })
 export class CreateDraftComponent implements OnDestroy, OnInit {
+    private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
+    people: ApplicationPeople | null = null;
+    diagnosticsAllowed = false;
     ngOnInit() {
+        if (this.personnel) this.subscriptions.add(this.personnel.own().subscribe((p) => (this.people = p)));
         this.loadLoanTypes();
     }
     pendingJourney: JourneyCommand | null = null;

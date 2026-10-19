@@ -14,13 +14,35 @@ import { BehaviorSubject, EMPTY } from 'rxjs';
 
 describe('Enterprise presentation boundaries', () => {
     it('keeps production navigation limited to central entries and clears stale entries', () => {
-        const previous=environment.production;environment.production=true;
-        const menus=new BehaviorSubject<any>([{title:'Synthetic central entry',link:'/loan/applications',icon:'pi-home',resourceCode:'SYNTHETIC',resourceId:1}]);
+        const previous = environment.production;
+        environment.production = true;
+        const menus = new BehaviorSubject<any>([
+            {
+                title: 'Synthetic central entry',
+                link: '/loan/applications',
+                icon: 'pi-home',
+                resourceCode: 'SYNTHETIC',
+                resourceId: 1,
+            },
+        ]);
         try {
-            const component=new AppMenuComponent({} as any,{getCurrentMenu:()=>menus,getMenu:()=>EMPTY} as any,{setSystemResources:()=>{}} as any,{decodeJwtToken:()=>{}} as any,{} as any,{} as any);
-            component.ngOnInit();expect(component.model.length).toBe(1);expect(component.model[0].label).toBe('Synthetic central entry');
-            menus.next(null);expect(component.model).toEqual([]);
-        } finally {menus.complete();environment.production=previous;}
+            const component = new AppMenuComponent(
+                {} as any,
+                { getCurrentMenu: () => menus, getMenu: () => EMPTY } as any,
+                { setSystemResources: () => {} } as any,
+                { decodeJwtToken: () => {} } as any,
+                {} as any,
+                {} as any,
+            );
+            component.ngOnInit();
+            expect(component.model.length).toBe(1);
+            expect(component.model[0].label).toBe('Synthetic central entry');
+            menus.next(null);
+            expect(component.model).toEqual([]);
+        } finally {
+            menus.complete();
+            environment.production = previous;
+        }
     });
     it('preserves exact digits beyond JavaScript safe integer and trailing precision', () =>
         expect(exactAmount('9007199254740993.0100')).toBe('9٬007٬199٬254٬740٬993٫0100'));
@@ -87,17 +109,26 @@ describe('Authorized employee dashboard', () => {
         http = TestBed.inject(HttpTestingController);
     });
     afterEach(() => http.verify());
-    it('requires central navigation entries for production dashboard actions',()=>{
-        const previous=environment.production;environment.production=true;
-        const f=TestBed.createComponent(DashboardComponent);
-        try{
-            f.detectChanges();http.expectOne(q=>q.url.endsWith('/application-journeys')).flush({items:[],hasMore:false});f.detectChanges();
+    it('requires central navigation entries for production dashboard actions', () => {
+        const previous = environment.production;
+        environment.production = true;
+        const f = TestBed.createComponent(DashboardComponent);
+        try {
+            f.detectChanges();
+            http.expectOne((q) => q.url.endsWith('/application-journeys')).flush({ items: [], hasMore: false });
+            f.detectChanges();
             expect(f.nativeElement.querySelector('a[href="/loan/applications/new-draft"]')).toBeNull();
             expect(f.componentInstance.canNavigate('/loan/applications')).toBeFalse();
-            f.componentInstance.links=[{title:'Synthetic central navigation',path:'/loan/applications/new-draft'}];f.detectChanges();
+            f.componentInstance.links = [
+                { title: 'Synthetic central navigation', path: '/loan/applications/new-draft' },
+            ];
+            f.detectChanges();
             expect(f.nativeElement.querySelector('a[href="/loan/applications/new-draft"]')).toBeTruthy();
-            http.expectNone(q=>q.method==='POST');
-        }finally{f.destroy();environment.production=previous;}
+            http.expectNone((q) => q.method === 'POST');
+        } finally {
+            f.destroy();
+            environment.production = previous;
+        }
     });
     it('loads actual applicant API and limits metrics to the returned page', () => {
         const f = TestBed.createComponent(DashboardComponent);
@@ -114,7 +145,8 @@ describe('Authorized employee dashboard', () => {
         f.detectChanges();
         expect(f.componentInstance.drafts).toBe(1);
         expect(f.componentInstance.corrections).toBe(1);
-        expect(f.nativeElement.textContent).toContain('درخواست‌های این صفحه');
+        expect(f.nativeElement.querySelectorAll('.portal-application').length).toBe(2);
+        expect(f.nativeElement.textContent).not.toContain('synthetic-type');
         expect(f.nativeElement.querySelector('a[href*="application=one"]')).toBeTruthy();
         f.destroy();
     });
@@ -124,7 +156,7 @@ describe('Authorized employee dashboard', () => {
         http.expectOne((q) => q.url.endsWith('/application-journeys')).flush({ items: [], hasMore: false });
         f.detectChanges();
         expect(f.nativeElement.querySelector('.empty-state')).toBeTruthy();
-        expect(f.nativeElement.textContent).toContain('منوی معتبر مرکزی');
+        expect(f.nativeElement.textContent).toContain('هنوز درخواستی');
         f.destroy();
     });
     it('does not display fake zero metrics after unavailable or denied evidence', () => {

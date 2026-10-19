@@ -29,6 +29,12 @@ export interface DemoIdentity {
     } | null;
     synthetic: true;
     financialExecution: false;
+    hr?: {
+        profile: import('../app/foundation/ui/personnel-presentation').PersonnelProfile;
+        manager: { personRef: string; fullName: string } | null;
+    } | null;
+    hrEmployee?: DemoIdentity['hr'];
+    hrUnavailable?: boolean;
 }
 const labels: Record<string, string> = {
     '/dashboard': 'میز کار من',

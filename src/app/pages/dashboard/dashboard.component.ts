@@ -1,4 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import {
+    PERSONNEL_PRESENTATION,
+    ApplicationPeople,
+    friendlyLoanTitle,
+} from '../../foundation/ui/personnel-presentation';
+import { EmployeeProfileComponent } from '../../foundation/ui/employee-profile.component';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -12,10 +18,13 @@ import { RouterModule } from '@angular/router';
 @Component({
     selector: 'aja-dashboard',
     standalone: true,
-    imports: [CommonModule, RouterModule, HttpClientModule, PageFrameComponent],
+    imports: [CommonModule, RouterModule, HttpClientModule, PageFrameComponent, EmployeeProfileComponent],
     templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+    private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
+    people: ApplicationPeople | null = null;
+    friendlyTitle = friendlyLoanTitle;
     nextSection(item: JourneyView) {
         if (item.state === 'INVITED') return { id: 'terms', label: 'بررسی دعوت‌نامه و اعلام نظر' };
         const blockers: string[] = item.readiness?.transitionBlockers ?? [];
@@ -43,6 +52,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         private menu: MenuService,
     ) {}
     ngOnInit() {
+        if (this.personnel) this.subscriptions.add(this.personnel.own().subscribe((p) => (this.people = p)));
         this.subscriptions.add(this.menu.getCurrentMenu().subscribe((nodes) => (this.links = centralLinks(nodes))));
         this.load();
     }

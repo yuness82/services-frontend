@@ -94,7 +94,8 @@ describe('Persian application readiness', () => {
         });
         fixture.detectChanges();
         expect(fixture.nativeElement.textContent).toContain('کهنه');
-        expect(fixture.nativeElement.textContent).toContain('HR_CHANGED');
+        expect(fixture.nativeElement.textContent).toContain('اطلاعات منابع انسانی تغییر کرده');
+        expect(c.result!.freshness?.reasons).toContain('HR_CHANGED');
     });
     it('denied or unavailable worklist never substitutes fixtures', () => {
         c.load();
@@ -111,6 +112,26 @@ describe('Persian application readiness', () => {
         http.expectOne((r) => r.method === 'POST').flush({}, { status: 409, statusText: 'Conflict' });
         expect(c.pending).toBeNull();
         expect(c.error).toContain('نسخه جدید');
+    });
+    it('groups specialist findings without changing the blocking assessment or losing full results', () => {
+        c.result = {
+            ...result,
+            checks: [
+                ...result.checks,
+                {
+                    id: 'collateral:case:legal',
+                    result: 'EVIDENCE_UNAVAILABLE',
+                    reason: 'تأیید قانونی موجود نیست',
+                    blocksProgression: true,
+                },
+            ],
+        };
+        expect(c.visibleChecks.length).toBe(1);
+        expect(c.specializedChecks).toBe(1);
+        c.showAllChecks = true;
+        expect(c.visibleChecks.length).toBe(2);
+        expect(c.result!.readiness.officialSubmission).toBe('NOT_PERMITTED');
+        expect(c.evidenceTimeAvailable('1970-01-01T00:00:00.000Z')).toBeFalse();
     });
     it('mixed batch preserves independent per-item outcomes', () => {
         c.view = 'administrator';

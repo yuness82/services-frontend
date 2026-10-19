@@ -14,6 +14,8 @@ if (environment.production || environment.name !== 'local-demo' || !['127.0.0.1'
     throw Error('LOCAL_DEMO_ENTRY_REFUSED');
 bootstrapApplication(DemoShellComponent, {
     providers: [
+        { provide: PERSONNEL_PRESENTATION, useClass: DemoPersonnel },
+        { provide: PERSONNEL_PRESENTATION, useClass: DemoPersonnel },
         provideAnimations(),
         importProvidersFrom(HttpClientModule),
         { provide: HTTP_INTERCEPTORS, useClass: DemoIdentityChangeInterceptor, multi: true },
@@ -30,3 +32,5 @@ bootstrapApplication(DemoShellComponent, {
         },
     ],
 }).catch((e) => console.error(e));
+import { PERSONNEL_PRESENTATION } from './app/foundation/ui/personnel-presentation';
+import { DemoPersonnel } from './local-demo/demo-personnel';

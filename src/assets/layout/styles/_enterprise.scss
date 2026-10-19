@@ -575,8 +575,16 @@ textarea {
     }
 }
 @media (max-width: 600px) {
-    .page-content caption { display: block; width: 100%; text-align: start; }
-    .page-content caption { display: block; width: 100%; text-align: start; }
+    .page-content caption {
+        display: block;
+        width: 100%;
+        text-align: start;
+    }
+    .page-content caption {
+        display: block;
+        width: 100%;
+        text-align: start;
+    }
     .layout-main-container {
         padding-inline: 0.8rem;
     }
@@ -656,11 +664,176 @@ textarea {
     }
 }
 
-.identity-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:1rem;background:var(--loan-subtle);padding:1rem;border-radius:.5rem;}
-.identity-grid dt{color:var(--loan-muted);font-size:.8rem}.identity-grid dd{margin:0;overflow-wrap:anywhere;font-size:.9rem}
+.identity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1rem;
+    background: var(--loan-subtle);
+    padding: 1rem;
+    border-radius: 0.5rem;
+}
+.identity-grid dt {
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+}
+.identity-grid dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
 /* Native modal dialog supplies focus containment and Escape behavior for local edit protection. */
-.loan-unsaved-dialog { max-width:min(32rem,calc(100vw - 2rem)); padding:1.5rem; border:1px solid var(--loan-line); border-radius:1rem; background:var(--loan-surface); color:var(--loan-text); font-family:inherit; }
-.loan-unsaved-dialog::backdrop { background:rgba(12,24,43,.5); }
-.loan-unsaved-dialog p { line-height:1.9; }
-.loan-unsaved-dialog button { font-family:inherit; padding:.75rem 1rem; margin:.4rem; border:1px solid var(--loan-line); border-radius:.5rem; background:var(--loan-subtle); color:var(--loan-primary); cursor:pointer; }
-.loan-unsaved-dialog button:focus-visible { outline:3px solid var(--loan-primary); outline-offset:3px; }
+.loan-unsaved-dialog {
+    max-width: min(32rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 1rem;
+    background: var(--loan-surface);
+    color: var(--loan-text);
+    font-family: inherit;
+}
+.loan-unsaved-dialog::backdrop {
+    background: rgba(12, 24, 43, 0.5);
+}
+.loan-unsaved-dialog p {
+    line-height: 1.9;
+}
+.loan-unsaved-dialog button {
+    font-family: inherit;
+    padding: 0.75rem 1rem;
+    margin: 0.4rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 0.5rem;
+    background: var(--loan-subtle);
+    color: var(--loan-primary);
+    cursor: pointer;
+}
+.loan-unsaved-dialog button:focus-visible {
+    outline: 3px solid var(--loan-primary);
+    outline-offset: 3px;
+}
+// Employee portal composition; colors follow the shared light/dark tokens.
+.portal-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.2rem 0 1.8rem;
+    flex-wrap: wrap;
+}
+.portal-intro h2 {
+    font-size: 1.35rem;
+    margin: 0 0 0.5rem;
+}
+.portal-intro p,
+.portal-help p {
+    color: var(--loan-muted);
+    line-height: 1.9;
+    margin: 0.4rem 0;
+}
+.portal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+    gap: 1.5rem;
+}
+.portal-primary {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--loan-primary);
+    color: var(--loan-on-primary) !important;
+    border-radius: 8px;
+    padding: 0.7rem 1.1rem;
+    min-height: 44px;
+    text-decoration: none !important;
+}
+.portal-application {
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-block-end: 1rem;
+}
+.portal-application-heading {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+}
+.portal-application-heading h3 {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin: 0 0 0.5rem;
+}
+.portal-loan-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    background: var(--loan-subtle);
+    border-radius: 8px;
+    color: var(--loan-primary);
+}
+.portal-next {
+    padding: 0.8rem 0;
+    color: var(--loan-text);
+    line-height: 1.9;
+    border-bottom: 1px solid var(--loan-line);
+}
+.portal-application-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.portal-help {
+    align-self: start;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 12px;
+    padding: 1.3rem;
+}
+.portal-help h2 {
+    font-size: 1.2rem;
+}
+.portal-help ol {
+    padding-inline-start: 1.3rem;
+}
+.portal-help li {
+    padding: 0.5rem 0.3rem;
+}
+.portal-notice {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--loan-line);
+}
+@media (max-width: 900px) {
+    .portal-layout {
+        grid-template-columns: 1fr;
+    }
+    .portal-help {
+        order: 2;
+    }
+}
+@media (max-width: 600px) {
+    .portal-intro {
+        align-items: stretch;
+    }
+    .portal-intro > .portal-primary {
+        width: 100%;
+    }
+    .portal-application {
+        padding: 1rem;
+    }
+    .portal-application-actions {
+        align-items: stretch;
+    }
+    .portal-application-actions .portal-primary {
+        flex: 1;
+    }
+    .portal-layout {
+        gap: 1rem;
+    }
+}

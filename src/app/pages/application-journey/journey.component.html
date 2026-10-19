@@ -13,8 +13,12 @@
     >
         <div class="workspace-toolbar">
             <div>
-                <span class="eyebrow">کارتابل شخصی • داده مجاز سمت سرور</span>
-                <p>پیش‌نویس و تأیید فنی،درخواست رسمی یا تعهد مالی نیستند.</p>
+                <span class="eyebrow">پیگیری مرحله‌به‌مرحله درخواست</span>
+                <p>
+                    هر مرحله را ذخیره کنید و ادامه کار را از همین پرونده پی
+                    بگیرید. ارسال نهایی هنوز فعال نیست؛ پیش‌نویس و مراحل تکمیل،
+                    درخواست رسمی یا تعهد مالی نیستند.
+                </p>
             </div>
             <a
                 class="workspace-link"
@@ -26,7 +30,7 @@
                 <i class="pi pi-refresh" aria-hidden="true"></i> بازخوانی فهرست
             </button>
         </div>
-        <details class="advanced-panel">
+        <details class="advanced-panel" *ngIf="diagnosticsAllowed">
             <summary>تغییر نمای درخواستی و بازیابی پیش‌نویس</summary>
             <label
                 >نمای درخواستی<select
@@ -53,8 +57,7 @@
                     >پیش‌نویس<select [(ngModel)]="draftId">
                         <option value="">انتخاب کنید</option>
                         <option *ngFor="let d of drafts" [value]="d.id">
-                            {{ loanTypeTitles[d.loanTypeRef] || d.loanTypeRef }}
-                            — بازبینی {{ d.revision }}
+                            {{ friendlyTitle(loanTypeTitles[d.loanTypeRef]) }}
                         </option>
                     </select></label
                 >
@@ -107,11 +110,11 @@
                     [attr.aria-pressed]="selected?.id === w.id"
                 >
                     <strong>{{
-                        loanTypeTitles[w.loanTypeRef] || w.loanTypeRef
+                        friendlyTitle(loanTypeTitles[w.loanTypeRef])
                     }}</strong
                     ><span class="status-pill">{{ stateLabel(w.state) }}</span
                     ><small
-                        >بازبینی {{ w.revision }}
+                        >باز کردن درخواست
                         <i class="pi pi-arrow-left" aria-hidden="true"></i
                     ></small>
                 </button>
@@ -133,10 +136,7 @@
                             >پرونده در حال تکمیل • شماره رسمی صادر نشده</span
                         >
                         <h2>
-                            {{
-                                loanTypeTitles[a.loanTypeRef] ||
-                                    "جزئیات درخواست"
-                            }}
+                            {{ friendlyTitle(loanTypeTitles[a.loanTypeRef]) }}
                         </h2>
                         <span class="status-pill">{{
                             stateLabel(a.state)
@@ -146,6 +146,31 @@
                         بازخوانی درخواست
                     </button>
                 </header>
+                <p *ngIf="people" class="workspace-hint">
+                    <strong
+                        >متقاضی:
+                        {{
+                            people.beneficiary?.fullName ||
+                                people.employee.fullName
+                        }}</strong
+                    >
+                    · {{ people.employee.unitTitle
+                    }}<span *ngIf="people.manager">
+                        · مدیر مستقیم: {{ people.manager.fullName }}</span
+                    >
+                </p>
+                <p
+                    *ngIf="people?.managerReviewChanged"
+                    class="workspace-alert"
+                    role="alert"
+                >
+                    اطلاعات منابع انسانی با مبنای بررسی قبلی یکسان نیست.
+                    تصمیم‌های پیشین حفظ شده‌اند؛ بررسی مدیر و آمادگی درخواست
+                    باید دوباره انجام شود.
+                </p>
+                <p *ngIf="peopleError && step !== 'overview'" role="status">
+                    {{ peopleError }}
+                </p>
                 <div class="next-task">
                     <i class="pi pi-compass" aria-hidden="true"></i>
                     <div>
@@ -214,12 +239,20 @@
                     [hidden]="step !== 'overview'"
                     aria-labelledby="overview-title"
                 >
-                    <h3 id="overview-title">خلاصه پرونده</h3>
+                    <h3 id="overview-title">خلاصه درخواست شما</h3>
                     <p>
                         اطلاعات ثبت‌شده و هویت‌های مستقل را مرور کنید. نمایش
                         مرجع سیاست به معنی تأیید بانکی آن نیست.
                     </p>
-                    <dl class="identity-grid" *ngIf="a.subject">
+                    <loan-employee-profile
+                        [people]="people"
+                        [context]="true"
+                    ></loan-employee-profile>
+                    <p *ngIf="peopleError" role="status">{{ peopleError }}</p>
+                    <dl
+                        class="identity-grid"
+                        *ngIf="a.subject && diagnosticsAllowed"
+                    >
                         <div>
                             <dt>کارمند</dt>
                             <dd>
@@ -254,7 +287,9 @@
                                         ? (a.terms.amount.value | exactAmount)
                                         : "هنوز ثبت نشده"
                                 }}
-                                <bdi>{{ a.terms?.amount?.unit }}</bdi>
+                                <span>{{
+                                    unitLabel(a.terms?.amount?.unit)
+                                }}</span>
                             </dd>
                         </div>
                         <div>
@@ -272,7 +307,7 @@
                                 }}
                             </dd>
                         </div>
-                        <div>
+                        <div *ngIf="diagnosticsAllowed">
                             <dt>نسخه پرونده</dt>
                             <dd>
                                 {{ a.revision }} • اطلاعات مؤثر
@@ -280,13 +315,13 @@
                             </dd>
                         </div>
                     </dl>
-                    <details class="advanced-panel">
+                    <details class="advanced-panel" *ngIf="diagnosticsAllowed">
                         <summary>مراحل ثبت‌شده و پیش‌نیازهای مستقل</summary>
                         <loan-workflow-progress
                             [application]="a"
                         ></loan-workflow-progress>
                     </details>
-                    <details class="advanced-panel">
+                    <details class="advanced-panel" *ngIf="diagnosticsAllowed">
                         <summary>شناسه‌ها و مراجع فنی</summary>
                         <p>
                             شناسه فنی <bdi>{{ a.id }}</bdi
@@ -359,7 +394,9 @@
                         <strong>پیشنهاد مرجع</strong>
                         <p>
                             {{ a.invitation.offer?.value | exactAmount }}
-                            <bdi>{{ a.invitation.offer?.unit }}</bdi>
+                            <span>{{
+                                unitLabel(a.invitation.offer?.unit)
+                            }}</span>
                         </p>
                         <small
                             >مقایسه کاهشی فقط با شواهد پیشنهاد معتبر انجام
@@ -412,7 +449,9 @@
                                         ></label
                                     >
                                     <label
-                                        >واحد مبلغ<input
+                                        >واحد مبلغ: {{ unitLabel(unit)
+                                        }}<input
+                                            type="hidden"
                                             name="unit"
                                             [(ngModel)]="unit"
                                             [required]="!!amount"
@@ -490,14 +529,34 @@
                         *ngIf="view === 'applicant'"
                         data-edit-group="guarantor"
                     >
-                        <label
-                            >مرجع پیشنهادی ضامن<input
-                                [(ngModel)]="candidateReference"
-                                aria-describedby="candidate-help" /></label
-                        ><small id="candidate-help"
-                            >مرجع توسط سرویس مجاز بررسی می‌شود؛ واردکردن شناسه
-                            مجوز ایجاد نمی‌کند.</small
-                        ><button
+                        <label for="journey-guarantor"
+                            >انتخاب همکار برای درخواست ضمانت</label
+                        >
+                        <select
+                            id="journey-guarantor"
+                            [(ngModel)]="candidateReference"
+                            aria-describedby="candidate-help"
+                        >
+                            <option value="">
+                                همکار موردنظر را انتخاب کنید
+                            </option>
+                            <option
+                                *ngFor="let candidate of candidates"
+                                [value]="candidate.reference"
+                            >
+                                {{ candidate.label }} — {{ candidate.unit }}
+                            </option>
+                        </select>
+                        <input type="hidden" [(ngModel)]="candidateReference" />
+                        <small id="candidate-help"
+                            >همکار انتخاب‌شده با هویت مستقل پاسخ می‌دهد. معرفی
+                            ضامن به معنی تأیید صلاحیت مالی او نیست.</small
+                        >
+                        <p *ngIf="!candidates.length" role="status">
+                            فهرست همکاران مجاز هنوز دریافت نشده است؛ مشخصات
+                            دلخواه جایگزین نمی‌شود.
+                        </p>
+                        <button
                             (click)="
                                 run('propose-guarantor', {
                                     candidateReference: candidateReference,
@@ -513,17 +572,21 @@
                         *ngFor="let g of a.guarantors"
                     >
                         <div>
-                            <strong
-                                ><bdi>{{ g.personRef }}</bdi></strong
+                            <strong>{{
+                                people?.guarantors?.[g.personRef] ||
+                                    "همکار معرفی‌شده"
+                            }}</strong
                             ><span class="status-pill">{{
                                 decisionLabel(g.state)
                             }}</span>
                         </div>
-                        <small
-                            >تصمیم برای نسخه اطلاعات
-                            {{
-                                g.decisionMaterialRevision || "ثبت نشده"
-                            }}</small
+                        <small>{{
+                            g.decisionMaterialRevision === a.materialRevision
+                                ? "پاسخ مربوط به اطلاعات فعلی درخواست است"
+                                : g.decisionMaterialRevision
+                                  ? "اطلاعات درخواست تغییر کرده؛ بازبینی پاسخ لازم است"
+                                  : "هنوز پاسخی ثبت نشده است"
+                        }}</small
                         ><button
                             *ngIf="
                                 g.state === 'REJECTED' && view === 'applicant'
@@ -551,8 +614,15 @@
                     >
                         <strong>درخواست ضمانت خودم</strong>
                         <p>
-                            {{ decisionLabel(g.state) }} • نسخه تصمیم
-                            {{ g.decisionMaterialRevision || "ثبت نشده" }}
+                            {{ decisionLabel(g.state) }} —
+                            {{
+                                g.decisionMaterialRevision ===
+                                a.materialRevision
+                                    ? "پاسخ شما برای اطلاعات فعلی ثبت شده است"
+                                    : g.decisionMaterialRevision
+                                      ? "درخواست تغییر کرده؛ پاسخ شما نیاز به بازبینی دارد"
+                                      : "منتظر تصمیم شما"
+                            }}
                         </p>
                         <div class="workspace-actions">
                             <button
@@ -589,15 +659,18 @@
                                 a.managerDecision.reason || "بدون توضیح ثبت‌شده"
                             }}
                         </p>
-                        <small
-                            >تصمیم برای نسخه اطلاعات
-                            {{ a.managerDecision.materialRevision }}؛ نسخه فعلی
-                            {{ a.materialRevision }}</small
-                        >
+                        <small>{{
+                            a.managerDecision.materialRevision ===
+                                a.materialRevision &&
+                            !people?.managerReviewChanged
+                                ? "تصمیم مربوط به اطلاعات فعلی درخواست است"
+                                : "اطلاعات درخواست تغییر کرده؛ بررسی دوباره لازم است"
+                        }}</small>
                         <p
                             *ngIf="
                                 a.managerDecision.materialRevision !==
-                                a.materialRevision
+                                    a.materialRevision ||
+                                people?.managerReviewChanged
                             "
                             role="alert"
                         >
@@ -710,7 +783,7 @@
                         <li *ngFor="let e of events">
                             <strong>{{ actionLabel(e.action) }}</strong
                             ><time>{{ e.recordedAt | persianTimestamp }}</time>
-                            <details *ngIf="e.payload">
+                            <details *ngIf="e.payload && diagnosticsAllowed">
                                 <summary>منشأ و جزئیات فنی</summary>
                                 <p>
                                     <bdi>{{
@@ -773,7 +846,7 @@
                         ><i class="pi pi-pencil" aria-hidden="true"></i> ورودی
                         ذخیره‌نشده دارید.</span
                     ><span *ngIf="!ed.dirty && !pending"
-                        >نسخه دریافت‌شده: {{ a.revision }}</span
+                        >اطلاعات ذخیره‌شده نمایش داده می‌شود</span
                     ><span>{{ message }}</span>
                 </footer>
             </main>

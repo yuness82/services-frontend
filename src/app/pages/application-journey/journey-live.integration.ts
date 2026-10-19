@@ -24,6 +24,6 @@ describe('Dashboard actual API navigation',()=>{it('opens a persisted authorized
   const link=f.nativeElement.querySelector('a[href*="application="]') as HTMLAnchorElement;link.click();
   await wait(()=>{const c=f.debugElement.query(By.directive(JourneyComponent))?.componentInstance;return !!c?.selected&&!c.loading;});
   const c=f.debugElement.query(By.directive(JourneyComponent)).componentInstance as JourneyComponent;
-  expect(router.url).toContain('application='+c.selected!.id);expect(c.selected!.officialApplicationNumber).toBeNull();expect(c.selected!.financialObligation).toBeFalse();expect(f.nativeElement.querySelector('loan-workflow-progress')).toBeTruthy();
+  expect(router.url).toContain('application='+c.selected!.id);expect(c.selected!.officialApplicationNumber).toBeNull();expect(c.selected!.financialObligation).toBeFalse();expect(f.nativeElement.querySelector('nav[aria-label="مراحل پرونده"]')).toBeTruthy();
  }finally{f.destroy();TestBed.resetTestingModule();}
 },25000);});
