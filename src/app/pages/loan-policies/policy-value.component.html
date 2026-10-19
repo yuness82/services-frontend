@@ -1,0 +1,140 @@
+<ng-container [ngSwitch]="node.kind">
+    <div *ngSwitchCase="'object'" class="policy-nested-grid">
+        <ng-container *ngFor="let e of entries; trackBy: trackEntry">
+            <div class="policy-nested-field">
+                <label *ngIf="node.optional?.includes(e.key)"
+                    ><input
+                        type="checkbox"
+                        [checked]="has(e.key)"
+                        [disabled]="disabled"
+                        (change)="optional(e.key, $any($event.target).checked)"
+                    />
+                    تعریف {{ e.node.label }}</label
+                >
+                <loan-policy-value
+                    *ngIf="!node.optional?.includes(e.key) || has(e.key)"
+                    [node]="e.node"
+                    [value]="value?.[e.key]"
+                    [path]="path + '-' + e.key"
+                    [label]="e.node.label || e.key"
+                    [disabled]="disabled"
+                    (valueChange)="set(e.key, $event)"
+                />
+            </div>
+        </ng-container>
+    </div>
+    <section *ngSwitchCase="'array'" [attr.aria-label]="label">
+        <p *ngIf="!rows().length" class="workspace-hint">
+            ردیفی تعریف نشده است؛ خالی بودن این فهرست به‌تنهایی تأیید نبود الزام
+            نیست.
+        </p>
+        <article
+            *ngFor="let item of rows(); let i = index; trackBy: track"
+            class="policy-array-row"
+        >
+            <div class="admin-result-tools">
+                <strong>{{ label }} · ردیف {{ i + 1 }}</strong>
+                <div>
+                    <button
+                        type="button"
+                        (click)="move(i, -1)"
+                        [disabled]="disabled || i === 0"
+                        [attr.aria-label]="'بالابردن ردیف ' + (i + 1)"
+                    >
+                        ↑</button
+                    ><button
+                        type="button"
+                        (click)="move(i, 1)"
+                        [disabled]="disabled || i === rows().length - 1"
+                        [attr.aria-label]="'پایین‌بردن ردیف ' + (i + 1)"
+                    >
+                        ↓</button
+                    ><button
+                        type="button"
+                        (click)="remove(i)"
+                        [disabled]="disabled"
+                    >
+                        کنارگذاشتن ردیف
+                    </button>
+                </div>
+            </div>
+            <loan-policy-value
+                [node]="node.item!"
+                [value]="item"
+                [path]="path + '-' + i"
+                [label]="label + '؛ ردیف ' + (i + 1)"
+                [disabled]="disabled"
+                (valueChange)="row(i, $event)"
+            />
+        </article>
+        <button
+            type="button"
+            (click)="add()"
+            [disabled]="disabled || rows().length >= 200"
+        >
+            افزودن ردیف {{ label }}
+        </button>
+    </section>
+    <div *ngSwitchDefault>
+        <label [for]="path"
+            >{{ label }} <span aria-hidden="true">*</span></label
+        >
+        <select
+            *ngIf="node.kind === 'boolean'"
+            [id]="path"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="path + '-error'"
+            [ngModel]="value"
+            (ngModelChange)="valueChange.emit($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled"
+        >
+            <option [ngValue]="null">انتخاب کنید</option>
+            <option [ngValue]="true">بله</option>
+            <option [ngValue]="false">خیر</option>
+        </select>
+        <select
+            *ngIf="node.kind === 'choice'"
+            [id]="path"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="path + '-error'"
+            [ngModel]="value"
+            (ngModelChange)="valueChange.emit($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled"
+        >
+            <option value="">انتخاب کنید</option>
+            <option *ngFor="let c of node.choices" [value]="c.value">
+                {{ c.label }}
+            </option>
+        </select>
+        <input
+            *ngIf="node.kind === 'integer'"
+            [id]="path"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="path + '-error'"
+            inputmode="numeric"
+            dir="ltr"
+            [ngModel]="value"
+            (ngModelChange)="number($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled"
+        />
+        <input
+            *ngIf="node.kind === 'decimal' || node.kind === 'text'"
+            [id]="path"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="path + '-error'"
+            [attr.inputmode]="node.kind === 'decimal' ? 'decimal' : null"
+            [dir]="node.kind === 'decimal' ? 'ltr' : 'auto'"
+            [ngModel]="value"
+            (ngModelChange)="valueChange.emit($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled"
+        />
+        <small *ngIf="invalid" [id]="path + '-error'" role="alert"
+            >مقدار الزامی یا ساختار معتبر را وارد کنید؛ جای خالی صفر محسوب
+            نمی‌شود.</small
+        >
+    </div>
+</ng-container>

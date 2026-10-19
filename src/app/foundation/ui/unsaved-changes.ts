@@ -57,6 +57,8 @@ export class EditBoundaryDirective implements OnDestroy {
     saved(group?: string) {
         group ? this.groups.delete(group) : this.groups.clear();
     }
+    /** Structured editors may change through row buttons rather than native input events. */
+    mark(group: string) { this.groups.add(group); }
     canLeave(): boolean | Promise<boolean> {
         if (this.pending) {
             this.notice = 'نتیجه عملیات جاری باید ابتدا بازیابی شود. شناسه پیگیری را نگه دارید؛ درخواست تازه نفرستید.';

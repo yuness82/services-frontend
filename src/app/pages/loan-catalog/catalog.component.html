@@ -423,6 +423,7 @@
             </section>
             <section *ngIf="kind === 'types' && selected" class="admin-related">
                 <h3>قوانین مرتبط</h3>
+                <a routerLink="/loan/configuration/loan-policies" [queryParams]="{loanTypeId:selected.id}">همه نسخه‌های قانون این نوع وام</a>
                 <p>
                     وجود قانون یا پیش‌نویس، به معنی تصویب بانکی یا فعال‌شدن مالی
                     نیست. این بخش حداکثر ۲۰ نسخه نخست را نشان می‌دهد؛ فهرست کامل

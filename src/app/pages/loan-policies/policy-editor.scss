@@ -1,0 +1,184 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+.policy-editor-layout {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    gap: var(--loan-space-4, 1.5rem);
+    align-items: start;
+    margin-block: 1.5rem;
+}
+.policy-section-nav {
+    display: grid;
+    gap: 0.35rem;
+    position: sticky;
+    top: 9rem;
+    max-height: 70vh;
+    overflow: auto;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+}
+.policy-section-nav button {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+    width: 100%;
+}
+.policy-section-nav [aria-current] {
+    background: var(--loan-primary) !important;
+    color: var(--loan-on-primary) !important;
+}
+.policy-section-nav small {
+    font-weight: 400;
+}
+.policy-savebar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    position: sticky;
+    top: 6.5rem;
+    z-index: 3;
+    background: var(--loan-surface);
+    border-block: 1px solid var(--loan-line);
+    padding: 0.8rem;
+}
+.policy-savebar h2 {
+    margin: 0.3rem 0;
+}
+.policy-savebar p {
+    margin: 0.2rem 0;
+}
+.policy-field {
+    padding: 1.2rem;
+    margin-block: 1rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 0.75rem;
+    background: var(--loan-surface);
+    scroll-margin-top: 16rem;
+}
+.policy-field header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+.policy-field h3 {
+    margin: 0;
+}
+.policy-field input,
+.policy-field select {
+    width: 100%;
+    min-width: 0;
+}
+.policy-field input[type="checkbox"] {
+    width: auto;
+}
+.policy-nested-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+}
+.policy-nested-field {
+    min-width: 0;
+}
+.policy-nested-field label {
+    display: block;
+}
+.policy-array-row {
+    margin-block: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 0.5rem;
+}
+.policy-array-row button {
+    margin: 0.25rem;
+}
+.policy-section {
+    min-width: 0;
+}
+.policy-finding,
+.policy-change {
+    border-inline-start: 3px solid var(--loan-teal, var(--loan-primary));
+    padding: 1rem;
+    margin-block: 1rem;
+    background: var(--loan-surface);
+}
+.policy-change bdi {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.policy-search-results {
+    list-style: none;
+    padding: 0;
+    max-height: 18rem;
+    overflow: auto;
+}
+.policy-search-results button {
+    width: 100%;
+    text-align: start;
+}
+.policy-section-nav p {
+    font-size: 0.8rem;
+}
+.policy-workspace :focus-visible {
+    outline: 3px solid var(--loan-primary);
+    outline-offset: 3px;
+}
+.policy-workspace h2:focus,
+.policy-field:focus {
+    outline: 2px solid var(--loan-primary);
+}
+@media (max-width: 1000px) {
+    .policy-editor-layout {
+        grid-template-columns: 1fr;
+    }
+    .policy-section-nav {
+        position: static;
+        max-height: none;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    }
+    .policy-savebar {
+        position: static;
+        flex-wrap: wrap;
+    }
+    .policy-field {
+        scroll-margin-top: 7rem;
+    }
+    .policy-nested-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+    }
+}
+.policy-section-nav [aria-current] small {
+    color: var(--loan-on-primary, #fff) !important;
+    opacity: 0.85;
+}
+#policy-section-heading {
+    scroll-margin-top: 18rem;
+}
+.policy-mobile-nav {
+    display: none !important;
+}
+@media (max-width: 1000px) {
+    .policy-section-nav {
+        display: none;
+    }
+    .policy-mobile-nav {
+        display: block !important;
+    }
+    .policy-mobile-nav select {
+        width: 100%;
+    }
+    #policy-section-heading {
+        scroll-margin-top: 8rem;
+    }
+}

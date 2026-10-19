@@ -1,0 +1,849 @@
+<loan-page-frame
+    title="قوانین و شرایط وام"
+    description="نسخه موردنظر را پیدا کنید، شرایط آن را در بخش‌های مشخص ویرایش کنید و پیش از بازبینی، موانع را بشناسید."
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        dir="rtl"
+        class="application-workspace admin-workspace policy-workspace"
+        loanEditBoundary
+        #ed="loanEdits"
+        [pending]="pending || reviewPending"
+    >
+        <nav class="admin-tabs" aria-label="مسیر تنظیم قانون">
+            <a routerLink="/loan/configuration/loan-groups">گروه‌های وام</a
+            ><a routerLink="/loan/configuration/loan-types">انواع وام</a
+            ><span aria-current="page">نسخه‌های قانون</span>
+        </nav>
+        <p class="workspace-alert">
+            این بخش برای تعریف و بازبینی پیش‌نویس است. انتشار و اجرای مالی مسدود
+            است؛ بررسی فنی، تصویب بانکی نیست.
+        </p>
+        <p *ngIf="metadataError" role="alert">{{ metadataError }}</p>
+        <p *ngIf="success" role="status" aria-live="polite">{{ success }}</p>
+        <section *ngIf="!editing" aria-label="نسخه‌های قانون">
+            <form class="admin-filter" (ngSubmit)="filterVersions()">
+                <label for="policy-type-search"
+                    >جستجوی نوع وام<input
+                        id="policy-type-search"
+                        name="search"
+                        [(ngModel)]="typeSearch"
+                        [disabled]="busy" /></label
+                ><button type="button" (click)="loadTypes()" [disabled]="busy">
+                    جستجوی نوع</button
+                ><label for="policy-type"
+                    >نوع وام<select
+                        id="policy-type"
+                        name="type"
+                        [(ngModel)]="loanTypeId"
+                        [disabled]="busy"
+                    >
+                        <option value="">همه / انتخاب کنید</option>
+                        <option *ngFor="let t of types" [value]="t.id">
+                            {{ t.title }} · {{ t.code }}
+                        </option>
+                    </select></label
+                ><button class="admin-primary" [disabled]="busy">
+                    نمایش نسخه‌ها
+                </button>
+            </form>
+            <p class="workspace-hint">
+                جست‌وجوی نوع در سرور؛ حداکثر ۱۰۰ نوع نمایش داده می‌شود. برای
+                محدودکردن، جست‌وجو کنید. فهرست نسخه‌ها ۲۰ مورد در هر صفحه است.
+            </p>
+            <p *ngIf="group">گروه وام: {{ group.title }}</p>
+            <button
+                type="button"
+                (click)="newDraft()"
+                [disabled]="
+                    busy || !loanTypeId || !fields.length || !!metadataError
+                "
+            >
+                پیش‌نویس جدید
+            </button>
+            <p *ngIf="!loanTypeId">
+                برای ایجاد پیش‌نویس، ابتدا نوع وام را انتخاب کنید.
+            </p>
+            <p
+                *ngIf="loaded && !items.length && !error"
+                role="status"
+                class="workspace-empty"
+            >
+                نسخه‌ای یافت نشد. نوع وام را بررسی کنید یا پیش‌نویس جدید بسازید.
+            </p>
+            <div class="admin-table-wrap" *ngIf="items.length">
+                <table class="admin-table">
+                    <caption>
+                        نسخه‌های محفوظ؛ بدون مجوز فعال‌سازی
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">نوع و نسخه</th>
+                            <th scope="col">وضعیت</th>
+                            <th scope="col">اعتبار پیشنهادی</th>
+                            <th scope="col">اقدام</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let v of items">
+                            <td data-label="نوع و نسخه">
+                                <strong>نسخه {{ v.version }}</strong
+                                ><span>{{ typeTitle(v.loanTypeId) }}</span>
+                            </td>
+                            <td data-label="وضعیت">
+                                <span class="status-pill">{{
+                                    v.lifecycle === "draft"
+                                        ? "پیش‌نویس؛ مصوب نیست"
+                                        : "نسخه تاریخی؛ فقط خواندنی"
+                                }}</span>
+                            </td>
+                            <td data-label="اعتبار پیشنهادی">
+                                {{ date(v.effectiveFrom) }} تا
+                                {{ date(v.effectiveTo) }}
+                            </td>
+                            <td data-label="اقدام">
+                                <button
+                                    type="button"
+                                    (click)="open(v)"
+                                    [disabled]="busy"
+                                >
+                                    {{
+                                        v.lifecycle === "draft"
+                                            ? "بازکردن پیش‌نویس"
+                                            : "مشاهده نسخه تاریخی"
+                                    }}</button
+                                ><button
+                                    type="button"
+                                    (click)="open(v, true)"
+                                    [disabled]="busy"
+                                >
+                                    کپی در پیش‌نویس جدید</button
+                                ><button
+                                    type="button"
+                                    (click)="showHistory(v)"
+                                    [disabled]="busy"
+                                >
+                                    تاریخچه تغییرات</button
+                                ><a
+                                    [routerLink]="[
+                                        '/loan/configuration/loan-policies',
+                                        v.id,
+                                        'review',
+                                    ]"
+                                    >بررسی فنی و شبیه‌سازی</a
+                                >
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav aria-label="صفحه‌بندی نسخه‌ها">
+                <button
+                    type="button"
+                    (click)="load(offset - 20)"
+                    [disabled]="busy || !offset"
+                >
+                    قبلی</button
+                ><span>صفحه {{ offset / 20 + 1 }}</span
+                ><button
+                    type="button"
+                    (click)="load(offset + 20)"
+                    [disabled]="busy || !hasMore"
+                >
+                    بعدی
+                </button>
+            </nav>
+        </section>
+        <section *ngIf="editing" aria-label="ویرایشگر قانون وام">
+            <header class="policy-savebar">
+                <div>
+                    <span class="eyebrow">{{
+                        copying
+                            ? "کپی بدون تغییر منبع"
+                            : readonly
+                              ? "نسخه تاریخی؛ ویرایش مجاز نیست"
+                              : "ویرایش پیش‌نویس"
+                    }}</span>
+                    <h2 id="policy-editor-heading" tabindex="-1">
+                        {{ activeType?.title || "نوع وام انتخاب‌شده" }}
+                        <span *ngIf="selected"
+                            >· نسخه {{ selected.version }}</span
+                        >
+                    </h2>
+                    <p *ngIf="group">{{ group.title }}</p>
+                    <p>
+                        آخرین ثبت:
+                        {{
+                            lastRecordedAt
+                                ? (lastRecordedAt | persianTimestamp)
+                                : "هنوز دریافت نشده؛ از تاریخچه دریافت کنید"
+                        }}
+                    </p>
+                    <button
+                        type="button"
+                        *ngIf="selected"
+                        (click)="showHistory(selected)"
+                        [disabled]="busy"
+                    >
+                        دریافت زمان و تاریخچه
+                    </button>
+                    <p role="status">
+                        {{
+                            pending
+                                ? loading
+                                    ? "در حال ذخیره؛ منتظر پاسخ"
+                                    : "نتیجه نامشخص؛ بازیابی لازم است"
+                                : conflict
+                                  ? "تعارض نسخه؛ ورودی محلی محفوظ است"
+                                  : ed.dirty
+                                    ? "تغییرات ذخیره‌نشده دارید"
+                                    : "نسخه دریافت‌شده؛ بدون تغییر محلی"
+                        }}
+                    </p>
+                </div>
+                <div class="workspace-actions">
+                    <button
+                        class="admin-primary"
+                        type="button"
+                        (click)="save(true)"
+                        [disabled]="
+                            busy || readonly || conflict || !!metadataError
+                        "
+                    >
+                        {{ copying ? "ایجاد کپی" : "ذخیره پیش‌نویس" }}</button
+                    ><button type="button" (click)="close()" [disabled]="busy">
+                        بازگشت به نسخه‌ها
+                    </button>
+                </div>
+            </header>
+            <section *ngIf="conflict" class="workspace-alert" role="alert">
+                <h3>نسخه جدیدتری یا شرایط مرجع متفاوت است</h3>
+                <p>
+                    ورودی شما حفظ شده است. ذخیره دوباره با نسخه قدیمی مجاز نیست.
+                    ابتدا نسخه سرور را بدون تغییر ورودی محلی بررسی کنید؛ سپس با
+                    انتخاب آگاهانه، آن را بازخوانی و تغییرات لازم را دوباره
+                    اعمال کنید.
+                </p>
+                <button
+                    type="button"
+                    (click)="inspectConflict()"
+                    [disabled]="busy"
+                >
+                    مشاهده نسخه فعلی سرور
+                </button>
+                <div *ngIf="remote">
+                    <h4>ورودی محلی شما</h4>
+                    <ul>
+                        <li *ngFor="let c of localChanges">
+                            {{ meta(c.key)?.label }}:
+                            {{ displayParameter(c.key, c.before) }} ←
+                            {{ displayParameter(c.key, c.after) }}
+                        </li>
+                    </ul>
+                    <p>تغییرات نسخه دریافت‌شده نسبت به مبنای ویرایش:</p>
+                    <ul>
+                        <li *ngFor="let c of conflictChanges">
+                            {{
+                                meta(c.key)?.label ||
+                                    "پارامتر با تعریف ناموجود"
+                            }}: {{ displayParameter(c.key, c.before) }} ←
+                            {{ displayParameter(c.key, c.after) }}
+                        </li>
+                    </ul>
+                    <p>
+                        تاریخ اعتبار سرور: {{ date(remote.effectiveFrom) }} تا
+                        {{ date(remote.effectiveTo) }}
+                    </p>
+                    <button type="button" (click)="reloadRemote()">
+                        بازخوانی آگاهانه نسخه سرور
+                    </button>
+                </div>
+            </section>
+            <section *ngIf="reconciliation.length" class="workspace-alert">
+                <h3>ورودی قبلی شما برای تطبیق محفوظ است</h3>
+                <p>
+                    این مقادیر خودکار روی نسخه جدید اعمال نشده‌اند. پس از بررسی
+                    تغییرات سرور، هر مورد را جداگانه انتخاب کنید.
+                </p>
+                <p>
+                    تاریخ پیشنهادی قبلی شما: {{ reconciliationRange?.from }} تا
+                    {{ reconciliationRange?.to }}؛ تغییر تاریخ باید آگاهانه در
+                    بخش مشخصات انجام شود.
+                </p>
+                <article *ngFor="let c of reconciliation">
+                    <strong>{{ meta(c.key)?.label }}</strong>
+                    <p>{{ displayParameter(c.key, c.after) }}</p>
+                    <button
+                        type="button"
+                        (click)="applyPrevious(c)"
+                        [disabled]="busy || readonly || conflict"
+                    >
+                        اعمال همین ورودی قبلی در پیش‌نویس فعلی
+                    </button>
+                </article>
+            </section>
+            <label for="policy-parameter-search"
+                >پیداکردن پارامتر با نام یا توضیح فارسی<input
+                    id="policy-parameter-search"
+                    [(ngModel)]="parameterSearch"
+                    placeholder="مثلاً بیمه، ضامن، مدت یا مدرک"
+            /></label>
+            <ul *ngIf="parameterSearch" class="policy-search-results">
+                <li *ngFor="let f of searchResults">
+                    <button type="button" (click)="gotoField(f.key)">
+                        {{ f.label }} · {{ meta(f)?.sectionLabel }}
+                    </button>
+                </li>
+                <li *ngIf="!searchResults.length">
+                    پارامتری با این عبارت یافت نشد.
+                </li>
+            </ul>
+            <div class="policy-editor-layout">
+                <nav class="policy-section-nav" aria-label="بخش‌های قانون">
+                    <button
+                        *ngFor="let s of sections"
+                        type="button"
+                        [attr.aria-current]="section === s.id ? 'step' : null"
+                        (click)="changeSection(s.id)"
+                    >
+                        <span>{{ s.label }}</span
+                        ><small
+                            *ngIf="
+                                s.id !== 'general' &&
+                                s.id !== 'validation' &&
+                                s.id !== 'comparison'
+                            "
+                            >{{ count(s.id) }}</small
+                        >
+                    </button>
+                    <p>
+                        تعداد تعریف‌شده، نشانه تصویب یا کامل‌بودن الزامات نیست.
+                    </p>
+                </nav>
+                <main class="policy-section" aria-label="بخش انتخاب‌شده">
+                    <label class="policy-mobile-nav" for="policy-mobile-section"
+                        >انتخاب بخش قانون<select
+                            id="policy-mobile-section"
+                            [ngModel]="section"
+                            (ngModelChange)="changeSection($event)"
+                        >
+                            <option *ngFor="let s of sections" [value]="s.id">
+                                {{ s.label }}
+                            </option>
+                        </select></label
+                    >
+                    <h2 id="policy-section-heading" tabindex="-1">
+                        {{ currentSection.label }}
+                    </h2>
+                    <div
+                        id="policy-editor-fields"
+                        data-edit-group="policy-fields"
+                    >
+                        <section
+                            *ngIf="section === 'general'"
+                            class="policy-general"
+                        >
+                            <p>
+                                تاریخ‌های این فرم پیشنهاد اعتبار نسخه‌اند؛ روش
+                                انتخاب قانون مؤثر و اثر آن بر پرونده‌های قبلی
+                                هنوز نیازمند تصمیم مرجع بانکی است.
+                            </p>
+                            <div class="admin-form-grid">
+                                <loan-jalali-date-input
+                                    inputId="policy-from"
+                                    label="شروع اعتبار پیشنهادی"
+                                    [value]="effectiveFrom"
+                                    (valueChange)="effectiveFrom = $event"
+                                    [disabled]="busy || readonly"
+                                /><loan-jalali-date-input
+                                    inputId="policy-to"
+                                    label="پایان اعتبار پیشنهادی"
+                                    [value]="effectiveTo"
+                                    (valueChange)="effectiveTo = $event"
+                                    [disabled]="busy || readonly"
+                                />
+                            </div>
+                            <p>
+                                تقویم شمسی فقط برای ورود و نمایش است؛ قرارداد
+                                API تاریخ میلادی بدون ساعت می‌ماند. سیاست تقویم
+                                بانکی تغییر نمی‌کند.
+                            </p>
+                            <p *ngIf="copying">
+                                تنظیمات منبع عیناً کپی می‌شوند. برای تغییر
+                                آن‌ها، ابتدا کپی را ذخیره و سپس همان پیش‌نویس
+                                جدید را باز کنید.
+                            </p>
+                            <details class="advanced-panel">
+                                <summary>
+                                    شناسه نسخه و قرارداد انتقال تاریخ
+                                </summary>
+                                <bdi>{{ selected?.id }}</bdi>
+                                <p>
+                                    بازنگری {{ selected?.revision }} · ISO:
+                                    <bdi
+                                        >{{ effectiveFrom }} —
+                                        {{ effectiveTo }}</bdi
+                                    >
+                                </p>
+                            </details>
+                        </section>
+                        <article
+                            *ngFor="let f of sectionFields"
+                            class="policy-field"
+                            [id]="'policy-field-' + f.key"
+                            tabindex="-1"
+                            [attr.data-policy-key]="f.key"
+                        >
+                            <header>
+                                <h3>{{ f.label }}</h3>
+                                <small *ngIf="f.shape === 'integer'">{{
+                                    meta(f)?.unit ===
+                                    "MONTH_COUNT_CALENDAR_Q05_UNRESOLVED"
+                                        ? "واحد: تعداد ماه؛ روش تقویم بانکی هنوز مصوب نیست."
+                                        : "واحد: تعداد"
+                                }}</small>
+                                <span class="status-pill">{{
+                                    editor(f.key)
+                                        ? "تعریف‌شده در پیش‌نویس"
+                                        : "تعریف نشده"
+                                }}</span>
+                            </header>
+                            <p class="workspace-hint">
+                                {{
+                                    meta(f)?.requirementStatus ===
+                                    "EXPLICIT_DEFINITION_FOR_REVIEW"
+                                        ? "برای بررسی کامل قانون لازم است؛ ذخیره پیش‌نویس ناقص مجاز است."
+                                        : meta(f)?.dependencies?.length
+                                          ? "کاربرد این پارامتر به سایر تنظیمات وابسته است؛ مقدار قبلی خودکار حذف نمی‌شود."
+                                          : "کاربرد و مرجع این پارامتر باید در بررسی قانون مشخص شود."
+                                }}
+                            </p>
+                            <ng-container
+                                *ngIf="editor(f.key) as e; else missingField"
+                                ><loan-policy-value
+                                    [node]="node(f.shape)"
+                                    [value]="value(e)"
+                                    [path]="'policy-value-' + f.key"
+                                    [label]="f.label"
+                                    [disabled]="
+                                        busy || readonly || copying || conflict
+                                    "
+                                    (valueChange)="update(e, $event)"
+                                />
+                                <p
+                                    *ngIf="
+                                        nodeIssues(node(f.shape), value(e))
+                                            .length
+                                    "
+                                    role="alert"
+                                >
+                                    مقدار این پارامتر ناقص یا ساختار آن نامعتبر
+                                    است. فیلدهای نشان‌داده‌شده را کامل کنید.
+                                </p>
+                                <loan-policy-formula-picker
+                                    *ngIf="
+                                        meta(f)?.formulaPurpose &&
+                                        !readonly &&
+                                        !copying &&
+                                        !busy &&
+                                        !conflict
+                                    "
+                                    [field]="f.key"
+                                    (reference)="setFormula(e, $event)"
+                                /><button
+                                    type="button"
+                                    (click)="removeField(e)"
+                                    [disabled]="
+                                        busy || readonly || copying || conflict
+                                    "
+                                >
+                                    کنارگذاشتن پارامتر از پیش‌نویس
+                                </button></ng-container
+                            >
+                            <ng-template #missingField
+                                ><p>
+                                    نبود مقدار در این پیش‌نویس، مجوز اجرای بدون
+                                    شرط نیست.
+                                </p>
+                                <button
+                                    type="button"
+                                    (click)="addField(f.key)"
+                                    [disabled]="
+                                        busy || readonly || copying || conflict
+                                    "
+                                >
+                                    تعریف {{ f.label }}
+                                </button></ng-template
+                            >
+                            <details class="advanced-panel">
+                                <summary>
+                                    توضیح، منبع و وابستگی‌های {{ f.label }}
+                                </summary>
+                                <p>{{ help(f) }}</p>
+                                <p>
+                                    مرجع: {{ meta(f)?.requirement }} · خط
+                                    {{ f.line }}
+                                </p>
+                                <p>
+                                    واحد:
+                                    {{
+                                        meta(f)?.unit ===
+                                        "EXPLICIT_VALUE_UNIT_NO_DEFAULT"
+                                            ? "مقدار و واحد باید صریح ثبت شوند؛ تبدیل خودکار نداریم."
+                                            : meta(f)?.unit === "NOT_MONETARY"
+                                              ? "غیرپولی؛ مرجع و معنی طبق توضیح پارامتر"
+                                              : meta(f)?.unit
+                                    }}
+                                </p>
+                                <p *ngIf="meta(f)?.formulaPurpose">
+                                    کاربرد فرمول: {{ meta(f)?.formulaPurpose }}؛
+                                    ثبت مرجع، تصویب فرمول نیست.
+                                </p>
+                                <details>
+                                    <summary>اطلاعات فنی پشتیبانی</summary>
+                                    <bdi>{{ f.key }}</bdi>
+                                    <p>
+                                        {{ meta(f)?.dependencies?.join("؛ ") }}
+                                        · {{ meta(f)?.constraints?.join("؛ ") }}
+                                    </p>
+                                    <p>{{ meta(f)?.unresolvedSemantics }}</p>
+                                </details>
+                            </details>
+                        </article>
+                    </div>
+                    <section
+                        *ngIf="section === 'validation'"
+                        aria-label="یافته‌های اعتبارسنجی"
+                    >
+                        <p>
+                            بررسی سرور به نسخه ذخیره‌شده تعلق دارد. پس از تغییر
+                            ورودی، آن را ذخیره و دوباره بررسی کنید. تصمیم بانکی
+                            یا اتصال بیرونی را نمی‌توان با اصلاح ظاهری فرم
+                            جایگزین کرد.
+                        </p>
+                        <loan-jalali-date-input
+                            inputId="policy-evaluation"
+                            label="تاریخ ارزیابی صریح"
+                            [value]="evaluationDate"
+                            (valueChange)="evaluationDate = $event"
+                            [disabled]="busy"
+                        /><button
+                            type="button"
+                            (click)="validate()"
+                            [disabled]="busy || !selected || dirty"
+                        >
+                            اعتبارسنجی نسخه ذخیره‌شده
+                        </button>
+                        <p *ngIf="!selected">ابتدا پیش‌نویس را ذخیره کنید.</p>
+                        <p *ngIf="dirty">
+                            تغییرات ذخیره‌نشده‌اند؛ نتیجه قبلی به ورودی فعلی
+                            تعلق ندارد.
+                        </p>
+                        <h3>ورودی‌های نیازمند اصلاح</h3>
+                        <ul>
+                            <li *ngFor="let i of localIssues">
+                                <button
+                                    type="button"
+                                    (click)="gotoField(i.parameter)"
+                                >
+                                    {{
+                                        meta(i.parameter)?.label ||
+                                            "تاریخ اعتبار"
+                                    }}: {{ i.message }}
+                                </button>
+                            </li>
+                        </ul>
+                        <p *ngIf="!localIssues.length">
+                            ساختار اولیه ورودی محلی قابل بررسی است؛ این نتیجه،
+                            کامل‌بودن قانون نیست.
+                        </p>
+                        <h3>نتیجه بررسی سرور</h3>
+                        <p *ngIf="review">
+                            {{ findings.length }} یافته برای همین نسخه
+                            ذخیره‌شده؛ دسته موردنظر را انتخاب کنید.
+                        </p>
+                        <label for="policy-finding-filter"
+                            >دسته یافته‌ها<select
+                                id="policy-finding-filter"
+                                [(ngModel)]="findingFilter"
+                            >
+                                <option value="ERROR">
+                                    خطای ورودی و ترکیب ({{
+                                        findingCount("ERROR")
+                                    }})
+                                </option>
+                                <option value="WARNING">
+                                    نیازمند بازبینی ({{
+                                        findingCount("WARNING")
+                                    }})
+                                </option>
+                                <option value="APPROVAL_REQUIRED">
+                                    تصمیم بانکی لازم است ({{
+                                        findingCount("APPROVAL_REQUIRED")
+                                    }})
+                                </option>
+                                <option value="EXTERNAL_DEPENDENCY">
+                                    شاهد یا اتصال بیرونی ({{
+                                        findingCount("EXTERNAL_DEPENDENCY")
+                                    }})
+                                </option>
+                                <option value="">همه دسته‌ها</option>
+                            </select></label
+                        >
+                        <p *ngIf="review && !filteredFindings.length">
+                            در این دسته یافته‌ای نیست؛ دسته‌های دیگر و موانع
+                            فعال‌سازی را نیز بررسی کنید.
+                        </p>
+                        <p *ngIf="!review">
+                            هنوز بررسی این نسخه دریافت نشده است.
+                        </p>
+                        <article
+                            *ngFor="let f of filteredFindings"
+                            class="policy-finding"
+                        >
+                            <strong>{{ severity(f.severity) }}</strong>
+                            <p>{{ f.message }}</p>
+                            <button
+                                type="button"
+                                *ngIf="meta(findingKey(f.parameter))"
+                                (click)="gotoField(f.parameter)"
+                            >
+                                رفتن به
+                                {{ meta(findingKey(f.parameter))?.label }}
+                            </button>
+                            <details>
+                                <summary>مرجع و منشأ تشخیص</summary>
+                                <bdi
+                                    >{{ f.code }} · {{ f.parameter }} ·
+                                    {{ f.requirement }}</bdi
+                                >
+                            </details>
+                        </article>
+                        <p class="workspace-alert">
+                            فعال‌سازی مالی و انتشار در این محیط مجاز نیست. تاریخ
+                            اثر، تقویم، تخصیص، فرمول و گردکردن و اختیار سازمانی
+                            نیازمند تأیید معتبرند.
+                        </p>
+                        <a
+                            *ngIf="selected"
+                            [routerLink]="[
+                                '/loan/configuration/loan-policies',
+                                selected.id,
+                                'review',
+                            ]"
+                            >جزئیات بررسی و شبیه‌سازی صرفاً آزمایشی همین نسخه</a
+                        >
+                    </section>
+                    <section
+                        *ngIf="section === 'comparison'"
+                        aria-label="مقایسه نسخه‌ها"
+                    >
+                        <p>
+                            مقایسه فقط نسخه‌های ذخیره‌شده همین نوع وام است؛
+                            ورودی ذخیره‌نشده در آن وارد نمی‌شود.
+                        </p>
+                        <label for="policy-comparison"
+                            >نسخه مبنای مقایسه<select
+                                id="policy-comparison"
+                                [(ngModel)]="comparisonId"
+                            >
+                                <option value="">انتخاب نسخه</option>
+                                <option
+                                    *ngFor="let v of comparableVersions"
+                                    [value]="v.id"
+                                >
+                                    نسخه {{ v.version }} ·
+                                    {{ date(v.effectiveFrom) }} تا
+                                    {{ date(v.effectiveTo) }}
+                                </option>
+                            </select></label
+                        >
+                        <p>
+                            هر صفحه حداکثر ۲۰ نسخه همین نوع وام را نمایش می‌دهد.
+                            تغییر صفحه، ورودی ویرایشگر را پاک نمی‌کند.
+                        </p>
+                        <nav aria-label="صفحه‌های نسخه مبنای مقایسه">
+                            <button
+                                type="button"
+                                (click)="load(offset - 20)"
+                                [disabled]="busy || !offset"
+                            >
+                                نسخه‌های صفحه قبل</button
+                            ><button
+                                type="button"
+                                (click)="load(offset + 20)"
+                                [disabled]="busy || !hasMore"
+                            >
+                                نسخه‌های صفحه بعد
+                            </button>
+                        </nav>
+                        <button
+                            type="button"
+                            (click)="compare()"
+                            [disabled]="busy || !comparisonId || !selected"
+                        >
+                            مقایسه نسخه‌های ذخیره‌شده
+                        </button>
+                        <div *ngIf="comparison">
+                            <p>
+                                از نسخه {{ comparison.version }} به نسخه
+                                {{ selected?.version }}
+                            </p>
+                            <p>
+                                اعتبار قبلی:
+                                {{ date(comparison.effectiveFrom) }} تا
+                                {{ date(comparison.effectiveTo) }}؛ اعتبار نسخه
+                                جاری: {{ date(selected!.effectiveFrom) }} تا
+                                {{ date(selected!.effectiveTo) }}
+                            </p>
+                            <article
+                                *ngFor="let c of comparisonChanges"
+                                class="policy-change"
+                            >
+                                <h3>
+                                    {{
+                                        meta(c.key)?.label ||
+                                            "پارامتر با تعریف ناموجود"
+                                    }}
+                                    · {{ c.kind }}
+                                </h3>
+                                <p>
+                                    قبل:
+                                    <bdi>{{
+                                        displayParameter(c.key, c.before)
+                                    }}</bdi>
+                                </p>
+                                <p>
+                                    بعد:
+                                    <bdi>{{
+                                        displayParameter(c.key, c.after)
+                                    }}</bdi>
+                                </p>
+                            </article>
+                            <p *ngIf="!comparisonChanges.length">
+                                مقادیر پارامترها یکسان‌اند؛ تاریخ‌ها جداگانه در
+                                بالا نمایش داده شده‌اند.
+                            </p>
+                        </div>
+                        <button
+                            *ngIf="selected"
+                            type="button"
+                            (click)="showHistory(selected)"
+                            [disabled]="busy"
+                        >
+                            دریافت تاریخچه همین نسخه
+                        </button>
+                    </section>
+                </main>
+            </div>
+        </section>
+        <section
+            *ngIf="history.length && (!editing || section === 'comparison')"
+            class="admin-history"
+        >
+            <h2>مقایسه تغییرات محفوظ</h2>
+            <ol class="evidence-timeline">
+                <li *ngFor="let h of history">
+                    <strong>{{
+                        h.action === "create"
+                            ? "ایجاد پیش‌نویس"
+                            : h.action === "copy"
+                              ? "کپی نسخه"
+                              : "ویرایش نسخه"
+                    }}</strong>
+                    · {{ h.recordedAt | persianTimestamp }}
+                    <p *ngFor="let c of historyChanges(h)">
+                        {{ meta(c.key)?.label || "پارامتر نیازمند تطبیق" }} ·
+                        {{ c.kind }}:
+                        <bdi>{{ displayParameter(c.key, c.before) }}</bdi> ←
+                        <bdi>{{ displayParameter(c.key, c.after) }}</bdi>
+                    </p>
+                    <p>
+                        تاریخ قبل:
+                        <bdi
+                            >{{ h.before?.effectiveFrom || "ثبت نشده" }} —
+                            {{ h.before?.effectiveTo || "ثبت نشده" }}</bdi
+                        >؛ تاریخ بعد:
+                        <bdi
+                            >{{ h.after?.effectiveFrom }} —
+                            {{ h.after?.effectiveTo }}</bdi
+                        >
+                    </p>
+                    <details>
+                        <summary>جزئیات فنی و ثبت‌کننده مجاز</summary>
+                        <bdi>{{ h.actorRef }}</bdi>
+                        <pre dir="ltr">{{ h.before | json }}</pre>
+                        <pre dir="ltr">{{ h.after | json }}</pre>
+                    </details>
+                </li>
+            </ol>
+        </section>
+        <p *ngIf="historyLoading" role="status">در حال دریافت تاریخچه…</p>
+        <p *ngIf="ed.notice" role="alert">{{ ed.notice }}</p>
+        <details class="advanced-panel">
+            <summary>پیگیری ذخیره نشست قبلی</summary>
+            <p>
+                با شناسه پیگیری، فقط نتیجه عملیات قبلی خوانده می‌شود؛ پیش‌نویس
+                تازه ساخته نمی‌شود و ورودی فعلی شما تغییر نمی‌کند.
+            </p>
+            <label for="policy-recovery-key"
+                >شناسه پیگیری ذخیره قبلی<input
+                    id="policy-recovery-key"
+                    [(ngModel)]="recoveryKey"
+                    dir="ltr" /></label
+            ><button
+                type="button"
+                (click)="recoverPrevious()"
+                [disabled]="busy || !recoveryKey"
+            >
+                خواندن نتیجه ذخیره قبلی
+            </button>
+            <div *ngIf="recovered">
+                <p>
+                    نتیجه محفوظ نسخه {{ recovered.version }} دریافت شد؛ برای
+                    دیدن وضعیت فعلی همان نسخه، آن را باز کنید.
+                </p>
+                <button
+                    type="button"
+                    (click)="open(recovered)"
+                    [disabled]="busy"
+                >
+                    بازکردن نسخه بازیابی‌شده با کنترل دسترسی
+                </button>
+            </div>
+        </details>
+        <section *ngIf="pending" role="alert" class="workspace-alert">
+            <h3>
+                {{ loading ? "در حال ذخیره" : "نتیجه ذخیره هنوز مشخص نیست" }}
+            </h3>
+            <p>
+                ورودی و شناسه عملیات محفوظ‌اند؛ عملیات تازه نفرستید. بازیابی با
+                خواندن نتیجه قبلی، پیش‌نویس دیگری ایجاد نمی‌کند.
+            </p>
+            <button type="button" (click)="recover()" [disabled]="loading">
+                بازیابی نتیجه</button
+            ><button type="button" (click)="sendPending()" [disabled]="loading">
+                پیگیری همان عملیات
+            </button>
+            <details>
+                <summary>شناسه پیگیری پشتیبانی</summary>
+                <bdi>{{ pending.key }}</bdi>
+            </details>
+        </section>
+        <section *ngIf="reviewPending" role="alert">
+            <p>نتیجه بررسی نیازمند پیگیری است؛ شاهد تازه ایجاد نکنید.</p>
+            <button
+                type="button"
+                (click)="recoverReview()"
+                [disabled]="reviewLoading"
+            >
+                بازیابی نتیجه بررسی
+            </button>
+            <details>
+                <summary>شناسه پیگیری بررسی</summary>
+                <bdi>{{ reviewPending.key }}</bdi>
+            </details>
+        </section>
+    </div>
+</loan-page-frame>
