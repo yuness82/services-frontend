@@ -10,7 +10,16 @@ import { ExpressionEditorComponent,literal } from './expression-editor.component
 <loan-page-frame title="تعریف نسخه‌دار فرمول" description="پیش‌نویس و آزمایش؛ اجرای مالی مسدود است." [loading]="loading" [error]="error"><div dir="rtl">
 <a routerLink="/loan/configuration/loan-policies">قوانین وام</a> <a routerLink="/loan/configuration/review-cases">کارتابل بازبینی</a><p role="status">TEST / SIMULATION — نتیجه آزمایش، پیشنهاد وام یا مجوز پرداخت نیست. تأیید بانکی، نمونه‌های مرجع، واحد و دقت، Q02/Q05/Q06/Q07 و IAM واقعی لازم‌اند.</p>
 <button (click)="load()" [disabled]="busy">بازخوانی</button><button (click)="newDraft()" [disabled]="busy">فرمول جدید</button>
-<p *ngIf="!loading&&!items.length&&!error">فرمولی یافت نشد.</p>
+<section *ngIf="!loading&&!items.length&&!error" aria-labelledby="formula-start-heading">
+<h2 id="formula-start-heading">هنوز فرمولی در این فهرست نیست</h2>
+<p>برای شروع، «فرمول جدید» را انتخاب کنید و این مراحل را دنبال کنید:</p>
+<ol>
+<li>هدف فرمول را انتخاب کنید؛ مثلاً مبلغ کل وام یا مدت بازپرداخت.</li>
+<li>واحد نتیجه و عبارت را با گزینه‌های فرم مشخص کنید؛ واحد پول یا نرخ را حدس نزنید.</li>
+<li>پیش‌نویس را ذخیره کنید؛ سپس همان نسخه ذخیره‌شده را اعتبارسنجی و با ورودی‌های مصنوعی آزمایش کنید.</li>
+</ol>
+<p>ذخیره و آزمایش به معنی تصویب بانکی نیست و اجرای مالی را فعال نمی‌کند.</p>
+</section>
 <ul><li *ngFor="let v of items"><button (click)="open(v)" [disabled]="busy">{{categoryLabel(v.definition.purpose)}} — نسخه {{v.version}} / بازبینی {{v.revision}}</button><span>پیش‌نویس تأییدنشده</span></li></ul>
 <section aria-label="ویرایش فرمول"><label>هدف فرمول <select [(ngModel)]="definition.purpose" [disabled]="!!selected||busy"><option *ngFor="let p of purposes" [value]="p">{{categoryLabel(p)}}</option></select></label><label>واحد نتیجه <input [(ngModel)]="definition.result.unit" [disabled]="busy"></label>
 <loan-expression-editor [node]="definition.expression" [variables]="variables" [versions]="items"/>
