@@ -1,11 +1,13 @@
 // Isolated identity transport only. Synthetic scanner and inquiry proof are not banking verification.
 import { TestBed } from '@angular/core/testing';
-import { HTTP_INTERCEPTORS, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EvidenceComponent } from './evidence.component';
 import { EvidenceClient } from './evidence.client';
 import { AssessmentClient } from '../application-assessment/assessment.client';
 import { firstValueFrom } from 'rxjs';
+import { OfficeWorklistComponent } from '../application-journey/office-worklist.component';
+import { JourneyClient } from '../application-journey/journey.client';
 class FixtureTransport implements HttpInterceptor {
     static role = 'applicant';
     intercept(r: HttpRequest<unknown>, next: HttpHandler) {
@@ -126,4 +128,22 @@ describe('Application evidence real RTL/API/PostgreSQL', () => {
             FixtureTransport.role = 'applicant';
         }
     }, 60000);
+    it('office worklist reads actual scoped application/evidence pages and filters only the received page', async () => {
+        TestBed.resetTestingModule();FixtureTransport.role='administrator';
+        await TestBed.configureTestingModule({imports:[OfficeWorklistComponent,HttpClientModule,RouterTestingModule],providers:[{provide:HTTP_INTERCEPTORS,useClass:FixtureTransport,multi:true}]}).compileComponents();
+        const fixture=TestBed.createComponent(OfficeWorklistComponent),c=fixture.componentInstance,client=TestBed.inject(JourneyClient);
+        try {
+            const page=await firstValueFrom(client.list('administrator',0));expect(page.items.length).toBeGreaterThan(0);
+            c.items=page.items;c.ngOnChanges();fixture.detectChanges();
+            const deadline=Date.now()+12000;
+            while(Object.values(c.context).some(r=>r.evidence==='loading')){if(Date.now()>deadline)throw Error('Scoped office evidence did not settle');await new Promise(resolve=>setTimeout(resolve,25));fixture.detectChanges();}
+            expect(Object.values(c.context).every(r=>r.evidence==='available')).toBeTrue();
+            expect(fixture.nativeElement.textContent).toContain('جست‌وجوی کل پایگاه داده نیست');
+            expect(fixture.nativeElement.textContent).toContain('مشخصات منابع انسانی در دسترس نیست');
+            c.stateFilter=page.items[0].state;fixture.detectChanges();expect(c.visibleItems.every(i=>i.state===page.items[0].state)).toBeTrue();
+            c.search='NONEXISTENT_SYNTHETIC_NAME';fixture.detectChanges();expect(c.visibleItems.length).toBe(0);
+            c.clearFilters();fixture.detectChanges();expect(c.visibleItems.length).toBe(page.items.length);
+            const link=fixture.nativeElement.querySelector('a');expect(link.getAttribute('href')).toContain('application=');
+        } finally {fixture.destroy();FixtureTransport.role='applicant';}
+    },30000);
 });

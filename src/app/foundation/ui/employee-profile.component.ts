@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import { ApplicationPeople } from './personnel-presentation';
+import { ApplicationPeople, personnelRegionLabel } from './personnel-presentation';
 @Component({
     standalone: true,
     selector: 'loan-employee-profile',
@@ -112,9 +112,6 @@ export class EmployeeProfileComponent {
         );
     }
     region(value: string) {
-        return (
-            ({ 'DEMO-NORTH': 'منطقه شمال', 'DEMO-SOUTH': 'منطقه جنوب' } as Record<string, string>)[value] ??
-            'منطقه ثبت‌شده'
-        );
+        return personnelRegionLabel(value);
     }
 }

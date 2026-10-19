@@ -1,0 +1,614 @@
+<loan-page-frame
+    [title]="kind === 'groups' ? 'گروه‌های وام' : 'انواع وام'"
+    description="اطلاعات پایه وام را پیدا کنید، محدودیت‌های تغییر را ببینید و با حفظ سابقه ذخیره کنید"
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        dir="rtl"
+        class="application-workspace admin-workspace"
+        loanEditBoundary
+        #ed="loanEdits"
+        [pending]="pending"
+    >
+        <nav class="journey-tabs" aria-label="کاتالوگ وام">
+            <a
+                routerLink="/loan/configuration/loan-groups"
+                [attr.aria-current]="kind === 'groups' ? 'page' : null"
+                >گروه‌های وام</a
+            ><a
+                routerLink="/loan/configuration/loan-types"
+                [attr.aria-current]="kind === 'types' ? 'page' : null"
+                >انواع وام</a
+            ><a routerLink="/loan/configuration/loan-policies">قوانین وام</a>
+        </nav>
+        <div class="admin-toolbar">
+            <p>
+                {{
+                    kind === "groups"
+                        ? "هر گروه، مجموعه‌ای از انواع وام را دسته‌بندی می‌کند."
+                        : "هر نوع وام به یک گروه و یک کد بدهی متصل است. تعریف قانون وام در بخش قوانین انجام می‌شود."
+                }}
+            </p>
+            <button
+                class="admin-primary"
+                type="button"
+                (click)="newRecord()"
+                [disabled]="busy"
+            >
+                <i class="pi pi-plus" aria-hidden="true"></i> ایجاد
+                {{ kind === "groups" ? "گروه" : "نوع وام" }}
+            </button>
+        </div>
+        <form
+            class="admin-filter"
+            (ngSubmit)="load(0)"
+            aria-label="جست‌وجوی کاتالوگ"
+        >
+            <label for="catalog-search"
+                >جستجوی کد یا عنوان<input
+                    pInputText
+                    id="catalog-search"
+                    name="search"
+                    [(ngModel)]="search"
+                    maxlength="200"
+                    [disabled]="busy"
+                    placeholder="کد یا بخشی از عنوان"
+            /></label>
+            <label for="catalog-active"
+                >وضعیت<select
+                    id="catalog-active"
+                    name="active"
+                    [(ngModel)]="activeFilter"
+                    [disabled]="busy"
+                >
+                    <option value="">همه</option>
+                    <option value="true">فعال</option>
+                    <option value="false">غیرفعال</option>
+                </select></label
+            >
+            <label *ngIf="kind === 'types'" for="catalog-group-filter"
+                >گروه وام<select
+                    id="catalog-group-filter"
+                    name="groupFilter"
+                    [(ngModel)]="groupFilter"
+                    [disabled]="busy"
+                >
+                    <option value="">همه گروه‌ها</option>
+                    <option
+                        *ngIf="groupFilter && !groupsContain(groupFilter)"
+                        [value]="groupFilter"
+                    >
+                        گروه انتخاب‌شده؛ عنوان بازیابی نشده
+                    </option>
+                    <option *ngFor="let g of groups" [value]="g.id">
+                        {{ g.code }} — {{ g.title }}
+                    </option>
+                </select></label
+            >
+            <button type="submit" [disabled]="busy">جستجو</button>
+        </form>
+        <p class="workspace-hint">
+            جست‌وجوی کد، عنوان و وضعیت توسط سرور در دامنه مجاز انجام می‌شود؛ ۲۰
+            نتیجه در هر صفحه نمایش داده می‌شود.
+        </p>
+        <details class="advanced-panel" *ngIf="kind === 'types'">
+            <summary>جست‌وجوی گروه‌های بیشتر</summary>
+            <label for="catalog-group-search-filter">عنوان یا کد گروه</label
+            ><input
+                id="catalog-group-search-filter"
+                [(ngModel)]="groupSearch"
+                [disabled]="busy"
+            /><button (click)="loadGroups()" [disabled]="busy">
+                دریافت گروه‌ها
+            </button>
+            <p>
+                حداکثر ۱۰۰ نتیجه از جست‌وجوی گروه نمایش داده می‌شود؛ این فهرست،
+                تمام گروه‌های پایگاه داده نیست.
+            </p>
+        </details>
+        <div class="admin-result-tools">
+            <p *ngIf="loaded">{{ items.length }} مورد در این صفحه</p>
+            <label for="catalog-sort"
+                >مرتب‌سازی همین صفحه<select
+                    id="catalog-sort"
+                    [(ngModel)]="sortBy"
+                >
+                    <option value="recent">ترتیب دریافت از سرور</option>
+                    <option value="title">عنوان</option>
+                    <option value="code">کد</option>
+                </select></label
+            >
+        </div>
+        <p
+            *ngIf="loaded && !items.length && !error"
+            role="status"
+            class="workspace-empty"
+        >
+            موردی یافت نشد. عبارت یا وضعیت جست‌وجو را تغییر دهید، یا در صورت
+            داشتن اختیار، رکورد تازه بسازید.
+        </p>
+        <div class="admin-table-wrap" *ngIf="items.length">
+            <table class="admin-table">
+                <caption>
+                    {{
+                        kind === "groups"
+                            ? "فهرست گروه‌های وام"
+                            : "فهرست انواع وام"
+                    }}
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">کد و عنوان</th>
+                        <th scope="col">وضعیت و محدودیت</th>
+                        <th scope="col">پیگیری</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of sortedItems">
+                        <td data-label="کد و عنوان">
+                            <strong>{{ item.title }}</strong>
+                            <p>
+                                <bdi>{{ item.code }}</bdi>
+                            </p>
+                            <small *ngIf="kind === 'types'"
+                                >گروه:
+                                {{
+                                    displayValue("groupId", item.groupId || "")
+                                }}</small
+                            >
+                        </td>
+                        <td data-label="وضعیت">
+                            <span class="status-pill">{{
+                                item.active ? "فعال" : "غیرفعال"
+                            }}</span>
+                            <p class="admin-row-note">
+                                {{
+                                    metadataRestriction(item) ||
+                                        "مشخصات با کنترل دسترسی و حفظ تاریخچه قابل ویرایش است."
+                                }}
+                            </p>
+                        </td>
+                        <td data-label="پیگیری">
+                            <div class="workspace-actions">
+                                <button
+                                    type="button"
+                                    (click)="open(item)"
+                                    [disabled]="busy"
+                                    [attr.aria-label]="
+                                        'جزئیات و ویرایش ' + item.title
+                                    "
+                                >
+                                    جزئیات / ویرایش</button
+                                ><button
+                                    type="button"
+                                    (click)="showHistory(item)"
+                                    [disabled]="busy"
+                                    [attr.aria-label]="'تاریخچه ' + item.title"
+                                >
+                                    تاریخچه
+                                </button>
+                            </div>
+                            <a
+                                *ngIf="kind === 'groups'"
+                                routerLink="/loan/configuration/loan-types"
+                                [queryParams]="{ group: item.id }"
+                                >انواع وام این گروه</a
+                            >
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="workspace-actions" aria-label="صفحه‌بندی">
+            <button
+                type="button"
+                (click)="load(offset - 20)"
+                [disabled]="busy || !offset"
+            >
+                قبلی</button
+            ><span>صفحه {{ offset / 20 + 1 }}</span
+            ><button
+                type="button"
+                (click)="load(offset + 20)"
+                [disabled]="busy || !hasMore"
+            >
+                بعدی
+            </button>
+        </nav>
+        <section
+            class="admin-editor"
+            *ngIf="editing"
+            aria-labelledby="catalog-editor-heading"
+        >
+            <header class="admin-toolbar">
+                <div>
+                    <span class="eyebrow">{{
+                        selected ? "رکورد ثبت‌شده" : "رکورد جدید"
+                    }}</span>
+                    <h2 id="catalog-editor-heading" tabindex="-1">
+                        {{ selected ? "جزئیات و ویرایش" : "ایجاد" }}
+                        {{ kind === "groups" ? "گروه وام" : "نوع وام" }}
+                    </h2>
+                </div>
+                <button type="button" (click)="closeEditor()" [disabled]="busy">
+                    بستن فرم
+                </button>
+            </header>
+            <p *ngIf="metadataRestriction(selected)" class="workspace-alert">
+                {{ metadataRestriction(selected) }}
+            </p>
+            <p class="workspace-hint">
+                کد و عنوان هرکدام جداگانه در کل کاتالوگ
+                {{
+                    kind === "groups" ? "گروه‌ها" : "نوع‌ها، مستقل از گروه"
+                }}
+                یکتا هستند؛ رکوردهای غیرفعال نیز لحاظ می‌شوند. کد و عنوان شما
+                بدون تبدیل حروف یا فاصله‌ها ارسال می‌شود.
+            </p>
+            <p *ngIf="conflict" class="workspace-alert" role="alert">
+                رکورد یا شرایط تغییر کرده است. ورودی شما حفظ شده؛ پیش از ذخیره
+                دوباره، تغییرات را بررسی و رکورد را بازخوانی کنید.<button
+                    type="button"
+                    *ngIf="selected"
+                    (click)="open(selected)"
+                    [disabled]="busy"
+                >
+                    بازخوانی رکورد فعلی
+                </button>
+            </p>
+            <form #form="ngForm" (ngSubmit)="save(form.valid === true)">
+                <fieldset
+                    [disabled]="busy || metadataLocked || conflict"
+                    data-edit-group="catalog-fields"
+                >
+                    <legend>
+                        مشخصات {{ kind === "groups" ? "گروه وام" : "نوع وام" }}
+                    </legend>
+                    <div class="admin-form-grid">
+                        <label for="catalog-code"
+                            >کد <span aria-hidden="true">*</span
+                            ><input
+                                pInputText
+                                id="catalog-code"
+                                name="code"
+                                [(ngModel)]="fields.code"
+                                required
+                                maxlength="100"
+                                #code="ngModel"
+                                [disabled]="!!selected?.hasRule"
+                                [attr.aria-invalid]="
+                                    code.invalid && code.touched
+                                "
+                                aria-describedby="catalog-code-help"
+                            /><small id="catalog-code-help"
+                                >کد کسب‌وکار؛ شناسه فنی سامانه نیست.</small
+                            ><span
+                                *ngIf="code.invalid && code.touched"
+                                role="alert"
+                                >کد الزامی است.</span
+                            ></label
+                        >
+                        <label for="catalog-title"
+                            >عنوان <span aria-hidden="true">*</span
+                            ><input
+                                pInputText
+                                id="catalog-title"
+                                name="title"
+                                [(ngModel)]="fields.title"
+                                required
+                                maxlength="200"
+                                #title="ngModel"
+                                [disabled]="!!selected?.hasRule"
+                                [attr.aria-invalid]="
+                                    title.invalid && title.touched
+                                "
+                            /><span
+                                *ngIf="title.invalid && title.touched"
+                                role="alert"
+                                >عنوان الزامی است.</span
+                            ></label
+                        >
+                        <ng-container *ngIf="kind === 'types'"
+                            ><label for="catalog-group"
+                                >گروه وام <span aria-hidden="true">*</span
+                                ><select
+                                    id="catalog-group"
+                                    name="group"
+                                    [(ngModel)]="fields.groupId"
+                                    required
+                                    [disabled]="!!selected?.hasRule"
+                                >
+                                    <option value="">انتخاب کنید</option>
+                                    <option
+                                        *ngIf="
+                                            fields.groupId && !groupInChoices
+                                        "
+                                        [value]="fields.groupId"
+                                    >
+                                        گروه فعلی؛ عنوان مرجع بازیابی نشده
+                                    </option>
+                                    <option
+                                        *ngFor="let g of groups"
+                                        [value]="g.id"
+                                    >
+                                        {{ g.code }} — {{ g.title }}
+                                    </option>
+                                </select></label
+                            >
+                            <label for="catalog-debt"
+                                >کد بدهی <span aria-hidden="true">*</span
+                                ><select
+                                    id="catalog-debt"
+                                    name="debt"
+                                    [(ngModel)]="fields.debtCodeRef"
+                                    required
+                                >
+                                    <option value="">انتخاب کنید</option>
+                                    <option
+                                        *ngIf="
+                                            fields.debtCodeRef && !debtInChoices
+                                        "
+                                        [value]="fields.debtCodeRef"
+                                    >
+                                        مرجع فعلی؛ عنوان مرجع بازیابی نشده
+                                    </option>
+                                    <option
+                                        *ngFor="let d of debts"
+                                        [value]="d.ref"
+                                    >
+                                        {{ d.code }} — {{ d.title }}
+                                    </option></select
+                                ><small
+                                    >فهرست از مرجع موجود دریافت می‌شود؛ کد جدید
+                                    حدس زده نمی‌شود.</small
+                                ></label
+                            ></ng-container
+                        >
+                    </div>
+                    <p *ngIf="kind === 'types' && debtError" role="alert">
+                        {{ debtError }}
+                    </p>
+                    <p>
+                        با ذخیره،
+                        {{ selected ? "تغییرات همین رکورد" : "رکورد جدید" }} و
+                        سابقه آن ثبت می‌شود؛ تاریخچه حذف نمی‌شود.
+                    </p>
+                    <button
+                        class="admin-primary"
+                        pButton
+                        type="submit"
+                        [disabled]="
+                            form.invalid || busy || metadataLocked || conflict
+                        "
+                    >
+                        {{ loading ? "در حال ذخیره…" : "ذخیره" }}
+                    </button>
+                </fieldset>
+            </form>
+            <details class="advanced-panel" *ngIf="selected && changes.length">
+                <summary>
+                    پیش‌نمایش تغییرات ذخیره‌نشده ({{ changes.length }})
+                </summary>
+                <ul>
+                    <li *ngFor="let c of changes">
+                        {{ c.label }}: <bdi>{{ c.before }}</bdi> ←
+                        <bdi>{{ c.after }}</bdi>
+                    </li>
+                </ul>
+            </details>
+            <section class="admin-state" *ngIf="selected">
+                <h3>تغییر مستقل وضعیت</h3>
+                <p>
+                    وضعیت فعلی: {{ selected.active ? "فعال" : "غیرفعال" }}. این
+                    عملیات، ویرایش مشخصات یا حذف رکورد نیست.
+                </p>
+                <p *ngIf="kind === 'groups' && selected.hasTypes">
+                    این گروه دارای نوع وام است؛ تغییر وضعیت آن در ضابطه فعلی
+                    مجاز نیست.
+                </p>
+                <p>
+                    غیرفعال‌سازی، درخواست‌ها، تعهدات مالی و قراردادهای قبلی را
+                    حذف یا خودکار بی‌اعتبار نمی‌کند.
+                </p>
+                <button
+                    type="button"
+                    (click)="changeState(selected)"
+                    [disabled]="
+                        busy || (kind === 'groups' && !!selected.hasTypes)
+                    "
+                >
+                    {{ selected.active ? "غیرفعال‌سازی" : "فعال‌سازی" }}
+                </button>
+            </section>
+            <section *ngIf="kind === 'types' && selected" class="admin-related">
+                <h3>قوانین مرتبط</h3>
+                <p>
+                    وجود قانون یا پیش‌نویس، به معنی تصویب بانکی یا فعال‌شدن مالی
+                    نیست. این بخش حداکثر ۲۰ نسخه نخست را نشان می‌دهد؛ فهرست کامل
+                    در صفحه قوانین قابل پیگیری است.
+                </p>
+                <button
+                    type="button"
+                    (click)="loadPolicies()"
+                    [disabled]="busy || policiesLoading"
+                >
+                    دریافت قوانین این نوع وام
+                </button>
+                <p *ngIf="policiesLoading" role="status">
+                    در حال دریافت قوانین…
+                </p>
+                <p *ngIf="policyError" role="alert">{{ policyError }}</p>
+                <ul>
+                    <li *ngFor="let p of policies">
+                        نسخه {{ p.version }} ·
+                        {{
+                            p.lifecycle === "draft"
+                                ? "پیش‌نویس؛ مصوب نیست"
+                                : "نسخه ثبت‌شده؛ اعتبار عملیاتی نیازمند بررسی"
+                        }}
+                        · {{ p.effectiveFrom }} تا {{ p.effectiveTo }}
+                        <a
+                            [routerLink]="[
+                                '/loan/configuration/loan-policies',
+                                p.id,
+                                'review',
+                            ]"
+                            >اعتبارسنجی و جزئیات همین نسخه</a
+                        >
+                    </li>
+                </ul>
+            </section>
+            <section
+                *ngIf="kind === 'types' && selected"
+                aria-label="بخشنامه‌ها و اطلاعیه‌ها"
+            >
+                <h3>بخشنامه‌ها و اطلاعیه‌ها</h3>
+                <p *ngIf="documentError" role="alert">{{ documentError }}</p>
+                <p *ngIf="documentsLoading" role="status">
+                    در حال بازیابی سوابق فایل…
+                </p>
+                <p
+                    *ngIf="
+                        !documentsLoading && !documents.length && !documentError
+                    "
+                >
+                    بخشنامه یا اطلاعیه‌ای ثبت نشده است.
+                </p>
+                <ul>
+                    <li *ngFor="let d of documents">
+                        {{ d.kind === "circular" ? "بخشنامه" : "اطلاعیه" }}:
+                        {{ d.title }}
+                        <button
+                            type="button"
+                            (click)="download(d)"
+                            [disabled]="busy"
+                        >
+                            دریافت نسخه ثبت‌شده
+                        </button>
+                    </li>
+                </ul>
+                <details class="advanced-panel">
+                    <summary>پیوند سند موجود در سرویس فایل</summary>
+                    <p>
+                        این فرم بارگذاری فایل تازه نیست؛ مرجع موجود در سرور
+                        راستی‌آزمایی می‌شود. اگر سرویس فایل در دسترس نیست، پیوند
+                        معتبر فرض نمی‌شود.
+                    </p>
+                    <form
+                        #docForm="ngForm"
+                        (ngSubmit)="attach(docForm.valid === true)"
+                    >
+                        <fieldset
+                            data-edit-group="catalog-document"
+                            [disabled]="
+                                busy ||
+                                !selected.active ||
+                                !!selected.hasRule ||
+                                conflict
+                            "
+                        >
+                            <legend>ثبت پیوند سند</legend>
+                            <label for="catalog-document-kind"
+                                >نوع سند<select
+                                    id="catalog-document-kind"
+                                    name="docKind"
+                                    [(ngModel)]="doc.kind"
+                                >
+                                    <option value="circular">بخشنامه</option>
+                                    <option value="notice">اطلاعیه</option>
+                                </select></label
+                            ><label for="catalog-document-title"
+                                >عنوان سند<input
+                                    id="catalog-document-title"
+                                    name="docTitle"
+                                    [(ngModel)]="doc.title"
+                                    required
+                                    maxlength="200" /></label
+                            ><label for="catalog-document-ref"
+                                >کد ارجاع سند ذخیره‌شده<input
+                                    id="catalog-document-ref"
+                                    name="docRef"
+                                    [(ngModel)]="doc.documentRef"
+                                    required
+                                    maxlength="256" /></label
+                            ><button type="submit" [disabled]="docForm.invalid">
+                                ثبت پیوند فایل
+                            </button>
+                        </fieldset>
+                    </form>
+                </details>
+            </section>
+            <details class="advanced-panel" *ngIf="selected">
+                <summary>شناسه‌های فنی برای پیگیری پشتیبانی</summary>
+                <p>
+                    بازبینی {{ selected.revision }} ·
+                    <bdi>{{ selected.id }}</bdi>
+                </p>
+            </details>
+        </section>
+        <section
+            *ngIf="historyFor"
+            class="admin-history"
+            aria-label="تاریخچه تغییرات"
+        >
+            <h2>تاریخچه {{ historyFor.title }}</h2>
+            <p *ngIf="historyLoading" role="status">در حال دریافت سوابق…</p>
+            <p *ngIf="!historyLoading && !history.length">
+                سابقه‌ای در دامنه مجاز دریافت نشد.
+            </p>
+            <ol class="evidence-timeline">
+                <li *ngFor="let h of history">
+                    <strong>{{ eventTitle(h.action) }}</strong> ·
+                    {{ h.recordedAt | persianTimestamp }}
+                    <ul>
+                        <li *ngFor="let c of eventChanges(h)">
+                            {{ c.label }}: <bdi>{{ c.before }}</bdi> ←
+                            <bdi>{{ c.after }}</bdi>
+                        </li>
+                    </ul>
+                    <details>
+                        <summary>مشخصات ثبت‌کننده و بازبینی</summary>
+                        <bdi>{{ h.actorRef }}</bdi> · {{ h.after.revision }}
+                    </details>
+                </li>
+            </ol>
+        </section>
+        <p *ngIf="ed.dirty && !pending" role="status">
+            تغییرات ذخیره‌نشده دارید.
+        </p>
+        <p *ngIf="ed.notice" role="alert">{{ ed.notice }}</p>
+        <p *ngIf="pending && loading" role="status">
+            در حال ثبت؛ تا دریافت پاسخ، عملیات تازه نفرستید.
+        </p>
+        <section
+            *ngIf="pending && !loading"
+            role="alert"
+            class="workspace-alert"
+        >
+            <h3>نتیجه ذخیره هنوز مشخص نیست</h3>
+            <p>
+                اطلاعات و کد پیگیری همین عملیات محفوظ‌اند. بازیابی نتیجه، رکورد
+                تازه ایجاد نمی‌کند.
+            </p>
+            <button (click)="recover(pending.key)">
+                بازیابی نتیجه همین ذخیره</button
+            ><button (click)="sendPending()">پیگیری همان عملیات</button>
+            <details>
+                <summary>کد پیگیری برای پشتیبانی</summary>
+                <bdi>{{ pending.key }}</bdi>
+            </details>
+        </section>
+        <details class="advanced-panel">
+            <summary>بازیابی ذخیره در نشست قبلی</summary>
+            <label for="catalog-recovery">کد پیگیری ذخیره قبلی</label
+            ><input id="catalog-recovery" [(ngModel)]="recoveryKey" /><button
+                (click)="recover(recoveryKey)"
+                [disabled]="busy || !recoveryKey"
+            >
+                بازیابی نتیجه قبلی
+            </button>
+        </details>
+        <p *ngIf="message" role="status" aria-live="polite">{{ message }}</p>
+    </div></loan-page-frame
+>

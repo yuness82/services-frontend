@@ -16,6 +16,7 @@ import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { ApplicationDraftClient, DraftListItem } from '../application-drafts/application-draft.component';
 import { JourneyAudience, JourneyClient, JourneyCommand, JourneyView } from './journey.client';
 import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
+import { OfficeWorklistComponent } from './office-worklist.component';
 @Component({
     standalone: true,
     imports: [
@@ -30,6 +31,7 @@ import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsav
         PersianTimestampPipe,
         EditBoundaryDirective,
         EmployeeProfileComponent,
+        OfficeWorklistComponent,
     ],
     templateUrl: './journey.component.html',
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
@@ -88,6 +90,7 @@ export class JourneyComponent implements OnInit, OnDestroy {
               : all;
     }
     get workspaceTitle() {
+        if (this.view === 'administrator') return 'کارتابل دایره وام';
         return this.view === 'guarantor'
             ? 'درخواست‌های ضمانت من'
             : this.view === 'manager'

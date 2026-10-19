@@ -73,14 +73,17 @@
         <button
             *ngIf="selected"
             class="case-picker-toggle"
+            [class.office-picker-toggle]="view === 'administrator'"
             (click)="caseListOpen = !caseListOpen"
             [attr.aria-expanded]="caseListOpen"
             aria-controls="case-list"
         >
             <i class="pi pi-folder-open" aria-hidden="true"></i> تغییر پرونده
         </button>
-        <div class="case-layout" [class.has-selection]="!!selected">
+        <div class="case-layout" [class.has-selection]="!!selected" [class.office-layout]="view === 'administrator'">
+            <loan-office-worklist id="case-list" *ngIf="view === 'administrator' && (!selected || caseListOpen)" [items]="items" [loanTypeTitles]="loanTypeTitles" [loading]="loading" [blocked]="busy" [offset]="offset" [hasMore]="hasMore" (openCase)="open($event)" (pageChange)="page($event)"></loan-office-worklist>
             <aside
+                *ngIf="view !== 'administrator'"
                 id="case-list"
                 class="case-picker"
                 [class.is-collapsed]="selected && !caseListOpen"

@@ -25,5 +25,8 @@ export interface PersonnelPresentation {
     candidates(): Observable<{ reference: string; label: string; unit: string }[]>;
 }
 export const PERSONNEL_PRESENTATION = new InjectionToken<PersonnelPresentation>('PERSONNEL_PRESENTATION');
+/** Labels for the already documented synthetic region identifiers; never an authorization mapping. */
+export const personnelRegionLabel = (value: string) =>
+    ({ 'DEMO-NORTH': 'منطقه شمال', 'DEMO-SOUTH': 'منطقه جنوب' } as Record<string,string>)[value] ?? 'عنوان منطقه دریافت نشده';
 export const friendlyLoanTitle = (title: string | undefined) =>
     title?.replace(/؛\s*صرفاً نمونه دمو$/, '') || 'درخواست وام';
