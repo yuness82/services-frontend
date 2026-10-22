@@ -1,23 +1,182 @@
-<fieldset *ngIf="depth<24" [disabled]="disabled">
- <legend>{{context}}</legend>
- <label>نوع این بخش<select [ngModel]="node.kind" (ngModelChange)="change($event)"><option value="literal">مقدار ثابت</option><option value="variable">متغیر از فهرست مجاز</option><option value="formula">ارجاع به نسخه فرمول</option><option value="binary">دو عبارت و یک عملگر</option><option value="function">تابع پشتیبانی‌شده</option><option value="if">اگر / آنگاه / وگرنه</option></select></label>
- <small>تغییر نوع، ورودی همین بخش را جایگزین می‌کند؛ برای حفظ آن و ترکیب با بخش تازه، از «افزودن عملگر به این عبارت» استفاده کنید.</small>
- <ng-container *ngIf="node.kind==='literal'">
-  <ng-container *ngIf="node.type==='decimal'"><label>عدد ده‌دهی<input [(ngModel)]="node.value" (ngModelChange)="changed.emit()" inputmode="decimal" dir="ltr" [attr.aria-invalid]="!validDecimal(node.value)"></label>
-   <p *ngIf="!validDecimal(node.value)" role="alert" class="invalid">عدد را بدون جداکننده و با نقطه اعشار وارد کنید؛ مقدار خالی صفر نیست.</p>
-   <label>کد واحد مقدار ثابت<input [(ngModel)]="node.unit" (ngModelChange)="changed.emit()" dir="ltr"></label><p>{{unit(node.unit)}}؛ برای عدد بدون واحد از scalar استفاده کنید. واحد مبلغ یا نرخ را حدس نزنید.</p>
-   <button type="button" (click)="booleanConstant()">تبدیل به مقدار درست / نادرست</button>
-  </ng-container>
-  <label *ngIf="node.type==='boolean'">مقدار منطقی<select [(ngModel)]="node.value" (ngModelChange)="changed.emit()"><option [ngValue]="true">درست</option><option [ngValue]="false">نادرست</option></select></label>
- </ng-container>
- <ng-container *ngIf="node.kind==='variable'"><p>متغیر انتخاب‌شده: <strong>{{variableName(node.id)}}</strong></p><button type="button" (click)="exploring=!exploring">جستجو و انتخاب متغیر</button>
- <loan-variable-explorer *ngIf="exploring||!node.id" [variables]="variables" [disabled]="disabled" (selected)="insert($event)"/></ng-container>
- <ng-container *ngIf="node.kind==='formula'"><label>نسخه مرجع<select [(ngModel)]="node.id" (ngModelChange)="pin(node);changed.emit()"><option value="">انتخاب کنید</option><option *ngFor="let v of versions" [value]="v.id">{{referenceLabel(v)}}</option></select></label><p>ارجاع به همین بازبینی ثابت می‌ماند؛ اعتبار و وابستگی‌ها در سرور بررسی می‌شوند.</p></ng-container>
- <ng-container *ngIf="node.kind==='binary'"><label>عملگر<select [(ngModel)]="node.op" (ngModelChange)="changed.emit()"><option *ngFor="let op of operators" [value]="op">{{labels[op]}}</option></select></label><div class="operands">
- <loan-expression-editor [node]="node.left" [variables]="variables" [versions]="versions" [depth]="depth+1" [disabled]="disabled" context="عبارت اول" (changed)="changed.emit()"/>
- <loan-expression-editor [node]="node.right" [variables]="variables" [versions]="versions" [depth]="depth+1" [disabled]="disabled" context="عبارت دوم" (changed)="changed.emit()"/></div></ng-container>
- <ng-container *ngIf="node.kind==='function'"><label>تابع<select [(ngModel)]="node.name" (ngModelChange)="functionArgs(node);changed.emit()"><option value="abs">قدر مطلق</option><option value="min">کمینه</option><option value="max">بیشینه</option></select></label>
- <loan-expression-editor *ngFor="let a of node.args;let i=index" [node]="a" [variables]="variables" [versions]="versions" [depth]="depth+1" [disabled]="disabled" [context]="'ورودی تابع '+(i+1)" (changed)="changed.emit()"/></ng-container>
- <ng-container *ngIf="node.kind==='if'"><loan-expression-editor [node]="node.condition" [variables]="variables" [versions]="versions" [depth]="depth+1" [disabled]="disabled" context="اگر: شرط" (changed)="changed.emit()"/><loan-expression-editor [node]="node.then" [variables]="variables" [versions]="versions" [depth]="depth+1" [disabled]="disabled" context="آنگاه: نتیجه شرط درست" (changed)="changed.emit()"/><loan-expression-editor [node]="node.else" [variables]="variables" [versions]="versions" [depth]="depth+1" [disabled]="disabled" context="وگرنه: نتیجه شرط نادرست" (changed)="changed.emit()"/></ng-container>
- <button type="button" (click)="wrap()" [disabled]="depth>=22">افزودن عملگر به این عبارت</button>
-</fieldset><p *ngIf="depth>=24" role="alert">حد عمق عبارت رسیده است؛ ساختار ساده‌تری انتخاب کنید.</p>
+<fieldset *ngIf="depth < 24" [disabled]="disabled">
+    <legend>{{ context }}</legend>
+    <label
+        >نوع این بخش<select
+            [ngModel]="node.kind"
+            (ngModelChange)="change($event)"
+        >
+            <option value="literal">مقدار ثابت</option>
+            <option value="variable">متغیر از فهرست مجاز</option>
+            <option value="formula">ارجاع به نسخه فرمول</option>
+            <option value="binary">دو عبارت و یک عملگر</option>
+            <option value="function">تابع پشتیبانی‌شده</option>
+            <option value="if">اگر / آنگاه / وگرنه</option>
+        </select></label
+    >
+    <small
+        >تغییر نوع، ورودی همین بخش را جایگزین می‌کند؛ برای حفظ آن و ترکیب با بخش
+        تازه، از «افزودن عملگر به این عبارت» استفاده کنید.</small
+    >
+    <ng-container *ngIf="node.kind === 'literal'">
+        <ng-container *ngIf="node.type === 'decimal'"
+            ><label
+                >عدد ده‌دهی<input
+                    [(ngModel)]="node.value"
+                    (ngModelChange)="changed.emit()"
+                    inputmode="decimal"
+                    dir="ltr"
+                    [attr.aria-invalid]="!validDecimal(node.value)"
+            /></label>
+            <p *ngIf="!validDecimal(node.value)" role="alert" class="invalid">
+                عدد را بدون جداکننده و با نقطه اعشار وارد کنید؛ مقدار خالی صفر
+                نیست.
+            </p>
+            <label
+                >کد واحد مقدار ثابت<input
+                    [(ngModel)]="node.unit"
+                    (ngModelChange)="changed.emit()"
+                    dir="ltr"
+            /></label>
+            <p>
+                {{ unit(node.unit) }}؛ برای عدد بدون واحد از scalar استفاده
+                کنید. واحد مبلغ یا نرخ را حدس نزنید.
+            </p>
+            <button type="button" (click)="booleanConstant()">
+                تبدیل به مقدار درست / نادرست
+            </button>
+        </ng-container>
+        <label *ngIf="node.type === 'boolean'"
+            >مقدار منطقی<select
+                [(ngModel)]="node.value"
+                (ngModelChange)="changed.emit()"
+            >
+                <option [ngValue]="true">درست</option>
+                <option [ngValue]="false">نادرست</option>
+            </select></label
+        >
+    </ng-container>
+    <ng-container *ngIf="node.kind === 'variable'"
+        ><p>
+            متغیر انتخاب‌شده: <strong>{{ variableName(node.id) }}</strong>
+        </p>
+        <button type="button" (click)="exploring = !exploring">
+            جستجو و انتخاب متغیر
+        </button>
+        <loan-variable-explorer
+            *ngIf="exploring || !node.id"
+            [variables]="variables"
+            [disabled]="disabled"
+            (selected)="insert($event)"
+    /></ng-container>
+    <loan-formula-reference-selector
+        *ngIf="node.kind === 'formula'"
+        [id]="node.id"
+        [revision]="node.revision"
+        [versions]="versions"
+        [variables]="variables"
+        [categories]="categories"
+        [disabled]="disabled"
+        (reference)="
+            replace({
+                kind: 'formula',
+                id: $event.id,
+                revision: $event.revision,
+            })
+        "
+        (resolvedSnapshot)="snapshot.emit($event)"
+    />
+    <ng-container *ngIf="node.kind === 'binary'"
+        ><label
+            >عملگر<select
+                [(ngModel)]="node.op"
+                (ngModelChange)="changed.emit()"
+            >
+                <option *ngFor="let op of operators" [value]="op">
+                    {{ labels[op] }}
+                </option>
+            </select></label
+        >
+        <div class="operands">
+            <loan-expression-editor
+                [node]="node.left"
+                [variables]="variables"
+                [categories]="categories"
+                [versions]="versions"
+                [depth]="depth + 1"
+                [disabled]="disabled"
+                context="عبارت اول"
+                (changed)="changed.emit()"
+                (snapshot)="snapshot.emit($event)"
+            />
+            <loan-expression-editor
+                [node]="node.right"
+                [variables]="variables"
+                [categories]="categories"
+                [versions]="versions"
+                [depth]="depth + 1"
+                [disabled]="disabled"
+                context="عبارت دوم"
+                (changed)="changed.emit()"
+                (snapshot)="snapshot.emit($event)"
+            /></div
+    ></ng-container>
+    <ng-container *ngIf="node.kind === 'function'"
+        ><label
+            >تابع<select
+                [(ngModel)]="node.name"
+                (ngModelChange)="functionArgs(node); changed.emit()"
+            >
+                <option value="abs">قدر مطلق</option>
+                <option value="min">کمینه</option>
+                <option value="max">بیشینه</option>
+            </select></label
+        >
+        <loan-expression-editor
+            *ngFor="let a of node.args; let i = index"
+            [node]="a"
+            [variables]="variables"
+            [categories]="categories"
+            [versions]="versions"
+            [depth]="depth + 1"
+            [disabled]="disabled"
+            [context]="'ورودی تابع ' + (i + 1)"
+            (changed)="changed.emit()"
+            (snapshot)="snapshot.emit($event)"
+    /></ng-container>
+    <ng-container *ngIf="node.kind === 'if'"
+        ><loan-expression-editor
+            [node]="node.condition"
+            [variables]="variables"
+            [categories]="categories"
+            [versions]="versions"
+            [depth]="depth + 1"
+            [disabled]="disabled"
+            context="اگر: شرط"
+            (changed)="changed.emit()"
+            (snapshot)="snapshot.emit($event)" /><loan-expression-editor
+            [node]="node.then"
+            [variables]="variables"
+            [categories]="categories"
+            [versions]="versions"
+            [depth]="depth + 1"
+            [disabled]="disabled"
+            context="آنگاه: نتیجه شرط درست"
+            (changed)="changed.emit()"
+            (snapshot)="snapshot.emit($event)" /><loan-expression-editor
+            [node]="node.else"
+            [variables]="variables"
+            [categories]="categories"
+            [versions]="versions"
+            [depth]="depth + 1"
+            [disabled]="disabled"
+            context="وگرنه: نتیجه شرط نادرست"
+            (changed)="changed.emit()"
+            (snapshot)="snapshot.emit($event)"
+    /></ng-container>
+    <button type="button" (click)="wrap()" [disabled]="depth >= 22">
+        افزودن عملگر به این عبارت
+    </button>
+</fieldset>
+<p *ngIf="depth >= 24" role="alert">
+    حد عمق عبارت رسیده است؛ ساختار ساده‌تری انتخاب کنید.
+</p>
