@@ -102,4 +102,166 @@ describe('Persian RTL collateral persistence boundary', () => {
         expect(c.property.documents.length).toBe(1);
         expect(c.error).toContain('تکراری');
     });
+    function select(record = p) {
+        c.selected = app;
+        c.selectProperty(record);
+        http.expectOne((r) => r.url.endsWith('/application-collateral/application/' + record.id)).flush({
+            property: record,
+            valuations: [],
+            preparations: [],
+        });
+        http.expectOne((r) => r.url.endsWith('/' + record.id + '/readiness')).flush({
+            checks: [],
+            technicalState: 'AWAITING_EXTERNAL_VERIFICATION',
+            legalCompletion: 'NOT_ENABLED',
+            valuationId: null,
+        });
+        fixture.detectChanges();
+    }
+    it('offers eight discoverable sections without rendering all forms as one page', () => {
+        select();
+        expect(c.sections.length).toBe(8);
+        expect(fixture.nativeElement.querySelectorAll('nav[aria-label="بخش‌های پرونده ملک"] button').length).toBe(8);
+        expect(fixture.nativeElement.querySelector('#deed-number').closest('[hidden]')).toBeTruthy();
+        c.showSection('property');
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('#deed-number').closest('[hidden]')).toBeNull();
+    });
+    it('retains local property values while moving between sections', () => {
+        select();
+        c.property.deedNumber = 'ویرایش محلی';
+        c.edits!.mark('property');
+        c.showSection('documents');
+        c.showSection('property');
+        fixture.detectChanges();
+        expect(c.property.deedNumber).toBe('ویرایش محلی');
+        expect(c.edits!.dirty).toBeTrue();
+    });
+    it('cancelled record switching retains local values and sends no replacement request', async () => {
+        select();
+        c.property.deedNumber = 'حفظ ورودی';
+        c.edits!.mark('property');
+        c.newProperty();
+        const dialog = document.querySelector('dialog')!;
+        expect(dialog).toBeTruthy();
+        (dialog.querySelector('button') as HTMLButtonElement).click();
+        await Promise.resolve();
+        expect(c.propertyId).toBe('property');
+        expect(c.property.deedNumber).toBe('حفظ ورودی');
+    });
+    it('ignores a late detail response after another property is selected', () => {
+        c.selected = app;
+        c.selectProperty(p);
+        const old = http.expectOne((r) => r.url.endsWith('/application/property'));
+        const oldReady = http.expectOne((r) => r.url.endsWith('/property/readiness'));
+        const newer = { ...p, id: 'newer' };
+        c.selectProperty(newer);
+        http.expectOne((r) => r.url.endsWith('/application/newer')).flush({
+            property: newer,
+            valuations: [],
+            preparations: [],
+        });
+        http.expectOne((r) => r.url.endsWith('/newer/readiness')).flush({ checks: [], valuationId: 'new' });
+        old.flush({ property: p, valuations: [{ id: 'old' }], preparations: [] });
+        oldReady.flush({ checks: [], valuationId: 'old' });
+        expect(c.detail!.property.id).toBe('newer');
+        expect(c.readiness!.valuationId).toBe('new');
+    });
+    it('retains exact monetary strings and explicit dates in valuation commands', () => {
+        select();
+        c.applicationRevision = '3';
+        c.valuation.value = { value: '9007199254740993.00000000000000000001', unit: 'SYNTHETIC' };
+        c.valuation.valuationDate = '2026-10-23';
+        c.saveValuation();
+        const req = http.expectOne((r) => r.method === 'POST');
+        expect(req.request.body.data.value.value).toBe('9007199254740993.00000000000000000001');
+        expect(req.request.body.data.valuationDate).toBe('2026-10-23');
+        req.flush({}, { status: 503, statusText: 'Unknown' });
+    });
+    it('prevents a second command from replacing an uncertain operation', () => {
+        c.selected = app;
+        c.saveProperty();
+        const first = http.expectOne((r) => r.method === 'POST');
+        first.flush({}, { status: 503, statusText: 'Unknown' });
+        const key = c.pending!.key;
+        c.command('another', {});
+        expect(c.pending!.key).toBe(key);
+    });
+    it('preserves edits on CAS rejection and inspects the server separately', () => {
+        select();
+        c.property.deedNumber = 'LOCAL';
+        c.edits!.mark('property');
+        c.saveProperty();
+        http.expectOne((r) => r.method === 'POST').flush({}, { status: 409, statusText: 'Conflict' });
+        c.inspectConflict();
+        http.expectOne((r) => r.url.endsWith('/application/property')).flush({
+            property: { ...p, revision: '2' },
+            valuations: [],
+            preparations: [],
+        });
+        expect(c.conflicted).toBeTrue();
+        expect(c.property.deedNumber).toBe('LOCAL');
+        expect(c.serverConflict!.property.revision).toBe('2');
+        expect(c.edits!.dirty).toBeTrue();
+    });
+    it('does not replace local input when recovering an unrelated operation', () => {
+        select();
+        c.property.deedNumber = 'LOCAL';
+        c.edits!.mark('property');
+        c.recoveryKey = 'other';
+        c.recover();
+        http.expectOne((r) => r.url.endsWith('/operations/other')).flush({ id: 'historical' });
+        expect(c.property.deedNumber).toBe('LOCAL');
+        expect(c.edits!.dirty).toBeTrue();
+    });
+    it('clears entry forms only after confirmed record switch', () => {
+        select();
+        c.valuation.notes = 'previous';
+        c.mortgage.permitReference = 'previous';
+        c.newProperty();
+        expect(c.valuation.notes).toBe('');
+        expect(c.mortgage.permitReference).toBe('');
+    });
+    it('keeps unknown findings explicit and missing evidence distinct from rejection', () => {
+        expect(c.resultLabel('FUTURE')).toContain('ناشناخته');
+        expect(c.findingMessage({ id: 'usage', result: 'BLOCKED', reason: '', requirement: 'R' })).toContain(
+            'هویت معتبر',
+        );
+        expect(c.findingMessage({ id: 'usage', result: 'FAIL', reason: '', requirement: 'R' })).toContain(
+            'تعارض استفاده',
+        );
+        expect(c.findingMessage({ id: 'value', result: 'BLOCKED', reason: '', requirement: 'R' })).toContain(
+            'در دسترس نیست',
+        );
+    });
+    it('labels tariffs as explicit source choices without inventing fee calculation', () => {
+        c.choices.tariff = [
+            {
+                id: 't',
+                revision: '1',
+                kind: 'tariff',
+                regionRef: 'r',
+                data: { fee: { value: '0.0000000001', unit: 'TEST' } },
+            },
+        ];
+        c.valuation.tariffId = 't';
+        expect(c.selectedTariff!.data.fee.value).toBe('0.0000000001');
+    });
+    it('paginates only through the actual list API', () => {
+        c.hasMoreApplications = true;
+        c.page(1);
+        const req = http.expectOne((r) => r.url.endsWith('/application-journeys'));
+        expect(req.request.params.get('offset')).toBe('20');
+        req.flush({ items: [], hasMore: false });
+        expect(c.hasMoreApplications).toBeFalse();
+    });
+    it('accepts exact decimal input in the actual valuation form after template extraction', async () => {
+        select();c.view='administrator';c.showSection('valuations');fixture.detectChanges();
+        await fixture.whenStable();
+        const input=fixture.nativeElement.querySelector('#valuation-value') as HTMLInputElement;
+        input.value='100.00000000000000000001';input.dispatchEvent(new Event('input',{bubbles:true}));
+        await fixture.whenStable();fixture.detectChanges();
+        expect(input.validity.patternMismatch).toBeFalse();
+        expect(c.valuation.value.value).toBe('100.00000000000000000001');
+    });
 });

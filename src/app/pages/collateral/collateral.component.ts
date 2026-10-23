@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
+import { ExactAmountPipe, PersianTimestampPipe, jalaliDateOnly } from '../../foundation/ui/persian-presentation';
+import { JalaliDateInputComponent } from '../../foundation/ui/jalali-date-input.component';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { JourneyClient, JourneyView } from '../application-journey/journey.client';
 import {
@@ -19,387 +22,229 @@ import {
 } from './collateral.client';
 @Component({
     standalone: true,
-    imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
-    template: ` <loan-page-frame
-        title="ملک،ارزیابی و آمادگی رهن"
-        description="ثبت پایدار و نسخه‌دار؛آماده‌سازی با ثبت قانونی متفاوت است"
-        [loading]="loading"
-        [error]="error"
-        ><div dir="rtl">
-            <a routerLink="/loan/applications/evidence">مدارک درخواست</a> |
-            <a routerLink="/loan/applications/readiness">آمادگی درخواست</a>
-            <p role="status">
-                ثبت قانونی رهن،پرداخت و ارسال رسمی فعال نیست. هویت ملک،روابط HR،بدهی مالی و اختیار کارشناس باید ازمنابع
-                معتبر تأیید شوند.
-            </p>
-            <label for="collateral-view">نمای درخواستی</label
-            ><select id="collateral-view" [(ngModel)]="view" (ngModelChange)="switchView()" [disabled]="busy">
-                <option value="applicant">پرونده‌های خودم</option>
-                <option value="administrator">کارشناس مجاز</option>
-            </select>
-            <p>انتخاب نما اختیار ایجاد نمی‌کند؛IAM سمت سرور کنترل می‌شود.</p>
-            <button (click)="load()" [disabled]="busy">بازخوانی درخواست‌ها</button>
-            <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز موجود نیست.</p>
-            <ul>
-                <li *ngFor="let item of items">
-                    <button (click)="open(item)" [disabled]="busy">{{ loanTypeTitles[item.loanTypeRef] || item.loanTypeRef }} / <bdi>{{ item.id }}</bdi></button>
-                </li>
-            </ul>
-            <section *ngIf="selected">
-                <h2>املاک درخواست</h2>
-                <p>نسخه درخواست {{ applicationRevision }}</p>
-                <p *ngIf="!properties.length">ملکی ثبت نشده است.</p>
-                <button (click)="newProperty()" [disabled]="busy">ثبت ملک جدید</button>
-                <ul>
-                    <li *ngFor="let p of properties">
-                        <button (click)="selectProperty(p)" [disabled]="busy">
-                            {{ p.data.deedNumber }} / {{ p.state }} / نسخه {{ p.revision }}
-                        </button>
-                    </li>
-                </ul>
-                <form #propertyForm="ngForm" (ngSubmit)="saveProperty()">
-                    <h3>{{ propertyId ? 'ویرایش نسخه ملک' : 'ملک جدید' }}</h3>
-                    <label for="deed-number">شماره سند</label
-                    ><input
-                        id="deed-number"
-                        name="deedNumber"
-                        [(ngModel)]="property.deedNumber"
-                        required
-                        maxlength="256"
-                        [disabled]="busy"
-                    />
-                    <label for="deed-kind">نوع سند</label
-                    ><select id="deed-kind" name="deedKind" [(ngModel)]="property.deedKind" [disabled]="busy">
-                        <option value="ORIGINAL">اصل سند</option>
-                        <option value="SUPPORTING">سند پشتوانه</option>
-                    </select>
-                    <label for="property-province">مرجع استان</label
-                    ><input
-                        id="property-province"
-                        name="province"
-                        [(ngModel)]="property.provinceRef"
-                        required
-                        [disabled]="busy"
-                    />
-                    <label for="property-city">مرجع شهرستان</label
-                    ><input id="property-city" name="city" [(ngModel)]="property.cityRef" required [disabled]="busy" />
-                    <label for="property-seller">مرجع فروشنده؛نیازمند تأیید</label
-                    ><input
-                        id="property-seller"
-                        name="seller"
-                        [(ngModel)]="property.sellerReference"
-                        required
-                        [disabled]="busy"
-                    />
-                    <label for="property-owner">مرجع مالک حقوقی؛مستقل ازفروشنده</label
-                    ><input
-                        id="property-owner"
-                        name="owner"
-                        [(ngModel)]="property.ownerReference"
-                        required
-                        [disabled]="busy"
-                    />
-                    <p *ngIf="propertyForm.invalid && propertyForm.touched" role="alert">
-                        شماره سند،استان،شهرستان،فروشنده ومالک الزامی‌اند؛ادعای واردشده به‌تنهایی تأیید هویت نیست.
-                    </p>
-                    <button type="submit" [disabled]="busy || propertyForm.invalid">ذخیره نسخه ملک</button>
-                </form>
-                <h3>ارجاع نسخه مدارک موجود</h3>
-                <p>URL آزاد پذیرفته نمی‌شود؛نسخه پذیرفته‌شده ومرتبط درسامانه مدارک لازم است.</p>
-                <label for="document-item">شناسه مدرک</label
-                ><input id="document-item" [(ngModel)]="document.itemId" [disabled]="busy" />
-                <label for="document-version">شناسه نسخه</label
-                ><input id="document-version" [(ngModel)]="document.versionId" [disabled]="busy" />
-                <label for="document-purpose">کاربرد</label
-                ><select id="document-purpose" [(ngModel)]="document.purpose" [disabled]="busy">
-                    <option value="DEED">سند</option>
-                    <option value="VALUATION">ارزیابی</option>
-                    <option value="MORTGAGE">رهن</option></select
-                ><button (click)="addDocument()" [disabled]="busy || !document.itemId || !document.versionId">
-                    افزودن ارجاع به فرم
-                </button>
-                <ul>
-                    <li *ngFor="let d of property.documents">{{ d.purpose }} / {{ d.itemId }} / {{ d.versionId }}</li>
-                </ul>
-                <section *ngIf="detail">
-                    <h2>تاریخچه ارزیابی</h2>
-                    <p *ngIf="!detail.valuations.length">ارزیابی ثبت نشده است.</p>
-                    <ul>
-                        <li *ngFor="let v of detail.valuations">
-                            {{ v.data.value.value }} {{ v.data.value.unit }}؛{{ v.state }}؛پذیرش مستقل کارشناس
-                            {{ v.reviewAcceptance }}؛ثبت {{ v.recordedAt }}؛نسخه {{ v.id }}؛هزینه {{ v.fee.value }}
-                            {{ v.fee.unit }} / {{ v.feePaymentState }}
-                        </li>
-                    </ul>
-                    <form *ngIf="view === 'administrator'" #valuationForm="ngForm" (ngSubmit)="saveValuation()">
-                        <h3>ارزیابی جدید</h3>
-                        <label for="appraiser-id">ارزیاب مجاز منطقه</label
-                        ><select
-                            id="appraiser-id"
-                            name="appraiser"
-                            [(ngModel)]="valuation.appraiserId"
-                            required
-                            [disabled]="busy"
-                        >
-                            <option value="">انتخاب کنید</option>
-                            <option *ngFor="let x of choices.appraiser" [value]="x.id">
-                                {{ x.data.fullName }} / {{ x.data.code }}
-                            </option>
-                        </select>
-                        <label for="valuation-date">تاریخ ارزیابی؛قراردادdate-only</label
-                        ><input
-                            id="valuation-date"
-                            name="valuationDate"
-                            type="date"
-                            [(ngModel)]="valuation.valuationDate"
-                            required
-                            [disabled]="busy"
-                        />
-                        <label for="tariff-id">نسخه صریح تعرفه؛انتخاب خودکار نداریم</label
-                        ><select
-                            id="tariff-id"
-                            name="tariff"
-                            [(ngModel)]="valuation.tariffId"
-                            required
-                            [disabled]="busy"
-                        >
-                            <option value="">انتخاب کنید</option>
-                            <option *ngFor="let x of choices.tariff" [value]="x.id">
-                                {{ x.data.cityRef }} / {{ x.data.effectiveDate }} / {{ x.data.fee.value }}
-                                {{ x.data.fee.unit }}
-                            </option>
-                        </select>
-                        <label for="valuation-value">ارزش اعلامی ملک</label
-                        ><input
-                            id="valuation-value"
-                            name="value"
-                            [(ngModel)]="valuation.value.value"
-                            pattern="[0-9]+(\\.[0-9]+)?"
-                            required
-                            [disabled]="busy"
-                        />
-                        <label for="valuation-unit">واحد مبلغ؛تبدیل خودکار نداریم</label
-                        ><input
-                            id="valuation-unit"
-                            name="unit"
-                            [(ngModel)]="valuation.value.unit"
-                            required
-                            [disabled]="busy"
-                        />
-                        <label for="fee-method">روش پرداخت هزینه؛بدون ایجاد پرداخت</label
-                        ><select id="fee-method" name="feeMethod" [(ngModel)]="valuation.feeMethod" [disabled]="busy">
-                            <option value="CASH">نقدی</option>
-                            <option value="PAYROLL_DEDUCTION">کسر ازحقوق</option>
-                        </select>
-                        <label for="mortgageable">قابلیت رهن اعلامی</label
-                        ><input
-                            id="mortgageable"
-                            name="mortgageable"
-                            type="checkbox"
-                            [(ngModel)]="valuation.mortgageable"
-                            [disabled]="busy"
-                        />
-                        <label for="reason-id">دلیل عدم ترهین</label
-                        ><select
-                            id="reason-id"
-                            name="reason"
-                            [(ngModel)]="valuation.reasonId"
-                            [required]="!valuation.mortgageable"
-                            [disabled]="busy || valuation.mortgageable"
-                        >
-                            <option [ngValue]="null">انتخاب کنید</option>
-                            <option *ngFor="let x of choices.reason" [value]="x.id">{{ x.data.title }}</option>
-                        </select>
-                        <label for="valuation-notes">توضیحات ارزیابی</label
-                        ><textarea
-                            id="valuation-notes"
-                            name="notes"
-                            [(ngModel)]="valuation.notes"
-                            maxlength="4000"
-                            [disabled]="busy"
-                        ></textarea>
-                        <p>
-                            زمان قیمت‌گذاری،ثبت وپرداختِ اثبات‌شده فقط توسط سرور ثبت می‌شود؛ثبت روش پرداخت،پرداخت واقعی
-                            نیست.
-                        </p>
-                        <button [disabled]="busy || valuationForm.invalid" type="submit">
-                            ثبت ارزیابی جدید باحفظ سابقه
-                        </button>
-                    </form>
-                    <form *ngIf="view === 'administrator'" #mortgageForm="ngForm" (ngSubmit)="prepare()">
-                        <h3>آماده‌سازی رکورد رهن</h3>
-                        <label for="mortgage-valuation">آخرین ارزیابی</label
-                        ><select
-                            id="mortgage-valuation"
-                            name="mortgageValuation"
-                            [(ngModel)]="mortgage.valuationId"
-                            required
-                            [disabled]="busy"
-                        >
-                            <option value="">انتخاب کنید</option>
-                            <option *ngFor="let v of detail.valuations" [value]="v.id">
-                                {{ v.id }} / {{ v.recordedAt }}
-                            </option>
-                        </select>
-                        <label for="mortgage-date">تاریخ رهن اعلامی</label
-                        ><input
-                            id="mortgage-date"
-                            name="mortgageDate"
-                            type="date"
-                            [(ngModel)]="mortgage.mortgageDate"
-                            required
-                            [disabled]="busy"
-                        />
-                        <label for="agreement-reference">مرجع پیمان؛تأیید حقوقی جداست</label
-                        ><input
-                            id="agreement-reference"
-                            name="agreement"
-                            [(ngModel)]="mortgage.agreementReference"
-                            required
-                            [disabled]="busy"
-                        />
-                        <label for="permit-reference">مرجع مجوز؛شماره‌سازی نمی‌شود</label
-                        ><input
-                            id="permit-reference"
-                            name="permit"
-                            [(ngModel)]="mortgage.permitReference"
-                            required
-                            [disabled]="busy"
-                        />
-                        <label for="notary-id">دفترخانه</label
-                        ><select id="notary-id" name="notary" [(ngModel)]="mortgage.notaryId" [disabled]="busy">
-                            <option [ngValue]="null">نامشخص</option>
-                            <option *ngFor="let x of choices.notary" [value]="x.id">{{ x.data.code }}</option></select
-                        ><label for="mortgage-notes">توضیحات</label
-                        ><textarea
-                            id="mortgage-notes"
-                            name="mortgageNotes"
-                            [(ngModel)]="mortgage.notes"
-                            [disabled]="busy"
-                        ></textarea
-                        ><button type="submit" [disabled]="busy || mortgageForm.invalid">
-                            آماده‌سازی؛ثبت قانونی نیست
-                        </button>
-                    </form>
-                    <h3>آمادگی وثیقه</h3>
-                    <button (click)="check()" [disabled]="busy">ارزیابی مجدد</button>
-                    <p *ngIf="readiness">{{ readiness.technicalState }}؛ثبت قانونی {{ readiness.legalCompletion }}</p>
-                    <ul>
-                        <li *ngFor="let c of readiness?.checks">
-                            {{ c.result }} — {{ c.reason }} ({{ c.requirement }})
-                        </li>
-                    </ul>
-                    <h3>رکوردهای آماده‌شده</h3>
-                    <ul>
-                        <li *ngFor="let m of detail.preparations">
-                            {{ m.state }} / {{ m.legalCompletion }} / {{ m.recordedAt }}
-                        </li>
-                    </ul>
-                    <button (click)="history()" [disabled]="busy">رویدادهای تاریخی</button>
-                    <ul>
-                        <li *ngFor="let e of events">
-                            {{ e.kind }} / {{ e.recorded_at }} / {{ e.snapshot.revision || e.snapshot.id }}
-                        </li>
-                    </ul>
-                </section>
-            </section>
-            <section *ngIf="view === 'administrator' && referenceAdministration">
-                <h2>کاتالوگ مرجع وثیقه</h2>
-                <label for="reference-kind">کاتالوگ</label
-                ><select id="reference-kind" [(ngModel)]="kind" (ngModelChange)="loadCatalog()" [disabled]="busy">
-                    <option value="notary">دفترخانه</option>
-                    <option value="organization">سازمان ارزیابی</option>
-                    <option value="appraiser">ارزیاب</option>
-                    <option value="tariff-type">نوع تعرفه</option>
-                    <option value="tariff">نسخه هزینه تعرفه</option>
-                    <option value="reason">دلیل عدم ترهین</option></select
-                ><button (click)="newReference()" [disabled]="busy">رکورد جدید</button>
-                <p>دامنه یکتایی {{ codePolicy }}؛تعرفه ثبت‌شده ویرایش نمی‌شود؛انتخاب نسخه صریح است.</p>
-                <ul>
-                    <li *ngFor="let x of references">
-                        <button (click)="editReference(x)" [disabled]="busy">
-                            {{ x.data.code || x.data.cityRef }} /
-                            {{ x.data.title || x.data.fullName || x.data.effectiveDate }} / نسخه {{ x.revision }}
-                        </button>
-                    </li>
-                </ul>
-                <button (click)="loadCatalog(true)" [disabled]="busy || !hasMore">صفحه بعد</button>
-                <form #referenceForm="ngForm" (ngSubmit)="saveReference()">
-                    <ng-container *ngFor="let f of referenceFields"
-                        ><label [attr.for]="'reference-' + f">{{ fieldLabels[f] || f }}</label
-                        ><input
-                            [id]="'reference-' + f"
-                            [name]="f"
-                            [(ngModel)]="referenceData[f]"
-                            required
-                            maxlength="2000"
-                            [disabled]="busy"
-                    /></ng-container>
-                    <ng-container *ngIf="kind === 'appraiser'"
-                        ><label for="bank-employee">ارزیاب کارمند بانک است</label
-                        ><input
-                            id="bank-employee"
-                            name="bankEmployee"
-                            type="checkbox"
-                            [(ngModel)]="referenceData.bankEmployee"
-                            [disabled]="busy" /><label for="appraiser-personnel">کد پرسنلی</label
-                        ><input
-                            id="appraiser-personnel"
-                            name="personnel"
-                            [(ngModel)]="referenceData.personnelCode"
-                            [required]="referenceData.bankEmployee"
-                            [disabled]="busy || !referenceData.bankEmployee"
-                    /></ng-container>
-                    <ng-container *ngIf="kind === 'tariff'"
-                        ><label for="tariff-fee">مبلغ تعرفه</label
-                        ><input
-                            id="tariff-fee"
-                            name="fee"
-                            [(ngModel)]="referenceData.fee.value"
-                            required
-                            pattern="[0-9]+(\\.[0-9]+)?"
-                            [disabled]="busy" /><label for="tariff-unit">واحد مبلغ</label
-                        ><input
-                            id="tariff-unit"
-                            name="feeUnit"
-                            [(ngModel)]="referenceData.fee.unit"
-                            required
-                            [disabled]="busy"
-                    /></ng-container>
-                    <ng-container *ngIf="kind !== 'tariff'"
-                        ><label for="reference-active">فعال</label
-                        ><input
-                            id="reference-active"
-                            name="active"
-                            type="checkbox"
-                            [(ngModel)]="referenceData.active"
-                            [disabled]="busy" /></ng-container
-                    ><button
-                        type="submit"
-                        [disabled]="busy || referenceForm.invalid || (kind === 'tariff' && !!referenceId)"
-                    >
-                        ذخیره مرجع
-                    </button>
-                </form>
-                <button *ngIf="referenceId" (click)="referenceHistory()" [disabled]="busy">تاریخچه مرجع</button>
-            </section>
-            <section>
-                <h2>بازیابی عملیات نامطمئن</h2>
-                <p *ngIf="pending">شناسه عملیات {{ pending.key }}؛نتیجه نامشخص به‌معنای عدم ثبت نیست.</p>
-                <button *ngIf="pending" (click)="retry()" [disabled]="loading">تکرار همان ورودی وشناسه</button
-                ><label for="collateral-recovery">شناسه عملیات قبلی</label
-                ><input id="collateral-recovery" [(ngModel)]="recoveryKey" [disabled]="loading" /><button
-                    (click)="recover()"
-                    [disabled]="loading || (!selected && view !== 'administrator') || !recoveryKey"
-                >
-                    بازیابی نتیجه مجاز
-                </button>
-                <p role="status">{{ message }}</p>
-            </section>
-        </div></loan-page-frame
-    >`,
+    imports: [
+        CommonModule,
+        FormsModule,
+        HttpClientModule,
+        RouterModule,
+        PageFrameComponent,
+        EditBoundaryDirective,
+        ExactAmountPipe,
+        PersianTimestampPipe,
+        JalaliDateInputComponent,
+    ],
+    templateUrl: './collateral.component.html',
+    styleUrls: ['./collateral-workspace.scss'],
 })
 export class CollateralComponent implements OnInit {
+    @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
+    section = 'overview';
+    sections = [
+        { id: 'overview', label: 'خلاصه و اقدام بعدی' },
+        { id: 'property', label: 'مشخصات ملک و سند' },
+        { id: 'parties', label: 'مالک و طرف‌های پرونده' },
+        { id: 'documents', label: 'مدارک و شواهد' },
+        { id: 'valuations', label: 'ارزیابی و تاریخچه ارزش' },
+        { id: 'mortgage', label: 'آماده‌سازی ترهین' },
+        { id: 'readiness', label: 'پیش‌نیازها و موانع' },
+        { id: 'history', label: 'تاریخچه ملک' },
+    ];
+    search = '';
+    offset = 0;
+    hasMoreApplications = false;
+    conflicted = false;
+    serverConflict: CollateralDetail | null = null;
+    private pendingGroup = '';
+    private context = 0;
+    private readSequence = 0;
+    private choiceSequence = 0;
+    private resetEntryForms() {
+        this.valuation = {
+            appraiserId: '',
+            valuationDate: '',
+            tariffId: '',
+            value: { value: '', unit: '' },
+            feeMethod: 'CASH',
+            feeEvidence: null,
+            notes: '',
+            mortgageable: true,
+            reasonId: null,
+            documents: [],
+        };
+        this.mortgage = {
+            valuationId: '',
+            mortgageDate: '',
+            agreementReference: '',
+            permitReference: '',
+            notaryId: null,
+            notes: '',
+            documents: [],
+        };
+        this.document = { itemId: '', versionId: '', purpose: 'DEED' };
+    }
+    dateOnly(value: string | undefined) {
+        return value ? jalaliDateOnly(value) : 'تاریخ در پاسخ موجود نیست';
+    }
+    shortId(value: string) {
+        return value.slice(0, 8);
+    }
+    applicationTitle(item: JourneyView) {
+        return this.loanTypeTitles[item.loanTypeRef] || 'درخواست وام';
+    }
+    get filteredItems() {
+        return this.items.filter((x) => (this.applicationTitle(x) + ' ' + x.id).includes(this.search));
+    }
+    get sectionTitle() {
+        return this.sections.find((x) => x.id === this.section)?.label || 'بخش ناشناخته';
+    }
+    get selectedTariff() {
+        return this.choices.tariff?.find((x) => x.id === this.valuation.tariffId);
+    }
+    get nextAction() {
+        if (!this.propertyId) return 'کارشناس یا متقاضی مجاز: مشخصات اولیه ملک را ثبت کنید.';
+        if (!this.detail) return 'دریافت جزئیات ملک لازم است؛ نبود اطلاعات به معنی تکمیل نیست.';
+        if (!this.detail.valuations.length) return 'کارشناس مجاز: نتیجه ارزیابی را همراه تعرفه مشخص ثبت کنید.';
+        return 'کارشناس مجاز: پیش‌نیازها و شواهد را بررسی کنید؛ ترهین قانونی همچنان نیازمند تأیید بیرونی است.';
+    }
+    statusLabel(value: string) {
+        return (
+            (
+                {
+                    REGISTERED_UNVERIFIED: 'مشخصات ثبت‌شده؛ تأیید هویت ملک موجود نیست',
+                    RECORDED_UNVERIFIED: 'ارزیابی ثبت‌شده؛ شاهد معتبر تأیید نشده',
+                    EVIDENCE_VERIFIED: 'شاهد فنی بررسی‌شده؛ پذیرش رسمی مستقل است',
+                    NOT_VERIFIED: 'تأیید نشده',
+                    NOT_ENABLED: 'در دسترس نیست؛ تأیید قانونی ثبت نشده',
+                    PREPARED: 'اطلاعات آماده‌سازی ثبت‌شده',
+                    AWAITING_EXTERNAL_VERIFICATION: 'در انتظار تأیید معتبر بیرونی',
+                    REJECTED: 'پیش‌نیاز ناموفق؛ جزئیات را بررسی کنید',
+                    NOT_APPLICABLE: 'طبق شاهد سیاست، کاربرد ندارد',
+                    NOT_PAID: 'پرداخت تأیید نشده',
+                    UNVERIFIED: 'تأیید نشده',
+                    VERIFIED: 'شاهد پرداخت بررسی‌شده',
+                    PROPERTY_REGISTERED: 'ثبت ملک',
+                    PROPERTY_UPDATED: 'اصلاح مشخصات ملک',
+                    VALUATION_RECORDED: 'ثبت ارزیابی',
+                    MORTGAGE_PREPARED: 'آماده‌سازی ترهین',
+                } as Record<string, string>
+            )[value] || 'وضعیت گزارش‌شده نیازمند بررسی تخصصی است'
+        );
+    }
+    purposeLabel(value: string) {
+        return (
+            ({ DEED: 'سند ملک', VALUATION: 'مدرک ارزیابی', MORTGAGE: 'مدرک ترهین' } as Record<string, string>)[value] ||
+            'کاربرد نامشخص'
+        );
+    }
+    resultLabel(value: string) {
+        return (
+            (
+                {
+                    PASS: 'بررسی موفق',
+                    FAIL: 'پیش‌نیاز برقرار نیست',
+                    BLOCKED: 'نیازمند تکمیل یا شاهد معتبر',
+                    NOT_APPLICABLE: 'غیرقابل اعمال',
+                } as Record<string, string>
+            )[value] || 'نتیجه ناشناخته؛ بررسی لازم است'
+        );
+    }
+    findingTitle(id: string) {
+        return (
+            (
+                {
+                    policy: 'شرایط وثیقه در سیاست وام',
+                    'first-collateral': 'وثیقه اول پیش از پرداخت',
+                    property: 'مشخصات ملک',
+                    'physical-identity': 'هویت فیزیکی ملک',
+                    usage: 'کنترل استفاده هم‌زمان',
+                    valuation: 'اعتبار ارزیابی',
+                    'latest-valuation': 'آخرین ارزیابی معتبر',
+                    'valuation-review': 'پذیرش مستقل ارزیابی',
+                    value: 'کفایت ارزش ملک',
+                    seller: 'رابطه فروشنده با کارمند',
+                    owner: 'شرایط مالک',
+                    'document-DEED': 'مدارک سند',
+                    'document-VALUATION': 'مدارک ارزیابی',
+                    'document-MORTGAGE': 'مدارک ترهین',
+                    legal: 'تأیید ترهین قانونی',
+                } as Record<string, string>
+            )[id] || 'بررسی تکمیلی گزارش‌شده توسط سرور'
+        );
+    }
+    findingMessage(c: Readiness['checks'][number]) {
+        if (c.result === 'PASS') return 'این کنترل طبق شواهد همین پاسخ موفق بوده است؛ سایر پیش‌نیازها مستقل‌اند.';
+        if (c.result === 'NOT_APPLICABLE') return 'این کنترل طبق شواهد سیاست این پاسخ کاربرد ندارد.';
+        if (c.id === 'usage')
+            return c.result === 'FAIL'
+                ? 'این ملک دارای تعارض استفاده است. کارشناس مجاز باید وضعیت رزرو را بررسی کند؛ اطلاعات پرونده دیگر نمایش داده نمی‌شود.'
+                : 'هویت معتبر ملک برای بررسی استفاده قبلی در دسترس نیست.';
+        if (c.id === 'value')
+            return c.result === 'FAIL'
+                ? 'ارزش معتبر ملک برای پوشش بدهی کافی نیست.'
+                : 'اطلاعات معتبر بدهی، ارزیابی یا شرایط کفایت وثیقه برای مقایسه در دسترس نیست.';
+        if (c.id === 'legal')
+            return 'تکمیل ترهین قانونی هنوز تأیید نشده است. ثبت آماده‌سازی این مانع را برطرف نمی‌کند.';
+        if (c.id.startsWith('document-'))
+            return 'مدرک مرتبط هنوز طبق سیاست و شاهد معتبر تکمیل و تأیید نشده است؛ بارگذاری به تنهایی کافی نیست.';
+        return c.reason;
+    }
+    findingSection(id: string) {
+        if (id.startsWith('document-')) return 'documents';
+        if (['valuation', 'latest-valuation', 'valuation-review', 'value'].includes(id)) return 'valuations';
+        if (['seller', 'owner'].includes(id)) return 'parties';
+        if (id === 'legal') return 'mortgage';
+        if (['property', 'physical-identity'].includes(id)) return 'property';
+        return null;
+    }
+    showSection(id: string) {
+        if (!this.sections.some((x) => x.id === id)) return;
+        this.section = id;
+        setTimeout(() => document.getElementById('collateral-section-heading')?.focus());
+    }
+    private leave(resume: () => void) {
+        return !this.busy && allowEditLeave(this.edits, resume);
+    }
+    reloadWorklist() {
+        if (!this.leave(() => this.reloadWorklist())) return;
+        this.load();
+    }
+    page(direction: number) {
+        if (!this.leave(() => this.page(direction))) return;
+        this.offset = Math.max(0, this.offset + 20 * direction);
+        this.load();
+    }
+    changeView(value: CollateralView) {
+        if (!this.leave(() => this.changeView(value))) return;
+        this.edits?.saved();
+        this.view = value;
+        this.offset = 0;
+        this.switchView();
+    }
+    recoverPending() {
+        if (!this.pending) return;
+        this.recoveryKey = this.pending.key;
+        this.recover();
+    }
+    inspectConflict() {
+        if (!this.selected || !this.propertyId) return;
+        const context = this.context,
+            app = this.selected.id,
+            id = this.propertyId;
+        this.client.detail(app, id, this.view).subscribe({
+            next: (r) => {
+                if (context === this.context && this.propertyId === id) this.serverConflict = r;
+            },
+            error: (e) => this.fail(e),
+        });
+    }
+    adoptServer() {
+        if (!this.serverConflict || !this.leave(() => this.adoptServer())) return;
+        const p = this.serverConflict.property;
+        this.conflicted = false;
+        this.serverConflict = null;
+        this.selectProperty(p);
+        this.refresh();
+    }
     loanTypeTitles: Record<string, string> = {};
     referenceAdministration = true;
     view: CollateralView = 'applicant';
@@ -463,6 +308,7 @@ export class CollateralComponent implements OnInit {
     constructor(
         private client: CollateralClient,
         private journeys: JourneyClient,
+        private route: ActivatedRoute,
     ) {}
     get busy() {
         return this.loading || !!this.pending;
@@ -491,30 +337,41 @@ export class CollateralComponent implements OnInit {
     ngOnInit() {
         this.newReference();
         this.load();
-        if(this.view === 'administrator' && this.referenceAdministration) this.loadCatalog();
+        if (this.view === 'administrator' && this.referenceAdministration) this.loadCatalog();
+        const id = this.route.snapshot.queryParamMap.get('application');
+        if (id) this.journeys.read(id, this.view).subscribe({ next: (r) => this.open(r), error: (e) => this.fail(e) });
     }
     switchView() {
+        ++this.context;
+        ++this.choiceSequence;
+        this.choices = {};
         this.selected = null;
         this.detail = null;
         this.properties = [];
         this.load();
-        if (this.view === 'administrator') this.loadCatalog();
+        if (this.view === 'administrator' && this.referenceAdministration) this.loadCatalog();
     }
     load() {
+        const sequence = ++this.readSequence;
         this.loading = true;
         this.error = '';
-        this.journeys.list(this.view, 0).subscribe({
+        this.journeys.list(this.view, this.offset).subscribe({
             next: (r) => {
+                if (sequence !== this.readSequence) return;
                 this.items = r.items;
+                this.hasMoreApplications = r.hasMore;
                 this.loading = false;
             },
             error: (e) => {
+                if (sequence !== this.readSequence) return;
                 this.items = [];
                 this.fail(e);
             },
         });
     }
     open(item: JourneyView) {
+        if (!this.leave(() => this.open(item))) return;
+        ++this.context;
         this.selected = item;
         this.newProperty();
         this.refresh();
@@ -522,9 +379,11 @@ export class CollateralComponent implements OnInit {
     }
     refresh() {
         if (!this.selected) return;
+        const context = this.context;
         this.loading = true;
         this.client.list(this.selected.id, this.view).subscribe({
             next: (r) => {
+                if (context !== this.context) return;
                 this.properties = r.items;
                 this.applicationRevision = r.applicationRevision;
                 this.loading = false;
@@ -537,23 +396,43 @@ export class CollateralComponent implements OnInit {
         });
     }
     newProperty() {
+        if (!this.leave(() => this.newProperty())) return;
+        ++this.context;
+        this.edits?.saved();
+        this.resetEntryForms();
         this.propertyId = null;
         this.propertyRevision = '0';
         this.property = this.emptyProperty();
         this.detail = null;
         this.readiness = null;
         this.events = [];
+        this.section = 'property';
+        this.conflicted = false;
+        this.serverConflict = null;
     }
     selectProperty(p: PropertyRecord) {
         if (!this.selected) return;
+        if (!this.leave(() => this.selectProperty(p))) return;
+        const context = ++this.context;
+        this.edits?.saved();
+        this.resetEntryForms();
         this.propertyId = p.id;
         this.propertyRevision = p.revision;
         this.property = JSON.parse(JSON.stringify(p.data));
+        this.detail = null;
+        this.readiness = null;
+        this.events = [];
+        this.conflicted = false;
+        this.serverConflict = null;
+        this.section = 'overview';
         this.client.detail(this.selected.id, p.id, this.view).subscribe({
             next: (r) => {
+                if (context !== this.context) return;
                 this.detail = r;
             },
-            error: (e) => this.fail(e),
+            error: (e) => {
+                if (context === this.context) this.fail(e);
+            },
         });
         this.check();
     }
@@ -567,6 +446,7 @@ export class CollateralComponent implements OnInit {
             return;
         }
         this.property.documents.push({ ...this.document });
+        this.edits?.mark('property');
         this.document = { itemId: '', versionId: '', purpose: 'DEED' };
     }
     saveProperty() {
@@ -604,19 +484,39 @@ export class CollateralComponent implements OnInit {
     }
     check() {
         if (!this.selected || !this.propertyId) return;
-        this.client
-            .readiness(this.selected.id, this.propertyId, this.view)
-            .subscribe({ next: (r) => (this.readiness = r), error: (e) => this.fail(e) });
+        const context = this.context;
+        this.client.readiness(this.selected.id, this.propertyId, this.view).subscribe({
+            next: (r) => {
+                if (context === this.context) this.readiness = r;
+            },
+            error: (e) => {
+                if (context === this.context) this.fail(e);
+            },
+        });
     }
     history() {
         if (!this.selected || !this.propertyId) return;
-        this.client
-            .history(this.selected.id, this.propertyId, this.view)
-            .subscribe({ next: (r) => (this.events = r), error: (e) => this.fail(e) });
+        const context = this.context;
+        this.client.history(this.selected.id, this.propertyId, this.view).subscribe({
+            next: (r) => {
+                if (context === this.context) this.events = r;
+            },
+            error: (e) => {
+                if (context === this.context) this.fail(e);
+            },
+        });
     }
     loadChoices() {
+        const sequence = ++this.choiceSequence;
         for (const k of ['appraiser', 'tariff', 'reason', 'notary'] as ReferenceKind[])
-            this.client.catalogs(k).subscribe({ next: (r) => (this.choices[k] = r.items), error: (e) => this.fail(e) });
+            this.client.catalogs(k).subscribe({
+                next: (r) => {
+                    if (sequence === this.choiceSequence) this.choices[k] = r.items;
+                },
+                error: (e) => {
+                    if (sequence === this.choiceSequence) this.fail(e);
+                },
+            });
     }
     loadCatalog(next = false) {
         this.referenceOffset = next ? this.referenceOffset + 50 : 0;
@@ -664,6 +564,16 @@ export class CollateralComponent implements OnInit {
                 .subscribe({ next: (r) => (this.events = r), error: (e) => this.fail(e) });
     }
     command(path: string, body: unknown) {
+        if (this.busy) return;
+        this.pendingGroup = path.endsWith('/valuations')
+            ? 'valuation'
+            : path.endsWith('/preparations')
+              ? 'mortgage'
+              : path.startsWith('application-collateral')
+                ? 'property'
+                : 'reference';
+        this.message = '';
+        this.conflicted = false;
         this.pending = { path, view: this.view, key: crypto.randomUUID(), body: JSON.parse(JSON.stringify(body)) };
         this.retry();
     }
@@ -674,15 +584,17 @@ export class CollateralComponent implements OnInit {
         const c = this.pending;
         this.client.execute(c).subscribe({
             next: (r) => {
+                const previousSection = this.section;
                 this.pending = null;
                 this.loading = false;
+                this.edits?.saved(this.pendingGroup);
                 this.message = 'نتیجه پایدار ثبت شد؛ثبت قانونی یاپرداخت نیست.';
                 if (c.path.startsWith('collateral-catalogs')) {
                     this.loadCatalog();
                     this.loadChoices();
                 } else {
                     if (c.path.endsWith('/properties') || c.path.endsWith('/property')) this.propertyId = r.id;
-                    this.refresh();
+                    this.refreshSaved(previousSection);
                 }
             },
             error: (e) => {
@@ -701,20 +613,64 @@ export class CollateralComponent implements OnInit {
         query.subscribe({
             next: (r) => {
                 this.loading = false;
-                if (this.pending?.key === this.recoveryKey) this.pending = null;
+                const own = this.pending?.key === this.recoveryKey;
+                const path = this.pending?.path;
+                if (own) {
+                    this.pending = null;
+                    this.edits?.saved(this.pendingGroup);
+                }
                 this.message = 'نتیجه ذخیره‌شده بازیابی شد؛برای وضعیت فعلی بازخوانی کنید.';
-                this.refresh();
+                // Recovery of another operation must never replace the active local form.
+                if (own && !this.edits?.dirty) {
+                    if (path?.endsWith('/properties') || path?.endsWith('/property')) this.propertyId = r.id;
+                    if (path?.startsWith('collateral-catalogs')) {
+                        this.loadCatalog();
+                        this.loadChoices();
+                    } else this.refreshSaved(this.section);
+                }
             },
             error: (e) => this.fail(e),
         });
     }
     private fail(e: any) {
         this.loading = false;
+        this.conflicted = e.status === 409;
         this.error =
             e.status === 409
                 ? 'نسخه یارزرو ملک تعارض دارد؛بازخوانی وارزیابی مجدد لازم است.'
                 : e.status === 403 || e.status === 404
                   ? 'دسترسی به داده در دامنه مجاز تأیید نشد.'
                   : 'قرارداد یا شاهد معتبر در دسترس نیست؛داده جایگزین یا موفقیت فرضی نداریم.';
+    }
+    private refreshSaved(section: string) {
+        if (!this.selected) return;
+        const context = this.context,
+            id = this.propertyId;
+        this.client.list(this.selected.id, this.view).subscribe({
+            next: (r) => {
+                if (context !== this.context) return;
+                this.applicationRevision = r.applicationRevision;
+                this.properties = r.items;
+                const p = r.items.find((x) => x.id === id);
+                if (!p) return;
+                this.propertyRevision = p.revision;
+                if (!this.edits?.dirty) this.property = JSON.parse(JSON.stringify(p.data));
+                this.client.detail(this.selected!.id, p.id, this.view).subscribe({
+                    next: (d) => {
+                        if (context === this.context) {
+                            this.detail = d;
+                            this.section = section;
+                        }
+                    },
+                    error: (e) => {
+                        if (context === this.context) this.fail(e);
+                    },
+                });
+                this.check();
+            },
+            error: (e) => {
+                if (context === this.context) this.fail(e);
+            },
+        });
     }
 }

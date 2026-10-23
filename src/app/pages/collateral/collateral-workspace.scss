@@ -1,0 +1,204 @@
+@import "../../foundation/ui/admin-workspace";
+
+.collateral-workspace {
+    color: var(--text-color);
+    line-height: 1.8;
+    min-width: 0;
+    .panel,
+    .editor-section,
+    .valuation-card,
+    .summary-grid article {
+        background: var(--surface-card);
+        border: 1px solid var(--surface-border);
+        border-radius: var(--border-radius);
+        padding: 1.25rem;
+        margin-block: 1rem;
+        min-width: 0;
+    }
+    h2,
+    h3,
+    h4 {
+        margin-block: 0.35rem 0.75rem;
+    }
+    p {
+        margin-block: 0.5rem;
+    }
+    button,
+    input,
+    select,
+    textarea {
+        font: inherit;
+        max-width: 100%;
+    }
+    button {
+        border: 1px solid var(--surface-border);
+        border-radius: var(--border-radius);
+        background: var(--surface-card);
+        color: var(--primary-color);
+        padding: 0.55rem 0.9rem;
+        cursor: pointer;
+        margin: 0.2rem;
+    }
+    button[aria-pressed="true"],
+    button[type="submit"] {
+        background: var(--primary-color);
+        color: var(--primary-color-text);
+    }
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    :is(button, input, select, textarea, summary, a):focus-visible {
+        outline: 3px solid var(--primary-color);
+        outline-offset: 3px;
+    }
+    label {
+        display: block;
+        font-weight: 600;
+        margin-block-start: 0.85rem;
+    }
+    input:not([type="checkbox"]),
+    select,
+    textarea {
+        display: block;
+        width: 100%;
+        background: var(--surface-ground);
+        color: var(--text-color);
+        border: 1px solid var(--surface-border);
+        border-radius: var(--border-radius);
+        padding: 0.65rem;
+    }
+    input.ng-invalid.ng-touched,
+    select.ng-invalid.ng-touched {
+        border-color: var(--red-500);
+    }
+    form {
+        max-width: 52rem;
+    }
+    form > button[type="submit"] {
+        display: block;
+        margin-block-start: 1.25rem;
+    }
+    [hidden] {
+        display: none !important;
+    }
+    .section-heading,
+    .workspace-header,
+    .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .section-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        border-block-end: 1px solid var(--surface-border);
+        padding-block: 0.75rem;
+    }
+    .section-nav button {
+        flex: 1 1 10rem;
+    }
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        gap: 1rem;
+    }
+    .summary-grid article {
+        margin: 0;
+    }
+    .summary-grid strong,
+    .record-list span {
+        display: block;
+    }
+    .record-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        padding: 0;
+        list-style: none;
+        gap: 0.5rem;
+    }
+    .record-list button {
+        text-align: start;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+    }
+    .context-links {
+        display: flex;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+    }
+    .notice,
+    .finding {
+        border-inline-start: 4px solid var(--primary-color);
+        background: var(--surface-ground);
+        padding: 1rem;
+        margin-block: 1rem;
+        border-radius: var(--border-radius);
+    }
+    .blocked,
+    .conflict {
+        border-inline-start-color: var(--orange-500);
+    }
+    .muted,
+    .eyebrow {
+        color: var(--text-color-secondary);
+        font-size: 0.9rem;
+    }
+    .save-state,
+    .badge {
+        background: var(--surface-ground);
+        border: 1px solid var(--surface-border);
+        border-radius: var(--border-radius);
+        padding: 0.3rem 0.7rem;
+    }
+    details {
+        padding-block: 0.7rem;
+        overflow-wrap: anywhere;
+    }
+    summary {
+        cursor: pointer;
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+    bdi {
+        overflow-wrap: anywhere;
+    }
+    .facts {
+        display: grid;
+        grid-template-columns: minmax(7rem, 1fr) 3fr;
+        gap: 1rem;
+    }
+    .facts dt {
+        font-weight: 600;
+    }
+    .facts dd {
+        margin: 0;
+    }
+    .timeline {
+        border-inline-start: 2px solid var(--surface-border);
+        padding-inline-start: 1.5rem;
+    }
+    @media (max-width: 640px) {
+        .panel,
+        .editor-section {
+            padding: 0.85rem;
+        }
+        .facts {
+            grid-template-columns: 1fr;
+            gap: 0.3rem;
+        }
+        .facts dd {
+            margin-block-end: 1rem;
+        }
+        .section-nav button {
+            flex-basis: 45%;
+        }
+        .workspace-header {
+            align-items: stretch;
+        }
+    }
+}

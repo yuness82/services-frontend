@@ -105,7 +105,7 @@ describe('Collateral real browser/API/isolated PostgreSQL', () => {
         expect(c.events.some((x) => x.kind === 'PROPERTY')).toBeTrue();
         expect(c.events.filter((x) => x.kind === 'VALUATION').length).toBe(2);
         fixture.detectChanges();
-        expect(fixture.nativeElement.textContent).toContain('آماده‌سازی با ثبت قانونی متفاوت است');
+        expect(fixture.nativeElement.textContent).toContain('آماده‌سازی به معنی پذیرش بانکی یا ترهین قانونی نیست');
         FixtureTransport.role = 'intruder';
         let denied = false;
         try {
