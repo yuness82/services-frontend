@@ -246,6 +246,7 @@ export class CollateralComponent implements OnInit {
         if (!this.serverConflict || !this.leave(() => this.adoptServer())) return;
         const p = this.serverConflict.property;
         this.conflicted = false;
+        this.error = '';
         this.serverConflict = null;
         this.selectProperty(p);
         this.refresh();

@@ -214,6 +214,39 @@ describe('Persian RTL collateral persistence boundary', () => {
         expect(c.property.deedNumber).toBe('LOCAL');
         expect(c.edits!.dirty).toBeTrue();
     });
+    it('clears the obsolete conflict alert only after explicit server adoption', () => {
+        select();
+        c.error = 'تعارض نسخه';
+        c.conflicted = true;
+        c.inspectConflict();
+        const server = { ...p, revision: '2' };
+        http.expectOne((r) => r.url.endsWith('/application/property')).flush({
+            property: server,
+            valuations: [],
+            preparations: [],
+        });
+        expect(c.error).toBe('تعارض نسخه');
+        c.adoptServer();
+        expect(c.error).toBe('');
+        expect(c.conflicted).toBeFalse();
+        http.expectOne((r) => r.url.endsWith('/application/property')).flush({
+            property: server,
+            valuations: [],
+            preparations: [],
+        });
+        http.expectOne((r) => r.url.endsWith('/property/readiness')).flush({ checks: [], valuationId: null });
+        http.expectOne((r) => r.url.endsWith('/application-collateral/application')).flush({
+            applicationRevision: '3',
+            items: [server],
+        });
+        http.expectOne((r) => r.url.endsWith('/application/property')).flush({
+            property: server,
+            valuations: [],
+            preparations: [],
+        });
+        http.expectOne((r) => r.url.endsWith('/property/readiness')).flush({ checks: [], valuationId: null });
+        expect(c.propertyRevision).toBe('2');
+    });
     it('clears entry forms only after confirmed record switch', () => {
         select();
         c.valuation.notes = 'previous';
@@ -259,11 +292,16 @@ describe('Persian RTL collateral persistence boundary', () => {
         expect(c.hasMoreApplications).toBeFalse();
     });
     it('accepts exact decimal input in the actual valuation form after template extraction', async () => {
-        select();c.view='administrator';c.showSection('valuations');fixture.detectChanges();
+        select();
+        c.view = 'administrator';
+        c.showSection('valuations');
+        fixture.detectChanges();
         await fixture.whenStable();
-        const input=fixture.nativeElement.querySelector('#valuation-value') as HTMLInputElement;
-        input.value='100.00000000000000000001';input.dispatchEvent(new Event('input',{bubbles:true}));
-        await fixture.whenStable();fixture.detectChanges();
+        const input = fixture.nativeElement.querySelector('#valuation-value') as HTMLInputElement;
+        input.value = '100.00000000000000000001';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await fixture.whenStable();
+        fixture.detectChanges();
         expect(input.validity.patternMismatch).toBeFalse();
         expect(c.valuation.value.value).toBe('100.00000000000000000001');
     });
