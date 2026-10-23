@@ -111,6 +111,7 @@ export class CollateralComponent implements OnInit {
             (
                 {
                     REGISTERED_UNVERIFIED: 'مشخصات ثبت‌شده؛ تأیید هویت ملک موجود نیست',
+                    REGISTERED_EVIDENCE_BOUND: 'مشخصات ثبت‌شده با شاهد هویت؛ تأیید قانونی مستقل است',
                     RECORDED_UNVERIFIED: 'ارزیابی ثبت‌شده؛ شاهد معتبر تأیید نشده',
                     EVIDENCE_VERIFIED: 'شاهد فنی بررسی‌شده؛ پذیرش رسمی مستقل است',
                     NOT_VERIFIED: 'تأیید نشده',
@@ -120,12 +121,16 @@ export class CollateralComponent implements OnInit {
                     REJECTED: 'پیش‌نیاز ناموفق؛ جزئیات را بررسی کنید',
                     NOT_APPLICABLE: 'طبق شاهد سیاست، کاربرد ندارد',
                     NOT_PAID: 'پرداخت تأیید نشده',
+                    NOT_REGISTERED_AUTHORITATIVELY: 'پرداخت معتبر ثبت نشده',
                     UNVERIFIED: 'تأیید نشده',
                     VERIFIED: 'شاهد پرداخت بررسی‌شده',
                     PROPERTY_REGISTERED: 'ثبت ملک',
                     PROPERTY_UPDATED: 'اصلاح مشخصات ملک',
                     VALUATION_RECORDED: 'ثبت ارزیابی',
                     MORTGAGE_PREPARED: 'آماده‌سازی ترهین',
+                    PROPERTY: 'ثبت یا اصلاح مشخصات ملک',
+                    VALUATION: 'ثبت ارزیابی جدید',
+                    PREPARATION: 'ثبت اطلاعات آماده‌سازی ترهین',
                 } as Record<string, string>
             )[value] || 'وضعیت گزارش‌شده نیازمند بررسی تخصصی است'
         );

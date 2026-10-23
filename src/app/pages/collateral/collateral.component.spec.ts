@@ -223,6 +223,9 @@ describe('Persian RTL collateral persistence boundary', () => {
         expect(c.mortgage.permitReference).toBe('');
     });
     it('keeps unknown findings explicit and missing evidence distinct from rejection', () => {
+        expect(c.statusLabel('NOT_REGISTERED_AUTHORITATIVELY')).toBe('پرداخت معتبر ثبت نشده');
+        expect(c.statusLabel('PROPERTY')).toBe('ثبت یا اصلاح مشخصات ملک');
+        expect(c.statusLabel('REGISTERED_EVIDENCE_BOUND')).toContain('تأیید قانونی مستقل');
         expect(c.resultLabel('FUTURE')).toContain('ناشناخته');
         expect(c.findingMessage({ id: 'usage', result: 'BLOCKED', reason: '', requirement: 'R' })).toContain(
             'هویت معتبر',

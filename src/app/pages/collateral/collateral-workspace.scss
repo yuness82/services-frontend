@@ -53,6 +53,7 @@
         outline-offset: 3px;
     }
     label {
+        min-height: 1.75rem;
         display: block;
         font-weight: 600;
         margin-block-start: 0.85rem;
@@ -74,6 +75,13 @@
     }
     form {
         max-width: 52rem;
+    }
+    input[type='checkbox'] {
+        width: 1.5rem;
+        height: 1.5rem;
+        accent-color: var(--primary-color);
+        vertical-align: middle;
+        margin-block: .65rem;
     }
     form > button[type="submit"] {
         display: block;
