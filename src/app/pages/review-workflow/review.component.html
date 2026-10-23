@@ -1,0 +1,1124 @@
+<loan-page-frame
+    title="کارتابل بازبینی قوانین و فرمول‌ها"
+    description="نسخه ارسالی، شواهد و اصلاحات را بررسی کنید؛ بازبینی فنی به معنی تصویب بانکی نیست."
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        dir="rtl"
+        class="admin-workspace review-workspace"
+        loanEditBoundary
+        #edits="loanEdits"
+        [pending]="pending"
+    >
+        <nav aria-label="مسیر بازبینی">
+            <a routerLink="/loan/configuration/loan-policies">قوانین وام</a> /
+            <a routerLink="/loan/configuration/formula-definitions">فرمول‌ها</a>
+            / بازبینی تخصصی
+        </nav>
+        <p class="workspace-alert" role="note">
+            تأیید رسمی، انتشار و اجرای مالی در این صفحه در دسترس نیست.
+            اعتبارسنجی، آزمایش و بازبینی فنی سه شاهد متفاوت‌اند؛ هیچ‌یک مصوبه
+            بانک نیست.
+        </p>
+        <div class="admin-toolbar">
+            <h2>پرونده‌های قابل دسترسی</h2>
+            <button type="button" (click)="load()" [disabled]="busy">
+                بازخوانی کارتابل
+            </button>
+        </div>
+        <div class="review-filters">
+            <label
+                >موضوع<select [(ngModel)]="filterType">
+                    <option value="">همه موضوع‌ها</option>
+                    <option value="policy">قانون وام</option>
+                    <option value="formula">فرمول</option>
+                </select></label
+            ><label
+                >وضعیت فنی<select [(ngModel)]="filterState">
+                    <option value="">همه وضعیت‌ها</option>
+                    <option *ngFor="let s of states" [value]="s">
+                        {{ stateLabel(s) }}
+                    </option>
+                </select></label
+            ><label
+                >جستجو در همین صفحه<input
+                    [(ngModel)]="query"
+                    type="search"
+                    placeholder="عنوان یا وضعیت"
+            /></label>
+        </div>
+        <p>
+            فیلترها فقط روی ۲۰ پرونده دریافت‌شده در این صفحه اعمال می‌شوند؛
+            جستجوی سراسری و آمار کل از API موجود دریافت نمی‌شود.
+        </p>
+        <p *ngIf="!loading && !items.length && !error" role="status">
+            پرونده‌ای در این صفحه یافت نشد. نسخه موردنظر را از بخش «پرونده جدید»
+            انتخاب کنید یا صفحه قبلی را ببینید.
+        </p>
+        <p *ngIf="items.length && !visibleItems.length" role="status">
+            موردی با این فیلترها در همین صفحه نیست؛ فیلتر را تغییر دهید.
+        </p>
+        <div class="review-list" role="list" aria-label="پرونده‌های بازبینی">
+            <article
+                *ngFor="let r of visibleItems"
+                role="listitem"
+                [class.current]="selected?.id === r.id"
+            >
+                <div>
+                    <span class="review-badge">{{
+                        r.target.type === "formula" ? "فرمول" : "قانون وام"
+                    }}</span>
+                    <h3>
+                        {{ title(r) }} · نسخه
+                        {{ r.sourceSnapshot?.version ?? "نامشخص" }}
+                    </h3>
+                    <p>{{ stateLabel(r.state) }}</p>
+                    <p>
+                        {{
+                            r.diagnostics
+                                ? "شواهد آمادگی فنی موجود است؛ جزئیات را بررسی کنید"
+                                : "شاهد ارزیابی فنی در این پاسخ موجود نیست"
+                        }}
+                    </p>
+                    <p *ngIf="r.submissionTimestamp">
+                        ارسال: {{ r.submissionTimestamp | persianTimestamp }}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    (click)="open(r.id)"
+                    [disabled]="busy"
+                    [attr.aria-pressed]="selected?.id === r.id"
+                >
+                    بررسی پرونده
+                    {{ r.target.type === "formula" ? "فرمول" : "قانون" }} · نسخه
+                    {{ r.sourceSnapshot?.version ?? "نامشخص" }}
+                </button>
+            </article>
+        </div>
+        <nav aria-label="صفحه‌بندی کارتابل">
+            <button
+                type="button"
+                (click)="page(-20)"
+                [disabled]="busy || offset === 0"
+            >
+                قبلی</button
+            ><span
+                >بازه دریافت {{ offset + 1 }} تا
+                {{ offset + items.length }}</span
+            ><button
+                type="button"
+                (click)="page(20)"
+                [disabled]="busy || !hasMore"
+            >
+                بعدی
+            </button>
+        </nav>
+        <details class="review-panel">
+            <summary>پرونده جدید برای یک نسخه مشخص</summary>
+            <p *ngIf="selected">
+                برای ایجاد پرونده جدید، ابتدا پرونده فعلی را با دکمه «بستن
+                پرونده» ببندید؛ ورودی ذخیره‌نشده بدون تأیید کنار گذاشته نمی‌شود.
+            </p>
+            <fieldset
+                *ngIf="!selected"
+                [disabled]="busy"
+                data-edit-group="source"
+            >
+                <legend>انتخاب نسخه صریح منبع</legend>
+                <label
+                    >موضوع<select
+                        [ngModel]="targetType"
+                        (ngModelChange)="changeTargetType($event)"
+                        id="review-target-type"
+                    >
+                        <option value="formula">فرمول</option>
+                        <option value="policy">قانون</option>
+                    </select></label
+                ><button type="button" (click)="loadVersions()">
+                    دریافت نسخه‌ها</button
+                ><label
+                    >نسخه<select
+                        [(ngModel)]="versionId"
+                        id="review-target-version"
+                    >
+                        <option value="">انتخاب کنید</option>
+                        <option *ngFor="let v of versions" [value]="v.id">
+                            {{ v.label }} · بازبینی {{ v.revision }}
+                        </option>
+                    </select></label
+                >
+                <p>
+                    فقط صفحه نخست منابع دریافت می‌شود؛ ایجاد پرونده تأیید یا
+                    ارسال مالی نیست. هویت نسخه و اختیار در سرور کنترل می‌شود.
+                </p>
+                <button
+                    type="button"
+                    (click)="create()"
+                    [disabled]="!versionId"
+                >
+                    ایجاد پرونده بازبینی
+                </button>
+            </fieldset>
+        </details>
+
+        <section
+            *ngIf="selected as s"
+            class="review-panel"
+            aria-label="جزئیات پرونده بازبینی"
+        >
+            <header class="admin-toolbar">
+                <div>
+                    <span class="review-badge">{{ stateLabel(s.state) }}</span>
+                    <h2>
+                        {{ title(s) }} · نسخه
+                        {{ s.sourceSnapshot?.version ?? "نامشخص" }}
+                    </h2>
+                    <p>{{ nextAction }}</p>
+                    <p role="status" aria-live="polite">{{ saveState }}</p>
+                </div>
+                <button type="button" (click)="open(s.id)" [disabled]="busy">
+                    بازخوانی پرونده
+                </button>
+                <button type="button" (click)="closeCase()" [disabled]="busy">
+                    بستن پرونده
+                </button>
+            </header>
+            <p
+                *ngIf="s.sourceState === 'CHANGED_REASSESSMENT_REQUIRED'"
+                role="alert"
+                class="workspace-alert"
+            >
+                منبع تغییر کرده؛ یافته‌های قبلی فقط تاریخی‌اند. نویسنده باید
+                نسخه اصلاح‌شده را صریحاً ارسال کند؛ پرونده فعلی جایگزین نشده
+                است.
+            </p>
+            <div *ngIf="conflict" role="alert" class="workspace-alert">
+                نسخه پرونده یا منبع تغییر کرده است. ورودی شما محفوظ است؛ عملیات
+                دوباره خودکار ارسال نمی‌شود.<button
+                    type="button"
+                    (click)="inspectServer()"
+                    [disabled]="busy"
+                >
+                    بررسی نسخه تازه سرور
+                </button>
+            </div>
+            <section *ngIf="remote as server" class="review-panel">
+                <h3>تغییر ثبت‌شده در سرور</h3>
+                <p>
+                    {{ stateLabel(server.state) }}؛ بازبینی پرونده
+                    {{ server.revision }}. متن محلی شما جایگزین نشده است.
+                </p>
+                <button
+                    type="button"
+                    (click)="acceptRemote()"
+                    [disabled]="busy"
+                >
+                    استفاده از نسخه تازه با حفظ متن محلی
+                </button>
+            </section>
+            <nav class="review-sections" aria-label="بخش‌های بازبینی">
+                <button
+                    type="button"
+                    *ngFor="let tab of sections"
+                    (click)="switchSection(tab.id)"
+                    [attr.aria-pressed]="section === tab.id"
+                >
+                    {{ tab.label }}
+                </button>
+            </nav>
+            <h3 id="review-section-heading" tabindex="-1">
+                {{ sectionTitle }}
+            </h3>
+
+            <section *ngIf="section === 'summary'">
+                <dl class="review-summary">
+                    <div>
+                        <dt>موضوع بررسی</dt>
+                        <dd>
+                            {{
+                                s.target.type === "formula"
+                                    ? "فرمول"
+                                    : "قانون وام"
+                            }}
+                            · نسخه {{ s.sourceSnapshot?.version ?? "نامشخص" }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>وضعیت</dt>
+                        <dd>{{ stateLabel(s.state) }}</dd>
+                    </div>
+                    <div>
+                        <dt>نسخه ارسالی</dt>
+                        <dd>
+                            ثبت ثابت با بازبینی {{ s.target.revision }}؛ نسل
+                            شواهد {{ s.generation }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>تخصیص بازبین</dt>
+                        <dd>
+                            {{
+                                s.reviewerRef
+                                    ? "مرجع تخصیص موجود است؛ اختیار هر عمل در سرور کنترل می‌شود"
+                                    : "بازبین تأییدشده هنوز تخصیص نیافته است"
+                            }}
+                        </dd>
+                    </div>
+                </dl>
+                <p>
+                    فهرست مجوزهای فردی از سرویس فعلی دریافت نمی‌شود. امکان
+                    مشاهده یک دکمه به معنی داشتن اختیار نیست؛ هر درخواست دوباره
+                    در سرور بررسی می‌شود.
+                </p>
+                <button type="button" (click)="switchSection('findings')">
+                    مشاهده اعتبارسنجی و موانع</button
+                ><button type="button" (click)="switchSection('corrections')">
+                    پیگیری اصلاحات
+                </button>
+                <details>
+                    <summary>هویت دقیق و مسئولان ثبت‌شده</summary>
+                    <p>
+                        نویسنده <bdi>{{ s.authorRef }}</bdi
+                        >؛ بازبین <bdi>{{ s.reviewerRef ?? "موجود نیست" }}</bdi>
+                    </p>
+                    <p>
+                        پرونده <bdi>{{ s.id }}</bdi
+                        >؛ منبع <bdi>{{ s.target.versionId }}</bdi
+                        >؛ اثر انگشت <bdi>{{ s.contentFingerprint }}</bdi>
+                    </p>
+                </details>
+            </section>
+
+            <section *ngIf="section === 'source'">
+                <p>
+                    این نسخه ثابتِ ارسال‌شده است؛ باز کردن ویرایشگر، شاهد قبلی
+                    را تغییر نمی‌دهد. نسخه جاری ممکن است متفاوت باشد.
+                </p>
+                <a
+                    [routerLink]="sourceLink(s)"
+                    [queryParams]="sourceQuery(s)"
+                    >{{
+                        s.target.type === "formula"
+                            ? "باز کردن ثبت تاریخی فرمول"
+                            : "باز کردن قانون جاری برای بررسی؛ وضعیت ویرایش از سرور"
+                    }}</a
+                >
+                <ng-container *ngIf="s.target.type === 'formula'"
+                    ><h4>عبارت ارسالی</h4>
+                    <p dir="ltr" class="review-math">
+                        {{ expression(s.sourceSnapshot, variables) }}
+                    </p>
+                    <p>
+                        واحد نتیجه:
+                        {{
+                            unit(
+                                s.sourceSnapshot?.definition?.result?.unit ??
+                                    "نامشخص"
+                            )
+                        }}
+                    </p>
+                    <button type="button" (click)="loadRegistry()">
+                        دریافت شرح متغیرهای موجود
+                    </button>
+                    <p role="status">{{ variableError }}</p>
+                    <ul>
+                        <li *ngFor="let v of sourceVariables">
+                            {{ v.label }} · {{ unit(v.unit) }} ·
+                            {{
+                                v.origin === "hr-payroll"
+                                    ? "منشأ منابع انسانی/حقوق؛ نیازمند قرارداد معتبر"
+                                    : "منشأ ثبت‌شده در سامانه"
+                            }}
+                        </li>
+                    </ul></ng-container
+                >
+                <ng-container *ngIf="s.target.type === 'policy'"
+                    ><p>
+                        اعتبار ثبت‌شده:
+                        <bdi>{{ s.sourceSnapshot?.effectiveFrom }}</bdi> تا
+                        <bdi>{{ s.sourceSnapshot?.effectiveTo }}</bdi
+                        >؛ تفسیر مرزها و انتخاب نسخه همچنان تابع Q02 است.
+                    </p>
+                    <div class="review-values">
+                        <article
+                            *ngFor="let f of policyValues(s.sourceSnapshot)"
+                        >
+                            <h4>{{ f.label }}</h4>
+                            <p>{{ f.value }}</p>
+                            <small>{{ f.requirement }}</small>
+                        </article>
+                    </div></ng-container
+                >
+                <h4>نسخه‌های فرمول ارجاع‌شده</h4>
+                <p *ngIf="!dependencies.length">
+                    مرجع فرمولی در داده‌های شناخته‌شده این شاهد گزارش نشده است؛
+                    نتیجه‌ای درباره تأیید مالی نمی‌دهد.
+                </p>
+                <ul>
+                    <li *ngFor="let d of dependencies">
+                        <a
+                            routerLink="/loan/configuration/formula-definitions"
+                            [queryParams]="{
+                                formula: d.id,
+                                revision: d.revision,
+                            }"
+                            >{{ d.label }} · بازبینی دقیق {{ d.revision }}</a
+                        >
+                        <details>
+                            <summary>شناسه مرجع</summary>
+                            <bdi>{{ d.id }}</bdi>
+                        </details>
+                    </li>
+                </ul>
+                <details>
+                    <summary>نمای فنی نسخه ثابت</summary>
+                    <pre dir="ltr">{{ s.sourceSnapshot | json }}</pre>
+                </details>
+            </section>
+
+            <section *ngIf="section === 'changes'">
+                <p>
+                    فقط نسخه‌های ثابت موجود در تاریخچه همین پرونده قابل
+                    مقایسه‌اند. ورودی ذخیره‌نشده و نسخه جاریِ خارج از پرونده در
+                    مقایسه وارد نمی‌شوند.
+                </p>
+                <label
+                    >نسخه قبلی ارسالی<select [(ngModel)]="comparisonId">
+                        <option value="">انتخاب کنید</option>
+                        <option
+                            *ngFor="let e of previousSources"
+                            [value]="e.id"
+                        >
+                            نسخه {{ e.result.sourceSnapshot?.version }} ·
+                            بازبینی منبع {{ e.result.target.revision }} ·
+                            {{ e.recordedAt | persianTimestamp }}
+                        </option>
+                    </select></label
+                >
+                <p *ngIf="!previousSources.length">
+                    نسخه متفاوت دیگری در تاریخچه دریافت‌شده نیست؛ تفاوتی حدس زده
+                    نمی‌شود.
+                </p>
+                <ng-container *ngIf="comparison as before"
+                    ><div *ngIf="s.target.type === 'formula'">
+                        <h4>قبل</h4>
+                        <p dir="ltr" class="review-math">
+                            {{ expression(before.sourceSnapshot, variables) }}
+                        </p>
+                        <h4>بعد</h4>
+                        <p dir="ltr" class="review-math">
+                            {{ expression(s.sourceSnapshot, variables) }}
+                        </p>
+                    </div>
+                    <article *ngFor="let d of differences" class="review-diff">
+                        <h4>{{ d.label }}</h4>
+                        <p>قبل: {{ d.before }}</p>
+                        <p>بعد: {{ d.after }}</p>
+                        <p *ngIf="d.unsupported">
+                            مقایسه کامل این بخش نیازمند بررسی فنی است.
+                        </p>
+                    </article>
+                    <p *ngIf="!differences.length">
+                        در بخش‌های قابل مقایسه تفاوتی یافت نشد؛ این نتیجه برابری
+                        مالی یا تصویب نیست.
+                    </p></ng-container
+                >
+            </section>
+
+            <section *ngIf="section === 'findings'">
+                <p *ngIf="!s.diagnostics">
+                    ارزیابی فنی در این نسخه پرونده ثبت نشده است؛ نبود نتیجه به
+                    معنی صحت یا تأیید نیست.
+                </p>
+                <p *ngIf="s.diagnostics">
+                    وضعیت ساختار:
+                    {{
+                        s.diagnostics.structuralStatus === "VALID"
+                            ? "از نظر ساختاری معتبر در ارزیابی ثبت‌شده"
+                            : "ناقص یا نیازمند بررسی"
+                    }}؛ تصمیم سازمانی و مالی همچنان مسدود است.
+                </p>
+                <label
+                    >نوع یافته در همین ارزیابی<select
+                        [(ngModel)]="findingFilter"
+                        (ngModelChange)="findingLimit = 10"
+                    >
+                        <option value="">همه یافته‌ها</option>
+                        <option *ngFor="let v of findingSeverities" [value]="v">
+                            {{ label(v) }}
+                        </option>
+                    </select></label
+                >
+                <p>
+                    نمایش {{ visibleFindings.length }} از
+                    {{ filteredFindings.length }} یافته دریافت‌شده؛ این شمارش
+                    فقط مربوط به ارزیابی ثبت‌شده همین پرونده است.
+                </p>
+                <article *ngFor="let f of visibleFindings" class="review-diff">
+                    <strong
+                        >{{ label(f.severity) }} ·
+                        {{ parameter(f.parameter) }}</strong
+                    >
+                    <p>
+                        {{
+                            f.message ||
+                                "شرح خوانای این یافته در پاسخ موجود نیست"
+                        }}
+                    </p>
+                    <small>{{ f.requirement }}</small>
+                    <details>
+                        <summary>کد و مسیر فنی</summary>
+                        <bdi>{{ f.code }} / {{ f.parameter }}</bdi>
+                    </details>
+                </article>
+                <button
+                    type="button"
+                    *ngIf="visibleFindings.length < filteredFindings.length"
+                    (click)="findingLimit = findingLimit + 10"
+                >
+                    نمایش ۱۰ یافته بعدی
+                </button>
+                <h4>پیش‌نیازهای تصمیم رسمی</h4>
+                <ul>
+                    <li *ngFor="let g of s.diagnostics?.activationBlockers">
+                        {{ label(g) }}
+                        <details>
+                            <summary>مرجع فنی</summary>
+                            <bdi>{{ g }}</bdi>
+                        </details>
+                    </li>
+                </ul>
+                <div data-edit-group="assessment">
+                    <loan-jalali-date-input
+                        label="تاریخ مبنای ارزیابی"
+                        inputId="review-assessment-date"
+                        [(value)]="evaluationDate"
+                    />
+                </div>
+                <button
+                    type="button"
+                    (click)="
+                        run('readiness', { evaluationDate: evaluationDate })
+                    "
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        !evaluationDate ||
+                        s.state === 'WITHDRAWN'
+                    "
+                >
+                    ارزیابی آمادگی فنی
+                </button>
+                <p>
+                    این عمل شاهد تازه ثبت می‌کند؛ تاریخ، تقویم بانکی Q05 را
+                    تعیین نمی‌کند.
+                </p>
+            </section>
+
+            <section *ngIf="section === 'comments'" data-edit-group="comment">
+                <p>
+                    نظر نویسنده یا بازبین تخصیص‌یافته با هویت واقعی درخواست ثبت
+                    می‌شود. مرجع اختیار از IAM دریافت می‌شود، نه این فرم.
+                </p>
+                <label
+                    >نظر / درخواست اصلاح
+                    <textarea
+                        id="review-comment"
+                        [(ngModel)]="comment"
+                        maxlength="2000"
+                        rows="4"
+                        aria-describedby="comment-help"
+                    ></textarea>
+                </label>
+                <p id="comment-help">
+                    شرح روشن و قابل پیگیری بنویسید؛ متن پس از خطا یا تعارض محفوظ
+                    می‌ماند.
+                </p>
+                <button
+                    type="button"
+                    (click)="run('comment', { comment: comment })"
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        !comment.trim() ||
+                        s.state === 'WITHDRAWN'
+                    "
+                >
+                    ثبت نظر</button
+                ><button
+                    type="button"
+                    (click)="ask('request-changes')"
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        !comment.trim() ||
+                        s.state !== 'UNDER_REVIEW'
+                    "
+                >
+                    درخواست اصلاح
+                </button>
+                <details>
+                    <summary>ثبت یافته ساختاری همراه نظر</summary>
+                    <label
+                        >نوع یافته<select [(ngModel)]="findingSeverity">
+                            <option
+                                *ngFor="let v of findingSeverities"
+                                [value]="v"
+                            >
+                                {{ label(v) }}
+                            </option>
+                        </select></label
+                    ><label
+                        >کد پیگیری یافته<input
+                            [(ngModel)]="findingCode" /></label
+                    ><label
+                        >پارامتر مرتبط<input
+                            [(ngModel)]="findingParameter"
+                            list="review-parameters" /></label
+                    ><datalist id="review-parameters">
+                        <option *ngFor="let f of policyFields" [value]="f.key">
+                            {{ f.label }}
+                        </option></datalist
+                    ><label
+                        >مرجع نیازمندی<input
+                            [(ngModel)]="findingRequirement" /></label
+                    ><label
+                        >شرح یافته<textarea
+                            [(ngModel)]="findingMessage"
+                        ></textarea></label
+                    ><button
+                        type="button"
+                        (click)="registerFinding()"
+                        [disabled]="
+                            busy ||
+                            conflict ||
+                            !comment.trim() ||
+                            !findingMessage.trim() ||
+                            !findingCode ||
+                            !findingParameter ||
+                            !findingRequirement ||
+                            s.state === 'WITHDRAWN'
+                        "
+                    >
+                        ثبت نظر و یافته
+                    </button>
+                </details>
+                <h4>نظرهای ثبت‌شده</h4>
+                <article *ngFor="let e of commentEvents" class="review-diff">
+                    <p>{{ e.payload.comment }}</p>
+                    <small
+                        >{{ e.recordedAt | persianTimestamp }} ·
+                        {{
+                            isCurrent(e)
+                                ? "مرتبط با ثبت فعلی"
+                                : "تاریخی؛ نیازمند ارزیابی مجدد"
+                        }}</small
+                    >
+                    <ul>
+                        <li *ngFor="let f of e.payload.findings">
+                            {{ label(f.severity) }}: {{ f.message }}
+                        </li>
+                    </ul>
+                </article>
+            </section>
+
+            <section *ngIf="section === 'corrections'">
+                <h4>درخواست‌های اصلاح</h4>
+                <p *ngIf="!corrections.length">
+                    درخواست اصلاحی در تاریخچه دریافت‌شده نیست.
+                </p>
+                <article *ngFor="let e of corrections" class="review-diff">
+                    <p>{{ e.payload.comment }}</p>
+                    <small
+                        >{{ e.recordedAt | persianTimestamp }} ·
+                        {{
+                            isCurrent(e) ? "ثبت فعلی" : "نسل قبلی؛ محفوظ"
+                        }}</small
+                    >
+                </article>
+                <a
+                    [routerLink]="sourceLink(s)"
+                    [queryParams]="sourceQuery(s, false)"
+                    >باز کردن پیش‌نویس جاری برای اصلاح؛ اختیار و وضعیت در سرور
+                    کنترل می‌شود</a
+                >
+                <p>
+                    این پیوند شاهد ارسالی را ویرایش نمی‌کند. پس از اصلاح، همان
+                    هویت نسخه با بازبینی تازه باید صریحاً انتخاب شود. تغییر هویت
+                    منبع در همین پرونده مجاز نیست.
+                </p>
+                <button
+                    type="button"
+                    (click)="ask('return')"
+                    [disabled]="
+                        busy || conflict || s.state !== 'CHANGES_REQUESTED'
+                    "
+                >
+                    بازگشت به نویسنده</button
+                ><button
+                    type="button"
+                    (click)="loadVersions(true)"
+                    [disabled]="busy"
+                >
+                    دریافت نسخه‌های اصلاح‌شده</button
+                ><label data-edit-group="source"
+                    >بازبینی منبع برای ارسال مجدد<select
+                        [(ngModel)]="versionId"
+                    >
+                        <option value="">انتخاب کنید</option>
+                        <option
+                            *ngFor="let v of matchingVersions"
+                            [value]="v.id"
+                        >
+                            {{ v.label }} · بازبینی {{ v.revision }}
+                        </option>
+                    </select></label
+                >
+                <div data-edit-group="assessment">
+                    <loan-jalali-date-input
+                        label="تاریخ مبنای ارسال مجدد"
+                        inputId="review-resubmission-date"
+                        [(value)]="evaluationDate"
+                    />
+                </div>
+                <button
+                    type="button"
+                    (click)="ask('resubmit')"
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        !versionId ||
+                        !evaluationDate ||
+                        !canResubmit
+                    "
+                >
+                    ارسال مجدد نسخه انتخاب‌شده
+                </button>
+            </section>
+
+            <section *ngIf="section === 'evidence'">
+                <p>
+                    این سرویس فقط مرجع نسخه‌دار شاهد را نگه می‌دارد؛ بارگذاری
+                    فایل، اصالت سند و تأیید مرجع بیرونی متصل نیست.
+                </p>
+                <h4>شواهد ثبت‌شده</h4>
+                <p *ngIf="!evidenceEvents.length">
+                    مرجع شاهدی در تاریخچه دریافت‌شده نیست.
+                </p>
+                <article *ngFor="let e of evidenceEvents" class="review-diff">
+                    <strong>{{ label(e.payload.reference.kind) }}</strong>
+                    <p>{{ e.payload.reference.provenance }}</p>
+                    <p>
+                        نسخه شاهد {{ e.payload.reference.version }} · مرجع
+                        تأییدنشده · {{ isCurrent(e) ? "ثبت فعلی" : "تاریخی" }}
+                    </p>
+                    <small>{{ e.recordedAt | persianTimestamp }}</small>
+                    <details>
+                        <summary>هویت و اثر انگشت شاهد</summary>
+                        <pre dir="ltr">{{ e.payload.reference | json }}</pre>
+                    </details>
+                </article>
+                <h4>نمونه‌ها و آزمایش‌های غیرمصوب</h4>
+                <p *ngIf="!goldenEvents.length">
+                    نمونه عددی ثبت‌شده‌ای دریافت نشد؛ مقدار مورد انتظار ساخته
+                    نمی‌شود.
+                </p>
+                <article *ngFor="let e of goldenEvents" class="review-diff">
+                    <strong>{{
+                        e.payload.example.classification ===
+                        "SYNTHETIC_TECHNICAL"
+                            ? "نمونه مصنوعی فنی"
+                            : "نمونه ارسالی بازبین؛ غیرمصوب"
+                    }}</strong>
+                    <p>{{ e.payload.example.source.provenance }}</p>
+                    <p>
+                        نتیجه مورد انتظار:
+                        <bdi>{{ e.payload.example.expected.value }}</bdi> ·
+                        {{ unit(e.payload.example.expected.unit) }}
+                    </p>
+                    <p>
+                        {{
+                            isCurrent(e)
+                                ? "متعلق به ثبت فعلی"
+                                : "متعلق به نسل قدیمی؛ برای تصمیم جدید قابل استفاده نیست"
+                        }}
+                    </p>
+                    <p *ngFor="let input of exampleInputs(e)">
+                        {{ input.label }}: <bdi>{{ input.value }}</bdi> ·
+                        {{ unit(input.unit) }}
+                    </p>
+                    <small>{{ e.recordedAt | persianTimestamp }}</small>
+                    <details>
+                        <summary>شواهد دقت و گردکردن</summary>
+                        <p>
+                            {{
+                                e.payload.example.precisionPolicy
+                                    ? "مرجع دقت ثبت شده؛ اعتبار آن تأیید نشده"
+                                    : "مرجع دقت موجود نیست"
+                            }}
+                        </p>
+                        <p>
+                            {{
+                                e.payload.example.roundingPolicy
+                                    ? "مرجع گردکردن ثبت شده؛ اعتبار آن تأیید نشده"
+                                    : "مرجع گردکردن موجود نیست"
+                            }}
+                        </p>
+                    </details>
+                    <button
+                        type="button"
+                        (click)="
+                            run('compare-golden', { exampleEventId: e.id })
+                        "
+                        [disabled]="
+                            busy ||
+                            conflict ||
+                            !isCurrent(e) ||
+                            s.state === 'WITHDRAWN'
+                        "
+                    >
+                        مقایسه دقیق آزمایشی
+                    </button>
+                </article>
+                <section *ngIf="s.lastComparison as c" class="workspace-alert">
+                    <h4>{{ label(c.status) }}</h4>
+                    <p>
+                        اختلاف دقیق:
+                        <bdi>{{
+                            c.difference ?? "نتیجه قابل محاسبه نیست"
+                        }}</bdi>
+                    </p>
+                    <p *ngIf="c.actual">
+                        نتیجه آزمایش: <bdi>{{ c.actual.value }}</bdi> ·
+                        {{ unit(c.actual.unit) }}؛ فقط TEST / SIMULATION
+                    </p>
+                    <ul>
+                        <li *ngFor="let g of c.approvalGates">
+                            {{ label(g) }}
+                        </li>
+                    </ul>
+                    <p>تطابق آزمون، مصوبه بانک یا مجوز پرداخت نیست.</p>
+                </section>
+                <!-- Advanced registration controls preserve the existing evidence/golden API contracts. -->
+                <details>
+                    <summary>ثبت مرجع شاهد؛ بدون تأیید اصالت</summary>
+                    <fieldset
+                        data-edit-group="evidence"
+                        [disabled]="
+                            busy || conflict || selected.state === 'WITHDRAWN'
+                        "
+                    >
+                        <legend>مرجع شاهد؛ سرویس فایل متصل نیست</legend>
+                        <label
+                            >نوع
+                            <select [(ngModel)]="evidenceKind">
+                                <option
+                                    *ngFor="let k of evidenceKinds"
+                                    [value]="k"
+                                >
+                                    {{ label(k) }}
+                                </option>
+                            </select></label
+                        ><label>شناسه <input [(ngModel)]="evidenceId" /></label
+                        ><label
+                            >نسخه <input [(ngModel)]="evidenceVersion" /></label
+                        ><label
+                            >SHA256
+                            <input
+                                [(ngModel)]="evidenceFingerprint"
+                                dir="ltr" /></label
+                        ><label
+                            >منشأ
+                            <textarea
+                                [(ngModel)]="evidenceProvenance"
+                            ></textarea></label
+                        ><button (click)="registerEvidence()">
+                            ثبت مرجع تأییدنشده
+                        </button>
+                    </fieldset>
+                </details>
+                <details>
+                    <summary>ثبت نمونه عددی غیرمصوب و مراجع دقت</summary>
+                    <fieldset
+                        data-edit-group="golden"
+                        [disabled]="busy || selected.state === 'WITHDRAWN'"
+                    >
+                        <legend>نمونه عددی غیرمصوب</legend>
+                        <label
+                            >منشأ نمونه
+                            <select [(ngModel)]="classification">
+                                <option value="SYNTHETIC_TECHNICAL">
+                                    مصنوعی فنی
+                                </option>
+                                <option value="REVIEWER_SUBMITTED">
+                                    ارسالی بازبین؛غیرمصوب
+                                </option>
+                            </select></label
+                        >
+                        <p>
+                            منشأ نمونه از مرجع شاهد بالا گرفته می‌شود. اختیار
+                            تصویب و قرارداد precision/rounding تأیید نشده‌اند.
+                        </p>
+                        <label
+                            >تاریخ صریح نمونه
+                            <input type="date" [(ngModel)]="goldenDate"
+                        /></label>
+                        <div *ngFor="let input of goldenInputs; let i = index">
+                            <label
+                                >شناسه متغیر
+                                <input [(ngModel)]="input.id" /></label
+                            ><label
+                                >واحد <input [(ngModel)]="input.unit" /></label
+                            ><label
+                                >مقدار دقیق
+                                <input [(ngModel)]="input.value" /></label
+                            ><button (click)="goldenInputs.splice(i, 1)">
+                                حذف ورودی از فرم
+                            </button>
+                        </div>
+                        <button
+                            (click)="
+                                goldenInputs.push({
+                                    id: '',
+                                    unit: '',
+                                    value: '',
+                                })
+                            "
+                        >
+                            افزودن ورودی مصنوعی</button
+                        ><label
+                            >نتیجه مورد انتظار
+                            <input
+                                id="golden-expected"
+                                [(ngModel)]="expectedValue" /></label
+                        ><label
+                            >واحد نتیجه
+                            <input [(ngModel)]="expectedUnit" /></label
+                        ><button (click)="registerGolden()">
+                            ثبت نمونه غیرمصوب
+                        </button>
+                        <label
+                            >مرجع precision (تأییدنشده)
+                            <select [(ngModel)]="precisionEventId">
+                                <option value="">موجود نیست</option>
+                                <option
+                                    *ngFor="let e of evidenceEvents"
+                                    [value]="e.id"
+                                >
+                                    {{ e.payload.reference.id }} /
+                                    {{ e.payload.reference.version }}
+                                </option>
+                            </select></label
+                        ><label
+                            >مرجع rounding (تأییدنشده)
+                            <select [(ngModel)]="roundingEventId">
+                                <option value="">موجود نیست</option>
+                                <option
+                                    *ngFor="let e of evidenceEvents"
+                                    [value]="e.id"
+                                >
+                                    {{ e.payload.reference.id }} /
+                                    {{ e.payload.reference.version }}
+                                </option>
+                            </select></label
+                        >
+                        <label
+                            >نمونه همین snapshot
+                            <select [(ngModel)]="exampleEventId">
+                                <option value="">انتخاب کنید</option>
+                                <option
+                                    *ngFor="let e of goldenEvents"
+                                    [value]="e.id"
+                                >
+                                    {{ e.id }} / نسل {{ e.result.generation }}
+                                </option>
+                            </select></label
+                        ><button
+                            (click)="
+                                run('compare-golden', {
+                                    exampleEventId: exampleEventId,
+                                })
+                            "
+                            [disabled]="!exampleEventId"
+                        >
+                            مقایسه دقیق آزمایشی
+                        </button>
+                    </fieldset>
+                </details>
+            </section>
+
+            <section *ngIf="section === 'history'">
+                <p *ngIf="historyLoading" role="status">
+                    در حال دریافت تاریخچه…
+                </p>
+                <ol class="review-timeline">
+                    <li *ngFor="let e of events">
+                        <h4>{{ label(e.action) }}</h4>
+                        <p>{{ e.recordedAt | persianTimestamp }}</p>
+                        <p>{{ e.payload.comment || e.payload.reason }}</p>
+                        <p>
+                            {{
+                                isCurrent(e)
+                                    ? "مرتبط با ثبت فعلی"
+                                    : "تاریخی؛ شاهد قدیمی محفوظ است"
+                            }}
+                        </p>
+                        <details>
+                            <summary>مسئول و شواهد فنی رویداد</summary>
+                            <p>
+                                <bdi>{{ e.actorRef }}</bdi> · بازبینی
+                                {{ e.revision }}
+                            </p>
+                            <pre dir="ltr">{{ e.payload | json }}</pre>
+                        </details>
+                    </li>
+                </ol>
+                <button type="button" (click)="export()" [disabled]="busy">
+                    دریافت بسته شواهد بدون تأیید
+                </button>
+                <details *ngIf="exported">
+                    <summary>بسته شواهد فنی؛ سند تصویب نیست</summary>
+                    <pre dir="ltr">{{ exported | json }}</pre>
+                </details>
+            </section>
+
+            <details class="review-panel">
+                <summary>عملیات تکمیلی دارای کنترل اختیار</summary>
+                <p>
+                    محدودیت وضعیت در این صفحه فقط راهنمای فنی است؛ سرور اختیار
+                    نویسنده و بازبین را جدا کنترل می‌کند.
+                </p>
+                <div data-edit-group="assessment">
+                    <loan-jalali-date-input
+                        label="تاریخ صریح ارزیابی"
+                        inputId="review-action-date"
+                        [(value)]="evaluationDate"
+                    />
+                </div>
+                <button
+                    type="button"
+                    (click)="ask('submit')"
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        s.state !== 'DRAFT' ||
+                        !evaluationDate
+                    "
+                >
+                    ارسال برای بازبینی فنی</button
+                ><button
+                    type="button"
+                    (click)="ask('prepare-decision')"
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        s.state !== 'UNDER_REVIEW' ||
+                        !evaluationDate
+                    "
+                >
+                    آماده‌سازی بسته تصمیم (فنی)</button
+                ><label data-edit-group="assignment"
+                    >مرجع تخصیص قابل تأیید<input
+                        [(ngModel)]="assignmentReference" /></label
+                ><button
+                    type="button"
+                    (click)="
+                        run('assign', {
+                            assignmentReference: assignmentReference,
+                        })
+                    "
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        s.state !== 'SUBMITTED_FOR_REVIEW' ||
+                        !assignmentReference
+                    "
+                >
+                    تخصیص با قرارداد مجوز
+                </button>
+                <p>
+                    این مرجع، نام یا شناسه دلخواه بازبین نیست؛ هویت و اختیار
+                    باید توسط adapter تأیید شود.
+                </p>
+                <label data-edit-group="withdraw"
+                    >دلیل انصراف<input [(ngModel)]="withdrawReason" /></label
+                ><button
+                    type="button"
+                    (click)="ask('withdraw')"
+                    [disabled]="
+                        busy ||
+                        conflict ||
+                        !withdrawReason ||
+                        s.state === 'WITHDRAWN'
+                    "
+                >
+                    انصراف با حفظ تاریخچه
+                </button>
+            </details>
+            <section
+                *ngIf="intent"
+                role="region"
+                aria-label="تأیید عملیات فنی"
+                class="workspace-alert"
+            >
+                <h4>{{ label(intent) }}</h4>
+                <p>
+                    این عملیات روی نسخه فعلی پرونده ثبت و در تاریخچه حفظ می‌شود؛
+                    هیچ تأیید بانکی یا فعال‌سازی ایجاد نمی‌کند.
+                </p>
+                <button
+                    type="button"
+                    (click)="confirmAction()"
+                    [disabled]="busy || conflict"
+                >
+                    تأیید ثبت این عملیات فنی</button
+                ><button type="button" (click)="intent = ''">
+                    لغو؛ حفظ ورودی
+                </button>
+            </section>
+        </section>
+        <p role="status" aria-live="polite">{{ message }}</p>
+        <p role="alert">{{ edits.notice }}</p>
+        <section *ngIf="pending" class="workspace-alert" role="alert">
+            <h3>نتیجه عملیات نامشخص است</h3>
+            <p>
+                عدم دریافت پاسخ، عدم ثبت را ثابت نمی‌کند. ابتدا نتیجه را بازیابی
+                کنید؛ تکرار دستی فقط همان payload و شناسه قبلی را می‌فرستد.
+            </p>
+            <button type="button" (click)="recover()" [disabled]="loading">
+                بازیابی نتیجه همین عملیات
+            </button>
+            <details>
+                <summary>پیگیری فنی و تکرار صریح</summary>
+                <bdi>{{ pending.key }}</bdi
+                ><button type="button" (click)="retry()" [disabled]="loading">
+                    تکرار همان عملیات
+                </button>
+            </details>
+        </section>
+        <p *ngIf="recovered">
+            نتیجه قبلی دریافت شد؛ نسخه تازه ساخته نشده است.<button
+                type="button"
+                (click)="open(recovered.id)"
+                [disabled]="busy"
+            >
+                باز کردن پرونده بازیابی‌شده با کنترل تغییرات
+            </button>
+        </p>
+        <details>
+            <summary>بازیابی عملیات قبلی</summary>
+            <label
+                >شناسه عملیات برای بازیابی<input
+                    [(ngModel)]="recoveryKey" /></label
+            ><button
+                type="button"
+                (click)="recover()"
+                [disabled]="loading || !recoveryKey"
+            >
+                بازیابی عملیات
+            </button>
+        </details>
+    </div></loan-page-frame
+>
