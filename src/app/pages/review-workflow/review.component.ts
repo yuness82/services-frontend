@@ -50,6 +50,19 @@ import {
     ],
 })
 export class ReviewComponent implements OnInit, OnDestroy {
+    readonly targetChoices = [{value:'formula',label:'فرمول'},{value:'policy',label:'قانون'}];
+    readonly classificationChoices = [{value:'SYNTHETIC_TECHNICAL',label:'مصنوعی فنی'},
+        {value:'REVIEWER_SUBMITTED',label:'ارسالی بازبین؛غیرمصوب'}];
+    get versionChoices() { return [{value:'',label:'انتخاب کنید'},...this.versions.map(v=>({value:v.id,label:`${v.label} · بازبینی ${v.revision}`}))]; }
+    get resubmissionChoices() { return [{value:'',label:'انتخاب کنید'},...this.matchingVersions.map(v=>({value:v.id,label:`${v.label} · بازبینی ${v.revision}`}))]; }
+    get previousSourceChoices() { return [{value:'',label:'انتخاب کنید'},...this.previousSources.map(e=>({value:e.id,
+        label:`نسخه ${e.result.sourceSnapshot?.version} · بازبینی منبع ${e.result.target.revision} · ${new PersianTimestampPipe().transform(e.recordedAt)}`}))]; }
+    get severityChoices() { return this.findingSeverities.map(value=>({value,label:this.label(value)})); }
+    get findingFilterChoices() { return [{value:'',label:'همه یافته‌ها'},...this.severityChoices]; }
+    get evidenceKindChoices() { return this.evidenceKinds.map(value=>({value,label:this.label(value)})); }
+    get evidenceReferenceChoices() { return [{value:'',label:'موجود نیست'},...this.evidenceEvents.map(e=>({value:e.id,
+        label:`${e.payload.reference.id} / ${e.payload.reference.version}`}))]; }
+    get goldenChoices() { return [{value:'',label:'انتخاب کنید'},...this.goldenEvents.map(e=>({value:e.id,label:`${e.id} / نسل ${e.result.generation}`}))]; }
     get reviewFilters(): IFormStructure[] {
         return [
             {

@@ -33,16 +33,11 @@
         <details class="advanced-panel" *ngIf="diagnosticsAllowed">
             <summary>تغییر نمای درخواستی و بازیابی پیش‌نویس</summary>
             <label
-                >نمای درخواستی<select
+                >نمای درخواستی<p-dropdown
                     [ngModel]="view"
                     (ngModelChange)="changeAudience($event)"
                     [disabled]="busy"
-                >
-                    <option value="applicant">درخواست‌های من</option>
-                    <option value="guarantor">درخواست‌های ضمانت من</option>
-                    <option value="manager">کارتابل مدیر</option>
-                    <option value="administrator">پایش اداری مجاز</option>
-                </select></label
+                 [options]="viewChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
             >
             <p>
                 انتخاب نما هیچ مجوزی ایجاد نمی‌کند؛ هویت و دامنه در سرور بررسی
@@ -54,12 +49,7 @@
                     پیش‌نویس‌های قابل ادامه
                 </button>
                 <label
-                    >پیش‌نویس<select [(ngModel)]="draftId">
-                        <option value="">انتخاب کنید</option>
-                        <option *ngFor="let d of drafts" [value]="d.id">
-                            {{ friendlyTitle(loanTypeTitles[d.loanTypeRef]) }}
-                        </option>
-                    </select></label
+                    >پیش‌نویس<p-dropdown [(ngModel)]="draftId" [options]="draftChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
                 >
                 <button pButton (click)="start()" [disabled]="busy || !draftId">
                     شروع گردش این پیش‌نویس</button
@@ -596,21 +586,11 @@
                         <label for="journey-guarantor"
                             >انتخاب همکار برای درخواست ضمانت</label
                         >
-                        <select
-                            id="journey-guarantor"
+                        <p-dropdown
+                            inputId="journey-guarantor"
                             [(ngModel)]="candidateReference"
                             aria-describedby="candidate-help"
-                        >
-                            <option value="">
-                                همکار موردنظر را انتخاب کنید
-                            </option>
-                            <option
-                                *ngFor="let candidate of candidates"
-                                [value]="candidate.reference"
-                            >
-                                {{ candidate.label }} — {{ candidate.unit }}
-                            </option>
-                        </select>
+                         [options]="candidateChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                         <input type="hidden" [(ngModel)]="candidateReference" />
                         <small id="candidate-help"
                             >همکار انتخاب‌شده با هویت مستقل پاسخ می‌دهد. معرفی

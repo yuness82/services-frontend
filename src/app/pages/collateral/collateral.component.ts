@@ -46,6 +46,19 @@ import {
     styleUrls: ['./collateral-workspace.scss'],
 })
 export class CollateralComponent implements OnInit {
+    readonly viewChoices = [{value:'applicant',label:'پرونده‌های خودم'},{value:'administrator',label:'کارشناس مجاز'}];
+    readonly deedChoices = [{value:'ORIGINAL',label:'اصل سند'},{value:'SUPPORTING',label:'سند پشتوانه'}];
+    readonly purposeChoices = [{value:'DEED',label:'سند'},{value:'VALUATION',label:'ارزیابی'},{value:'MORTGAGE',label:'رهن'}];
+    readonly feeMethodChoices = [{value:'CASH',label:'نقدی'},{value:'PAYROLL_DEDUCTION',label:'کسر ازحقوق'}];
+    readonly referenceKindChoices = [{value:'notary',label:'دفترخانه'},{value:'organization',label:'سازمان ارزیابی'},
+        {value:'appraiser',label:'ارزیاب'},{value:'tariff-type',label:'نوع تعرفه'},
+        {value:'tariff',label:'نسخه هزینه تعرفه'},{value:'reason',label:'دلیل عدم ترهین'}];
+    get appraiserChoices() { return [{value:'',label:'انتخاب کنید'},...(this.choices.appraiser ?? []).map(x=>({value:x.id,label:`${x.data.fullName} / ${x.data.code}`}))]; }
+    get tariffChoices() { return [{value:'',label:'انتخاب کنید'},...(this.choices.tariff ?? []).map(x=>({value:x.id,label:`${x.data.cityRef} / ${x.data.effectiveDate} / ${x.data.fee.value} ${x.data.fee.unit}`}))]; }
+    get reasonChoices() { return [{value:null,label:'انتخاب کنید'},...(this.choices.reason ?? []).map(x=>({value:x.id,label:x.data.title}))]; }
+    get valuationChoices() { return [{value:'',label:'انتخاب کنید'},...(this.detail?.valuations ?? []).map(v=>({value:v.id,
+        label:`${this.dateOnly(v.data.valuationDate)} — ${new ExactAmountPipe().transform(v.data.value.value)} ${v.data.value.unit}`}))]; }
+    get notaryChoices() { return [{value:null,label:'نامشخص'},...(this.choices.notary ?? []).map(x=>({value:x.id,label:`دفترخانه ${x.data.code} — ${x.data.address}`}))]; }
     requestFilters: IFormStructure[] = [{ type: 'text', name: 'search', label: 'عنوان یا شماره پرونده', column: '12' }];
     @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
     section = 'overview';

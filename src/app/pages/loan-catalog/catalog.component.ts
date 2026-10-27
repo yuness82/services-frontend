@@ -9,6 +9,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { InputTextModule } from 'primeng/inputtext';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { apiErrorMessages } from '../../foundation/http/api-error';
@@ -19,6 +20,7 @@ import { PolicyClient, PolicyVersion } from '../loan-policies/policy.client';
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         DropdownModule,
         DynamicFilterModule,
         DynamicTableModule,

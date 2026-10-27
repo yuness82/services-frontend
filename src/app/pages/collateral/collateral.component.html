@@ -46,15 +46,12 @@
             </div>
             <div class="filters">
                 <label for="collateral-view">نمای پرونده</label
-                ><select
-                    id="collateral-view"
+                ><p-dropdown
+                    inputId="collateral-view"
                     [ngModel]="view"
                     (ngModelChange)="changeView($event)"
                     [disabled]="busy"
-                >
-                    <option value="applicant">پرونده‌های خودم</option>
-                    <option value="administrator">کارشناس مجاز</option></select
-                ><aja-dynamic-filter
+                 [options]="viewChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><aja-dynamic-filter
                     pageTitle="جستجو در درخواست‌های همین صفحه"
                     [toggleable]="false"
                     [formOptions]="requestFilters"
@@ -309,15 +306,12 @@
                             [disabled]="busy"
                         />
                         <label for="deed-kind">نوع سند</label
-                        ><select
-                            id="deed-kind"
+                        ><p-dropdown
+                            inputId="deed-kind"
                             name="deedKind"
                             [(ngModel)]="property.deedKind"
                             [disabled]="busy"
-                        >
-                            <option value="ORIGINAL">اصل سند</option>
-                            <option value="SUPPORTING">سند پشتوانه</option>
-                        </select>
+                         [options]="deedChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                         <label for="property-province"
                             >استان (مرجع ثبت‌شده)</label
                         ><input pInputText
@@ -433,15 +427,11 @@
                             [disabled]="busy"
                         />
                         <label for="document-purpose">کاربرد</label
-                        ><select
-                            id="document-purpose"
+                        ><p-dropdown
+                            inputId="document-purpose"
                             [(ngModel)]="document.purpose"
                             [disabled]="busy"
-                        >
-                            <option value="DEED">سند</option>
-                            <option value="VALUATION">ارزیابی</option>
-                            <option value="MORTGAGE">رهن</option></select
-                        ><button
+                         [options]="purposeChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><button
                             pButton
                             (click)="addDocument()"
                             [disabled]="
@@ -556,21 +546,13 @@
                         >
                             <h3>ارزیابی جدید</h3>
                             <label for="appraiser-id">ارزیاب مجاز منطقه</label
-                            ><select
-                                id="appraiser-id"
+                            ><p-dropdown
+                                inputId="appraiser-id"
                                 name="appraiser"
                                 [(ngModel)]="valuation.appraiserId"
                                 required
                                 [disabled]="busy"
-                            >
-                                <option value="">انتخاب کنید</option>
-                                <option
-                                    *ngFor="let x of choices.appraiser"
-                                    [value]="x.id"
-                                >
-                                    {{ x.data.fullName }} / {{ x.data.code }}
-                                </option>
-                            </select>
+                             [options]="appraiserChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                             <loan-jalali-date-input
                                 inputId="valuation-date"
                                 label="تاریخ ارزیابی"
@@ -583,24 +565,13 @@
                             />
                             <label for="tariff-id"
                                 >نسخه صریح تعرفه؛انتخاب خودکار نداریم</label
-                            ><select
-                                id="tariff-id"
+                            ><p-dropdown
+                                inputId="tariff-id"
                                 name="tariff"
                                 [(ngModel)]="valuation.tariffId"
                                 required
                                 [disabled]="busy"
-                            >
-                                <option value="">انتخاب کنید</option>
-                                <option
-                                    *ngFor="let x of choices.tariff"
-                                    [value]="x.id"
-                                >
-                                    {{ x.data.cityRef }} /
-                                    {{ x.data.effectiveDate }} /
-                                    {{ x.data.fee.value }}
-                                    {{ x.data.fee.unit }}
-                                </option>
-                            </select>
+                             [options]="tariffChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                             <aside
                                 class="notice"
                                 *ngIf="selectedTariff as tariff"
@@ -634,41 +605,28 @@
                             />
                             <label for="fee-method"
                                 >روش پرداخت هزینه؛بدون ایجاد پرداخت</label
-                            ><select
-                                id="fee-method"
+                            ><p-dropdown
+                                inputId="fee-method"
                                 name="feeMethod"
                                 [(ngModel)]="valuation.feeMethod"
                                 [disabled]="busy"
-                            >
-                                <option value="CASH">نقدی</option>
-                                <option value="PAYROLL_DEDUCTION">
-                                    کسر ازحقوق
-                                </option>
-                            </select>
+                             [options]="feeMethodChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                             <label for="mortgageable">قابلیت رهن اعلامی</label
-                            ><input
-                                id="mortgageable"
+                            ><p-checkbox
+                                inputId="mortgageable"
                                 name="mortgageable"
-                                type="checkbox"
+
                                 [(ngModel)]="valuation.mortgageable"
                                 [disabled]="busy"
-                            />
+                             [binary]="true"></p-checkbox>
                             <label for="reason-id">دلیل عدم ترهین</label
-                            ><select
-                                id="reason-id"
+                            ><p-dropdown
+                                inputId="reason-id"
                                 name="reason"
                                 [(ngModel)]="valuation.reasonId"
                                 [required]="!valuation.mortgageable"
                                 [disabled]="busy || valuation.mortgageable"
-                            >
-                                <option [ngValue]="null">انتخاب کنید</option>
-                                <option
-                                    *ngFor="let x of choices.reason"
-                                    [value]="x.id"
-                                >
-                                    {{ x.data.title }}
-                                </option>
-                            </select>
+                             [options]="reasonChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                             <label for="valuation-notes">توضیحات ارزیابی</label
                             ><textarea pInputTextarea
                                 id="valuation-notes"
@@ -740,23 +698,13 @@
                         >
                             <h3>آماده‌سازی رکورد رهن</h3>
                             <label for="mortgage-valuation">آخرین ارزیابی</label
-                            ><select
-                                id="mortgage-valuation"
+                            ><p-dropdown
+                                inputId="mortgage-valuation"
                                 name="mortgageValuation"
                                 [(ngModel)]="mortgage.valuationId"
                                 required
                                 [disabled]="busy"
-                            >
-                                <option value="">انتخاب کنید</option>
-                                <option
-                                    *ngFor="let v of detail.valuations"
-                                    [value]="v.id"
-                                >
-                                    {{ dateOnly(v.data.valuationDate) }} —
-                                    {{ v.data.value.value | exactAmount }}
-                                    {{ v.data.value.unit }}
-                                </option>
-                            </select>
+                             [options]="valuationChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                             <loan-jalali-date-input
                                 inputId="mortgage-date"
                                 label="تاریخ ترهین اعلامی"
@@ -786,21 +734,12 @@
                                 [disabled]="busy"
                             />
                             <label for="notary-id">دفترخانه</label
-                            ><select
-                                id="notary-id"
+                            ><p-dropdown
+                                inputId="notary-id"
                                 name="notary"
                                 [(ngModel)]="mortgage.notaryId"
                                 [disabled]="busy"
-                            >
-                                <option [ngValue]="null">نامشخص</option>
-                                <option
-                                    *ngFor="let x of choices.notary"
-                                    [value]="x.id"
-                                >
-                                    دفترخانه {{ x.data.code }} —
-                                    {{ x.data.address }}
-                                </option></select
-                            ><label for="mortgage-notes">توضیحات</label
+                             [options]="notaryChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><label for="mortgage-notes">توضیحات</label
                             ><textarea pInputTextarea
                                 id="mortgage-notes"
                                 name="mortgageNotes"
@@ -924,19 +863,12 @@
             >
                 <h2>کاتالوگ مرجع وثیقه</h2>
                 <label for="reference-kind">کاتالوگ</label
-                ><select
-                    id="reference-kind"
+                ><p-dropdown
+                    inputId="reference-kind"
                     [(ngModel)]="kind"
                     (ngModelChange)="loadCatalog()"
                     [disabled]="busy"
-                >
-                    <option value="notary">دفترخانه</option>
-                    <option value="organization">سازمان ارزیابی</option>
-                    <option value="appraiser">ارزیاب</option>
-                    <option value="tariff-type">نوع تعرفه</option>
-                    <option value="tariff">نسخه هزینه تعرفه</option>
-                    <option value="reason">دلیل عدم ترهین</option></select
-                ><button pButton (click)="newReference()" [disabled]="busy">
+                 [options]="referenceKindChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><button pButton (click)="newReference()" [disabled]="busy">
                     رکورد جدید
                 </button>
                 <p>
@@ -983,12 +915,12 @@
                     <ng-container *ngIf="kind === 'appraiser'"
                         ><label for="bank-employee"
                             >ارزیاب کارمند بانک است</label
-                        ><input
-                            id="bank-employee"
+                        ><p-checkbox
+                            inputId="bank-employee"
                             name="bankEmployee"
-                            type="checkbox"
+
                             [(ngModel)]="referenceData.bankEmployee"
-                            [disabled]="busy" /><label for="appraiser-personnel"
+                            [disabled]="busy"  [binary]="true"></p-checkbox><label for="appraiser-personnel"
                             >کد پرسنلی</label
                         ><input pInputText
                             id="appraiser-personnel"
@@ -1016,12 +948,12 @@
                     /></ng-container>
                     <ng-container *ngIf="kind !== 'tariff'"
                         ><label for="reference-active">فعال</label
-                        ><input
-                            id="reference-active"
+                        ><p-checkbox
+                            inputId="reference-active"
                             name="active"
-                            type="checkbox"
+
                             [(ngModel)]="referenceData.active"
-                            [disabled]="busy" /></ng-container
+                            [disabled]="busy"  [binary]="true"></p-checkbox></ng-container
                     ><button
                         pButton
                         type="submit"

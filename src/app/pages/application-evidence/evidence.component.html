@@ -32,18 +32,12 @@
             <div class="workspace-actions">
                 <label *ngIf="viewSelectionAvailable" for="evidence-view"
                     >حوزه پیگیری
-                    <select
-                        id="evidence-view"
+                    <p-dropdown
+                        inputId="evidence-view"
                         [ngModel]="view"
                         (ngModelChange)="changeView($event)"
                         [disabled]="busy"
-                    >
-                        <option value="applicant">مدارک خودم</option>
-                        <option value="guarantor">مدارک ضمانت خودم</option>
-                        <option value="administrator">
-                            بررسی کارشناس مجاز
-                        </option>
-                    </select>
+                     [options]="viewChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
                 </label>
                 <button pButton (click)="load()" [disabled]="busy">
                     به‌روزرسانی فهرست
@@ -169,7 +163,7 @@
                 معنی کامل‌بودن مدارک نیست.
             </p>
             <label *ngIf="optionalDocuments" class="workspace-actions"
-                ><input type="checkbox" [(ngModel)]="showOptional" /> نمایش
+                ><p-checkbox  [(ngModel)]="showOptional"  [binary]="true"></p-checkbox> نمایش
                 مدارک اختیاری دریافت‌نشده ({{ optionalDocuments }})</label
             >
             <article

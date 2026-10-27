@@ -40,6 +40,11 @@ import { JalaliDateInputComponent } from '../../foundation/ui/jalali-date-input.
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
 })
 export class CreateDraftComponent implements OnDestroy, OnInit {
+    readonly beneficiaryChoices = [{value:'employee',label:'خود کارمند'},{value:'dependent',label:'وابسته / مستمری‌بگیر'}];
+    readonly initiationChoices = [{value:'employee',label:'کارمند'},{value:'invitation',label:'دعوت'},
+        {value:'administrative',label:'ثبت اداری مجاز'}];
+    get loanTypeChoices() { return [{value:'',label:'انتخاب کنید'},...this.loanTypes.map(t=>({value:t.id,
+        label:(this.diagnosticsAllowed ? t.code+' — ' : '')+t.title}))]; }
     private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
     people: ApplicationPeople | null = null;
     diagnosticsAllowed = false;

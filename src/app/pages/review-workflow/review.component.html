@@ -127,26 +127,18 @@
             >
                 <legend>انتخاب نسخه صریح منبع</legend>
                 <label
-                    >موضوع<select
+                    >موضوع<p-dropdown
                         [ngModel]="targetType"
                         (ngModelChange)="changeTargetType($event)"
-                        id="review-target-type"
-                    >
-                        <option value="formula">فرمول</option>
-                        <option value="policy">قانون</option>
-                    </select></label
+                        inputId="review-target-type"
+                     [options]="targetChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(busy)"></p-dropdown></label
                 ><button pButton type="button" (click)="loadVersions()">
                     دریافت نسخه‌ها</button
                 ><label
-                    >نسخه<select
+                    >نسخه<p-dropdown
                         [(ngModel)]="versionId"
-                        id="review-target-version"
-                    >
-                        <option value="">انتخاب کنید</option>
-                        <option *ngFor="let v of versions" [value]="v.id">
-                            {{ v.label }} · بازبینی {{ v.revision }}
-                        </option>
-                    </select></label
+                        inputId="review-target-version"
+                     [options]="versionChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(busy)"></p-dropdown></label
                 >
                 <p>
                     فقط صفحه نخست منابع دریافت می‌شود؛ ایجاد پرونده تأیید یا
@@ -406,17 +398,7 @@
                     مقایسه وارد نمی‌شوند.
                 </p>
                 <label
-                    >نسخه قبلی ارسالی<select [(ngModel)]="comparisonId">
-                        <option value="">انتخاب کنید</option>
-                        <option
-                            *ngFor="let e of previousSources"
-                            [value]="e.id"
-                        >
-                            نسخه {{ e.result.sourceSnapshot?.version }} ·
-                            بازبینی منبع {{ e.result.target.revision }} ·
-                            {{ e.recordedAt | persianTimestamp }}
-                        </option>
-                    </select></label
+                    >نسخه قبلی ارسالی<p-dropdown [(ngModel)]="comparisonId" [options]="previousSourceChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
                 >
                 <p *ngIf="!previousSources.length">
                     نسخه متفاوت دیگری در تاریخچه دریافت‌شده نیست؛ تفاوتی حدس زده
@@ -462,15 +444,10 @@
                     }}؛ تصمیم سازمانی و مالی همچنان مسدود است.
                 </p>
                 <label
-                    >نوع یافته در همین ارزیابی<select
+                    >نوع یافته در همین ارزیابی<p-dropdown
                         [(ngModel)]="findingFilter"
                         (ngModelChange)="findingLimit = 10"
-                    >
-                        <option value="">همه یافته‌ها</option>
-                        <option *ngFor="let v of findingSeverities" [value]="v">
-                            {{ label(v) }}
-                        </option>
-                    </select></label
+                     [options]="findingFilterChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
                 >
                 <p>
                     نمایش {{ visibleFindings.length }} از
@@ -587,14 +564,7 @@
                 <details>
                     <summary>ثبت یافته ساختاری همراه نظر</summary>
                     <label
-                        >نوع یافته<select [(ngModel)]="findingSeverity">
-                            <option
-                                *ngFor="let v of findingSeverities"
-                                [value]="v"
-                            >
-                                {{ label(v) }}
-                            </option>
-                        </select></label
+                        >نوع یافته<p-dropdown [(ngModel)]="findingSeverity" [options]="severityChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
                     ><label
                         >کد پیگیری یافته<input pInputText
                             [(ngModel)]="findingCode" /></label
@@ -692,17 +662,9 @@
                 >
                     دریافت نسخه‌های اصلاح‌شده</button
                 ><label data-edit-group="source"
-                    >بازبینی منبع برای ارسال مجدد<select
+                    >بازبینی منبع برای ارسال مجدد<p-dropdown
                         [(ngModel)]="versionId"
-                    >
-                        <option value="">انتخاب کنید</option>
-                        <option
-                            *ngFor="let v of matchingVersions"
-                            [value]="v.id"
-                        >
-                            {{ v.label }} · بازبینی {{ v.revision }}
-                        </option>
-                    </select></label
+                     [options]="resubmissionChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
                 >
                 <div data-edit-group="assessment">
                     <loan-jalali-date-input
@@ -843,14 +805,9 @@
                         <legend>مرجع شاهد؛ سرویس فایل متصل نیست</legend>
                         <label
                             >نوع
-                            <select [(ngModel)]="evidenceKind">
-                                <option
-                                    *ngFor="let k of evidenceKinds"
-                                    [value]="k"
-                                >
-                                    {{ label(k) }}
-                                </option>
-                            </select></label
+                            <p-dropdown [(ngModel)]="evidenceKind" [options]="evidenceKindChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(
+                            busy || conflict || selected.state === 'WITHDRAWN'
+                        )"></p-dropdown></label
                         ><label>شناسه <input pInputText [(ngModel)]="evidenceId" /></label
                         ><label
                             >نسخه <input pInputText [(ngModel)]="evidenceVersion" /></label
@@ -878,14 +835,7 @@
                         <legend>نمونه عددی غیرمصوب</legend>
                         <label
                             >منشأ نمونه
-                            <select [(ngModel)]="classification">
-                                <option value="SYNTHETIC_TECHNICAL">
-                                    مصنوعی فنی
-                                </option>
-                                <option value="REVIEWER_SUBMITTED">
-                                    ارسالی بازبین؛غیرمصوب
-                                </option>
-                            </select></label
+                            <p-dropdown [(ngModel)]="classification" [options]="classificationChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(busy || selected.state === 'WITHDRAWN')"></p-dropdown></label
                         >
                         <p>
                             منشأ نمونه از مرجع شاهد بالا گرفته می‌شود. اختیار
@@ -935,40 +885,14 @@
                         </button>
                         <label
                             >مرجع precision (تأییدنشده)
-                            <select [(ngModel)]="precisionEventId">
-                                <option value="">موجود نیست</option>
-                                <option
-                                    *ngFor="let e of evidenceEvents"
-                                    [value]="e.id"
-                                >
-                                    {{ e.payload.reference.id }} /
-                                    {{ e.payload.reference.version }}
-                                </option>
-                            </select></label
+                            <p-dropdown [(ngModel)]="precisionEventId" [options]="evidenceReferenceChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(busy || selected.state === 'WITHDRAWN')"></p-dropdown></label
                         ><label
                             >مرجع rounding (تأییدنشده)
-                            <select [(ngModel)]="roundingEventId">
-                                <option value="">موجود نیست</option>
-                                <option
-                                    *ngFor="let e of evidenceEvents"
-                                    [value]="e.id"
-                                >
-                                    {{ e.payload.reference.id }} /
-                                    {{ e.payload.reference.version }}
-                                </option>
-                            </select></label
+                            <p-dropdown [(ngModel)]="roundingEventId" [options]="evidenceReferenceChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(busy || selected.state === 'WITHDRAWN')"></p-dropdown></label
                         >
                         <label
                             >نمونه همین snapshot
-                            <select [(ngModel)]="exampleEventId">
-                                <option value="">انتخاب کنید</option>
-                                <option
-                                    *ngFor="let e of goldenEvents"
-                                    [value]="e.id"
-                                >
-                                    {{ e.id }} / نسل {{ e.result.generation }}
-                                </option>
-                            </select></label
+                            <p-dropdown [(ngModel)]="exampleEventId" [options]="goldenChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(busy || selected.state === 'WITHDRAWN')"></p-dropdown></label
                         ><button
                             pButton
                             (click)="

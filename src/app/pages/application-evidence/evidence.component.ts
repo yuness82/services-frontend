@@ -35,6 +35,8 @@ import { documentName, latestDocument, documentStatus, inquiryStatus, inquiryNam
     templateUrl: './evidence.component.html',
 })
 export class EvidenceComponent implements OnInit, OnDestroy {
+    readonly viewChoices = [{value:'applicant',label:'مدارک خودم'},{value:'guarantor',label:'مدارک ضمانت خودم'},
+        {value:'administrator',label:'بررسی کارشناس مجاز'}];
     syntheticContext = false;
     peopleLoading = false;
     peopleError = '';

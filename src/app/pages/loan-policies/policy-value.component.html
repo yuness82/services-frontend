@@ -3,12 +3,12 @@
         <ng-container *ngFor="let e of entries; trackBy: trackEntry">
             <div class="policy-nested-field">
                 <label *ngIf="node.optional?.includes(e.key)"
-                    ><input
-                        type="checkbox"
-                        [checked]="has(e.key)"
+                    ><p-checkbox
+
+                        [ngModel]="has(e.key)"
                         [disabled]="disabled"
-                        (change)="optional(e.key, $any($event.target).checked)"
-                    />
+                        (onChange)="optional(e.key, $event.checked)"
+                     [binary]="true" [ngModelOptions]="{standalone:true}"></p-checkbox>
                     تعریف {{ e.node.label }}</label
                 >
                 <loan-policy-value
@@ -35,21 +35,21 @@
             <div class="admin-result-tools">
                 <strong>{{ label }} · ردیف {{ i + 1 }}</strong>
                 <div>
-                    <button
+                    <button pButton
                         type="button"
                         (click)="move(i, -1)"
                         [disabled]="disabled || i === 0"
                         [attr.aria-label]="'بالابردن ردیف ' + (i + 1)"
                     >
                         ↑</button
-                    ><button
+                    ><button pButton
                         type="button"
                         (click)="move(i, 1)"
                         [disabled]="disabled || i === rows().length - 1"
                         [attr.aria-label]="'پایین‌بردن ردیف ' + (i + 1)"
                     >
                         ↓</button
-                    ><button
+                    ><button pButton
                         type="button"
                         (click)="remove(i)"
                         [disabled]="disabled"
@@ -67,7 +67,7 @@
                 (valueChange)="row(i, $event)"
             />
         </article>
-        <button
+        <button pButton
             type="button"
             (click)="add()"
             [disabled]="disabled || rows().length >= 200"
@@ -79,36 +79,27 @@
         <label [for]="path"
             >{{ label }} <span aria-hidden="true">*</span></label
         >
-        <select
+        <p-dropdown
             *ngIf="node.kind === 'boolean'"
-            [id]="path"
+            [inputId]="path"
             [attr.aria-invalid]="invalid"
             [attr.aria-describedby]="path + '-error'"
             [ngModel]="value"
             (ngModelChange)="valueChange.emit($event)"
             [ngModelOptions]="{ standalone: true }"
             [disabled]="disabled"
-        >
-            <option [ngValue]="null">انتخاب کنید</option>
-            <option [ngValue]="true">بله</option>
-            <option [ngValue]="false">خیر</option>
-        </select>
-        <select
+         [options]="valueChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+        <p-dropdown
             *ngIf="node.kind === 'choice'"
-            [id]="path"
+            [inputId]="path"
             [attr.aria-invalid]="invalid"
             [attr.aria-describedby]="path + '-error'"
             [ngModel]="value"
             (ngModelChange)="valueChange.emit($event)"
             [ngModelOptions]="{ standalone: true }"
             [disabled]="disabled"
-        >
-            <option value="">انتخاب کنید</option>
-            <option *ngFor="let c of node.choices" [value]="c.value">
-                {{ c.label }}
-            </option>
-        </select>
-        <input
+         [options]="valueChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+        <input pInputText
             *ngIf="node.kind === 'integer'"
             [id]="path"
             [attr.aria-invalid]="invalid"
@@ -120,7 +111,7 @@
             [ngModelOptions]="{ standalone: true }"
             [disabled]="disabled"
         />
-        <input
+        <input pInputText
             *ngIf="node.kind === 'decimal' || node.kind === 'text'"
             [id]="path"
             [attr.aria-invalid]="invalid"

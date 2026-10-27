@@ -39,6 +39,10 @@ import { OfficeWorklistComponent } from './office-worklist.component';
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
 })
 export class JourneyComponent implements OnInit, OnDestroy {
+    readonly viewChoices = [{value:'applicant',label:'درخواست‌های من'},{value:'guarantor',label:'درخواست‌های ضمانت من'},
+        {value:'manager',label:'کارتابل مدیر'},{value:'administrator',label:'پایش اداری مجاز'}];
+    get draftChoices() { return [{value:'',label:'انتخاب کنید'},...this.drafts.map(d=>({value:d.id,label:this.friendlyTitle(this.loanTypeTitles[d.loanTypeRef])}))]; }
+    get candidateChoices() { return [{value:'',label:'همکار موردنظر را انتخاب کنید'},...this.candidates.map(c=>({value:c.reference,label:`${c.label} — ${c.unit}`}))]; }
     private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
     people: ApplicationPeople | null = null;
     peopleError = '';

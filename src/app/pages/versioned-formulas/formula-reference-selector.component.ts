@@ -1,23 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { FormulaClient, FormulaVersion } from './formula.client';
 import { readableExpression, unitLabel } from './formula-presentation';
 import { historySnapshots, versionKey } from './formula-version-presentation';
 @Component({
     selector: 'loan-formula-reference-selector',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [ReferenceUiModule, CommonModule, FormsModule],
     template: ` <section aria-label="انتخاب مرجع دقیق فرمول">
         <label
-            >نسخه دقیق مرجع<select
+            >نسخه دقیق مرجع<p-dropdown
                 [ngModel]="id + '@' + revision"
                 (ngModelChange)="choose($event)"
                 [disabled]="disabled || loading"
-            >
-                <option value="">انتخاب کنید</option>
-                <option *ngFor="let v of options" [value]="key(v)">{{ label(v) }}</option>
-            </select></label
+                [options]="referenceChoices" optionLabel="label" optionValue="value" [filter]="true"
+                [autoDisplayFirst]="false" [style]="{width:'100%'}"
+            ></p-dropdown></label
         >
         <p *ngIf="id">مرجع ثابت انتخاب‌شده: {{ currentLabel }}. با دریافت نسخه تازه تغییر نمی‌کند.</p>
         <details *ngIf="id">
@@ -27,7 +27,7 @@ import { historySnapshots, versionKey } from './formula-version-presentation';
         <p *ngIf="id && !resolved" role="alert">
             ثبت دقیق نسخه مرجع در فهرست دریافت‌شده نیست؛ آن را بررسی کنید. مرجع جایگزین نشده است.
         </p>
-        <button *ngIf="id" type="button" (click)="inspect()" [disabled]="loading || disabled">بررسی مرجع موجود</button>
+        <button pButton *ngIf="id" type="button" (click)="inspect()" [disabled]="loading || disabled">بررسی مرجع موجود</button>
         <p role="status">{{ message }}</p>
         <p>
             انتخاب‌ها فقط نسخه‌های دریافت‌شده‌اند؛ API فهرست حداکثر ۱۰۰ مورد دارد. سازگاری نهایی نوع، واحد و وابستگی در
@@ -63,6 +63,7 @@ import { historySnapshots, versionKey } from './formula-version-presentation';
     ],
 })
 export class FormulaReferenceSelectorComponent {
+    get referenceChoices() { return [{value:'',label:'انتخاب کنید'},...this.options.map(v=>({value:this.key(v),label:this.label(v)}))]; }
     @Input() versions: FormulaVersion[] = [];
     @Input() variables: any[] = [];
     @Input() categories: { id: string; label: string }[] = [];

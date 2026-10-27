@@ -2,9 +2,9 @@
     <section class="formula-panel" aria-label="مدیریت نسخه و تاریخچه">
         <h2>نسخه، تاریخچه و تغییرات</h2>
         <nav aria-label="بخش‌های فرمول">
-            <button type="button" (click)="w.goTo('formula-editor')">
+            <button pButton type="button" (click)="w.goTo('formula-editor')">
                 ویرایش عبارت</button
-            ><button type="button" (click)="w.goTo('formula-simulation')">
+            ><button pButton type="button" (click)="w.goTo('formula-simulation')">
                 آزمایش نسخه
             </button>
         </nav>
@@ -31,7 +31,7 @@
             <ul>
                 <li *ngFor="let r of w.dependencies">
                     {{ r.label }} · بازبینی {{ r.revision
-                    }}<button
+                    }}<button pButton
                         type="button"
                         (click)="w.inspectReference(r.id, r.revision)"
                     >
@@ -55,14 +55,14 @@
             <p *ngIf="w.lastRecordedAt as recorded">
                 زمان ثبت همین بازبینی: {{ recorded | persianTimestamp }}
             </p>
-            <button
+            <button pButton
                 type="button"
                 (click)="w.history()"
                 [disabled]="w.busy || w.historyLoading"
             >
                 دریافت تاریخچه نسخه
             </button>
-            <button
+            <button pButton
                 type="button"
                 (click)="w.closeEditor()"
                 [disabled]="w.busy || !!w.pending"
@@ -84,7 +84,7 @@
                                 : "این رویداد گواه تصویب نیست"
                         }}
                     </p>
-                    <button
+                    <button pButton
                         type="button"
                         *ngIf="w.eventSnapshot(e) as snapshot"
                         (click)="w.viewHistory(snapshot)"
@@ -106,7 +106,7 @@
                 بررسی یا ویرایش ثبت تاریخی در سرویس فعلی فعال نیست؛ برای ادامه،
                 نسخه جاری را صریحاً باز کنید.
             </p>
-            <button
+            <button pButton
                 *ngIf="w.readOnly"
                 type="button"
                 (click)="w.open(s)"
@@ -116,21 +116,13 @@
             </button>
             <h3>مقایسه نسخه‌های ثبت‌شده</h3>
             <label
-                >نسخه مبنای مقایسه<select [(ngModel)]="w.comparisonKey">
-                    <option value="">انتخاب کنید</option>
-                    <option
-                        *ngFor="let v of w.referenceVersions"
-                        [value]="w.key(v)"
-                    >
-                        {{ w.versionLabel(v) }}
-                    </option>
-                </select></label
+                >نسخه مبنای مقایسه<p-dropdown [(ngModel)]="w.comparisonKey" [options]="comparisonChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
             >
             <p>
                 این انتخاب، مرجع فرمول را تغییر نمی‌دهد. حداکثر ۱۰۰ نسخه در
                 فهرست API؛ ثبت‌های تاریخی نسخه دریافت‌شده نیز قابل انتخاب‌اند.
             </p>
-            <button
+            <button pButton
                 type="button"
                 (click)="w.compareSnapshots()"
                 [disabled]="!w.comparisonKey || w.busy"
@@ -151,7 +143,7 @@
                 </p>
                 <p>بررسی فنی مبنا: {{ w.technicalStatusFor(before) }}</p>
                 <p>بررسی فنی مقصد: {{ w.technicalStatusFor(s) }}</p>
-                <button type="button" (click)="w.compareEvidence()">
+                <button pButton type="button" (click)="w.compareEvidence()">
                     دریافت شاهد بررسی نسخه مبنا
                 </button>
                 <p>
@@ -194,7 +186,7 @@
                     وضعیت اعتبارسنجی قبلی/بعدی فقط با شاهد همان ثبت نسخه قابل
                     بیان است؛ پاسخ مقایسه، تأیید بانکی یا نتیجه محاسبه نیست.
                 </p>
-                <button type="button" (click)="w.comparisonBefore = null">
+                <button pButton type="button" (click)="w.comparisonBefore = null">
                     بستن مقایسه؛ ورودی ویرایشگر محفوظ می‌ماند
                 </button>
                 <details>
@@ -204,7 +196,7 @@
                 </details>
             </section>
             <h3>ارجاع قوانین به این فرمول</h3>
-            <button
+            <button pButton
                 type="button"
                 (click)="w.run('impact')"
                 [disabled]="w.busy || w.readOnly || !!w.pending"

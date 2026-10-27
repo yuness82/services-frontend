@@ -33,18 +33,12 @@
                 </button>
                 <label for="create-catalog-product"
                     >نوع وام <span aria-hidden="true">*</span></label
-                ><select
-                    id="create-catalog-product"
+                ><p-dropdown
+                    inputId="create-catalog-product"
                     name="catalogType"
                     [(ngModel)]="input.loanTypeRef"
                     required
-                >
-                    <option value="">انتخاب کنید</option>
-                    <option *ngFor="let t of loanTypes" [value]="t.id">
-                        {{ diagnosticsAllowed ? t.code + " — " : ""
-                        }}{{ t.title }}
-                    </option>
-                </select>
+                 [options]="loanTypeChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown>
                 <small
                     >نمایش در کاتالوگ به معنی تأیید دریافت وام یا انتخاب قانون
                     مؤثر نیست.</small
@@ -86,17 +80,12 @@
                             dir="ltr"
                     /></label>
                     <label for="create-kind"
-                        >ذی‌نفع *<select
-                            id="create-kind"
+                        >ذی‌نفع *<p-dropdown
+                            inputId="create-kind"
                             name="kind"
                             [(ngModel)]="input.beneficiary.kind"
                             required
-                        >
-                            <option value="employee">خود کارمند</option>
-                            <option value="dependent">
-                                وابسته / مستمری‌بگیر
-                            </option>
-                        </select></label
+                         [options]="beneficiaryChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown></label
                     >
                     <label
                         for="create-beneficiary"
@@ -130,18 +119,12 @@
                         />
                     </div>
                     <label for="create-channel" *ngIf="diagnosticsAllowed"
-                        >کانال آغاز *<select
-                            id="create-channel"
+                        >کانال آغاز *<p-dropdown
+                            inputId="create-channel"
                             name="channel"
                             [(ngModel)]="input.initiationChannel"
                             required
-                        >
-                            <option value="employee">کارمند</option>
-                            <option value="invitation">دعوت</option>
-                            <option value="administrative">
-                                ثبت اداری مجاز
-                            </option></select
-                        ><small
+                         [options]="initiationChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown><small
                             >دسترسی هر کانال مستقل در سرور بررسی می‌شود.</small
                         ></label
                     >

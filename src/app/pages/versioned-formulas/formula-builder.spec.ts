@@ -6,6 +6,8 @@ import { VariableExplorerComponent } from './variable-explorer.component';
 import { FormulaComponent } from './formula.component';
 import { FormulaDefinition, FormulaVariable } from './formula.client';
 import { decimalInputValid, expressionInputs, readableExpression, unitLabel } from './formula-presentation';
+import { By } from '@angular/platform-browser';
+import { Dropdown } from 'primeng/dropdown';
 
 const variable: FormulaVariable = {
     id: 'installmentNumber',
@@ -25,6 +27,20 @@ const external: FormulaVariable = {
     availability: 'EXTERNAL_UNAVAILABLE',
 };
 describe('Guided formula construction', () => {
+    it('preserves boolean false through PrimeNG selection and locks recursive controls', async()=>{
+        await TestBed.configureTestingModule({imports:[ExpressionEditorComponent]}).compileComponents();
+        const f=TestBed.createComponent(ExpressionEditorComponent),c=f.componentInstance;
+        c.node={kind:'literal',type:'boolean',unit:'boolean',value:true};f.detectChanges();await f.whenStable();
+        const target=f.debugElement.queryAll(By.directive(Dropdown)).find(d=>
+            (d.componentInstance as Dropdown).options.some(o=>o.value===false))!;
+        target.nativeElement.querySelector('.p-dropdown-trigger').click();f.detectChanges();await f.whenStable();
+        const option=[...f.nativeElement.querySelectorAll('.p-dropdown-item')].find((e:any)=>e.textContent.includes('نادرست')) as HTMLElement;
+        option.click();f.detectChanges();await f.whenStable();
+        expect((c.node as any).value).toBeFalse();
+        c.disabled=true;f.detectChanges();
+        for(const d of f.debugElement.queryAll(By.directive(Dropdown)))expect(d.componentInstance.disabled).toBeTrue();
+        expect((c.node as any).value).toBeFalse();f.destroy();
+    });
     it('searches Persian labels and technical codes, filters provenance and emits the registry identity', async () => {
         await TestBed.configureTestingModule({ imports: [VariableExplorerComponent] }).compileComponents();
         const f = TestBed.createComponent(VariableExplorerComponent),

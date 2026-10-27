@@ -95,10 +95,15 @@ describe('Personnel-aware application workflow', () => {
     afterEach(() => http?.verify());
     it('uses named guarantor options while retaining exact server reference in the command', async () => {
         const f = await setup();
-        expect(f.nativeElement.querySelector('#journey-guarantor').textContent).toContain('ضامن ساختگی');
+        f.nativeElement.querySelector('#journey-guarantor').closest('.p-dropdown')
+            .querySelector('.p-dropdown-trigger').click();
+        f.detectChanges(); await f.whenStable(); f.detectChanges();
+        const option = [...f.nativeElement.querySelectorAll('.p-dropdown-item')]
+            .find((item:any)=>item.textContent.includes('ضامن ساختگی')) as HTMLElement;
+        expect(option).toBeTruthy(); option.click(); f.detectChanges(); await f.whenStable();
         expect(f.nativeElement.textContent).not.toContain('PRIVATE_TYPE_REF');
         expect(f.nativeElement.textContent).not.toContain('نسخه دریافت‌شده');
-        f.componentInstance.candidateReference = 'PRIVATE_GUARANTOR_REF';
+        expect(f.componentInstance.candidateReference).toBe('PRIVATE_GUARANTOR_REF');
         f.componentInstance.run('propose-guarantor', { candidateReference: f.componentInstance.candidateReference });
         const r = http.expectOne((q) => q.url.endsWith('/propose-guarantor'));
         expect(r.request.body.candidateReference).toBe('PRIVATE_GUARANTOR_REF');

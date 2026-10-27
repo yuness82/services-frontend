@@ -1,22 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { FormulaClient, FormulaVersion } from './formula.client';
 import { FormulaReferenceSelectorComponent } from './formula-reference-selector.component';
 @Component({
     selector: 'loan-policy-formula-picker',
     standalone: true,
-    imports: [CommonModule, FormsModule, FormulaReferenceSelectorComponent],
+    imports: [ReferenceUiModule, CommonModule, FormsModule, FormulaReferenceSelectorComponent],
     template: ` <fieldset>
         <legend>مرجع نسخه‌دار فرمول</legend>
-        <button type="button" (click)="load()">دریافت نسخه‌های سازگار</button
+        <button pButton type="button" (click)="load()">دریافت نسخه‌های سازگار</button
         ><loan-formula-reference-selector
             [versions]="versions"
             [categories]="categories"
             [id]="id"
             [revision]="revision"
             (reference)="id = $event.id; revision = $event.revision"
-        /><button type="button" (click)="select()" [disabled]="!id || !revision">ثبت مرجع ثابت</button>
+        /><button pButton type="button" (click)="select()" [disabled]="!id || !revision">ثبت مرجع ثابت</button>
         <p role="status">{{ message }}</p>
         <p>
             فهرست فقط بر اساس هدف و نوع ده‌دهی موجود فیلتر می‌شود؛ سازگاری واحد، اعتبار زمانی و تأیید بانکی هنوز باید

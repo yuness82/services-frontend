@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { FormulaNode, FormulaVariable, FormulaVersion } from './formula.client';
 import { VariableExplorerComponent } from './variable-explorer.component';
 import { operatorLabels, unitLabel, decimalInputValid, readableExpression } from './formula-presentation';
@@ -9,7 +10,7 @@ export const literal = (): FormulaNode => ({ kind: 'literal', type: 'decimal', u
 @Component({
     selector: 'loan-expression-editor',
     standalone: true,
-    imports: [CommonModule, FormsModule, VariableExplorerComponent, FormulaReferenceSelectorComponent],
+    imports: [ReferenceUiModule, CommonModule, FormsModule, VariableExplorerComponent, FormulaReferenceSelectorComponent],
     templateUrl: './expression-editor.component.html',
     styles: [
         `
@@ -61,6 +62,12 @@ export const literal = (): FormulaNode => ({ kind: 'literal', type: 'decimal', u
     ],
 })
 export class ExpressionEditorComponent {
+    readonly nodeKindChoices = [{value:'literal',label:'مقدار ثابت'},{value:'variable',label:'متغیر از فهرست مجاز'},
+        {value:'formula',label:'ارجاع به نسخه فرمول'},{value:'binary',label:'دو عبارت و یک عملگر'},
+        {value:'function',label:'تابع پشتیبانی‌شده'},{value:'if',label:'اگر / آنگاه / وگرنه'}];
+    readonly booleanChoices = [{value:true,label:'درست'},{value:false,label:'نادرست'}];
+    readonly functionChoices = [{value:'abs',label:'قدر مطلق'},{value:'min',label:'کمینه'},{value:'max',label:'بیشینه'}];
+    get operatorChoices() { return this.operators.map(value=>({value,label:this.labels[value]})); }
     @Input() node: FormulaNode = literal();
     @Input() variables: FormulaVariable[] = [];
     @Input() versions: FormulaVersion[] = [];

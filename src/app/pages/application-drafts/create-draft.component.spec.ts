@@ -4,6 +4,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { CreateDraftComponent } from './create-draft.component';
 import { developmentRoutes } from '../../foundation/navigation/development-routes';
+import { By } from '@angular/platform-browser';
+import { Dropdown } from 'primeng/dropdown';
 
 describe('Create draft controlled UI (synthetic HTTP fixtures only)', () => {
     let fixture: ComponentFixture<CreateDraftComponent>;
@@ -32,6 +34,16 @@ describe('Create draft controlled UI (synthetic HTTP fixtures only)', () => {
         c.input.calculationDate = '2026-10-16';
         return c;
     }
+    it('locks the PrimeNG loan selector during a request without losing its identifier', async () => {
+        const c=fill(); fixture.detectChanges(); await fixture.whenStable();
+        const dropdown=fixture.debugElement.queryAll(By.directive(Dropdown))
+            .map(d=>d.componentInstance as Dropdown).find(d=>d.inputId==='create-catalog-product')!;
+        expect(dropdown.value).toBe('test-product');
+        c.loading=true;fixture.detectChanges();expect(dropdown.disabled).toBeTrue();
+        expect(c.input.loanTypeRef).toBe('test-product');
+        c.loading=false;fixture.detectChanges();expect(dropdown.disabled).toBeFalse();
+        expect(c.input.loanTypeRef).toBe('test-product');http.expectNone(matches);
+    });
     it('renders labelled RTL fields and blocks empty submission without requests', async () => {
         await fixture.whenStable();
         fixture.detectChanges();

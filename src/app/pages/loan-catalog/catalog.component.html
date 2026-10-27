@@ -65,7 +65,7 @@
         <details class="advanced-panel" *ngIf="kind === 'types'">
             <summary>جست‌وجوی گروه‌های بیشتر</summary>
             <label for="catalog-group-search-filter">عنوان یا کد گروه</label
-            ><input
+            ><input pInputText
                 id="catalog-group-search-filter"
                 [(ngModel)]="groupSearch"
                 [disabled]="busy"
@@ -458,14 +458,14 @@
                                     [(ngModel)]="doc.kind"
                                  [options]="documentKinds" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" placeholder="نوع سند" [filter]="true" styleClass="w-full" [disabled]="busy || !selected?.active || !!selected?.hasRule || conflict"></p-dropdown></label
                             ><label for="catalog-document-title"
-                                >عنوان سند<input
+                                >عنوان سند<input pInputText
                                     id="catalog-document-title"
                                     name="docTitle"
                                     [(ngModel)]="doc.title"
                                     required
                                     maxlength="200" /></label
                             ><label for="catalog-document-ref"
-                                >کد ارجاع سند ذخیره‌شده<input
+                                >کد ارجاع سند ذخیره‌شده<input pInputText
                                     id="catalog-document-ref"
                                     name="docRef"
                                     [(ngModel)]="doc.documentRef"
@@ -545,7 +545,7 @@
         <details class="advanced-panel">
             <summary>بازیابی ذخیره در نشست قبلی</summary>
             <label for="catalog-recovery">کد پیگیری ذخیره قبلی</label
-            ><input id="catalog-recovery" [(ngModel)]="recoveryKey" /><button
+            ><input pInputText id="catalog-recovery" [(ngModel)]="recoveryKey" /><button
                 pButton
                 (click)="recover(recoveryKey)"
                 [disabled]="busy || !recoveryKey"

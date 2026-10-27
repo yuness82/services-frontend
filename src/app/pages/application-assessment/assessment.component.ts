@@ -45,22 +45,20 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
             <details class="advanced-panel" [open]="!selected">
                 <summary>انتخاب پرونده و نمای مجاز</summary>
                 <label for="assessment-view">نمای درخواستی</label
-                ><select id="assessment-view" [ngModel]="view" (ngModelChange)="changeView($event)" [disabled]="busy">
-                    <option value="applicant">درخواست‌های خودم</option>
-                    <option value="administrator">کارتابل کارشناس مجاز</option>
-                </select>
+                ><p-dropdown inputId="assessment-view" [ngModel]="view" (ngModelChange)="changeView($event)" [disabled]="busy"
+                    [options]="viewChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [style]="{width:'100%'}"></p-dropdown>
                 <p>انتخاب نما مجوز ایجاد نمی‌کند؛دامنه سمت سرور کنترل می‌شود.</p>
                 <button pButton (click)="load()" [disabled]="busy">بازخوانی کارتابل</button>
                 <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز نیست.</p>
                 <ul>
                     <li *ngFor="let item of items">
                         <label *ngIf="view === 'administrator'"
-                            ><input
-                                type="checkbox"
-                                [checked]="chosen.has(item.id)"
-                                (change)="toggle(item.id)"
+                            ><p-checkbox
+
+                                [ngModel]="chosen.has(item.id)"
+                                (onChange)="toggle(item.id)"
                                 [disabled]="busy"
-                            />انتخاب برای ارزیابی مستقل</label
+                             [binary]="true" [ngModelOptions]="{standalone:true}"></p-checkbox>انتخاب برای ارزیابی مستقل</label
                         ><button pButton (click)="open(item)" [disabled]="busy">
                             {{ friendlyTitle(loanTypeTitles[item.loanTypeRef]) }}
                         </button>
@@ -139,7 +137,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                 </p>
                 <p role="status">ارسال رسمی: غیرمجاز؛شماره رسمی صادر نشده؛تعهد مالی ایجاد نشده</p>
                 <label class="workspace-actions"
-                    ><input type="checkbox" [(ngModel)]="showAllChecks" /> نمایش بررسی‌های تخصصی و همه نتایج</label
+                    ><p-checkbox  [(ngModel)]="showAllChecks"  [binary]="true"></p-checkbox> نمایش بررسی‌های تخصصی و همه نتایج</label
                 >
                 <p class="workspace-hint">
                     {{ visibleChecks.length }} مورد از {{ result.checks.length }} بررسی نمایش داده می‌شود. نتایج کامل با
@@ -307,6 +305,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
     >`,
 })
 export class AssessmentComponent implements OnInit {
+    readonly viewChoices=[{value:'applicant',label:'درخواست‌های خودم'},{value:'administrator',label:'کارتابل کارشناس مجاز'}];
     get supportView() {
         return this.diagnosticsAllowed || this.view === 'administrator';
     }

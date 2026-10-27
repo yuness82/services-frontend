@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import catalog from './policy-ui.catalog.json';
 export interface PolicyNode {
     kind: 'text' | 'decimal' | 'integer' | 'boolean' | 'choice' | 'object' | 'array';
@@ -219,11 +220,15 @@ export const POLICY_UI_CATALOG = catalog;
 @Component({
     selector: 'loan-policy-value',
     standalone: true,
-    imports: [CommonModule, FormsModule, forwardRef(() => PolicyValueComponent)],
+    imports: [ReferenceUiModule, CommonModule, FormsModule, forwardRef(() => PolicyValueComponent)],
     templateUrl: './policy-value.component.html',
     styleUrls: ['./policy-editor.scss'],
 })
 export class PolicyValueComponent {
+    get valueChoices() {
+        return this.node.kind==='boolean' ? [{value:null,label:'انتخاب کنید'},{value:true,label:'بله'},{value:false,label:'خیر'}]
+            : [{value:'',label:'انتخاب کنید'},...(this.node.choices ?? [])];
+    }
     @Input() node: PolicyNode = text;
     @Input() value: any;
     @Input() path = '';
