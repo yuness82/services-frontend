@@ -14,6 +14,7 @@
     "src/app/pages/account-heading/account-payble-val/components/list/list.component.html",
     "src/app/pages/application-assessment/assessment.component.ts",
     "src/app/pages/application-drafts/create-draft.component.html",
+    "src/app/pages/application-drafts/create-draft.component.spec.ts",
     "src/app/pages/application-drafts/create-draft.component.ts",
     "src/app/pages/application-drafts/my-drafts.component.spec.ts",
     "src/app/pages/application-drafts/my-drafts.component.ts",
@@ -48,6 +49,9 @@
     "src/app/pages/loan-catalog/catalog.component.html",
     "src/app/pages/loan-catalog/catalog.component.ts",
     "src/app/pages/loan-payments/components/list/list.component.html",
+    "src/app/pages/loan-policies/policy-review.component.ts",
+    "src/app/pages/loan-policies/policy-value.component.html",
+    "src/app/pages/loan-policies/policy-value.component.ts",
     "src/app/pages/loan-policies/policy.component.html",
     "src/app/pages/loan-policies/policy.component.ts",
     "src/app/pages/loan-reports/loan-reports.component.html",
@@ -60,8 +64,16 @@
     "src/app/pages/loan/non-payment/components/list/list.component.html",
     "src/app/pages/review-workflow/review.component.html",
     "src/app/pages/review-workflow/review.component.ts",
+    "src/app/pages/versioned-formulas/expression-editor.component.html",
+    "src/app/pages/versioned-formulas/expression-editor.component.ts",
+    "src/app/pages/versioned-formulas/formula-builder.spec.ts",
+    "src/app/pages/versioned-formulas/formula-reference-selector.component.ts",
+    "src/app/pages/versioned-formulas/formula-version-workspace.component.html",
+    "src/app/pages/versioned-formulas/formula-version-workspace.component.ts",
     "src/app/pages/versioned-formulas/formula.component.html",
-    "src/app/pages/versioned-formulas/formula.component.ts"
+    "src/app/pages/versioned-formulas/formula.component.ts",
+    "src/app/pages/versioned-formulas/policy-formula-picker.component.ts",
+    "src/app/pages/versioned-formulas/variable-explorer.component.ts"
   ],
   "sharedFilterPages": [
     "src/app/pages/account-heading/account-creditors/components/list/list.component.html",
@@ -132,26 +144,39 @@
     "developmentBrowser": "real MyDrafts page rendered; real API rejection, no synthetic data; desktop/mobile screenshots",
     "financialWrites": "NOT_EXECUTED",
     "hrDependentIdentityMapping": "BLOCKED: owner HR self-report contracts do not establish beneficiary/organization mapping",
-    "fullMission": "IN_PROGRESS"
+    "fullMission": "IN_PROGRESS",
+    "rootFailurePresentation": "VERIFIED: Persian error and retry button shown at real root; network sign-in still fails"
   },
   "implementationCommits": [
     "9d66a05",
     "fb60174",
     "ca3d42f",
-    "099edd1"
+    "099edd1",
+    "9f0ca3d",
+    "0f25a41"
   ],
+  "nativeControlAudit": {
+    "remainingOrdinaryNativeControls": [],
+    "exclusions": [
+      "file inputs with existing upload contract",
+      "hidden inputs",
+      "semantic links/details",
+      "unconnected querybuilder table"
+    ],
+    "scope": "All pages .html and inline component templates; ordinary inputs/buttons/checkboxes/selects inspected; no runtime identities queried"
+  },
   "verification": {
-    "angularTests": 315,
+    "angularTests": 318,
     "artifactGuardTests": 12,
     "specTypeScript": "PASS",
     "productionBuild": "PASS",
-    "buildHash": "1ba93b4620f9bf54",
+    "buildHash": "4658670320ad2a3c",
     "publicArtifactScan": "PASS:344 files",
     "diffCheck": "PASS",
     "limitations": [
       "existing CommonJS and style-budget warnings",
       "authorized end-to-end NOT_VERIFIED",
-      "full editor conversion remaining"
+      "full visual and server workflow acceptance remaining"
     ]
   }
 }

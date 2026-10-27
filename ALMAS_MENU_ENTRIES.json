@@ -1,5 +1,12 @@
 {
   "systemId": 21,
+  "ownerRegistrationUpdate": {
+    "source": "Owner RE-FRONTEND-REFERENCE instruction",
+    "status": "OWNER_REPORTED_REGISTERED",
+    "newRegistrationRequiredByReferenceRefactor": false,
+    "liveVerification": "NOT_QUERIED",
+    "note": "Per-entry action notes below are historical inventory evidence; do not duplicate owner-registered menus. All routes retained."
+  },
   "frontendBaseline": "65dce022094636ca918adb83cbfef6a7f91254d4",
   "centralInventory": "NOT_QUERIED_NO_AUTHENTICATED_SESSION",
   "urlConvention": "Absolute Angular router paths; deployment origin supplied by owner; do not prefix /api.",
