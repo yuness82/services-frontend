@@ -18,3 +18,54 @@ Baseline: frontend `a5b4cfd` / backend `79213a2`؛ هر دو clean. Angular16.2.
 ساختار هدف همان ساختار موجود `layout/components/shared/pages/@services/@interfaces/@helpers` است؛ foundation فعلی منطق تخصصی مشترک را نگه می‌دارد و از جابه‌جایی نمایشی فایل‌ها پرهیز می‌شود. `layout` تنها مالک پوسته/theme است؛ components مالک کنترل‌های قابل استفاده مجدد؛ shared مالک module مشترک PrimeNG و pipes/dialogs؛ صفحات فقط orchestration فرم و client دامنه را نگه می‌دارند. هیچ منطق مالی، backend، migration یا IAM در این مأموریت تغییر نمی‌کند.
 
 ریسک و بازیابی: حذف overrideهای عمومی باید با آزمون صفحات همراه باشد؛ برگشت فقط با commit معکوس تغییرات همین مأموریت، بدون reset یا دستکاری داده. وضعیت A–E تا ثبت شواهد IN_PROGRESS باقی می‌ماند؛ تغییر CSS به‌تنهایی مهاجرت صفحه محسوب نمی‌شود.
+
+## مقایسه معماری و تصمیم اجرایی
+
+| حوزه | مرجع اصلی | قبل از این مأموریت | ساختار تثبیت‌شده |
+|---|---|---|---|
+| پوسته | Sakai layout/topbar/sidebar/menu و LayoutService | همان پایه همراه overrideهای مستقل enterprise و دو مسیر theme | حفظ همان فایل‌ها؛ حذف override پوسته، انتخاب theme مشترک، breadcrumb واقعی PrimeNG |
+| کنترل‌های سازمانی | components/dynamic-filter،table و finderهای CVA | اجزای اصلی موجود؛ بیشتر جدول‌های قدیمی مستقیم p-table | همان selectorها و moduleها؛ API افزوده برای template/selection/lazy، بدون چارچوب موازی |
+| صفحات | pages به تفکیک feature/lazy module | ترکیب moduleهای قدیمی و standaloneهای دامنه | حفظ هر دو، اضافه‌شدن ReferenceUiModule صرفاً برای UI؛ هیچ انتقال نمایشی یا وابستگی چرخه‌ای جدید |
+| خدمات و قراردادها | @services/@interfaces/@helpers/shared | clientهای تخصصی و foundation مالی/خطا | حفظ client و DTO دامنه؛ هیچ کپی از IAM، شناسه سیستم، logo یا سرویس HR برنامه مرجع |
+| فرم تخصصی | Reactive Forms،PrimeNG،تاریخ شمسی/CVA | اعتبارسنجی و workflowهای مصوب موجود | اصلاح کنترل مشترک و انتخابگرهای کاتالوگ؛ قرارداد مالی و تاریخ API بدون تغییر |
+
+## شواهد مرجع و اجزای بازیابی‌شده
+
+`REFERENCE_SOURCE_INVENTORY.json` موجودی اولیه ۲۷۰ فایل حوزه‌های خواسته‌شده با hash، selector، imports و ورودی/خروجی‌های TypeScript است؛ hashهای current در آن مربوط به شروع بررسی‌اند. بررسی عمیق شامل `src/app/layout/app.layout.component.html`، `layout/app.layout.module.ts`، `layout/service/app.layout.service.ts`، منو/topbar/sidebar، `components/dynamic-filter/{dynamic-filter.component.ts,dynamic-filter.component.html,dynamic-filter.module.ts,form.type.ts}`، `components/table/{dynamic-table.component.ts,dynamic-table.component.html,dynamic-table.module.ts}` و پیاده‌سازی/NgModule اجزای persian-date-picker، personal-finder، place-finder و file-manager است. shared،@helpers،@interfaces،@services و layout/styles/theme نیز با سورس موجود مقایسه شدند؛ فهرست دقیق نام فایل‌ها در JSON قرار دارد.
+
+اجزای موجود بازیابی/اصلاح شدند، نه بازنویسی موازی: filter با cleanup، output رکوردی، disabled واکنشی، autocomplete متصل و شناسه label یکتا؛ place-finder با module موجود؛ table با صفحه‌بندی متغیر، templateهای قدیمی و injector واقعی Table/TableService برای sort/selection. PersianDatePicker و finderهای HR و FileManager نیازمند خدمات اصلی باقی ماندند؛ هیچ بسته یا قرارداد HR ناشناخته‌ای وارد نشد. تاریخ date-only و CVA این اجزا تغییر نکرد.
+
+## صفحات و حدود تکمیل
+
+فهرست دقیق فایل‌های تغییرکرده و شواهد selectorها در `REFERENCE_IMPLEMENTATION_EVIDENCE.json` است. جدول مشترک در اطلاعات پایه، تعاریف ویژگی، فرمول/متغیر/گروه متغیر، قوانین، تنظیمات، دوره اقساط، اقساط، پرداخت‌ها، درخواست‌ها، اطلاعات وام، عدم پرداخت، مجوزها، سرفصل‌های حسابداری، گزارش و ماشین‌حساب جایگزین جدول مستقیم شد. قالب سلول‌ها، انتخاب، raw lazy event و کنترل‌های موجود حفظ شدند؛ صفحه‌هایی که خودشان بارگذاری اولیه دارند lazyLoadOnInit=false دارند. انتخابگرهای کاتالوگ اکنون p-dropdown هستند؛ قفل metadata/CAS/وابستگی قانون حفظ شد. نسخه‌های سیاست، پیش‌نویس‌ها و کارتابل از filter مشترک استفاده می‌کنند؛ فیلتر کارتابل صریحاً فقط روی صفحه دریافتی است و جستجوی سرور یا HR جعل نمی‌کند. catalog/review/collateral از یکپارچه‌سازی قبلی همین اجزا استفاده می‌کنند.
+
+Dashboard، فرم درخواست جدید، ارزیابی، مدارک/استعلام‌ها، جریان درخواست و وثایق با directiveهای واقعی PrimeNG و module مشترک تطبیق داده شدند؛ این تغییر به معنی تکمیل همه فرم‌های پیچیده نیست. عملیات ذخیره، idempotency، بازیابی نتیجه نامعلوم و محدودیت‌های مالی بازنویسی نشدند.
+
+| گام | وضعیت واقعی |
+|---|---|
+| A | پیاده‌سازی و build کنترل‌های مشترک/پوسته انجام شد؛ تأیید بصری پوسته همراه نشست ALMAS هنوز NOT_VERIFIED |
+| B | جدول‌های مدیریت و فیلتر سیاست/کاتالوگ تطبیق یافتند؛ editorهای پیچیده سیاست/بررسی فنی/فرمول هنوز کنترل‌های native دارند و یکدست‌سازی کامل آن‌ها باقی است |
+| C | جدول‌ها و فیلتر پیش‌نویس/کارتابل و directiveهای فرم‌ها پیاده شدند؛ تبدیل همه انتخابگرهای تخصصی درخواست/وثایق و پذیرش workflowهای HR-dependent باقی است |
+| D | جدول‌های فهرست سازگار منتقل شدند؛ querybuilder غیرمتصل تغییر نکرد؛ همه editorهای قدیمی و عملیات مالی پذیرش نشده‌اند |
+| E | build و آزمون‌ها ثبت شده‌اند؛ پذیرش مجاز سرور، تمام مسیرها، dark/mobile/keyboard پوسته و screenshot صفحات داخلی BLOCKED/NOT_VERIFIED |
+
+## بررسی مرورگر، منو و محدودیت خارجی
+
+نشانی اصلی HTTPS4214 در مرورگر فایل‌های Angular را بارگذاری کرد، اما شروع ورود مرکزی با Network Error متوقف و محتوای اصلی خالی ماند. برای NavigationError پیام عمومی فارسی و تلاش مجدد اضافه و واحد آن آزموده شد؛ نمایش این fallback در همان شکست زنده هنوز تأیید نشد. auth/guard/route/TLS تغییر نکردند. مسیر توسعه موجود `/#/development/application-drafts` خودِ MyDrafts با client واقعی را نمایش داد: loading، رد درخواست، بازشدن dropdown، انتخاب archived، search و reset مشاهده شدند. داده‌ای جایگزین نشد و این بررسی معادل ورود یا پذیرش production نیست. تصاویر دسکتاپ/موبایل در `docs/reference-evidence/` صرفاً همین صفحه با پاسخ رد درخواست‌اند؛ screenshot هیچ صفحه مالی مجاز ادعا نمی‌شود. کنتراست header در بررسی زنده اصلاح شد.
+
+همه routeها و URLها حفظ شدند. `ALMAS_MENU_MANIFEST.md` و `ALMAS_MENU_ENTRIES.json` فهرست کامل قبلی‌اند؛ اعلام جدید مالک درباره ثبت منوها بر وضعیت تاریخی آن‌ها مقدم است. نیازی به ثبت دوباره یا URL جدید ایجاد نشد و ALMAS خوانده/تغییر داده نشد.
+
+HR از commit واقعی `0886923af4072dc270888839199818671f5cfd49` و `HR_API_CONTRACTS.md` بک‌اند تبعیت می‌کند: ۶۲ GET گزارش خودِ کاربر و یک GET عکس، بدون قرارداد معتبر نگاشت ذی‌نفع/منطقه. هیچ اتصال حدسی personnel finder یا داده آزمایشی در runtime اضافه نشد. بک‌اند در این مأموریت تغییر نکرد. صفحات مدیریت مستقل از HR ماندند.
+
+آرشیو،وابستگی‌ها،تنظیم HTTPS،Redis،routeها،backend و migrationها بدون تغییرند. این مأموریت کامل اعلام نمی‌شود؛ فهرست باقی‌مانده بالا و پذیرش واقعی برای اتمام لازم است.
+
+## نتیجه آخرین بررسی و commitها
+
+۳۱۵ آزمون Angular/Chrome موفق، ۱۲ آزمون محافظ artifact عمومی موفق، TypeScript spec موفق، build تولیدی با hash `1ba93b4620f9bf54` موفق و اسکن ۳۴۴ فایل dist موفق است. هشدارهای CommonJS و اندازه styleهای موجود باقی‌اند. diff-check تغییرات آخر موفق است؛ unit/HTTP-test جایگزین پذیرش مجاز واقعی نیست. در این مأموریت ۵۵ فایل صفحه تغییر کرده‌اند؛ ۲۵ فایل سورس صفحه دارای filter مشترک و ۳۱ فایل دارای table مشترک هستند (شمارش فایل، نه تعداد route). تنها table مستقیم باقی‌مانده در pages، querybuilder غیرمتصل است.
+
+- `9d66a05`: موجودی مرجع، پوسته، theme و قرارداد اجزای مشترک.
+- `fb60174`: بازنشانی پیش‌فرض، وضعیت جدول، کنتراست و پیام NavigationError.
+- `ca3d42f`: اطلاعات پایه، کاتالوگ، سیاست، قانون، تنظیمات، فرمول و بررسی فنی.
+- `099edd1`: پیش‌نویس/کارتابل، فرم‌های درخواست/مدارک/وثایق و جدول‌های قدیمی.
+
+گزارش و تصاویر در commit مستندات بعدی ثبت می‌شوند؛ root checkpointها خارج از هر دو مخزن Git هستند. تصمیم اجرایی: معماری موجود مطابق مرجع حفظ و تدریجی اصلاح شود، بدون انتقال نمایش‌محور فایل‌ها. مجوز این تغییر UI از درخواست صریح جدید مالک است؛ هیچ تصمیم مالی یا تصویب آماده‌بودن تولید از آن استنباط نمی‌شود.
