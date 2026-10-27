@@ -8,6 +8,7 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { apiErrorMessages } from '../../foundation/http/api-error';
@@ -18,6 +19,7 @@ import { PolicyClient, PolicyVersion } from '../loan-policies/policy.client';
 @Component({
     standalone: true,
     imports: [
+        DropdownModule,
         DynamicFilterModule,
         DynamicTableModule,
         CommonModule,
@@ -34,6 +36,10 @@ import { PolicyClient, PolicyVersion } from '../loan-policies/policy.client';
     styleUrls: ['../../foundation/ui/application-workspace.scss', '../../foundation/ui/admin-workspace.scss'],
 })
 export class CatalogComponent implements OnInit, OnDestroy {
+    sortChoices=[{label:'ترتیب دریافت از سرور',value:'recent'},{label:'عنوان',value:'title'},{label:'کد',value:'code'}];
+    documentKinds=[{label:'بخشنامه',value:'circular'},{label:'اطلاعیه',value:'notice'}];
+    get groupChoices() { const items=this.groups.map(g=>({label:`${g.code} — ${g.title}`,value:g.id}));for(const id of [this.fields.groupId,this.groupFilter])if(id&&!items.some(g=>g.value===id))items.push({label:'گروه فعلی؛ عنوان مرجع بازیابی نشده',value:id});return items; }
+    get debtChoices() { const items=this.debts.map(d=>({label:`${d.code} — ${d.title}`,value:d.ref}));if(this.fields.debtCodeRef&&!items.some(d=>d.value===this.fields.debtCodeRef))items.push({label:'مرجع فعلی؛ عنوان بازیابی نشده',value:this.fields.debtCodeRef});return items; }
     filterOptions: IFormStructure[] = [
         { type: 'text', name: 'search', label: 'کد یا عنوان', column: '6' },
         {

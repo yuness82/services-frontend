@@ -13,6 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { PanelModule } from 'primeng/panel';
 import { Table, TableModule } from 'primeng/table';
+import { DynamicTableModule } from '../../../components/table/dynamic-table.module';
 import { ToastModule } from 'primeng/toast';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { BaseInfoItemService } from '../../../@services/base-info-item/base-info-item.service';
@@ -52,7 +53,7 @@ describe('BaseItemComponent', () => {
         DeniedPermissionStubDirective, DefaultValueStubDirective],
       imports: [CommonModule, FormsModule, RouterTestingModule, NoopAnimationsModule,
         AutoCompleteModule, BadgeModule, ButtonModule, ConfirmDialogModule,
-        PanelModule, TableModule, ToastModule],
+        PanelModule, TableModule, DynamicTableModule, ToastModule],
       providers: [ConfirmationService, MessageService,
         { provide: ActivatedRoute, useValue: { queryParams } },
         { provide: BaseInfoItemService, useValue: items },

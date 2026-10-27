@@ -6,11 +6,12 @@ import { Subject, finalize, takeUntil } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TableModule } from 'primeng/table';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { PersianDatePickerModule } from '@/components/persian-date-picker/persian-date-picker.module';
 import { environment } from 'src/environments/environment';
 
 @Component({ selector: 'aja-loan-settings', standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, TableModule, PersianDatePickerModule],
+    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, TableModule, DynamicTableModule, PersianDatePickerModule],
     templateUrl: './loan-settings.component.html' })
 export class LoanSettingsComponent implements OnInit, OnDestroy {
     private destroyed = new Subject<void>();

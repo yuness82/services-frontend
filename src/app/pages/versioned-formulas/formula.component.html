@@ -176,17 +176,15 @@
             <h3>۱. هدف و واحد نتیجه</h3>
             <div class="admin-form-grid">
                 <label
-                    >هدف فرمول<select
+                    >هدف فرمول<p-dropdown
                         [ngModel]="definition.purpose"
                         [disabled]="!!selected || busy || !!pending"
                         (ngModelChange)="changePurpose($event)"
-                    >
-                        <option *ngFor="let p of purposes" [value]="p">
-                            {{ categoryLabel(p) }}
-                        </option>
-                    </select></label
+                        [options]="purposeChoices" optionLabel="label" optionValue="value"
+                        [autoDisplayFirst]="false" [style]="{width:'100%'}"
+                    ></p-dropdown></label
                 ><label
-                    >کد واحد نتیجه<input
+                    >کد واحد نتیجه<input pInputText
                         [(ngModel)]="definition.result.unit"
                         (ngModelChange)="changed()"
                         [disabled]="busy || !!pending || readOnly"
@@ -310,7 +308,7 @@
                     <div class="admin-form-grid">
                         <label *ngFor="let v of requiredInputs.variables"
                             >{{ v.label }} — {{ unit(v.unit)
-                            }}<input
+                            }}<input pInputText
                                 [(ngModel)]="inputs[v.id]"
                                 inputmode="decimal"
                                 dir="ltr"
@@ -377,7 +375,7 @@
         <details>
             <summary>بازیابی عملیات قبلی</summary>
             <label
-                >شناسه عملیات برای بازیابی<input
+                >شناسه عملیات برای بازیابی<input pInputText
                     [(ngModel)]="recoveryKey"
                     dir="ltr" /></label
             ><button

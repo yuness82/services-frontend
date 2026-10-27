@@ -1,4 +1,5 @@
 import { ButtonModule } from 'primeng/button';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy, ViewChild, Optional } from '@angular/core';
@@ -21,6 +22,7 @@ import { FormulaVersionWorkspaceComponent } from './formula-version-workspace.co
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         ButtonModule,
         DynamicTableModule,
         CommonModule,
@@ -40,6 +42,7 @@ import { FormulaVersionWorkspaceComponent } from './formula-version-workspace.co
     ],
 })
 export class FormulaComponent implements OnInit, OnDestroy {
+    get purposeChoices() { return this.purposes.map(p=>({value:p,label:this.categoryLabel(p)})); }
     goTo(id: string) {
         if (!['formula-editor', 'formula-simulation'].includes(id)) return;
         const el = document.getElementById(id);

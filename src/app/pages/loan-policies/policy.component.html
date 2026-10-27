@@ -23,36 +23,8 @@
         <p *ngIf="metadataError" role="alert">{{ metadataError }}</p>
         <p *ngIf="success" role="status" aria-live="polite">{{ success }}</p>
         <section *ngIf="!editing" aria-label="نسخه‌های قانون">
-            <form class="admin-filter" (ngSubmit)="filterVersions()">
-                <label for="policy-type-search"
-                    >جستجوی نوع وام<input
-                        id="policy-type-search"
-                        name="search"
-                        [(ngModel)]="typeSearch"
-                        [disabled]="busy" /></label
-                ><button
-                    pButton
-                    type="button"
-                    (click)="loadTypes()"
-                    [disabled]="busy"
-                >
-                    جستجوی نوع</button
-                ><label for="policy-type"
-                    >نوع وام<select
-                        id="policy-type"
-                        name="type"
-                        [(ngModel)]="loanTypeId"
-                        [disabled]="busy"
-                    >
-                        <option value="">همه / انتخاب کنید</option>
-                        <option *ngFor="let t of types" [value]="t.id">
-                            {{ t.title }} · {{ t.code }}
-                        </option>
-                    </select></label
-                ><button pButton class="admin-primary" [disabled]="busy">
-                    نمایش نسخه‌ها
-                </button>
-            </form>
+            <p-panel header="جستجوی نوع وام"><div class="grid align-items-end"><div class="col-12 md:col-9 field"><label for="policy-type-search">کد یا عنوان نوع وام</label><input pInputText class="w-full" id="policy-type-search" [(ngModel)]="typeSearch" [disabled]="busy" /></div><div class="col-12 md:col-3"><button pButton type="button" (click)="loadTypes()" [disabled]="busy">جستجوی نوع</button></div></div></p-panel>
+<aja-dynamic-filter pageTitle="نسخه‌های قانون وام" [toggleable]="false" [formOptions]="versionFilters" [disabled]="busy" (onFilterForm)="filterPolicyVersions($event)" (onFormReset)="filterPolicyVersions($event)"></aja-dynamic-filter>
             <p class="workspace-hint">
                 جست‌وجوی نوع در سرور؛ حداکثر ۱۰۰ نوع نمایش داده می‌شود. برای
                 محدودکردن، جست‌وجو کنید. فهرست نسخه‌ها ۲۰ مورد در هر صفحه است.
@@ -305,7 +277,7 @@
                 </article>
             </section>
             <label for="policy-parameter-search"
-                >پیداکردن پارامتر با نام یا توضیح فارسی<input
+                >پیداکردن پارامتر با نام یا توضیح فارسی<input pInputText
                     id="policy-parameter-search"
                     [(ngModel)]="parameterSearch"
                     placeholder="مثلاً بیمه، ضامن، مدت یا مدرک"
@@ -345,15 +317,11 @@
                 </nav>
                 <main class="policy-section" aria-label="بخش انتخاب‌شده">
                     <label class="policy-mobile-nav" for="policy-mobile-section"
-                        >انتخاب بخش قانون<select
-                            id="policy-mobile-section"
+                        >انتخاب بخش قانون<p-dropdown
+                            inputId="policy-mobile-section"
                             [ngModel]="section"
                             (ngModelChange)="changeSection($event)"
-                        >
-                            <option *ngFor="let s of sections" [value]="s.id">
-                                {{ s.label }}
-                            </option>
-                        </select></label
+                         [options]="sections" optionLabel="label" optionValue="id" [autoDisplayFirst]="false" [style]="{width:'100%'}"></p-dropdown></label
                     >
                     <h2 id="policy-section-heading" tabindex="-1">
                         {{ currentSection.label }}
@@ -590,32 +558,10 @@
                             ذخیره‌شده؛ دسته موردنظر را انتخاب کنید.
                         </p>
                         <label for="policy-finding-filter"
-                            >دسته یافته‌ها<select
-                                id="policy-finding-filter"
+                            >دسته یافته‌ها<p-dropdown
+                                inputId="policy-finding-filter"
                                 [(ngModel)]="findingFilter"
-                            >
-                                <option value="ERROR">
-                                    خطای ورودی و ترکیب ({{
-                                        findingCount("ERROR")
-                                    }})
-                                </option>
-                                <option value="WARNING">
-                                    نیازمند بازبینی ({{
-                                        findingCount("WARNING")
-                                    }})
-                                </option>
-                                <option value="APPROVAL_REQUIRED">
-                                    تصمیم بانکی لازم است ({{
-                                        findingCount("APPROVAL_REQUIRED")
-                                    }})
-                                </option>
-                                <option value="EXTERNAL_DEPENDENCY">
-                                    شاهد یا اتصال بیرونی ({{
-                                        findingCount("EXTERNAL_DEPENDENCY")
-                                    }})
-                                </option>
-                                <option value="">همه دسته‌ها</option>
-                            </select></label
+                             [options]="findingChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [style]="{width:'100%'}"></p-dropdown></label
                         >
                         <p *ngIf="review && !filteredFindings.length">
                             در این دسته یافته‌ای نیست؛ دسته‌های دیگر و موانع
@@ -671,20 +617,10 @@
                             ورودی ذخیره‌نشده در آن وارد نمی‌شود.
                         </p>
                         <label for="policy-comparison"
-                            >نسخه مبنای مقایسه<select
-                                id="policy-comparison"
+                            >نسخه مبنای مقایسه<p-dropdown
+                                inputId="policy-comparison"
                                 [(ngModel)]="comparisonId"
-                            >
-                                <option value="">انتخاب نسخه</option>
-                                <option
-                                    *ngFor="let v of comparableVersions"
-                                    [value]="v.id"
-                                >
-                                    نسخه {{ v.version }} ·
-                                    {{ date(v.effectiveFrom) }} تا
-                                    {{ date(v.effectiveTo) }}
-                                </option>
-                            </select></label
+                             [options]="comparisonChoices" optionLabel="label" optionValue="value" [filter]="true" [autoDisplayFirst]="false" [style]="{width:'100%'}"></p-dropdown></label
                         >
                         <p>
                             هر صفحه حداکثر ۲۰ نسخه همین نوع وام را نمایش می‌دهد.
@@ -819,7 +755,7 @@
                 تازه ساخته نمی‌شود و ورودی فعلی شما تغییر نمی‌کند.
             </p>
             <label for="policy-recovery-key"
-                >شناسه پیگیری ذخیره قبلی<input
+                >شناسه پیگیری ذخیره قبلی<input pInputText
                     id="policy-recovery-key"
                     [(ngModel)]="recoveryKey"
                     dir="ltr" /></label

@@ -547,7 +547,7 @@
                 </p>
                 <label
                     >نظر / درخواست اصلاح
-                    <textarea
+                    <textarea pInputTextarea
                         id="review-comment"
                         [(ngModel)]="comment"
                         maxlength="2000"
@@ -596,10 +596,10 @@
                             </option>
                         </select></label
                     ><label
-                        >کد پیگیری یافته<input
+                        >کد پیگیری یافته<input pInputText
                             [(ngModel)]="findingCode" /></label
                     ><label
-                        >پارامتر مرتبط<input
+                        >پارامتر مرتبط<input pInputText
                             [(ngModel)]="findingParameter"
                             list="review-parameters" /></label
                     ><datalist id="review-parameters">
@@ -607,10 +607,10 @@
                             {{ f.label }}
                         </option></datalist
                     ><label
-                        >مرجع نیازمندی<input
+                        >مرجع نیازمندی<input pInputText
                             [(ngModel)]="findingRequirement" /></label
                     ><label
-                        >شرح یافته<textarea
+                        >شرح یافته<textarea pInputTextarea
                             [(ngModel)]="findingMessage"
                         ></textarea></label
                     ><button
@@ -851,17 +851,17 @@
                                     {{ label(k) }}
                                 </option>
                             </select></label
-                        ><label>شناسه <input [(ngModel)]="evidenceId" /></label
+                        ><label>شناسه <input pInputText [(ngModel)]="evidenceId" /></label
                         ><label
-                            >نسخه <input [(ngModel)]="evidenceVersion" /></label
+                            >نسخه <input pInputText [(ngModel)]="evidenceVersion" /></label
                         ><label
                             >SHA256
-                            <input
+                            <input pInputText
                                 [(ngModel)]="evidenceFingerprint"
                                 dir="ltr" /></label
                         ><label
                             >منشأ
-                            <textarea
+                            <textarea pInputTextarea
                                 [(ngModel)]="evidenceProvenance"
                             ></textarea></label
                         ><button pButton (click)="registerEvidence()">
@@ -893,17 +893,17 @@
                         </p>
                         <label
                             >تاریخ صریح نمونه
-                            <input type="date" [(ngModel)]="goldenDate"
+                            <input pInputText type="date" [(ngModel)]="goldenDate"
                         /></label>
                         <div *ngFor="let input of goldenInputs; let i = index">
                             <label
                                 >شناسه متغیر
-                                <input [(ngModel)]="input.id" /></label
+                                <input pInputText [(ngModel)]="input.id" /></label
                             ><label
-                                >واحد <input [(ngModel)]="input.unit" /></label
+                                >واحد <input pInputText [(ngModel)]="input.unit" /></label
                             ><label
                                 >مقدار دقیق
-                                <input [(ngModel)]="input.value" /></label
+                                <input pInputText [(ngModel)]="input.value" /></label
                             ><button
                                 pButton
                                 (click)="goldenInputs.splice(i, 1)"
@@ -924,12 +924,12 @@
                             افزودن ورودی مصنوعی</button
                         ><label
                             >نتیجه مورد انتظار
-                            <input
+                            <input pInputText
                                 id="golden-expected"
                                 [(ngModel)]="expectedValue" /></label
                         ><label
                             >واحد نتیجه
-                            <input [(ngModel)]="expectedUnit" /></label
+                            <input pInputText [(ngModel)]="expectedUnit" /></label
                         ><button pButton (click)="registerGolden()">
                             ثبت نمونه غیرمصوب
                         </button>
@@ -1062,7 +1062,7 @@
                 >
                     آماده‌سازی بسته تصمیم (فنی)</button
                 ><label data-edit-group="assignment"
-                    >مرجع تخصیص قابل تأیید<input
+                    >مرجع تخصیص قابل تأیید<input pInputText
                         [(ngModel)]="assignmentReference" /></label
                 ><button
                     pButton
@@ -1086,7 +1086,7 @@
                     باید توسط adapter تأیید شود.
                 </p>
                 <label data-edit-group="withdraw"
-                    >دلیل انصراف<input [(ngModel)]="withdrawReason" /></label
+                    >دلیل انصراف<input pInputText [(ngModel)]="withdrawReason" /></label
                 ><button
                     pButton
                     type="button"
@@ -1166,7 +1166,7 @@
         <details>
             <summary>بازیابی عملیات قبلی</summary>
             <label
-                >شناسه عملیات برای بازیابی<input
+                >شناسه عملیات برای بازیابی<input pInputText
                     [(ngModel)]="recoveryKey" /></label
             ><button
                 pButton

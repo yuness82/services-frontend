@@ -1,3 +1,5 @@
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
+import { IFormStructure } from '../../components/dynamic-filter/form.type';
 import { ButtonModule } from 'primeng/button';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
@@ -49,6 +51,7 @@ export function policyDiff(before: Record<string, unknown>, after: Record<string
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         ButtonModule,
         DynamicTableModule,
         CommonModule,
@@ -70,6 +73,25 @@ export function policyDiff(before: Record<string, unknown>, after: Record<string
     ],
 })
 export class PolicyComponent implements OnInit, OnDestroy {
+    get versionFilters(): IFormStructure[] { return [{type:'dropdown',name:'loanTypeId',label:'نوع وام',column:'12',selectOptions:this.types.map(t=>({label:`${t.title} · ${t.code}`,value:t.id}))}]; }
+    filterPolicyVersions(value: Record<string, any>) {
+        if (this.busy) return;
+        this.loanTypeId = value.loanTypeId ?? '';
+        this.filterVersions();
+    }
+    get findingChoices() {
+        return [
+            {value:'ERROR',label:`خطای ورودی و ترکیب (${this.findingCount('ERROR')})`},
+            {value:'WARNING',label:`نیازمند بازبینی (${this.findingCount('WARNING')})`},
+            {value:'APPROVAL_REQUIRED',label:`تصمیم بانکی لازم است (${this.findingCount('APPROVAL_REQUIRED')})`},
+            {value:'EXTERNAL_DEPENDENCY',label:`شاهد یا اتصال بیرونی (${this.findingCount('EXTERNAL_DEPENDENCY')})`},
+            {value:'',label:'همه دسته‌ها'},
+        ];
+    }
+    get comparisonChoices() {
+        return [{value:'',label:'انتخاب نسخه'},...this.comparableVersions.map(v=>({value:v.id,
+            label:`نسخه ${v.version} · ${this.date(v.effectiveFrom)} تا ${this.date(v.effectiveTo)}`}))];
+    }
     @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
     items: PolicyVersion[] = [];
     types: CatalogRecord[] = [];

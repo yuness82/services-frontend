@@ -51,23 +51,11 @@
         ></aja-dynamic-filter>
         <div class="admin-filter">
             <label *ngIf="kind === 'types'" for="catalog-group-filter"
-                >گروه وام<select
-                    id="catalog-group-filter"
+                >گروه وام<p-dropdown
+                    inputId="catalog-group-filter" [showClear]="true"
                     name="groupFilter"
                     [(ngModel)]="groupFilter"
-                    [disabled]="busy"
-                >
-                    <option value="">همه گروه‌ها</option>
-                    <option
-                        *ngIf="groupFilter && !groupsContain(groupFilter)"
-                        [value]="groupFilter"
-                    >
-                        گروه انتخاب‌شده؛ عنوان بازیابی نشده
-                    </option>
-                    <option *ngFor="let g of groups" [value]="g.id">
-                        {{ g.code }} — {{ g.title }}
-                    </option>
-                </select></label
+                 [options]="groupChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" placeholder="همه گروه‌ها" [filter]="true" styleClass="w-full" [disabled]="busy"></p-dropdown></label
             >
         </div>
         <p class="workspace-hint">
@@ -92,14 +80,10 @@
         <div class="admin-result-tools">
             <p *ngIf="loaded">{{ items.length }} مورد در این صفحه</p>
             <label for="catalog-sort"
-                >مرتب‌سازی همین صفحه<select
-                    id="catalog-sort"
+                >مرتب‌سازی همین صفحه<p-dropdown
+                    inputId="catalog-sort"
                     [(ngModel)]="sortBy"
-                >
-                    <option value="recent">ترتیب دریافت از سرور</option>
-                    <option value="title">عنوان</option>
-                    <option value="code">کد</option>
-                </select></label
+                 [options]="sortChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" placeholder="ترتیب دریافت از سرور" [filter]="true" styleClass="w-full" ></p-dropdown></label
             >
         </div>
         <p
@@ -295,54 +279,21 @@
                         <ng-container *ngIf="kind === 'types'"
                             ><label for="catalog-group"
                                 >گروه وام <span aria-hidden="true">*</span
-                                ><select
-                                    id="catalog-group"
+                                ><p-dropdown
+                                    inputId="catalog-group" [showClear]="true"
                                     name="group"
                                     [(ngModel)]="fields.groupId"
                                     required
-                                    [disabled]="!!selected?.hasRule"
-                                >
-                                    <option value="">انتخاب کنید</option>
-                                    <option
-                                        *ngIf="
-                                            fields.groupId && !groupInChoices
-                                        "
-                                        [value]="fields.groupId"
-                                    >
-                                        گروه فعلی؛ عنوان مرجع بازیابی نشده
-                                    </option>
-                                    <option
-                                        *ngFor="let g of groups"
-                                        [value]="g.id"
-                                    >
-                                        {{ g.code }} — {{ g.title }}
-                                    </option>
-                                </select></label
+                                 [options]="groupChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" placeholder="انتخاب کنید" [filter]="true" styleClass="w-full" [disabled]="busy || metadataLocked || conflict || !!selected?.hasRule"></p-dropdown></label
                             >
                             <label for="catalog-debt"
                                 >کد بدهی <span aria-hidden="true">*</span
-                                ><select
-                                    id="catalog-debt"
+                                ><p-dropdown
+                                    inputId="catalog-debt" [showClear]="true"
                                     name="debt"
                                     [(ngModel)]="fields.debtCodeRef"
                                     required
-                                >
-                                    <option value="">انتخاب کنید</option>
-                                    <option
-                                        *ngIf="
-                                            fields.debtCodeRef && !debtInChoices
-                                        "
-                                        [value]="fields.debtCodeRef"
-                                    >
-                                        مرجع فعلی؛ عنوان مرجع بازیابی نشده
-                                    </option>
-                                    <option
-                                        *ngFor="let d of debts"
-                                        [value]="d.ref"
-                                    >
-                                        {{ d.code }} — {{ d.title }}
-                                    </option></select
-                                ><small
+                                 [options]="debtChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" placeholder="انتخاب کنید" [filter]="true" styleClass="w-full" [disabled]="busy || metadataLocked || conflict"></p-dropdown><small
                                     >فهرست از مرجع موجود دریافت می‌شود؛ کد جدید
                                     حدس زده نمی‌شود.</small
                                 ></label
@@ -501,14 +452,11 @@
                         >
                             <legend>ثبت پیوند سند</legend>
                             <label for="catalog-document-kind"
-                                >نوع سند<select
-                                    id="catalog-document-kind"
+                                >نوع سند<p-dropdown
+                                    inputId="catalog-document-kind"
                                     name="docKind"
                                     [(ngModel)]="doc.kind"
-                                >
-                                    <option value="circular">بخشنامه</option>
-                                    <option value="notice">اطلاعیه</option>
-                                </select></label
+                                 [options]="documentKinds" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" placeholder="نوع سند" [filter]="true" styleClass="w-full" [disabled]="busy || !selected?.active || !!selected?.hasRule || conflict"></p-dropdown></label
                             ><label for="catalog-document-title"
                                 >عنوان سند<input
                                     id="catalog-document-title"
