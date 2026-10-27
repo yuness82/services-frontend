@@ -1,7 +1,7 @@
 import { FoundationHttpInterceptor } from './foundation/http/foundation-http.interceptor';
 import { RequestStatusComponent } from './foundation/ui/request-status.component';
 import { PhotoService } from '@/demo/service/photo.service';
-import { HashLocationStrategy, LocationStrategy } from '@angular/common';
+import { CommonModule, HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { MessageService } from 'primeng/api';
@@ -30,6 +30,7 @@ import { ButtonModule } from 'primeng/button';
 @NgModule({
     declarations: [AppComponent, NotfoundComponent,SigningOidcComponent,SignOutOidcComponent],
     imports: [
+        CommonModule,
         AppRoutingModule,
         AppLayoutModule,
         ToastModule,
