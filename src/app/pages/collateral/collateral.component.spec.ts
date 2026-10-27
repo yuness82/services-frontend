@@ -1,3 +1,4 @@
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -23,7 +24,7 @@ describe('Persian RTL collateral persistence boundary', () => {
         };
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [CollateralComponent, HttpClientTestingModule, RouterTestingModule],
+            imports: [NoopAnimationsModule, CollateralComponent, HttpClientTestingModule, RouterTestingModule],
         }).compileComponents();
         fixture = TestBed.createComponent(CollateralComponent);
         c = fixture.componentInstance;

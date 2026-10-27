@@ -1,3 +1,7 @@
+import { ButtonModule } from 'primeng/button';
+import { DynamicFilterModule } from '../../components/dynamic-filter/dynamic-filter.module';
+import { IFormStructure } from '../../components/dynamic-filter/form.type';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +27,9 @@ import {
 @Component({
     standalone: true,
     imports: [
+        ButtonModule,
+        DynamicFilterModule,
+        DynamicTableModule,
         CommonModule,
         FormsModule,
         HttpClientModule,
@@ -37,6 +44,7 @@ import {
     styleUrls: ['./collateral-workspace.scss'],
 })
 export class CollateralComponent implements OnInit {
+    requestFilters: IFormStructure[] = [{ type: 'text', name: 'search', label: 'عنوان یا شماره پرونده', column: '12' }];
     @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
     section = 'overview';
     sections = [

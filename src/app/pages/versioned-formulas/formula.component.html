@@ -24,9 +24,19 @@
         <div class="admin-toolbar">
             <h2>نسخه‌های فرمول</h2>
             <div>
-                <button type="button" (click)="load()" [disabled]="busy">
+                <button
+                    pButton
+                    type="button"
+                    (click)="load()"
+                    [disabled]="busy"
+                >
                     بازخوانی</button
-                ><button type="button" (click)="newDraft()" [disabled]="busy">
+                ><button
+                    pButton
+                    type="button"
+                    (click)="newDraft()"
+                    [disabled]="busy"
+                >
                     فرمول جدید
                 </button>
             </div>
@@ -75,6 +85,7 @@
             «بررسی نسخه سرور» را بزنید.
         </p>
         <button
+            pButton
             *ngIf="conflict"
             type="button"
             (click)="inspectServer()"
@@ -88,7 +99,12 @@
             <p>
                 ورودی شما: <bdi>{{ expressionText }}</bdi>
             </p>
-            <button type="button" (click)="reloadRemote()" [disabled]="busy">
+            <button
+                pButton
+                type="button"
+                (click)="reloadRemote()"
+                [disabled]="busy"
+            >
                 دریافت آگاهانه نسخه سرور و نگه‌داشتن ورودی قبلی
             </button>
         </section>
@@ -96,6 +112,7 @@
             <h3>ورودی قبلی برای تطبیق محفوظ است</h3>
             <p dir="ltr">{{ recoveryMath }}</p>
             <button
+                pButton
                 type="button"
                 (click)="reapplyExpression()"
                 [disabled]="busy || readOnly"
@@ -103,17 +120,34 @@
                 اعمال صریح عبارت و واحد قبلی روی پیش‌نویس فعلی
             </button>
         </section>
-        <div class="formula-versions">
-            <button
-                type="button"
-                *ngFor="let v of items"
-                (click)="open(v)"
-                [disabled]="busy"
-                [attr.aria-pressed]="selected?.id === v.id"
-            >
+        <aja-dynamic-table
+            [tableData]="items"
+            [cols]="[{ title: 'نسخه فرمول' }, { title: 'بازکردن' }]"
+            [total]="items.length"
+            [loading]="loading"
+            [paginator]="false"
+            [lazy]="false"
+            [restoreQueryParams]="false"
+            [rowTemplate]="formulaRow"
+            caption="نسخه‌های فرمول؛ حداکثر ۱۰۰ نسخه"
+        >
+        </aja-dynamic-table
+        ><ng-template #formulaRow let-v
+            ><td>
                 {{ versionLabel(v) }}<small>پیش‌نویس؛ تصویب بانکی نیست</small>
-            </button>
-        </div>
+            </td>
+            <td>
+                <button
+                    pButton
+                    type="button"
+                    (click)="open(v)"
+                    [disabled]="busy"
+                    [attr.aria-pressed]="selected?.id === v.id"
+                >
+                    بازکردن نسخه {{ v.version }}
+                </button>
+            </td></ng-template
+        >
 
         <loan-formula-version-workspace [workspace]="this" />
         <section
@@ -197,6 +231,7 @@
                 <li *ngFor="let issue of localIssues">{{ issue }}</li>
             </ul>
             <button
+                pButton
                 type="button"
                 (click)="save()"
                 [disabled]="
@@ -211,18 +246,21 @@
             </button>
             <ng-container *ngIf="selected"
                 ><button
+                    pButton
                     type="button"
                     (click)="run('copy')"
                     [disabled]="busy || !!pending || readOnly"
                 >
                     کپی نسخه</button
                 ><button
+                    pButton
                     type="button"
                     (click)="run('validate')"
                     [disabled]="busy || !!pending || readOnly"
                 >
                     اعتبارسنجی نسخه ذخیره‌شده</button
                 ><button
+                    pButton
                     type="button"
                     (click)="run('readiness')"
                     [disabled]="busy || !!pending || readOnly"
@@ -289,6 +327,7 @@
                     <li *ngFor="let issue of simulationIssues">{{ issue }}</li>
                 </ul>
                 <button
+                    pButton
                     type="button"
                     (click)="run('preview')"
                     [disabled]="
@@ -327,7 +366,7 @@
         <section *ngIf="pending" role="alert">
             <h3>نتیجه عملیات هنوز مشخص نیست</h3>
             <p>ورودی و شناسه پیگیری محفوظ است؛ عملیات تازه نفرستید.</p>
-            <button type="button" (click)="retry()" [disabled]="busy">
+            <button pButton type="button" (click)="retry()" [disabled]="busy">
                 تکرار همان درخواست
             </button>
             <details>
@@ -342,6 +381,7 @@
                     [(ngModel)]="recoveryKey"
                     dir="ltr" /></label
             ><button
+                pButton
                 type="button"
                 (click)="recover()"
                 [disabled]="busy || !recoveryKey"
@@ -353,6 +393,7 @@
                 نمی‌کند.
             </p>
             <button
+                pButton
                 type="button"
                 *ngIf="recoveredVersion as v"
                 (click)="open(v)"

@@ -9,26 +9,58 @@ import { of } from 'rxjs';
 import { DynamicTableComponent } from './dynamic-table.component';
 
 describe('TableComponent', () => {
-  let component: DynamicTableComponent;
-  let fixture: ComponentFixture<DynamicTableComponent>;
+    let component: DynamicTableComponent;
+    let fixture: ComponentFixture<DynamicTableComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [DynamicTableComponent],
-      imports: [CommonModule, RouterTestingModule, NoopAnimationsModule, TableModule],
-      providers: [
-        { provide: ActivatedRoute, useValue: { queryParams: of({ page: 1, limit: 10 }) } }
-      ]
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            declarations: [DynamicTableComponent],
+            imports: [CommonModule, RouterTestingModule, NoopAnimationsModule, TableModule],
+            providers: [{ provide: ActivatedRoute, useValue: { queryParams: of({ page: 1, limit: 10 }) } }],
+        });
+        fixture = TestBed.createComponent(DynamicTableComponent);
+        component = fixture.componentInstance;
+        component.tableData = [];
+        component.cols = [];
+        component.total = 0;
+        fixture.detectChanges();
     });
-    fixture = TestBed.createComponent(DynamicTableComponent);
-    component = fixture.componentInstance;
-    component.tableData = [];
-    component.cols = [];
-    component.total = 0;
-    fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
+    it('calculates pages correctly at all supported sizes and ignores malformed events', () => {
+        const emit = spyOn(component.pageChange, 'emit');
+        for (const rows of [10, 20, 30, 50]) {
+            component.onPageChange({ first: rows * 2, rows });
+            expect(emit).toHaveBeenCalledWith({ page: 3, limit: rows });
+            expect(component._page).toBe(rows * 2);
+        }
+        emit.calls.reset();
+        component.onPageChange({ first: 0, rows: 0 });
+        component.onPageChange({ first: -1, rows: 20 });
+        component.onPageChange();
+        expect(emit).not.toHaveBeenCalled();
+    });
+    it('does not truncate a server page or emit a second request in external paging mode', () => {
+        component.paginator = false;
+        component.lazy = false;
+        component.tableData = Array.from({ length: 20 }, (_, i) => ({ code: String(i) }));
+        component.cols = [{ title: 'کد', field: 'code' }];
+        const emit = spyOn(component.pageChange, 'emit');
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(20);
+        expect(emit).not.toHaveBeenCalled();
+    });
+    it('preserves PrimeNG table semantics inside page content at the browser viewport', () => {
+        fixture.nativeElement.classList.add('page-content');
+        component.cols = [{ title: 'عنوان', field: 'title' }];
+        component.tableData = [{ title: 'نمونه صرفاً آزمایشی' }];
+        component.lazy = false;
+        component.paginator = false;
+        fixture.detectChanges();
+        const table = fixture.nativeElement.querySelector('.p-datatable-table');
+        expect(getComputedStyle(table).display).toBe('table');
+        expect(getComputedStyle(table.querySelector('td')).display).toBe('table-cell');
+    });
 });

@@ -1,3 +1,5 @@
+import { ButtonModule } from 'primeng/button';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy, ViewChild, Optional } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +21,8 @@ import { FormulaVersionWorkspaceComponent } from './formula-version-workspace.co
 @Component({
     standalone: true,
     imports: [
+        ButtonModule,
+        DynamicTableModule,
         CommonModule,
         FormsModule,
         HttpClientModule,

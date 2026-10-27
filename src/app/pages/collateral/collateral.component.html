@@ -40,7 +40,7 @@
                     <h2>انتخاب درخواست</h2>
                     <p>فقط پرونده‌های قابل دسترسی از سرور دریافت می‌شوند.</p>
                 </div>
-                <button (click)="reloadWorklist()" [disabled]="busy">
+                <button pButton (click)="reloadWorklist()" [disabled]="busy">
                     بازخوانی درخواست‌ها
                 </button>
             </div>
@@ -54,42 +54,62 @@
                 >
                     <option value="applicant">پرونده‌های خودم</option>
                     <option value="administrator">کارشناس مجاز</option></select
-                ><label for="property-search"
-                    >جستجو در درخواست‌های این صفحه</label
-                ><input
-                    id="property-search"
-                    type="search"
-                    [(ngModel)]="search"
-                />
+                ><aja-dynamic-filter
+                    pageTitle="جستجو در درخواست‌های همین صفحه"
+                    [toggleable]="false"
+                    [formOptions]="requestFilters"
+                    [disabled]="busy"
+                    (onFormValueChange)="search = $event['search'] ?? ''"
+                    (onFilterForm)="search = $event['search'] ?? ''"
+                ></aja-dynamic-filter>
             </div>
             <p class="muted">
                 جستجو فقط روی صفحه دریافت‌شده است؛ انتخاب نما مجوز دسترسی ایجاد
                 نمی‌کند.
             </p>
-            <ul class="record-list">
-                <li *ngFor="let item of filteredItems">
+            <aja-dynamic-table
+                [tableData]="filteredItems"
+                [cols]="[{ title: 'درخواست قابل دسترسی' }, { title: 'انتخاب' }]"
+                [total]="filteredItems.length"
+                [loading]="loading"
+                [paginator]="false"
+                [lazy]="false"
+                [restoreQueryParams]="false"
+                [rowTemplate]="collateralRow"
+                caption="انتخاب درخواست برای مدیریت وثایق"
+            ></aja-dynamic-table
+            ><ng-template #collateralRow let-item
+                ><td>
+                    {{ applicationTitle(item) }}
+                    <span class="muted">پرونده {{ shortId(item.id) }}</span>
+                </td>
+                <td>
                     <button
+                        pButton
+                        type="button"
                         [attr.aria-pressed]="selected?.id === item.id"
                         (click)="open(item)"
                         [disabled]="busy"
                     >
-                        {{ applicationTitle(item)
-                        }}<span class="muted"
-                            >پرونده {{ shortId(item.id) }}</span
-                        >
+                        انتخاب درخواست
                     </button>
-                </li>
-            </ul>
+                </td></ng-template
+            >
             <p *ngIf="!loading && !filteredItems.length">
                 درخواستی در این صفحه با این جستجو یافت نشد.
             </p>
             <div class="pagination">
-                <button (click)="page(-1)" [disabled]="busy || offset === 0">
+                <button
+                    pButton
+                    (click)="page(-1)"
+                    [disabled]="busy || offset === 0"
+                >
                     قبلی</button
                 ><span
                     >بازه دریافت {{ offset + 1 }} تا
                     {{ offset + items.length }}</span
                 ><button
+                    pButton
                     (click)="page(1)"
                     [disabled]="busy || !hasMoreApplications"
                 >
@@ -106,7 +126,7 @@
                         ثبت کنید.
                     </p>
                 </div>
-                <button (click)="newProperty()" [disabled]="busy">
+                <button pButton (click)="newProperty()" [disabled]="busy">
                     ثبت ملک جدید
                 </button>
             </div>
@@ -117,6 +137,7 @@
             <ul class="record-list">
                 <li *ngFor="let p of properties">
                     <button
+                        pButton
                         (click)="selectProperty(p)"
                         [attr.aria-pressed]="propertyId === p.id"
                         [disabled]="busy"
@@ -163,7 +184,11 @@
                     ورودی شما محفوظ است. ابتدا وضعیت فعلی سرور را جداگانه بررسی
                     کنید. هیچ تغییر تازه‌ای خودکار ارسال نمی‌شود.
                 </p>
-                <button (click)="inspectConflict()" [disabled]="loading">
+                <button
+                    pButton
+                    (click)="inspectConflict()"
+                    [disabled]="loading"
+                >
                     بررسی وضعیت سرور بدون تغییر فرم
                 </button>
                 <div *ngIf="serverConflict">
@@ -173,7 +198,7 @@
                         · {{ statusLabel(serverConflict.property.state) }} ·
                         ارزیابی‌ها: {{ serverConflict.valuations.length }}
                     </p>
-                    <button (click)="adoptServer()" [disabled]="busy">
+                    <button pButton (click)="adoptServer()" [disabled]="busy">
                         باز کردن نسخه سرور با تأیید کنارگذاشتن ورودی
                     </button>
                 </div>
@@ -181,6 +206,7 @@
             <p role="alert" *ngIf="edits.notice">{{ edits.notice }}</p>
             <nav aria-label="بخش‌های پرونده ملک" class="section-nav">
                 <button
+                    pButton
                     *ngFor="let s of sections"
                     [attr.aria-pressed]="section === s.id"
                     (click)="showSection(s.id)"
@@ -240,7 +266,7 @@
                                 {{ property.provinceRef || "استان ثبت نشده" }} /
                                 {{ property.cityRef || "شهرستان ثبت نشده" }}
                             </p>
-                            <button (click)="showSection('property')">
+                            <button pButton (click)="showSection('property')">
                                 مشاهده و ویرایش مشخصات
                             </button>
                         </article>
@@ -248,6 +274,7 @@
                             <h4>مسئول اقدام بعدی</h4>
                             <p>{{ nextAction }}</p>
                             <button
+                                pButton
                                 (click)="
                                     showSection(
                                         propertyId ? 'readiness' : 'property'
@@ -334,6 +361,7 @@
                             الزامی‌اند؛ادعای واردشده به‌تنهایی تأیید هویت نیست.
                         </p>
                         <button
+                            pButton
                             type="submit"
                             [disabled]="busy || propertyForm.invalid"
                         >
@@ -369,7 +397,7 @@
                             استنباط نمی‌شوند.
                         </dd>
                     </dl>
-                    <button (click)="showSection('property')">
+                    <button pButton (click)="showSection('property')">
                         ویرایش ارجاع طرف‌ها
                     </button></ng-container
                 >
@@ -414,6 +442,7 @@
                             <option value="VALUATION">ارزیابی</option>
                             <option value="MORTGAGE">رهن</option></select
                         ><button
+                            pButton
                             (click)="addDocument()"
                             [disabled]="
                                 busy || !document.itemId || !document.versionId
@@ -654,6 +683,7 @@
                                 نیست.
                             </p>
                             <button
+                                pButton
                                 [disabled]="
                                     busy ||
                                     valuationForm.invalid ||
@@ -778,6 +808,7 @@
                                 [disabled]="busy"
                             ></textarea
                             ><button
+                                pButton
                                 type="submit"
                                 [disabled]="
                                     busy ||
@@ -791,7 +822,11 @@
                     </ng-container>
                 </div>
                 <ng-container *ngIf="section === 'readiness'"
-                    ><button (click)="check()" [disabled]="busy || !propertyId">
+                    ><button
+                        pButton
+                        (click)="check()"
+                        [disabled]="busy || !propertyId"
+                    >
                         بررسی مجدد پیش‌نیازها
                     </button>
                     <p *ngIf="!readiness">
@@ -818,6 +853,7 @@
                             <h4>{{ findingTitle(c.id) }}</h4>
                             <p>{{ findingMessage(c) }}</p>
                             <button
+                                pButton
                                 *ngIf="findingSection(c.id) as target"
                                 (click)="showSection(target)"
                             >
@@ -836,6 +872,7 @@
                 >
                 <ng-container *ngIf="section === 'history'"
                     ><button
+                        pButton
                         (click)="history()"
                         [disabled]="busy || !propertyId"
                     >
@@ -899,7 +936,7 @@
                     <option value="tariff-type">نوع تعرفه</option>
                     <option value="tariff">نسخه هزینه تعرفه</option>
                     <option value="reason">دلیل عدم ترهین</option></select
-                ><button (click)="newReference()" [disabled]="busy">
+                ><button pButton (click)="newReference()" [disabled]="busy">
                     رکورد جدید
                 </button>
                 <p>
@@ -908,7 +945,11 @@
                 </p>
                 <ul>
                     <li *ngFor="let x of references">
-                        <button (click)="editReference(x)" [disabled]="busy">
+                        <button
+                            pButton
+                            (click)="editReference(x)"
+                            [disabled]="busy"
+                        >
                             {{ x.data.code || x.data.cityRef }} /
                             {{
                                 x.data.title ||
@@ -920,6 +961,7 @@
                     </li>
                 </ul>
                 <button
+                    pButton
                     (click)="loadCatalog(true)"
                     [disabled]="busy || !hasMore"
                 >
@@ -981,6 +1023,7 @@
                             [(ngModel)]="referenceData.active"
                             [disabled]="busy" /></ng-container
                     ><button
+                        pButton
                         type="submit"
                         [disabled]="
                             busy ||
@@ -992,6 +1035,7 @@
                     </button>
                 </form>
                 <button
+                    pButton
                     *ngIf="referenceId"
                     (click)="referenceHistory()"
                     [disabled]="busy"
@@ -1006,9 +1050,9 @@
                 قطع ارتباط ثابت نمی‌کند عملیات ثبت نشده است. ابتدا نتیجه همین
                 عملیات را بازیابی کنید.
             </p>
-            <button (click)="recoverPending()" [disabled]="loading">
+            <button pButton (click)="recoverPending()" [disabled]="loading">
                 بازیابی نتیجه همین عملیات</button
-            ><button (click)="retry()" [disabled]="loading">
+            ><button pButton (click)="retry()" [disabled]="loading">
                 تکرار دقیق همان عملیات
             </button>
             <details>
@@ -1024,6 +1068,7 @@
                 [(ngModel)]="recoveryKey"
                 [disabled]="loading"
             /><button
+                pButton
                 (click)="recover()"
                 [disabled]="
                     loading ||

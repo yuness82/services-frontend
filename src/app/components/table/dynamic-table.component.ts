@@ -1,15 +1,7 @@
 import getNestedObjValue from '@/@helpers/AccessNestedObjectValue';
 import isObjectValid from '@/@helpers/ObjectValid';
 import QueryParamHelper from '@/@helpers/URLQueryParamHelper';
-import {
-    Component,
-    EventEmitter,
-    Input,
-    Output,
-    TemplateRef,
-    ContentChild,
-    OnInit,
-} from '@angular/core';
+import { Component, EventEmitter, Input, Output, TemplateRef, ContentChild, OnInit } from '@angular/core';
 import { LazyLoadEvent } from 'primeng/api';
 
 @Component({
@@ -32,6 +24,11 @@ export class DynamicTableComponent implements OnInit {
     @Input() emptyMessageColSpan?: number | string;
     @Input() selectionMode?: 'single' | 'multiple';
     @Input() customBodyTemplate!: TemplateRef<any>;
+    @Input() rowTemplate?: TemplateRef<any>;
+    @Input() caption = '';
+    @Input() paginator = true;
+    @Input() lazy = true;
+    @Input() restoreQueryParams = true;
 
     @Output() onRowSelect = new EventEmitter<any>();
     @Output() onRowUnselect = new EventEmitter<any>();
@@ -43,22 +40,23 @@ export class DynamicTableComponent implements OnInit {
     constructor(private queryParamHelper: QueryParamHelper) {}
 
     ngOnInit(): void {
-        const { paginationConfig } =
-            this.queryParamHelper.resetFilterFormWithQueryParams([]);
+        if (!this.restoreQueryParams) return;
+        const { paginationConfig } = this.queryParamHelper.resetFilterFormWithQueryParams([]);
 
-        if (isObjectValid(paginationConfig)) {
+        if (
+            isObjectValid(paginationConfig) &&
+            Number.isInteger(paginationConfig.limit) &&
+            paginationConfig.limit > 0 &&
+            Number.isInteger(paginationConfig.page) &&
+            paginationConfig.page > 0
+        ) {
             this._rowsPerPage = paginationConfig.limit;
-            this._page =
-                paginationConfig.limit * paginationConfig.page -
-                paginationConfig.limit;
+            this._page = paginationConfig.limit * paginationConfig.page - paginationConfig.limit;
         }
     }
 
     private _pageCalculator(first, rows) {
-        const calcualte = () => {
-            return (first - rows) / 10 + 2;
-        };
-        return calcualte() >= 0 ? calcualte() : 1;
+        return Math.floor(first / rows) + 1;
     }
 
     rowSelect(event) {
@@ -69,12 +67,14 @@ export class DynamicTableComponent implements OnInit {
         this.onRowUnselect.emit(event);
     }
 
-    onDoubleClick(value){
-        this.onRowDoubleClick.emit(value)
+    onDoubleClick(value) {
+        this.onRowDoubleClick.emit(value);
     }
 
     onPageChange = (ev?: LazyLoadEvent) => {
+        if (!ev || !Number.isInteger(ev.rows) || ev.rows <= 0 || !Number.isInteger(ev.first) || ev.first < 0) return;
         this._rowsPerPage = ev.rows;
+        this._page = ev.first;
         const paginationConfig = {
             page: this._pageCalculator(ev.first, ev.rows),
             limit: ev.rows,

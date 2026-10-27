@@ -30,7 +30,7 @@
         font: inherit;
         max-width: 100%;
     }
-    button {
+    button:not(.p-button) {
         border: 1px solid var(--surface-border);
         border-radius: var(--border-radius);
         background: var(--surface-card);
@@ -39,8 +39,8 @@
         cursor: pointer;
         margin: 0.2rem;
     }
-    button[aria-pressed="true"],
-    button[type="submit"] {
+    button:not(.p-button)[aria-pressed="true"],
+    button:not(.p-button)[type="submit"] {
         background: var(--primary-color);
         color: var(--primary-color-text);
     }
@@ -76,12 +76,12 @@
     form {
         max-width: 52rem;
     }
-    input[type='checkbox'] {
+    input[type="checkbox"] {
         width: 1.5rem;
         height: 1.5rem;
         accent-color: var(--primary-color);
         vertical-align: middle;
-        margin-block: .65rem;
+        margin-block: 0.65rem;
     }
     form > button[type="submit"] {
         display: block;

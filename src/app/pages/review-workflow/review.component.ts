@@ -1,3 +1,7 @@
+import { ButtonModule } from 'primeng/button';
+import { DynamicFilterModule } from '../../components/dynamic-filter/dynamic-filter.module';
+import { IFormStructure } from '../../components/dynamic-filter/form.type';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy, ViewChild, Optional } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +28,9 @@ import {
 @Component({
     standalone: true,
     imports: [
+        ButtonModule,
+        DynamicFilterModule,
+        DynamicTableModule,
         CommonModule,
         FormsModule,
         HttpClientModule,
@@ -41,6 +48,34 @@ import {
     ],
 })
 export class ReviewComponent implements OnInit, OnDestroy {
+    get reviewFilters(): IFormStructure[] {
+        return [
+            {
+                type: 'dropdown',
+                name: 'type',
+                label: 'موضوع',
+                column: '4',
+                selectOptions: [
+                    { label: 'قانون وام', value: 'policy' },
+                    { label: 'فرمول', value: 'formula' },
+                ],
+            },
+            {
+                type: 'dropdown',
+                name: 'state',
+                label: 'وضعیت فنی',
+                column: '4',
+                selectOptions: this.states.map((s) => ({ label: this.stateLabel(s), value: s })),
+            },
+            { type: 'text', name: 'query', label: 'عنوان یا وضعیت در همین صفحه', column: '4' },
+        ];
+    }
+    filterReview(v: Record<string, any>) {
+        this.filterType = v.type ?? '';
+        this.filterState = v.state ?? '';
+        this.query = v.query ?? '';
+    }
+
     items: ReviewCase[] = [];
     selected: ReviewCase | null = null;
     events: ReviewEvent[] = [];

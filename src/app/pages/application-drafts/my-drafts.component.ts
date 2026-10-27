@@ -1,3 +1,4 @@
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { ApplicationDraftClient, DraftListItem, DraftOperation } from './application-draft.component';
 @Component({
     standalone: true,
-    imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
+    imports: [DynamicTableModule, CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
         title="پیش‌نویس‌های من"
@@ -34,57 +35,59 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
             <button type="submit" [disabled]="loading">بازیابی فهرست</button>
         </form>
         <p *ngIf="loaded && !items.length && !error" role="status">پیش‌نویسی در این فیلتر یافت نشد.</p>
-        <table *ngIf="items.length">
-            <caption>
-                پیش‌نویس‌های قابل دسترسی
-            </caption>
-            <thead>
-                <tr>
-                    <th scope="col">نوع وام و مرجع پرونده</th>
-                    <th scope="col">یادداشت پیش‌نویس</th>
-                    <th scope="col">نسخه</th>
-                    <th scope="col">وضعیت</th>
-                    <th scope="col">ادامه / بازیابی</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let draft of items">
-                    <td>
-                        {{ loanTypeTitles[draft.loanTypeRef] || draft.loanTypeRef }}
-                        <details class="advanced-panel">
-                            <summary>شناسه فنی</summary>
-                            <bdi>{{ draft.id }}</bdi>
-                        </details>
-                    </td>
-                    <td>
-                        <details *ngIf="draft.notes; else noNotes">
-                            <summary>{{ draft.notes.slice(0, 60) }}{{ draft.notes.length > 60 ? '…' : '' }}</summary>
-                            <p>{{ draft.notes }}</p>
-                        </details>
-                        <ng-template #noNotes>توضیحی ثبت نشده است</ng-template>
-                    </td>
-                    <td>{{ draft.revision }}</td>
-                    <td>
-                        <span class="status-pill">{{
-                            draft.lifecycle === 'archived' ? 'بایگانی‌شده؛ سابقه محفوظ' : 'قابل ادامه'
-                        }}</span>
-                    </td>
-                    <td>
-                        <a [routerLink]="[draftBase, draft.id]">{{
-                            draft.lifecycle === 'archived' ? 'مشاهده سابقه' : 'بازکردن و ادامه'
-                        }}</a>
-                        <button
-                            *ngIf="draft.lastOperationId"
-                            type="button"
-                            (click)="recover(draft.lastOperationId)"
-                            [disabled]="recovering"
-                        >
-                            نتیجه آخرین عملیات
-                        </button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <aja-dynamic-table
+            *ngIf="items.length"
+            [tableData]="items"
+            [cols]="[
+                { title: 'نوع وام و پرونده' },
+                { title: 'یادداشت' },
+                { title: 'نسخه' },
+                { title: 'وضعیت' },
+                { title: 'ادامه / بازیابی' },
+            ]"
+            [total]="items.length"
+            [loading]="loading"
+            [paginator]="false"
+            [lazy]="false"
+            [restoreQueryParams]="false"
+            [rowTemplate]="draftRow"
+            caption="پیش‌نویس‌های قابل دسترسی"
+        ></aja-dynamic-table
+        ><ng-template #draftRow let-draft>
+            <td>
+                {{ loanTypeTitles[draft.loanTypeRef] || draft.loanTypeRef }}
+                <details class="advanced-panel">
+                    <summary>شناسه فنی</summary>
+                    <bdi>{{ draft.id }}</bdi>
+                </details>
+            </td>
+            <td>
+                <details *ngIf="draft.notes; else noNotes">
+                    <summary>{{ draft.notes.slice(0, 60) }}{{ draft.notes.length > 60 ? '…' : '' }}</summary>
+                    <p>{{ draft.notes }}</p>
+                </details>
+                <ng-template #noNotes>توضیحی ثبت نشده است</ng-template>
+            </td>
+            <td>{{ draft.revision }}</td>
+            <td>
+                <span class="status-pill">{{
+                    draft.lifecycle === 'archived' ? 'بایگانی‌شده؛ سابقه محفوظ' : 'قابل ادامه'
+                }}</span>
+            </td>
+            <td>
+                <a [routerLink]="[draftBase, draft.id]">{{
+                    draft.lifecycle === 'archived' ? 'مشاهده سابقه' : 'بازکردن و ادامه'
+                }}</a>
+                <button
+                    *ngIf="draft.lastOperationId"
+                    type="button"
+                    (click)="recover(draft.lastOperationId)"
+                    [disabled]="recovering"
+                >
+                    نتیجه آخرین عملیات
+                </button>
+            </td>
+        </ng-template>
         <nav aria-label="صفحه‌بندی پیش‌نویس">
             <button type="button" (click)="load(offset - 20)" [disabled]="loading || offset === 0">قبلی</button
             ><button type="button" (click)="load(offset + 20)" [disabled]="loading || !hasMore">بعدی</button>

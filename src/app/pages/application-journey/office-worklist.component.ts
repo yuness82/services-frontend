@@ -1,3 +1,4 @@
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -28,7 +29,7 @@ interface OfficeContext {
 @Component({
     selector: 'loan-office-worklist',
     standalone: true,
-    imports: [CommonModule, FormsModule, RouterModule],
+    imports: [DynamicTableModule, CommonModule, FormsModule, RouterModule],
     templateUrl: './office-worklist.component.html',
     styleUrls: ['../../foundation/ui/application-workspace.scss', '../../foundation/ui/admin-workspace.scss'],
 })

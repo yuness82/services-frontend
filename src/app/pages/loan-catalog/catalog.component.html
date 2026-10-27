@@ -31,6 +31,7 @@
                 }}
             </p>
             <button
+                pButton
                 class="admin-primary"
                 type="button"
                 (click)="newRecord()"
@@ -40,33 +41,15 @@
                 {{ kind === "groups" ? "گروه" : "نوع وام" }}
             </button>
         </div>
-        <form
-            class="admin-filter"
-            (ngSubmit)="load(0)"
-            aria-label="جست‌وجوی کاتالوگ"
-        >
-            <label for="catalog-search"
-                >جستجوی کد یا عنوان<input
-                    pInputText
-                    id="catalog-search"
-                    name="search"
-                    [(ngModel)]="search"
-                    maxlength="200"
-                    [disabled]="busy"
-                    placeholder="کد یا بخشی از عنوان"
-            /></label>
-            <label for="catalog-active"
-                >وضعیت<select
-                    id="catalog-active"
-                    name="active"
-                    [(ngModel)]="activeFilter"
-                    [disabled]="busy"
-                >
-                    <option value="">همه</option>
-                    <option value="true">فعال</option>
-                    <option value="false">غیرفعال</option>
-                </select></label
-            >
+        <aja-dynamic-filter
+            pageTitle="جست‌وجوی کد، عنوان و وضعیت در سرور"
+            [toggleable]="false"
+            [formOptions]="filterOptions"
+            [disabled]="busy"
+            (onFilterForm)="filterCatalog($event)"
+            (onFormReset)="resetCatalog($event)"
+        ></aja-dynamic-filter>
+        <div class="admin-filter">
             <label *ngIf="kind === 'types'" for="catalog-group-filter"
                 >گروه وام<select
                     id="catalog-group-filter"
@@ -86,8 +69,7 @@
                     </option>
                 </select></label
             >
-            <button type="submit" [disabled]="busy">جستجو</button>
-        </form>
+        </div>
         <p class="workspace-hint">
             جست‌وجوی کد، عنوان و وضعیت توسط سرور در دامنه مجاز انجام می‌شود؛ ۲۰
             نتیجه در هر صفحه نمایش داده می‌شود.
@@ -99,7 +81,7 @@
                 id="catalog-group-search-filter"
                 [(ngModel)]="groupSearch"
                 [disabled]="busy"
-            /><button (click)="loadGroups()" [disabled]="busy">
+            /><button pButton (click)="loadGroups()" [disabled]="busy">
                 دریافت گروه‌ها
             </button>
             <p>
@@ -129,79 +111,75 @@
             داشتن اختیار، رکورد تازه بسازید.
         </p>
         <div class="admin-table-wrap" *ngIf="items.length">
-            <table class="admin-table">
-                <caption>
-                    {{
-                        kind === "groups"
-                            ? "فهرست گروه‌های وام"
-                            : "فهرست انواع وام"
-                    }}
-                </caption>
-                <thead>
-                    <tr>
-                        <th scope="col">کد و عنوان</th>
-                        <th scope="col">وضعیت و محدودیت</th>
-                        <th scope="col">پیگیری</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let item of sortedItems">
-                        <td data-label="کد و عنوان">
-                            <strong>{{ item.title }}</strong>
-                            <p>
-                                <bdi>{{ item.code }}</bdi>
-                            </p>
-                            <small *ngIf="kind === 'types'"
-                                >گروه:
-                                {{
-                                    displayValue("groupId", item.groupId || "")
-                                }}</small
-                            >
-                        </td>
-                        <td data-label="وضعیت">
-                            <span class="status-pill">{{
-                                item.active ? "فعال" : "غیرفعال"
-                            }}</span>
-                            <p class="admin-row-note">
-                                {{
-                                    metadataRestriction(item) ||
-                                        "مشخصات با کنترل دسترسی و حفظ تاریخچه قابل ویرایش است."
-                                }}
-                            </p>
-                        </td>
-                        <td data-label="پیگیری">
-                            <div class="workspace-actions">
-                                <button
-                                    type="button"
-                                    (click)="open(item)"
-                                    [disabled]="busy"
-                                    [attr.aria-label]="
-                                        'جزئیات و ویرایش ' + item.title
-                                    "
-                                >
-                                    جزئیات / ویرایش</button
-                                ><button
-                                    type="button"
-                                    (click)="showHistory(item)"
-                                    [disabled]="busy"
-                                    [attr.aria-label]="'تاریخچه ' + item.title"
-                                >
-                                    تاریخچه
-                                </button>
-                            </div>
-                            <a
-                                *ngIf="kind === 'groups'"
-                                routerLink="/loan/configuration/loan-types"
-                                [queryParams]="{ group: item.id }"
-                                >انواع وام این گروه</a
-                            >
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <aja-dynamic-table
+                [tableData]="sortedItems"
+                [cols]="[
+                    { title: 'کد و عنوان' },
+                    { title: 'وضعیت و محدودیت' },
+                    { title: 'پیگیری' },
+                ]"
+                [total]="items.length"
+                [loading]="loading"
+                [paginator]="false"
+                [lazy]="false"
+                [restoreQueryParams]="false"
+                [rowTemplate]="listRow"
+                caption="فهرست گروه‌ها و انواع وام"
+            ></aja-dynamic-table>
+            <ng-template #listRow let-item>
+                <td data-label="کد و عنوان">
+                    <strong>{{ item.title }}</strong>
+                    <p>
+                        <bdi>{{ item.code }}</bdi>
+                    </p>
+                    <small *ngIf="kind === 'types'"
+                        >گروه:
+                        {{ displayValue("groupId", item.groupId || "") }}</small
+                    >
+                </td>
+                <td data-label="وضعیت">
+                    <span class="status-pill">{{
+                        item.active ? "فعال" : "غیرفعال"
+                    }}</span>
+                    <p class="admin-row-note">
+                        {{
+                            metadataRestriction(item) ||
+                                "مشخصات با کنترل دسترسی و حفظ تاریخچه قابل ویرایش است."
+                        }}
+                    </p>
+                </td>
+                <td data-label="پیگیری">
+                    <div class="workspace-actions">
+                        <button
+                            pButton
+                            type="button"
+                            (click)="open(item)"
+                            [disabled]="busy"
+                            [attr.aria-label]="'جزئیات و ویرایش ' + item.title"
+                        >
+                            جزئیات / ویرایش</button
+                        ><button
+                            pButton
+                            type="button"
+                            (click)="showHistory(item)"
+                            [disabled]="busy"
+                            [attr.aria-label]="'تاریخچه ' + item.title"
+                        >
+                            تاریخچه
+                        </button>
+                    </div>
+                    <a
+                        *ngIf="kind === 'groups'"
+                        routerLink="/loan/configuration/loan-types"
+                        [queryParams]="{ group: item.id }"
+                        >انواع وام این گروه</a
+                    >
+                </td>
+            </ng-template>
         </div>
         <nav class="workspace-actions" aria-label="صفحه‌بندی">
             <button
+                pButton
                 type="button"
                 (click)="load(offset - 20)"
                 [disabled]="busy || !offset"
@@ -209,6 +187,7 @@
                 قبلی</button
             ><span>صفحه {{ offset / 20 + 1 }}</span
             ><button
+                pButton
                 type="button"
                 (click)="load(offset + 20)"
                 [disabled]="busy || !hasMore"
@@ -231,7 +210,12 @@
                         {{ kind === "groups" ? "گروه وام" : "نوع وام" }}
                     </h2>
                 </div>
-                <button type="button" (click)="closeEditor()" [disabled]="busy">
+                <button
+                    pButton
+                    type="button"
+                    (click)="closeEditor()"
+                    [disabled]="busy"
+                >
                     بستن فرم
                 </button>
             </header>
@@ -240,15 +224,14 @@
             </p>
             <p class="workspace-hint">
                 کد و عنوان هرکدام جداگانه در کل کاتالوگ
-                {{
-                    kind === "groups" ? "گروه‌ها" : "نوع‌ها، مستقل از گروه"
-                }}
+                {{ kind === "groups" ? "گروه‌ها" : "نوع‌ها، مستقل از گروه" }}
                 یکتا هستند؛ رکوردهای غیرفعال نیز لحاظ می‌شوند. کد و عنوان شما
                 بدون تبدیل حروف یا فاصله‌ها ارسال می‌شود.
             </p>
             <p *ngIf="conflict" class="workspace-alert" role="alert">
                 رکورد یا شرایط تغییر کرده است. ورودی شما حفظ شده؛ پیش از ذخیره
                 دوباره، تغییرات را بررسی و رکورد را بازخوانی کنید.<button
+                    pButton
                     type="button"
                     *ngIf="selected"
                     (click)="open(selected)"
@@ -412,6 +395,7 @@
                     حذف یا خودکار بی‌اعتبار نمی‌کند.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="changeState(selected)"
                     [disabled]="
@@ -423,13 +407,18 @@
             </section>
             <section *ngIf="kind === 'types' && selected" class="admin-related">
                 <h3>قوانین مرتبط</h3>
-                <a routerLink="/loan/configuration/loan-policies" [queryParams]="{loanTypeId:selected.id}">همه نسخه‌های قانون این نوع وام</a>
+                <a
+                    routerLink="/loan/configuration/loan-policies"
+                    [queryParams]="{ loanTypeId: selected.id }"
+                    >همه نسخه‌های قانون این نوع وام</a
+                >
                 <p>
                     وجود قانون یا پیش‌نویس، به معنی تصویب بانکی یا فعال‌شدن مالی
                     نیست. این بخش حداکثر ۲۰ نسخه نخست را نشان می‌دهد؛ فهرست کامل
                     در صفحه قوانین قابل پیگیری است.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="loadPolicies()"
                     [disabled]="busy || policiesLoading"
@@ -481,6 +470,7 @@
                         {{ d.kind === "circular" ? "بخشنامه" : "اطلاعیه" }}:
                         {{ d.title }}
                         <button
+                            pButton
                             type="button"
                             (click)="download(d)"
                             [disabled]="busy"
@@ -533,7 +523,11 @@
                                     [(ngModel)]="doc.documentRef"
                                     required
                                     maxlength="256" /></label
-                            ><button type="submit" [disabled]="docForm.invalid">
+                            ><button
+                                pButton
+                                type="submit"
+                                [disabled]="docForm.invalid"
+                            >
                                 ثبت پیوند فایل
                             </button>
                         </fieldset>
@@ -592,9 +586,9 @@
                 اطلاعات و کد پیگیری همین عملیات محفوظ‌اند. بازیابی نتیجه، رکورد
                 تازه ایجاد نمی‌کند.
             </p>
-            <button (click)="recover(pending.key)">
+            <button pButton (click)="recover(pending.key)">
                 بازیابی نتیجه همین ذخیره</button
-            ><button (click)="sendPending()">پیگیری همان عملیات</button>
+            ><button pButton (click)="sendPending()">پیگیری همان عملیات</button>
             <details>
                 <summary>کد پیگیری برای پشتیبانی</summary>
                 <bdi>{{ pending.key }}</bdi>
@@ -604,6 +598,7 @@
             <summary>بازیابی ذخیره در نشست قبلی</summary>
             <label for="catalog-recovery">کد پیگیری ذخیره قبلی</label
             ><input id="catalog-recovery" [(ngModel)]="recoveryKey" /><button
+                pButton
                 (click)="recover(recoveryKey)"
                 [disabled]="busy || !recoveryKey"
             >

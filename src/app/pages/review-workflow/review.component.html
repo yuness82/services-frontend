@@ -23,31 +23,18 @@
         </p>
         <div class="admin-toolbar">
             <h2>پرونده‌های قابل دسترسی</h2>
-            <button type="button" (click)="load()" [disabled]="busy">
+            <button pButton type="button" (click)="load()" [disabled]="busy">
                 بازخوانی کارتابل
             </button>
         </div>
-        <div class="review-filters">
-            <label
-                >موضوع<select [(ngModel)]="filterType">
-                    <option value="">همه موضوع‌ها</option>
-                    <option value="policy">قانون وام</option>
-                    <option value="formula">فرمول</option>
-                </select></label
-            ><label
-                >وضعیت فنی<select [(ngModel)]="filterState">
-                    <option value="">همه وضعیت‌ها</option>
-                    <option *ngFor="let s of states" [value]="s">
-                        {{ stateLabel(s) }}
-                    </option>
-                </select></label
-            ><label
-                >جستجو در همین صفحه<input
-                    [(ngModel)]="query"
-                    type="search"
-                    placeholder="عنوان یا وضعیت"
-            /></label>
-        </div>
+        <aja-dynamic-filter
+            pageTitle="فیلتر پرونده‌های همین صفحه"
+            [toggleable]="false"
+            [formOptions]="reviewFilters"
+            [disabled]="busy"
+            (onFormValueChange)="filterReview($event)"
+            (onFilterForm)="filterReview($event)"
+        ></aja-dynamic-filter>
         <p>
             فیلترها فقط روی ۲۰ پرونده دریافت‌شده در این صفحه اعمال می‌شوند؛
             جستجوی سراسری و آمار کل از API موجود دریافت نمی‌شود.
@@ -59,12 +46,19 @@
         <p *ngIf="items.length && !visibleItems.length" role="status">
             موردی با این فیلترها در همین صفحه نیست؛ فیلتر را تغییر دهید.
         </p>
-        <div class="review-list" role="list" aria-label="پرونده‌های بازبینی">
-            <article
-                *ngFor="let r of visibleItems"
-                role="listitem"
-                [class.current]="selected?.id === r.id"
-            >
+        <aja-dynamic-table
+            [tableData]="visibleItems"
+            [cols]="[{ title: 'نسخه و شواهد' }, { title: 'بررسی' }]"
+            [total]="visibleItems.length"
+            [loading]="loading"
+            [paginator]="false"
+            [lazy]="false"
+            [restoreQueryParams]="false"
+            [rowTemplate]="reviewRow"
+            caption="پرونده‌های بازبینی؛ فیلتر همین صفحه"
+        ></aja-dynamic-table
+        ><ng-template #reviewRow let-r
+            ><td>
                 <div>
                     <span class="review-badge">{{
                         r.target.type === "formula" ? "فرمول" : "قانون وام"
@@ -85,7 +79,10 @@
                         ارسال: {{ r.submissionTimestamp | persianTimestamp }}
                     </p>
                 </div>
+            </td>
+            <td>
                 <button
+                    pButton
                     type="button"
                     (click)="open(r.id)"
                     [disabled]="busy"
@@ -95,10 +92,11 @@
                     {{ r.target.type === "formula" ? "فرمول" : "قانون" }} · نسخه
                     {{ r.sourceSnapshot?.version ?? "نامشخص" }}
                 </button>
-            </article>
-        </div>
+            </td></ng-template
+        >
         <nav aria-label="صفحه‌بندی کارتابل">
             <button
+                pButton
                 type="button"
                 (click)="page(-20)"
                 [disabled]="busy || offset === 0"
@@ -108,6 +106,7 @@
                 >بازه دریافت {{ offset + 1 }} تا
                 {{ offset + items.length }}</span
             ><button
+                pButton
                 type="button"
                 (click)="page(20)"
                 [disabled]="busy || !hasMore"
@@ -136,7 +135,7 @@
                         <option value="formula">فرمول</option>
                         <option value="policy">قانون</option>
                     </select></label
-                ><button type="button" (click)="loadVersions()">
+                ><button pButton type="button" (click)="loadVersions()">
                     دریافت نسخه‌ها</button
                 ><label
                     >نسخه<select
@@ -154,6 +153,7 @@
                     ارسال مالی نیست. هویت نسخه و اختیار در سرور کنترل می‌شود.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="create()"
                     [disabled]="!versionId"
@@ -178,10 +178,20 @@
                     <p>{{ nextAction }}</p>
                     <p role="status" aria-live="polite">{{ saveState }}</p>
                 </div>
-                <button type="button" (click)="open(s.id)" [disabled]="busy">
+                <button
+                    pButton
+                    type="button"
+                    (click)="open(s.id)"
+                    [disabled]="busy"
+                >
                     بازخوانی پرونده
                 </button>
-                <button type="button" (click)="closeCase()" [disabled]="busy">
+                <button
+                    pButton
+                    type="button"
+                    (click)="closeCase()"
+                    [disabled]="busy"
+                >
                     بستن پرونده
                 </button>
             </header>
@@ -197,6 +207,7 @@
             <div *ngIf="conflict" role="alert" class="workspace-alert">
                 نسخه پرونده یا منبع تغییر کرده است. ورودی شما محفوظ است؛ عملیات
                 دوباره خودکار ارسال نمی‌شود.<button
+                    pButton
                     type="button"
                     (click)="inspectServer()"
                     [disabled]="busy"
@@ -211,6 +222,7 @@
                     {{ server.revision }}. متن محلی شما جایگزین نشده است.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="acceptRemote()"
                     [disabled]="busy"
@@ -220,6 +232,7 @@
             </section>
             <nav class="review-sections" aria-label="بخش‌های بازبینی">
                 <button
+                    pButton
                     type="button"
                     *ngFor="let tab of sections"
                     (click)="switchSection(tab.id)"
@@ -272,9 +285,17 @@
                     مشاهده یک دکمه به معنی داشتن اختیار نیست؛ هر درخواست دوباره
                     در سرور بررسی می‌شود.
                 </p>
-                <button type="button" (click)="switchSection('findings')">
+                <button
+                    pButton
+                    type="button"
+                    (click)="switchSection('findings')"
+                >
                     مشاهده اعتبارسنجی و موانع</button
-                ><button type="button" (click)="switchSection('corrections')">
+                ><button
+                    pButton
+                    type="button"
+                    (click)="switchSection('corrections')"
+                >
                     پیگیری اصلاحات
                 </button>
                 <details>
@@ -319,7 +340,7 @@
                             )
                         }}
                     </p>
-                    <button type="button" (click)="loadRegistry()">
+                    <button pButton type="button" (click)="loadRegistry()">
                         دریافت شرح متغیرهای موجود
                     </button>
                     <p role="status">{{ variableError }}</p>
@@ -474,6 +495,7 @@
                     </details>
                 </article>
                 <button
+                    pButton
                     type="button"
                     *ngIf="visibleFindings.length < filteredFindings.length"
                     (click)="findingLimit = findingLimit + 10"
@@ -498,6 +520,7 @@
                     />
                 </div>
                 <button
+                    pButton
                     type="button"
                     (click)="
                         run('readiness', { evaluationDate: evaluationDate })
@@ -537,6 +560,7 @@
                     می‌ماند.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="run('comment', { comment: comment })"
                     [disabled]="
@@ -548,6 +572,7 @@
                 >
                     ثبت نظر</button
                 ><button
+                    pButton
                     type="button"
                     (click)="ask('request-changes')"
                     [disabled]="
@@ -589,6 +614,7 @@
                             [(ngModel)]="findingMessage"
                         ></textarea></label
                     ><button
+                        pButton
                         type="button"
                         (click)="registerFinding()"
                         [disabled]="
@@ -650,6 +676,7 @@
                     منبع در همین پرونده مجاز نیست.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="ask('return')"
                     [disabled]="
@@ -658,6 +685,7 @@
                 >
                     بازگشت به نویسنده</button
                 ><button
+                    pButton
                     type="button"
                     (click)="loadVersions(true)"
                     [disabled]="busy"
@@ -684,6 +712,7 @@
                     />
                 </div>
                 <button
+                    pButton
                     type="button"
                     (click)="ask('resubmit')"
                     [disabled]="
@@ -768,6 +797,7 @@
                         </p>
                     </details>
                     <button
+                        pButton
                         type="button"
                         (click)="
                             run('compare-golden', { exampleEventId: e.id })
@@ -834,7 +864,7 @@
                             <textarea
                                 [(ngModel)]="evidenceProvenance"
                             ></textarea></label
-                        ><button (click)="registerEvidence()">
+                        ><button pButton (click)="registerEvidence()">
                             ثبت مرجع تأییدنشده
                         </button>
                     </fieldset>
@@ -874,11 +904,15 @@
                             ><label
                                 >مقدار دقیق
                                 <input [(ngModel)]="input.value" /></label
-                            ><button (click)="goldenInputs.splice(i, 1)">
+                            ><button
+                                pButton
+                                (click)="goldenInputs.splice(i, 1)"
+                            >
                                 حذف ورودی از فرم
                             </button>
                         </div>
                         <button
+                            pButton
                             (click)="
                                 goldenInputs.push({
                                     id: '',
@@ -896,7 +930,7 @@
                         ><label
                             >واحد نتیجه
                             <input [(ngModel)]="expectedUnit" /></label
-                        ><button (click)="registerGolden()">
+                        ><button pButton (click)="registerGolden()">
                             ثبت نمونه غیرمصوب
                         </button>
                         <label
@@ -936,6 +970,7 @@
                                 </option>
                             </select></label
                         ><button
+                            pButton
                             (click)="
                                 run('compare-golden', {
                                     exampleEventId: exampleEventId,
@@ -975,7 +1010,12 @@
                         </details>
                     </li>
                 </ol>
-                <button type="button" (click)="export()" [disabled]="busy">
+                <button
+                    pButton
+                    type="button"
+                    (click)="export()"
+                    [disabled]="busy"
+                >
                     دریافت بسته شواهد بدون تأیید
                 </button>
                 <details *ngIf="exported">
@@ -998,6 +1038,7 @@
                     />
                 </div>
                 <button
+                    pButton
                     type="button"
                     (click)="ask('submit')"
                     [disabled]="
@@ -1009,6 +1050,7 @@
                 >
                     ارسال برای بازبینی فنی</button
                 ><button
+                    pButton
                     type="button"
                     (click)="ask('prepare-decision')"
                     [disabled]="
@@ -1023,6 +1065,7 @@
                     >مرجع تخصیص قابل تأیید<input
                         [(ngModel)]="assignmentReference" /></label
                 ><button
+                    pButton
                     type="button"
                     (click)="
                         run('assign', {
@@ -1045,6 +1088,7 @@
                 <label data-edit-group="withdraw"
                     >دلیل انصراف<input [(ngModel)]="withdrawReason" /></label
                 ><button
+                    pButton
                     type="button"
                     (click)="ask('withdraw')"
                     [disabled]="
@@ -1069,12 +1113,13 @@
                     هیچ تأیید بانکی یا فعال‌سازی ایجاد نمی‌کند.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="confirmAction()"
                     [disabled]="busy || conflict"
                 >
                     تأیید ثبت این عملیات فنی</button
-                ><button type="button" (click)="intent = ''">
+                ><button pButton type="button" (click)="intent = ''">
                     لغو؛ حفظ ورودی
                 </button>
             </section>
@@ -1087,19 +1132,30 @@
                 عدم دریافت پاسخ، عدم ثبت را ثابت نمی‌کند. ابتدا نتیجه را بازیابی
                 کنید؛ تکرار دستی فقط همان payload و شناسه قبلی را می‌فرستد.
             </p>
-            <button type="button" (click)="recover()" [disabled]="loading">
+            <button
+                pButton
+                type="button"
+                (click)="recover()"
+                [disabled]="loading"
+            >
                 بازیابی نتیجه همین عملیات
             </button>
             <details>
                 <summary>پیگیری فنی و تکرار صریح</summary>
                 <bdi>{{ pending.key }}</bdi
-                ><button type="button" (click)="retry()" [disabled]="loading">
+                ><button
+                    pButton
+                    type="button"
+                    (click)="retry()"
+                    [disabled]="loading"
+                >
                     تکرار همان عملیات
                 </button>
             </details>
         </section>
         <p *ngIf="recovered">
             نتیجه قبلی دریافت شد؛ نسخه تازه ساخته نشده است.<button
+                pButton
                 type="button"
                 (click)="open(recovered.id)"
                 [disabled]="busy"
@@ -1113,6 +1169,7 @@
                 >شناسه عملیات برای بازیابی<input
                     [(ngModel)]="recoveryKey" /></label
             ><button
+                pButton
                 type="button"
                 (click)="recover()"
                 [disabled]="loading || !recoveryKey"

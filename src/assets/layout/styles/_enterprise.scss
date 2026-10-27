@@ -240,7 +240,9 @@ textarea {
 }
 .page-content
     :where(
-        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        input:not(.p-inputtext):not([type="checkbox"]):not([type="radio"]):not(
+                [type="file"]
+            ),
         select,
         textarea
     ) {
@@ -308,7 +310,7 @@ textarea {
     gap: 0.75rem;
     margin-block: 1rem;
 }
-.page-content table {
+.page-content table:not(.p-datatable-table) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -318,30 +320,30 @@ textarea {
     margin-block: 1rem;
     overflow: hidden;
 }
-.page-content caption {
+.page-content table:not(.p-datatable-table) caption {
     text-align: start;
     color: var(--loan-muted);
     padding-block: 0.75rem;
     font-size: 0.85rem;
 }
-.page-content th {
+.page-content table:not(.p-datatable-table) th {
     background: var(--loan-subtle);
     color: var(--loan-muted);
     font-size: 0.8rem;
     font-weight: 500;
     text-align: start;
 }
-.page-content td,
-.page-content th {
+.page-content table:not(.p-datatable-table) td,
+.page-content table:not(.p-datatable-table) th {
     padding: 0.8rem 1rem;
     border-block-end: 1px solid var(--loan-line);
     vertical-align: top;
     overflow-wrap: anywhere;
 }
-.page-content tr:last-child td {
+.page-content table:not(.p-datatable-table) tr:last-child td {
     border-block-end: 0;
 }
-.page-content tbody tr:hover {
+.page-content table:not(.p-datatable-table) tbody tr:hover {
     background: var(--loan-subtle);
 }
 .page-content pre {
@@ -575,12 +577,12 @@ textarea {
     }
 }
 @media (max-width: 600px) {
-    .page-content caption {
+    .page-content table:not(.p-datatable-table) caption {
         display: block;
         width: 100%;
         text-align: start;
     }
-    .page-content caption {
+    .page-content table:not(.p-datatable-table) caption {
         display: block;
         width: 100%;
         text-align: start;
@@ -625,29 +627,29 @@ textarea {
         width: 100%;
         margin-inline-end: 0;
     }
-    .page-content table,
-    .page-content tbody,
-    .page-content tr,
-    .page-content td {
+    .page-content table:not(.p-datatable-table),
+    .page-content table:not(.p-datatable-table) tbody,
+    .page-content table:not(.p-datatable-table) tr,
+    .page-content table:not(.p-datatable-table) td {
         display: block;
         width: 100%;
     }
-    .page-content thead {
+    .page-content table:not(.p-datatable-table) thead {
         position: absolute;
         clip-path: inset(50%);
         width: 1px;
         height: 1px;
         overflow: hidden;
     }
-    .page-content tr {
+    .page-content table:not(.p-datatable-table) tr {
         border-block-end: 2px solid var(--loan-line);
         padding-block: 0.5rem;
     }
-    .page-content td {
+    .page-content table:not(.p-datatable-table) td {
         border: 0;
         padding-block: 0.4rem;
     }
-    .page-content td[data-label]::before {
+    .page-content table:not(.p-datatable-table) td[data-label]::before {
         content: attr(data-label);
         display: block;
         color: var(--loan-muted);

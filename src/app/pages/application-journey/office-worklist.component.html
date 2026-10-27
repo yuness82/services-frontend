@@ -77,117 +77,109 @@
         صفحه دیگری را باز کنید.
     </p>
     <div class="admin-table-wrap" *ngIf="visibleItems.length">
-        <table class="admin-table">
-            <caption>
-                درخواست‌های قابل پیگیری؛ بدون شماره رسمی
-            </caption>
-            <thead>
-                <tr>
-                    <th scope="col">متقاضی و منطقه</th>
-                    <th scope="col">درخواست و اقدام بعدی</th>
-                    <th scope="col">مدارک و استعلام‌ها</th>
-                    <th scope="col">پیگیری پرونده</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let item of visibleItems">
-                    <td data-label="متقاضی و منطقه">
-                        <ng-container *ngIf="context[item.id] as row"
-                            ><strong>{{
-                                row.hr === "available"
-                                    ? row.name
-                                    : row.hr === "loading"
-                                      ? "در حال دریافت نام…"
-                                      : "مشخصات منابع انسانی در دسترس نیست"
-                            }}</strong>
-                            <p *ngIf="row.hr === 'available'">
-                                {{ row.region }} · {{ row.unit }}
-                            </p>
-                            <small *ngIf="row.hr === 'unavailable'"
-                                >نبود اطلاعات به معنی رد درخواست نیست.</small
-                            ></ng-container
-                        >
-                    </td>
-                    <td data-label="درخواست و اقدام بعدی">
-                        <strong>{{
-                            friendlyTitle(loanTypeTitles[item.loanTypeRef])
-                        }}</strong
-                        ><span class="status-pill">{{
-                            stateLabel(item.state)
-                        }}</span>
-                        <p>{{ action(item).label }}</p>
-                    </td>
-                    <td data-label="مدارک و استعلام‌ها">
-                        <ng-container *ngIf="context[item.id] as row"
-                            ><p
-                                *ngIf="row.evidence === 'loading'"
-                                role="status"
-                            >
-                                در حال دریافت فهرست شواهد…
-                            </p>
-                            <p *ngIf="row.evidence === 'unavailable'">
-                                وضعیت شواهد قابل دریافت نیست؛ کامل‌بودن فرض
-                                نمی‌شود.
-                            </p>
-                            <ng-container *ngIf="row.evidence === 'available'"
-                                ><p>
-                                    مدارک الزامی نیازمند دریافت یا اصلاح:
-                                    {{ row.documentActions }}
-                                </p>
-                                <p>
-                                    مدارک الزامی منتظر بررسی:
-                                    {{ row.documentReview }}
-                                </p>
-                                <p>
-                                    استعلام ثبت‌شده: {{ row.inquiryJobs }}؛
-                                    نیازمند پاسخ یا پیگیری اعتبار:
-                                    {{ row.inquiryPending }}
-                                </p>
-                                <small *ngIf="!row.inquiryJobs"
-                                    >نبود استعلام ثبت‌شده به معنی نبود الزام
-                                    استعلام نیست.</small
-                                ><small *ngIf="row.configurationBlocked"
-                                    >فهرست شواهد نیازمند تکمیل ضوابط است.</small
-                                ></ng-container
-                            ></ng-container
-                        >
-                    </td>
-                    <td data-label="پیگیری پرونده">
-                        <button
-                            (click)="openCase.emit(item.id)"
-                            [disabled]="blocked"
-                        >
-                            بازکردن پرونده</button
-                        ><a
-                            routerLink="/loan/applications/evidence"
-                            [queryParams]="{
-                                application: item.id,
-                                section: 'documents',
-                            }"
-                            >مدارک</a
-                        ><a
-                            routerLink="/loan/applications/evidence"
-                            [queryParams]="{
-                                application: item.id,
-                                section: 'inquiries',
-                            }"
-                            >استعلام‌ها</a
-                        ><a
-                            routerLink="/loan/applications/readiness"
-                            [queryParams]="{ application: item.id }"
-                            >شرایط و موانع</a
-                        ><a
-                            routerLink="/loan/applications"
-                            [queryParams]="{
-                                application: item.id,
-                                section: 'history',
-                            }"
-                            >سوابق تصمیم‌ها</a
-                        >
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <aja-dynamic-table
+            [tableData]="visibleItems"
+            [cols]="[
+                { title: 'متقاضی و منطقه' },
+                { title: 'درخواست و اقدام بعدی' },
+                { title: 'مدارک و استعلام‌ها' },
+                { title: 'پیگیری پرونده' },
+            ]"
+            [total]="visibleItems.length"
+            [loading]="loading"
+            [paginator]="false"
+            [lazy]="false"
+            [restoreQueryParams]="false"
+            [rowTemplate]="officeRow"
+            caption="درخواست‌های قابل دسترسی کارشناس"
+        ></aja-dynamic-table
+        ><ng-template #officeRow let-item>
+            <td data-label="متقاضی و منطقه">
+                <ng-container *ngIf="context[item.id] as row"
+                    ><strong>{{
+                        row.hr === "available"
+                            ? row.name
+                            : row.hr === "loading"
+                              ? "در حال دریافت نام…"
+                              : "مشخصات منابع انسانی در دسترس نیست"
+                    }}</strong>
+                    <p *ngIf="row.hr === 'available'">
+                        {{ row.region }} · {{ row.unit }}
+                    </p>
+                    <small *ngIf="row.hr === 'unavailable'"
+                        >نبود اطلاعات به معنی رد درخواست نیست.</small
+                    ></ng-container
+                >
+            </td>
+            <td data-label="درخواست و اقدام بعدی">
+                <strong>{{
+                    friendlyTitle(loanTypeTitles[item.loanTypeRef])
+                }}</strong
+                ><span class="status-pill">{{ stateLabel(item.state) }}</span>
+                <p>{{ action(item).label }}</p>
+            </td>
+            <td data-label="مدارک و استعلام‌ها">
+                <ng-container *ngIf="context[item.id] as row"
+                    ><p *ngIf="row.evidence === 'loading'" role="status">
+                        در حال دریافت فهرست شواهد…
+                    </p>
+                    <p *ngIf="row.evidence === 'unavailable'">
+                        وضعیت شواهد قابل دریافت نیست؛ کامل‌بودن فرض نمی‌شود.
+                    </p>
+                    <ng-container *ngIf="row.evidence === 'available'"
+                        ><p>
+                            مدارک الزامی نیازمند دریافت یا اصلاح:
+                            {{ row.documentActions }}
+                        </p>
+                        <p>
+                            مدارک الزامی منتظر بررسی:
+                            {{ row.documentReview }}
+                        </p>
+                        <p>
+                            استعلام ثبت‌شده: {{ row.inquiryJobs }}؛ نیازمند پاسخ
+                            یا پیگیری اعتبار:
+                            {{ row.inquiryPending }}
+                        </p>
+                        <small *ngIf="!row.inquiryJobs"
+                            >نبود استعلام ثبت‌شده به معنی نبود الزام استعلام
+                            نیست.</small
+                        ><small *ngIf="row.configurationBlocked"
+                            >فهرست شواهد نیازمند تکمیل ضوابط است.</small
+                        ></ng-container
+                    ></ng-container
+                >
+            </td>
+            <td data-label="پیگیری پرونده">
+                <button (click)="openCase.emit(item.id)" [disabled]="blocked">
+                    بازکردن پرونده</button
+                ><a
+                    routerLink="/loan/applications/evidence"
+                    [queryParams]="{
+                        application: item.id,
+                        section: 'documents',
+                    }"
+                    >مدارک</a
+                ><a
+                    routerLink="/loan/applications/evidence"
+                    [queryParams]="{
+                        application: item.id,
+                        section: 'inquiries',
+                    }"
+                    >استعلام‌ها</a
+                ><a
+                    routerLink="/loan/applications/readiness"
+                    [queryParams]="{ application: item.id }"
+                    >شرایط و موانع</a
+                ><a
+                    routerLink="/loan/applications"
+                    [queryParams]="{
+                        application: item.id,
+                        section: 'history',
+                    }"
+                    >سوابق تصمیم‌ها</a
+                >
+            </td>
+        </ng-template>
     </div>
     <nav class="workspace-actions" aria-label="صفحه‌بندی کارتابل">
         <button

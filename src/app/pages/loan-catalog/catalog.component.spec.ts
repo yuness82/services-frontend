@@ -1,9 +1,12 @@
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { CatalogComponent } from './catalog.component';
+import { By } from '@angular/platform-browser';
+import { DynamicFilterComponent } from '../../components/dynamic-filter/dynamic-filter.component';
 describe('Loan catalog administrative RTL forms and typed HTTP', () => {
     let fixture: ComponentFixture<CatalogComponent>, http: HttpTestingController, data: BehaviorSubject<any>;
     const id = '11111111-1111-4111-8111-111111111111';
@@ -13,7 +16,7 @@ describe('Loan catalog administrative RTL forms and typed HTTP', () => {
     beforeEach(async () => {
         data = new BehaviorSubject({ catalogKind: 'groups' });
         await TestBed.configureTestingModule({
-            imports: [CatalogComponent, HttpClientTestingModule, RouterTestingModule],
+            imports: [NoopAnimationsModule, CatalogComponent, HttpClientTestingModule, RouterTestingModule],
             providers: [{ provide: ActivatedRoute, useValue: { data } }],
         }).compileComponents();
         http = TestBed.inject(HttpTestingController);
@@ -68,6 +71,33 @@ describe('Loan catalog administrative RTL forms and typed HTTP', () => {
         expect(r.request.params.get('search')).toBe('عنوان');
         expect(r.request.params.get('active')).toBe('false');
         r.flush(page());
+    });
+    it('connects the original filter submit/reset and table action to the real catalog client contract', () => {
+        http.expectOne(match('groups')).flush(page([group]));
+        fixture.detectChanges();
+        const filter = fixture.debugElement.query(By.directive(DynamicFilterComponent))
+            .componentInstance as DynamicFilterComponent;
+        filter.form.patchValue({ search: 'گروه', active: 'false' });
+        filter.onSubmitForm();
+        const request = http.expectOne(match('groups'));
+        expect(request.request.params.get('search')).toBe('گروه');
+        expect(request.request.params.get('active')).toBe('false');
+        expect(request.request.params.get('offset')).toBe('0');
+        request.flush(page([group]));
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('aja-dynamic-table tbody').textContent).toContain('گروه');
+        fixture.componentInstance.groupFilter = 'previous-group';
+        filter.onClickReset();
+        const reset = http.expectOne(match('groups'));
+        expect(reset.request.params.has('search')).toBeFalse();
+        expect(reset.request.params.has('active')).toBeFalse();
+        expect(fixture.componentInstance.groupFilter).toBe('');
+        reset.flush(page([group]));
+        fixture.detectChanges();
+        const open = [...fixture.nativeElement.querySelectorAll('aja-dynamic-table button')] as HTMLButtonElement[];
+        open.find((b) => b.textContent?.includes('جزئیات / ویرایش'))!.click();
+        http.expectOne((r) => r.url.endsWith('/loan-catalog/groups/' + id)).flush(group);
+        expect(fixture.componentInstance.selected?.id).toBe(id);
     });
     it('preserves exact pending input/key on unknown result and prevents new writes', () => {
         http.expectOne(match('groups')).flush(page());
@@ -240,10 +270,13 @@ describe('Loan catalog administrative RTL forms and typed HTTP', () => {
     it('does not invent a prior inactive state or missing reference on a creation event', () => {
         http.expectOne(match('groups')).flush(page([group]));
         const c = fixture.componentInstance;
-        const changes = c.eventChanges({before:{},after:{...group,active:true}});
-        expect(changes.find(x=>x.label==='وضعیت')?.before).toBe('ثبت نشده');
-        expect(c.displayValue('groupId','')).toBe('ثبت نشده');
-        expect(c.eventChanges({before:{active:false},after:{active:true}}).find(x=>x.label==='وضعیت')?.before).toBe('غیرفعال');
+        const changes = c.eventChanges({ before: {}, after: { ...group, active: true } });
+        expect(changes.find((x) => x.label === 'وضعیت')?.before).toBe('ثبت نشده');
+        expect(c.displayValue('groupId', '')).toBe('ثبت نشده');
+        expect(
+            c.eventChanges({ before: { active: false }, after: { active: true } }).find((x) => x.label === 'وضعیت')
+                ?.before,
+        ).toBe('غیرفعال');
     });
     it('loads only versions of the selected loan type without treating drafts as active', () => {
         types();

@@ -1,3 +1,4 @@
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -45,7 +46,7 @@ describe('C3 readable review workspace', () => {
     const req = (suffix: string) => http.expectOne((r) => r.url.endsWith('/review-cases' + suffix));
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [ReviewComponent, HttpClientTestingModule, RouterTestingModule],
+            imports: [NoopAnimationsModule, ReviewComponent, HttpClientTestingModule, RouterTestingModule],
         }).compileComponents();
         http = TestBed.inject(HttpTestingController);
         f = TestBed.createComponent(ReviewComponent);
@@ -83,7 +84,7 @@ describe('C3 readable review workspace', () => {
         expect(c.visibleFindings[0].severity).toBe('EXTERNAL_DEPENDENCY');
     });
     it('renders a readable worklist without primary UUID or AST', () => {
-        const list = f.nativeElement.querySelector('.review-list');
+        const list = f.nativeElement.querySelector('aja-dynamic-table');
         expect(list.textContent).toContain('مبلغ کل وام');
         expect(list.textContent).not.toContain(id);
         expect(list.textContent).not.toContain('literal');

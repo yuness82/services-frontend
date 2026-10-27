@@ -1,3 +1,6 @@
+import { DynamicFilterModule } from '../../components/dynamic-filter/dynamic-filter.module';
+import { IFormStructure } from '../../components/dynamic-filter/form.type';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +18,8 @@ import { PolicyClient, PolicyVersion } from '../loan-policies/policy.client';
 @Component({
     standalone: true,
     imports: [
+        DynamicFilterModule,
+        DynamicTableModule,
         CommonModule,
         FormsModule,
         HttpClientModule,
@@ -29,6 +34,31 @@ import { PolicyClient, PolicyVersion } from '../loan-policies/policy.client';
     styleUrls: ['../../foundation/ui/application-workspace.scss', '../../foundation/ui/admin-workspace.scss'],
 })
 export class CatalogComponent implements OnInit, OnDestroy {
+    filterOptions: IFormStructure[] = [
+        { type: 'text', name: 'search', label: 'کد یا عنوان', column: '6' },
+        {
+            type: 'dropdown',
+            name: 'active',
+            label: 'وضعیت',
+            column: '6',
+            selectOptions: [
+                { label: 'فعال', value: 'true' },
+                { label: 'غیرفعال', value: 'false' },
+            ],
+        },
+    ];
+    filterCatalog(value: Record<string, any>) {
+        if (this.busy) return;
+        this.search = value.search ?? '';
+        this.activeFilter = value.active ?? '';
+        this.load(0);
+    }
+    resetCatalog(value: Record<string, any>) {
+        if (this.busy) return;
+        this.groupFilter = '';
+        this.filterCatalog(value);
+    }
+
     @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
     conflict = false;
     sortBy = 'recent';
@@ -130,7 +160,13 @@ export class CatalogComponent implements OnInit, OnDestroy {
                     } as Record<string, string>
                 )[k],
                 before:
-                    k === 'active' ? (typeof event.before.active !== 'boolean' ? 'ثبت نشده' : event.before.active ? 'فعال' : 'غیرفعال') : this.displayValue(k, event.before[k]),
+                    k === 'active'
+                        ? typeof event.before.active !== 'boolean'
+                            ? 'ثبت نشده'
+                            : event.before.active
+                              ? 'فعال'
+                              : 'غیرفعال'
+                        : this.displayValue(k, event.before[k]),
                 after:
                     k === 'active' ? (event.after.active ? 'فعال' : 'غیرفعال') : this.displayValue(k, event.after[k]),
             }));

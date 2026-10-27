@@ -30,7 +30,12 @@
                         name="search"
                         [(ngModel)]="typeSearch"
                         [disabled]="busy" /></label
-                ><button type="button" (click)="loadTypes()" [disabled]="busy">
+                ><button
+                    pButton
+                    type="button"
+                    (click)="loadTypes()"
+                    [disabled]="busy"
+                >
                     جستجوی نوع</button
                 ><label for="policy-type"
                     >نوع وام<select
@@ -44,7 +49,7 @@
                             {{ t.title }} · {{ t.code }}
                         </option>
                     </select></label
-                ><button class="admin-primary" [disabled]="busy">
+                ><button pButton class="admin-primary" [disabled]="busy">
                     نمایش نسخه‌ها
                 </button>
             </form>
@@ -54,6 +59,7 @@
             </p>
             <p *ngIf="group">گروه وام: {{ group.title }}</p>
             <button
+                pButton
                 type="button"
                 (click)="newDraft()"
                 [disabled]="
@@ -73,73 +79,78 @@
                 نسخه‌ای یافت نشد. نوع وام را بررسی کنید یا پیش‌نویس جدید بسازید.
             </p>
             <div class="admin-table-wrap" *ngIf="items.length">
-                <table class="admin-table">
-                    <caption>
-                        نسخه‌های محفوظ؛ بدون مجوز فعال‌سازی
-                    </caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">نوع و نسخه</th>
-                            <th scope="col">وضعیت</th>
-                            <th scope="col">اعتبار پیشنهادی</th>
-                            <th scope="col">اقدام</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let v of items">
-                            <td data-label="نوع و نسخه">
-                                <strong>نسخه {{ v.version }}</strong
-                                ><span>{{ typeTitle(v.loanTypeId) }}</span>
-                            </td>
-                            <td data-label="وضعیت">
-                                <span class="status-pill">{{
-                                    v.lifecycle === "draft"
-                                        ? "پیش‌نویس؛ مصوب نیست"
-                                        : "نسخه تاریخی؛ فقط خواندنی"
-                                }}</span>
-                            </td>
-                            <td data-label="اعتبار پیشنهادی">
-                                {{ date(v.effectiveFrom) }} تا
-                                {{ date(v.effectiveTo) }}
-                            </td>
-                            <td data-label="اقدام">
-                                <button
-                                    type="button"
-                                    (click)="open(v)"
-                                    [disabled]="busy"
-                                >
-                                    {{
-                                        v.lifecycle === "draft"
-                                            ? "بازکردن پیش‌نویس"
-                                            : "مشاهده نسخه تاریخی"
-                                    }}</button
-                                ><button
-                                    type="button"
-                                    (click)="open(v, true)"
-                                    [disabled]="busy"
-                                >
-                                    کپی در پیش‌نویس جدید</button
-                                ><button
-                                    type="button"
-                                    (click)="showHistory(v)"
-                                    [disabled]="busy"
-                                >
-                                    تاریخچه تغییرات</button
-                                ><a
-                                    [routerLink]="[
-                                        '/loan/configuration/loan-policies',
-                                        v.id,
-                                        'review',
-                                    ]"
-                                    >بررسی فنی و شبیه‌سازی</a
-                                >
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <aja-dynamic-table
+                    [tableData]="items"
+                    [cols]="[
+                        { title: 'نوع و نسخه' },
+                        { title: 'وضعیت' },
+                        { title: 'اعتبار پیشنهادی' },
+                        { title: 'اقدام' },
+                    ]"
+                    [total]="items.length"
+                    [loading]="loading"
+                    [paginator]="false"
+                    [lazy]="false"
+                    [restoreQueryParams]="false"
+                    [rowTemplate]="listRow"
+                    caption="نسخه‌های محفوظ؛ بدون مجوز فعال‌سازی"
+                ></aja-dynamic-table>
+                <ng-template #listRow let-v>
+                    <td data-label="نوع و نسخه">
+                        <strong>نسخه {{ v.version }}</strong
+                        ><span>{{ typeTitle(v.loanTypeId) }}</span>
+                    </td>
+                    <td data-label="وضعیت">
+                        <span class="status-pill">{{
+                            v.lifecycle === "draft"
+                                ? "پیش‌نویس؛ مصوب نیست"
+                                : "نسخه تاریخی؛ فقط خواندنی"
+                        }}</span>
+                    </td>
+                    <td data-label="اعتبار پیشنهادی">
+                        {{ date(v.effectiveFrom) }} تا
+                        {{ date(v.effectiveTo) }}
+                    </td>
+                    <td data-label="اقدام">
+                        <button
+                            pButton
+                            type="button"
+                            (click)="open(v)"
+                            [disabled]="busy"
+                        >
+                            {{
+                                v.lifecycle === "draft"
+                                    ? "بازکردن پیش‌نویس"
+                                    : "مشاهده نسخه تاریخی"
+                            }}</button
+                        ><button
+                            pButton
+                            type="button"
+                            (click)="open(v, true)"
+                            [disabled]="busy"
+                        >
+                            کپی در پیش‌نویس جدید</button
+                        ><button
+                            pButton
+                            type="button"
+                            (click)="showHistory(v)"
+                            [disabled]="busy"
+                        >
+                            تاریخچه تغییرات</button
+                        ><a
+                            [routerLink]="[
+                                '/loan/configuration/loan-policies',
+                                v.id,
+                                'review',
+                            ]"
+                            >بررسی فنی و شبیه‌سازی</a
+                        >
+                    </td>
+                </ng-template>
             </div>
             <nav aria-label="صفحه‌بندی نسخه‌ها">
                 <button
+                    pButton
                     type="button"
                     (click)="load(offset - 20)"
                     [disabled]="busy || !offset"
@@ -147,6 +158,7 @@
                     قبلی</button
                 ><span>صفحه {{ offset / 20 + 1 }}</span
                 ><button
+                    pButton
                     type="button"
                     (click)="load(offset + 20)"
                     [disabled]="busy || !hasMore"
@@ -181,6 +193,7 @@
                         }}
                     </p>
                     <button
+                        pButton
                         type="button"
                         *ngIf="selected"
                         (click)="showHistory(selected)"
@@ -204,6 +217,7 @@
                 </div>
                 <div class="workspace-actions">
                     <button
+                        pButton
                         class="admin-primary"
                         type="button"
                         (click)="save(true)"
@@ -212,7 +226,12 @@
                         "
                     >
                         {{ copying ? "ایجاد کپی" : "ذخیره پیش‌نویس" }}</button
-                    ><button type="button" (click)="close()" [disabled]="busy">
+                    ><button
+                        pButton
+                        type="button"
+                        (click)="close()"
+                        [disabled]="busy"
+                    >
                         بازگشت به نسخه‌ها
                     </button>
                 </div>
@@ -226,6 +245,7 @@
                     اعمال کنید.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="inspectConflict()"
                     [disabled]="busy"
@@ -255,7 +275,7 @@
                         تاریخ اعتبار سرور: {{ date(remote.effectiveFrom) }} تا
                         {{ date(remote.effectiveTo) }}
                     </p>
-                    <button type="button" (click)="reloadRemote()">
+                    <button pButton type="button" (click)="reloadRemote()">
                         بازخوانی آگاهانه نسخه سرور
                     </button>
                 </div>
@@ -275,6 +295,7 @@
                     <strong>{{ meta(c.key)?.label }}</strong>
                     <p>{{ displayParameter(c.key, c.after) }}</p>
                     <button
+                        pButton
                         type="button"
                         (click)="applyPrevious(c)"
                         [disabled]="busy || readonly || conflict"
@@ -291,7 +312,7 @@
             /></label>
             <ul *ngIf="parameterSearch" class="policy-search-results">
                 <li *ngFor="let f of searchResults">
-                    <button type="button" (click)="gotoField(f.key)">
+                    <button pButton type="button" (click)="gotoField(f.key)">
                         {{ f.label }} · {{ meta(f)?.sectionLabel }}
                     </button>
                 </li>
@@ -302,6 +323,7 @@
             <div class="policy-editor-layout">
                 <nav class="policy-section-nav" aria-label="بخش‌های قانون">
                     <button
+                        pButton
                         *ngFor="let s of sections"
                         type="button"
                         [attr.aria-current]="section === s.id ? 'step' : null"
@@ -452,6 +474,7 @@
                                     [field]="f.key"
                                     (reference)="setFormula(e, $event)"
                                 /><button
+                                    pButton
                                     type="button"
                                     (click)="removeField(e)"
                                     [disabled]="
@@ -467,6 +490,7 @@
                                     شرط نیست.
                                 </p>
                                 <button
+                                    pButton
                                     type="button"
                                     (click)="addField(f.key)"
                                     [disabled]="
@@ -529,6 +553,7 @@
                             (valueChange)="evaluationDate = $event"
                             [disabled]="busy"
                         /><button
+                            pButton
                             type="button"
                             (click)="validate()"
                             [disabled]="busy || !selected || dirty"
@@ -544,6 +569,7 @@
                         <ul>
                             <li *ngFor="let i of localIssues">
                                 <button
+                                    pButton
                                     type="button"
                                     (click)="gotoField(i.parameter)"
                                 >
@@ -605,6 +631,7 @@
                             <strong>{{ severity(f.severity) }}</strong>
                             <p>{{ f.message }}</p>
                             <button
+                                pButton
                                 type="button"
                                 *ngIf="meta(findingKey(f.parameter))"
                                 (click)="gotoField(f.parameter)"
@@ -665,12 +692,14 @@
                         </p>
                         <nav aria-label="صفحه‌های نسخه مبنای مقایسه">
                             <button
+                                pButton
                                 type="button"
                                 (click)="load(offset - 20)"
                                 [disabled]="busy || !offset"
                             >
                                 نسخه‌های صفحه قبل</button
                             ><button
+                                pButton
                                 type="button"
                                 (click)="load(offset + 20)"
                                 [disabled]="busy || !hasMore"
@@ -679,6 +708,7 @@
                             </button>
                         </nav>
                         <button
+                            pButton
                             type="button"
                             (click)="compare()"
                             [disabled]="busy || !comparisonId || !selected"
@@ -727,6 +757,7 @@
                             </p>
                         </div>
                         <button
+                            pButton
                             *ngIf="selected"
                             type="button"
                             (click)="showHistory(selected)"
@@ -793,6 +824,7 @@
                     [(ngModel)]="recoveryKey"
                     dir="ltr" /></label
             ><button
+                pButton
                 type="button"
                 (click)="recoverPrevious()"
                 [disabled]="busy || !recoveryKey"
@@ -805,6 +837,7 @@
                     دیدن وضعیت فعلی همان نسخه، آن را باز کنید.
                 </p>
                 <button
+                    pButton
                     type="button"
                     (click)="open(recovered)"
                     [disabled]="busy"
@@ -821,9 +854,19 @@
                 ورودی و شناسه عملیات محفوظ‌اند؛ عملیات تازه نفرستید. بازیابی با
                 خواندن نتیجه قبلی، پیش‌نویس دیگری ایجاد نمی‌کند.
             </p>
-            <button type="button" (click)="recover()" [disabled]="loading">
+            <button
+                pButton
+                type="button"
+                (click)="recover()"
+                [disabled]="loading"
+            >
                 بازیابی نتیجه</button
-            ><button type="button" (click)="sendPending()" [disabled]="loading">
+            ><button
+                pButton
+                type="button"
+                (click)="sendPending()"
+                [disabled]="loading"
+            >
                 پیگیری همان عملیات
             </button>
             <details>
@@ -834,6 +877,7 @@
         <section *ngIf="reviewPending" role="alert">
             <p>نتیجه بررسی نیازمند پیگیری است؛ شاهد تازه ایجاد نکنید.</p>
             <button
+                pButton
                 type="button"
                 (click)="recoverReview()"
                 [disabled]="reviewLoading"
