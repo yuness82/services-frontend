@@ -12,6 +12,7 @@ import { AppTopBarComponent } from './topbar/app.topbar.component';
 export class AppLayoutComponent implements OnDestroy {
 
     overlayMenuOpenSubscription: Subscription;
+    private routerNavigation: Subscription;
 
     menuOutsideClickListener: any;
 
@@ -51,7 +52,7 @@ export class AppLayoutComponent implements OnDestroy {
             }
         });
 
-        this.router.events.pipe(filter(event => event instanceof NavigationEnd))
+        this.routerNavigation = this.router.events.pipe(filter(event => event instanceof NavigationEnd))
             .subscribe(() => {
                 this.hideMenu();
                 this.hideProfileMenu();
@@ -116,6 +117,8 @@ export class AppLayoutComponent implements OnDestroy {
     }
 
     ngOnDestroy() {
+        this.routerNavigation?.unsubscribe();
+        this.profileMenuOutsideClickListener?.();
         if (this.overlayMenuOpenSubscription) {
             this.overlayMenuOpenSubscription.unsubscribe();
         }

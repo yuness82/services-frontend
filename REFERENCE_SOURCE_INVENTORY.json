@@ -1,0 +1,3519 @@
+{
+  "archive": "D:/services/services/oauth-postgres-version-frontend-master/src.zip",
+  "archiveSha256": "431e2c62099141f159dc3b6ba48987f72e3ac59b82b190cb726909abe055fd2b",
+  "readOnly": true,
+  "files": [
+    {
+      "path": "src/app/@helpers/AccessNestedObjectValue.ts",
+      "referenceSha256": "820d6ef25e3e9263b471dc71704a4178f367c596b6bc662386051d95d091b6de",
+      "currentExists": true,
+      "currentSha256": "820d6ef25e3e9263b471dc71704a4178f367c596b6bc662386051d95d091b6de",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/CodeMeliValidator.helper.ts",
+      "referenceSha256": "e5650d35c2c80d69b748650679f1753dc6b08bdc0caa08886ce8b8795c5ee91c",
+      "currentExists": true,
+      "currentSha256": "e5650d35c2c80d69b748650679f1753dc6b08bdc0caa08886ce8b8795c5ee91c",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/forms"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@helpers/Constants.helper.ts",
+      "referenceSha256": "345c7b9517631b987a3771e2bbace39a22c8a2606b54e6e23ac9c8f0339b0088",
+      "currentExists": true,
+      "currentSha256": "345c7b9517631b987a3771e2bbace39a22c8a2606b54e6e23ac9c8f0339b0088",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/DateHelpers.ts",
+      "referenceSha256": "c685461002e42c003d5ee55937d7eeb6e108ef8297595390b86ba6fceae31711",
+      "currentExists": true,
+      "currentSha256": "c685461002e42c003d5ee55937d7eeb6e108ef8297595390b86ba6fceae31711",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "jalali-moment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@helpers/FilterMultiSelectConvertor.ts",
+      "referenceSha256": "70b376c1eeaa00421538fa5c1ee1d082af197e25e5bc063d839cd38ddcf04a6a",
+      "currentExists": true,
+      "currentSha256": "70b376c1eeaa00421538fa5c1ee1d082af197e25e5bc063d839cd38ddcf04a6a",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@interfaces/Filter.interface",
+          "@/@interfaces/PayrollBaseInfo.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@helpers/flat-order.helper.ts",
+      "referenceSha256": "2d0c4a696de00dead09f32cae7a44bdf73ef97c59388c3325888d3aaad02513d",
+      "currentExists": true,
+      "currentSha256": "2d0c4a696de00dead09f32cae7a44bdf73ef97c59388c3325888d3aaad02513d",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "jalali-moment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@helpers/InsertCommaBetweenNumbers.helper.ts",
+      "referenceSha256": "03b985b60a06af972eb15cdec4bf577c8ed019ff71aad370007122274c0d2e37",
+      "currentExists": true,
+      "currentSha256": "03b985b60a06af972eb15cdec4bf577c8ed019ff71aad370007122274c0d2e37",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/MenuFlattener.helper.ts",
+      "referenceSha256": "399213b0c736e8848d36258357749bb99ea87750aac1894867c24da53767e729",
+      "currentExists": true,
+      "currentSha256": "69294c7c54a6a71d998f416a7258aedc37ddbe6acb7ca66045de114d0177e5ca",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@interfaces/MenuItem.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@helpers/ObjectValid.ts",
+      "referenceSha256": "9e4b265b80b9670cc92c89774cd99062f003c91b76c319401434322be53ce421",
+      "currentExists": true,
+      "currentSha256": "9e4b265b80b9670cc92c89774cd99062f003c91b76c319401434322be53ce421",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/pagination-service.helper.ts",
+      "referenceSha256": "06e6962db310f75ef177986ec217fdb57973fea3222fccb51c235adb192d14b5",
+      "currentExists": true,
+      "currentSha256": "35df0596aca01a3f5b09c4e8f180ace6ee9a078541b5ed6a39643c30760f8797",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "primeng/api",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@helpers/PaginationHelper.ts",
+      "referenceSha256": "114be29b789fcd0418ce23ad5143dec31b76ddb9e608f864e7fed5764bdee1a7",
+      "currentExists": true,
+      "currentSha256": "114be29b789fcd0418ce23ad5143dec31b76ddb9e608f864e7fed5764bdee1a7",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/PrimeNGTable.helper.ts",
+      "referenceSha256": "4e6e692b521f3b26945969a6974933cd87fc598b62f99a758c2609aeb0b49e01",
+      "currentExists": true,
+      "currentSha256": "eef9bb8fdbbefbbf7faded8e8c6c25179604f6429ed19e0059ee9730356c2a19",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "primeng/api",
+          "rxjs",
+          "../../environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@helpers/QueryParamBuilder.helper.ts",
+      "referenceSha256": "4dba4941edfdb0012ed60c341fbba735271bf54f12f1bab4f6fe51ee5b3ba6e6",
+      "currentExists": true,
+      "currentSha256": "4dba4941edfdb0012ed60c341fbba735271bf54f12f1bab4f6fe51ee5b3ba6e6",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/QueryParamsBuilder.helper.ts",
+      "referenceSha256": "66db1d6b498a400b948fedaad4fa15fe9fe8b54e55f950617355d73610a1f145",
+      "currentExists": true,
+      "currentSha256": "66db1d6b498a400b948fedaad4fa15fe9fe8b54e55f950617355d73610a1f145",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/StringToObject.helper.ts",
+      "referenceSha256": "2428ae598d9c474d081a17e6ba37e874ee451e59c98b5ea7329808dadaae78af",
+      "currentExists": true,
+      "currentSha256": "2428ae598d9c474d081a17e6ba37e874ee451e59c98b5ea7329808dadaae78af",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@helpers/URLQueryParamHelper.ts",
+      "referenceSha256": "0f91bf41dbc4be88113066ff3eaa7842bb3eb00783ecd63b1efdc5118b3ceff1",
+      "currentExists": true,
+      "currentSha256": "740b3158e2eaa191731803bb9947ca1f8d7971edf24c256fed9644c244e12c0e",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/router",
+          "./QueryParamsBuilder.helper",
+          "./ObjectValid",
+          "@/@interfaces/PaginationHelper.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Absence.interface.ts",
+      "referenceSha256": "6549bb6463754417aaaf6bfb319c16503ed9de5cdc0eb8573dfd7c21f410b838",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Action.interface.ts",
+      "referenceSha256": "5773d2b0a1e10dc1217925b93c8ae304b6164070ec1a3b42c9a192274d2057f0",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/AssignmentMatter.interface.ts",
+      "referenceSha256": "372d462b4c842267edc6f004d3647bb799821f1ab58a9b20db4b5a15710908ea",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/BaseInfo.interface.ts",
+      "referenceSha256": "0d9ab06fca71d8ae71086960ffef50ca076177f3a472c168f8ce984a23230560",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/BaseInfoItem.interface.ts",
+      "referenceSha256": "6762f600d2289121feabb5cdb2bcae99609338e979dc3a7d1dbe96e21850adbc",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/BaseItemDropdown.interface.ts",
+      "referenceSha256": "9d331e2073c8671b6a52cd42dca4d1cc5c713ee8a3bec5fb3a845a0117b38212",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/BaseResponse.interface.ts",
+      "referenceSha256": "f6a8d808912ad9cfe5a96bb23b50f25fa72e92e5067448d7a6df75f9bd964019",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/ChangePayrollAmountSalary.interface.ts",
+      "referenceSha256": "2fb502805352edff29b1271353977e547736c4306e6057d96c2132768aba97bc",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./PersonalPayrollInformation.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/CommissionGradeMatter.interface.ts",
+      "referenceSha256": "d051e7cbb4cd26f555145a6855189606966a97350cd39f3049e6addc93cd32c6",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/common/BaseResponse.interface.ts",
+      "referenceSha256": "f6a8d808912ad9cfe5a96bb23b50f25fa72e92e5067448d7a6df75f9bd964019",
+      "currentExists": true,
+      "currentSha256": "f6a8d808912ad9cfe5a96bb23b50f25fa72e92e5067448d7a6df75f9bd964019",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/CourseRenewalMatter.interface.ts",
+      "referenceSha256": "4cf88963ac1db89b5dbb29a9a1951c4a8d66e10479306e4764be258f7bec6f58",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/customInputFields.interface.ts",
+      "referenceSha256": "b870f25719b975d4d6964e5055567f10eb603551e5971a4c25f6918a82075162",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/forms",
+          "../@builders/CustomInput.builder"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DailyAbsence.interface.ts",
+      "referenceSha256": "32619b3bdad875b095e0adf9d4e1880f3c1fcc3faa672c932c54f0b49c8e7701",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DataBus.interface.ts",
+      "referenceSha256": "f75a136c57d7531b7e596962ed4a0a5ff1a9801db0496877567ae677def4f137",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DependentAddMatter.interface.ts",
+      "referenceSha256": "fe2a2efb54692d2ad457488b5b7637d7eb4818fb16990558c7b8aadbc0faba3c",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DependentInformation.interface.ts",
+      "referenceSha256": "b09dc4b7de3069462430783c852cbc1ec367e4ec144c831dc447f4a6f4660682",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./BaseInfoItem.interface",
+          "./GeographicalPlaceInterface.interface",
+          "./PersonalInterface.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DependentInformationChangeMatter.interface.ts",
+      "referenceSha256": "4c441866d76b32060e3b1f0a7ddd5ac5bfdfc32ec6f6956bbbbfd5894a3a5c01",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DependentInformationMatter.interface.ts",
+      "referenceSha256": "0ee6042e1118bf07b5dfc31f7e517a77670e0c0047c2c4dbdffcbbe6b70477d4",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DependentRemoveMatter.interface.ts",
+      "referenceSha256": "8cbca8d668d579b268f83d7cdb5eba29b41595b02235110871dd2fba74425c97",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/DivisionPlan.interface.ts",
+      "referenceSha256": "4c4985dda8a9fcc0eb6b200a40a06317d8235a4113f0fd87cee11b66ea89e133",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Document.interface.ts",
+      "referenceSha256": "f0a95fad669b35c45ab94453cabb8a86a0b9ed1be3b3a21ebe8bf3b34ec2c7e9",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/EliteInformationSend.interface.ts",
+      "referenceSha256": "e5cfc22b790c5c6a75a61a6cc418af32d7898614f46fa3e09b5f58cd245ec755",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./ElitePersonnel.interface",
+          "./EliteProjectTerminate.interface",
+          "./EliteTrainingCourse.interface",
+          "./PersonalInterface.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/ElitePersonnel.interface.ts",
+      "referenceSha256": "a19545efbd4643ad7fb8a641d087a0df92a554e715388c6e41e0205dabe37012",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/EliteProjectTerminate.interface.ts",
+      "referenceSha256": "638803240238233532557282020d8c13eb84f4e7f212d0cc73db79b56968e60e",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/EliteRefuse.interface.ts",
+      "referenceSha256": "c8f52bac1fbd96a1d87703ef00876203cdf9c8796fe9180038b9a64c428af879",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/EliteTrainingCourse.interface.ts",
+      "referenceSha256": "7da80c1914b80edcb68c6d546be3d019447734228c7f04f1990228b5161a0419",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./BaseInfoItem.interface",
+          "./PersonalInterface.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Encouragement.interface.ts",
+      "referenceSha256": "9fad8e7b79956365145a9f85e1a0effca03401eb3f0cc203f92349b6ee4c1518",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/EscapeMatter.interface.ts",
+      "referenceSha256": "445ce0de406fd35a5258344f96438931c2ad694b72b99426187aa2f256ff1348",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/File.interface.ts",
+      "referenceSha256": "8ee4eb84e955ab9f1ae267eb86ca7f02834568803e17933da0066046ec208a9e",
+      "currentExists": true,
+      "currentSha256": "8ee4eb84e955ab9f1ae267eb86ca7f02834568803e17933da0066046ec208a9e",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Filter.interface.ts",
+      "referenceSha256": "0b110402b40a78d7856f7031496d2c160a595154a84a8a63f3ff6bc82a775639",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/ForeignLanguage.interface.ts",
+      "referenceSha256": "a46927c5e30b11bab94c72191ac92183ee998b5d17781ce4f8b788afc6cdd7ff",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/GeographicalPlaceInterface.interface.ts",
+      "referenceSha256": "adc094182b457ed13060b9c14ec7bc5bb82a6fba9d00085598ca5e784750ca5b",
+      "currentExists": true,
+      "currentSha256": "bd40839cf7a5463a0d26721fecacfaa0729af876a8a249029976c5174f5d25ad",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./BaseInfoItem.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/HttpQueue.interface.ts",
+      "referenceSha256": "8cfdbf4b6ca4f927541c0e6a57aebf6a7dc229a7ea5f2081405db4f842895f13",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/IFilterDataDebtSettlementConfirm.interface.ts",
+      "referenceSha256": "0813bf174c95f1832240bdb8006f7eef9c98256458fb831084bd30678505b2d6",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/IFormParamDebtsettlementDetails.interface.ts",
+      "referenceSha256": "4d4dbb0d637530808cfb2b0a019e201dd16b058f3adbebeaff2fbcc38a5fb5f8",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Inflection.interface.ts",
+      "referenceSha256": "07098acb0f116e4dcc84a54ed39b6aa1085f9e7d8464c97c32a50424534a12e5",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./Workflow.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/ISelectedPersonelDebtSettlementConfirm.interface.ts",
+      "referenceSha256": "2db11f3df6541ff24821680f3fb77031d127896d26b51e49d20e705e912a94b1",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/JobInformation.interface.ts",
+      "referenceSha256": "9a7303e0b6388328a3eac4e12ea62b170d375aaeb66d76ba80722c7f8558f926",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/MedicalRestMatter.interface.ts",
+      "referenceSha256": "6491fbff45bf623a44729a70f2e168555b74c5a62dacd921382d8c37989de012",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/MedicalStatusMatter.interface.ts",
+      "referenceSha256": "9d219246fe0eab756441e3822a0ecf7e61d947e52d4db4304b66606121f3fb4c",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/MenuItem.interface.ts",
+      "referenceSha256": "6de9d7ce711ea94a10edee1759fe9ac7901a200823b1b558a1ec217998a74558",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/MenuResponse.interface.ts",
+      "referenceSha256": "0fa39a0102d2d21dbdb6c8bb555283542019fe6a991e969be4564c52b69b0cfc",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./MenuItem.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/MissionMatter.interface.ts",
+      "referenceSha256": "03f8ba251334355b1247d92cba6f5a9a38e3708ca52d2e1088e6a06683ecf029",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/OperationalAreaMatter.interface.ts",
+      "referenceSha256": "c717c32bcfd340ed275c332f7fb58d8780af4719903e73246f59c7d8bebcac94",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Organ.interface.ts",
+      "referenceSha256": "dc7eccb43b847f7c78537cad502a5b51ab1ffa06d2d36238bfebbfe1358ea730",
+      "currentExists": true,
+      "currentSha256": "a5878d2a5ad3022a94e2bf74e9a37eab090bd8dc9515655bc68caad7bd9bb9dc",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./BaseInfoItem.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/OrganOperational.interface.ts",
+      "referenceSha256": "308f8d3cf984cddb1f3851a85ac6e02b47539845b9459a65277d119fa4c2e8d8",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/OrganPosts.interface.ts",
+      "referenceSha256": "d1e24b946b40f980152a16c76eb71f54990fff91c289d70cb6a4dd6504647482",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/OrganQuota.interface.ts",
+      "referenceSha256": "ecdf1b14988ab1b3682ee0b507fa0821c234b9a511b9d05a6a822ac07efcd47c",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@enums/OrganOperationType",
+          "../@models/base-info.model",
+          "../@models/organ.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/OrganTree.interface.ts",
+      "referenceSha256": "efef5eaadddb3fe4c1e1030bcd31f0b369df0fafbf9113f7f79a3ae96ac94550",
+      "currentExists": true,
+      "currentSha256": "86e81b1d365fadba21a96856ef9d919de11d296c5c2a48c86cf2c083699e54bc",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/OtherPayMatter.interface.ts",
+      "referenceSha256": "03c88f33a8cbf645c5d72e4e90b849a3849be326416db0d4231033ee0dc8e0ae",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PaginationHelper.interface.ts",
+      "referenceSha256": "2fb2f0b5a80ae334ce8acd89d157aea7b4b128781ba84715f98042bd0d6c91e8",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PayrollBaseInfo.interface.ts",
+      "referenceSha256": "362a04a8b8a498041d55173bbb4ad085d05877896c9841925518e34d65e17712",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonalAccount.interface.ts",
+      "referenceSha256": "8cf87aa57d5509f21f6b5771529181521fb8735906cc8f5b4f2de4fafedc1784",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonalDivisionPriority.interface.ts",
+      "referenceSha256": "fd3141b768b18bd1cd99224e23b3fbf98bb8ca04d04cfd55179876a5b342b7d6",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./GeographicalPlaceInterface.interface",
+          "./PersonalInterface.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonalInterface.interface.ts",
+      "referenceSha256": "28b77a56187a752ea0513d82f5f34fe1e2aef8e0b1d76be652a22dd0663d5895",
+      "currentExists": true,
+      "currentSha256": "69b0714589bcff61e11e853cd77d400fc90d4a7f0555aec4952d4245591a8246",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@enums/PersonalType.enum",
+          "../@models/base-info.model",
+          "./GeographicalPlaceInterface.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonalPayrollInformation.interface.ts",
+      "referenceSha256": "7da93c6b71da40a76ba7b119edbd87dd0565c428cb83d3600be4f96dc8835cda",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./PayrollBaseInfo.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonMatter.interface.ts",
+      "referenceSha256": "de87231a55171f8bf442acc1b0db5aef9a02b3fd7537fe1d7909d7fe1d79ebd4",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Personnel-information-change.interface.ts",
+      "referenceSha256": "f7698b170484d7ce7058e953131447288eaf4935436c718f403d686d123a4efd",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonnelCharacteristic.interface.ts",
+      "referenceSha256": "bd25a323be289b71a0fac48994b5edba812ed39378e37df30a2070d395badbef",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonnelEducationDegreeChange.interface.ts",
+      "referenceSha256": "e69aa751120219bca15d6e35d8ae1f8df63731cb068a53f4bb2e0d3510acfbfe",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PersonnelLocationChange.interface.ts",
+      "referenceSha256": "a673ebf4d356cbde251e27c0d9a0acec3316c3f739967d153c01e05017407242",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/personnelSkill.interface.ts",
+      "referenceSha256": "08426893052237ce1b9842ec0e9c8f23068e1b28f8028f2b5f76bbe6de579118",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./CourseRenewalMatter.interface",
+          "./PersonalInterface.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PreceptMatter.interface.ts",
+      "referenceSha256": "c8acba5a188add5baa64f26e112bccaa51287acb712afa6611f21c44cc093816",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PreceptPersonnelProperty.interface.ts",
+      "referenceSha256": "4ab3278b5370a570e8a2ada268bf5e2b4d31ffe77723df4967a8c5d4cf80283c",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PromotionMatter.interface.ts",
+      "referenceSha256": "762d103a2d6fcda1d87d5ebe667b88d0c8808dab7c8d695655d3184483ef17e7",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/provinceDropdown.interface.ts",
+      "referenceSha256": "dd6cb08486b7f9fb0595a03779652fce18c86afa2b6c356146fdfea1e0fb8fb4",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PunishmentForgivenessMatter.interface.ts",
+      "referenceSha256": "982f60be02d00f31c4fc0c4c4ed39b6614cf8f73398ea15773b9a15086ee6bdf",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/PunishmentMatter.interface.ts",
+      "referenceSha256": "a76887dc62103a9d610bfc8931854b5642f3b1a71ef9f6a55ab5dbd175f1989b",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/QuotaWorkflow.interface.ts",
+      "referenceSha256": "5557ed7588a90e164bd1af3f63dd8d53531d9f6fb4c8ca79769e56e784e54c37",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@models/course.model",
+          "../@enums/CourseType.enum",
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Release.interface.ts",
+      "referenceSha256": "183f1526fa93c996560d949cd0fff91bcb83c398a70408723477a8853108e1c3",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/report-info-.interface.ts",
+      "referenceSha256": "e80728f8cf73381f31de93ad0532f7e1c01f1d6ea1dab81c30ee7978f732efa9",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/report-option.interface.ts",
+      "referenceSha256": "e6e1d6d4993cbd941975ef2451027f37f53451c0d5299e9ad04ec872e772bdf7",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/ResendPerson.interface.ts",
+      "referenceSha256": "2ae82fd6cea2665c2860aedbcebfbeb12135d04c52b724cd15303603f293c0ce",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/ServiceDeductionMatter.interface.ts",
+      "referenceSha256": "138a3bde5ad639fbceb9da7aa28bbfdd953b0faef620c3dfe607f28620d22477",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/ServiceHistoryMatter.interface.ts",
+      "referenceSha256": "78f73f17278ec2e8cc5238f412bd9b48c07b2ee3a66de825538ed1e1012e1c40",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/SpeciaizedCourseMatter.interface.ts",
+      "referenceSha256": "e0dedaea5b84737c6274e4d039f78fa6b1fcc9d533e47ee6842a00ebfb85aeb5",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Sse.interface.ts",
+      "referenceSha256": "475c86393426e370027fa54301b7674f7daef7e41c9f086bb22404f94702cb71",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "event-source-polyfill"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/SuperOperational.interface.ts",
+      "referenceSha256": "7befd1610e012437c4f0489e78b4b032df2dd07a5f99606f9aa60d79b9556d5d",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/SuperOperationalMatter.interface.ts",
+      "referenceSha256": "59ee16b3ccdc736cb209079e176f9093cea0aed5ab460f883693e5ec91742af3",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/SystemDefault.interface.ts",
+      "referenceSha256": "91ba954528a72113b9e7a19c0d3248df801d46e5b4114d6cab6cc93780b93cec",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/SystemVariableConfig.interface.ts",
+      "referenceSha256": "f1239a270971ff2f20b68a98247dbb3b403879e59db027b2c4c76be727e113bb",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/tableColumn.interface.ts",
+      "referenceSha256": "566ebe8c1982adc9978924ef3011d8ab4b6a0b4985e743fe7681ab18255da27e",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/TableDataList.interface.ts",
+      "referenceSha256": "f53a31522df08638717c87189dbc23be33c34db55b9a4c958a80d5d50c369653",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/tiket-detail.interface.ts",
+      "referenceSha256": "08683f417a6ad2d9bc92f8a5a6c017f18715b7132d40c7e42b3a94fc9a19eb25",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Tiket.interface.ts",
+      "referenceSha256": "d054a01fb70064e13d32880b70594d8d18ec78b51c70d9fa55d0c4cdf9067e3d",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Transfer.interface.ts",
+      "referenceSha256": "802801c73d1e97b7b040d6d7873fd87a6bda1b0098f15efad9f5f5fd5895f96a",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../@models/base-item.model"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@interfaces/UserData.interface.ts",
+      "referenceSha256": "ea8a6490f6277a5de94a7f33a5f234d42eae87f02d1de766abe90b2263635311",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/@interfaces/Workflow.interface.ts",
+      "referenceSha256": "bda1a32079a6e08c28795a9b9e2bfec68d6475fbbe100499edd9510a8bafd9fb",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./File.interface",
+          "./common/BaseResponse.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/api-client.service.ts",
+      "referenceSha256": "616f0c1effe4cd560b63cf36553cb2b4aaae992633ea0896d4af4cf81d790674",
+      "currentExists": true,
+      "currentSha256": "1004eb1f3a1a75e37ae84d5c9e8f421876c8bab8a482f16873ffd0ad129e88c8",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "rxjs/operators",
+          "../../environments/environment",
+          "./localstorage.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/app.service.ts",
+      "referenceSha256": "37dc7986db2cd120a0bd304d1b29dac9152da10588831297619137036bff2e6d",
+      "currentExists": true,
+      "currentSha256": "9e6194ad061d78c70971aac7738fb93ef4985662ce2e314c368d1190a4afb7f4",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./api-client.service",
+          "@angular/core",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/auth.guard.ts",
+      "referenceSha256": "e7614777df1521fed9c0c7cef636c9978eb1075e75225c692e8c6c608fbaf659",
+      "currentExists": true,
+      "currentSha256": "2485c036d98e13fc089184240eb556d290fcf5a3169bac780817ff859bb48fbe",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/router",
+          "rxjs",
+          "./auth.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/auth.service.ts",
+      "referenceSha256": "7916666a97f8cf88be400325f3fa981b6c499aaf88f389d10f63edb94ec4e01c",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/router",
+          "oidc-client",
+          "primeng/api",
+          "rxjs",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/base-info-item/base-info-item.service.ts",
+      "referenceSha256": "97a726fc8ae21ada72547eaea2f6e2ff723d24d33aaefaad967df4391a9a069c",
+      "currentExists": true,
+      "currentSha256": "c561a63a51ff2f9c970ebd3045a9b49947659efe15851c1044e8772c0ffb5367",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@models/base-item.model",
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/data-bus.service.ts",
+      "referenceSha256": "f252a6eb593fe9b2057b085332a7b4465b94928eb2495ab35a2621847cd02d19",
+      "currentExists": true,
+      "currentSha256": "14a729c870cdd5ed2ea6120f77d58b73f8257b4c5b080a0090fd1116fa225bba",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "../@interfaces/DataBus.interface"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/geographical-place/geographical-place.service.ts",
+      "referenceSha256": "7245358fdd8a2626bdb38540117d122cc547269451df3c4580cb9b3ff53958fd",
+      "currentExists": true,
+      "currentSha256": "7245358fdd8a2626bdb38540117d122cc547269451df3c4580cb9b3ff53958fd",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "../../@models/base-info.model",
+          "../../../environments/environment",
+          "../../@models/base-item.model",
+          "../../@helpers/StringToObject.helper",
+          "../../@interfaces/GeographicalPlaceInterface.interface",
+          "primeng/api"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/http-interceptor.interceptor.ts",
+      "referenceSha256": "189982b9411929f5a876e7b15aa3acba9e8b8c468e08f832a47b5014a3ab54f4",
+      "currentExists": true,
+      "currentSha256": "388df6e6cb11551872e6fb6efff2bb3e78aa9180b126778f4fc43ff472d9d1e9",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "rxjs/operators",
+          "./auth.service",
+          "./toast.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/job-finder.service.ts",
+      "referenceSha256": "45d99430b626220ec122db7c22d5aac3a19b2a8b7a1a4ae885ff9dbd772ee449",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@services/api-client.service",
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/localstorage.service.ts",
+      "referenceSha256": "85c8a70101316e6efbdfc6f662418ae585f032d542e17e7268a8daf979525636",
+      "currentExists": true,
+      "currentSha256": "85c8a70101316e6efbdfc6f662418ae585f032d542e17e7268a8daf979525636",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/organ-access.service.ts",
+      "referenceSha256": "b8d068625865dc7c1fcc7ee0a27fd55b5a33e40e2ce64e4b7fdfe70b3a726d67",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "./api-client.service",
+          "@angular/common/http"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/organ-system-process.service.ts",
+      "referenceSha256": "5c66bb70ffbd1f9756bf5d90a98afe02702f36655701147a99c0fc3eb032ce0f",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "./api-client.service",
+          "@angular/common/http"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/permission.service.ts",
+      "referenceSha256": "7657e4d80765bd998bd031d8473e5ced343cc7f5ef32ed3be41e740e7579ca0d",
+      "currentExists": true,
+      "currentSha256": "83b8866472395fce4f01525423954a921753c1c4e03064b5ceece7eda0d47e02",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "../@interfaces/MenuItem.interface",
+          "./security-context.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/personal/personal.service.ts",
+      "referenceSha256": "643bf6b17936de409f520aa3feb935fb1249689426fd98226c93bfa205dc0909",
+      "currentExists": true,
+      "currentSha256": "c1ed5ab96a5d1192e8156ec51a1f93a408fef2572d96b0b9f61e1af691089762",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "../../../environments/environment",
+          "../../@interfaces/PersonalInterface.interface",
+          "../../@helpers/StringToObject.helper",
+          "primeng/api"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/personal-finder.service.ts",
+      "referenceSha256": "53f5be3a501d8dcde7e21de21d006ed7fe8ad8bcb2ee96267c05afe1421206f6",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "@/@interfaces/PersonalInterface.interface",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/places.service.ts",
+      "referenceSha256": "43d67bb886406b9d7d33ca02ddba6a1af7e1241256790f1bd144a991c74d3731",
+      "currentExists": true,
+      "currentSha256": "43d67bb886406b9d7d33ca02ddba6a1af7e1241256790f1bd144a991c74d3731",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "./api-client.service",
+          "rxjs",
+          "@/@helpers/QueryParamsBuilder.helper"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/report.service.ts",
+      "referenceSha256": "7d49bdb80476db9467155ff8a7bd0db02e728418ffb3310ca57213d779a311ed",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "./api-client.service",
+          "@angular/common/http",
+          "src/environments/environment",
+          "@/@helpers/StringToObject.helper"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/role.service.ts",
+      "referenceSha256": "53d2ebb73474fac35af1522d61a034386f20c537d7b83ad960fa314c35c7ffe5",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./../@models/role.model",
+          "rxjs",
+          "./api-client.service",
+          "@angular/core"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/security-context.service.ts",
+      "referenceSha256": "8a76f9208338c963deed34001a4ccec06751c965e713027f4dc37f2c96de8312",
+      "currentExists": true,
+      "currentSha256": "1f6c9ee9255551aa2752ae2b126502b5f37eb98bde9525639751f16c0b957c84",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "jwt-decode",
+          "rxjs",
+          "../@models/user-security-context.model",
+          "./localstorage.service",
+          "./auth.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/sse.service.ts",
+      "referenceSha256": "96a1b10bf38bb245f4c8b44691d7d54ae230393511fd0105f47ec7e6d622f6b1",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "rxjs",
+          "@angular/core",
+          "./localstorage.service",
+          "event-source-polyfill",
+          "./../../../src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/system-config.service.ts",
+      "referenceSha256": "a1204ca1a7af520cff3917549ff49103ac62f4bb508f285be4b27667566585c3",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "rxjs",
+          "./api-client.service",
+          "@angular/core",
+          "rxjs/operators"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/system-id.service.ts",
+      "referenceSha256": "9fb1d9cb42db9174722fac9a2f110903ef5410bdca4d62a5388cc83e9234f3df",
+      "currentExists": true,
+      "currentSha256": "713df7852843b107c322accf163fe1e5ed58e9de50def9cf84df1a425fcb969d",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@interfaces/MenuItem.interface",
+          "@angular/common",
+          "@angular/core",
+          "primeng/api",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/system-notification.service.ts",
+      "referenceSha256": "59bce29e9b6b8d938e5669721d90eff5141e0136b845ecd571f4bb0967ddbdbd",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "./api-client.service",
+          "@angular/common/http",
+          "@/pages/system-notifications/models/notification-service.model",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/system-process.service.ts",
+      "referenceSha256": "d1844dd4cb5475a0e6411bcfd06d8286f581cc62d337ad094a655c99f67dd334",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "./api-client.service",
+          "@angular/common/http"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/system.service.ts",
+      "referenceSha256": "575b89446515dacb4551a02c89cfa4de2c44128b281047df41371204933ddeb4",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./../@models/system-menu.model",
+          "./api-client.service",
+          "rxjs",
+          "@angular/core",
+          "../@models/system.model",
+          "src/environments/environment",
+          "@angular/common/http"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/toast.service.ts",
+      "referenceSha256": "cac0c14f4b4f71fe0d540ed7e6c5d5e1f83b323e1b9bb1f24e326a24c43764ca",
+      "currentExists": true,
+      "currentSha256": "cac0c14f4b4f71fe0d540ed7e6c5d5e1f83b323e1b9bb1f24e326a24c43764ca",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/user.service.ts",
+      "referenceSha256": "139f25deda6bcc6624e0942e97a4d3c32cb6499680a7f737e7b1e297e33794df",
+      "currentExists": true,
+      "currentSha256": "102dd5d535d43228160360633cfe9abda0d9d286ed3b29ac8c64d4c1100cbaa2",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@helpers/StringToObject.helper",
+          "@/@interfaces/Organ.interface",
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/@services/users.service.ts",
+      "referenceSha256": "bb01d0aad4de2a848364765e1960b8cff50123aefb1f498aa19402f97e4a0a1a",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs",
+          "./api-client.service",
+          "@angular/common/http",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/duty-personal-finder/duty-personal-finder.component.html",
+      "referenceSha256": "04efb5c9546ee8d746084b864eb52db4836e258232a8628a239844c06abda605",
+      "currentExists": true,
+      "currentSha256": "02ef83cfdb14b0af7f9478a6d574ede61979895edca253870d72676b39b520ef"
+    },
+    {
+      "path": "src/app/components/duty-personal-finder/duty-personal-finder.component.ts",
+      "referenceSha256": "5172ef83e2689f40468811708a6a26e51f06d3602e1b0237eaf9c4984d6233b4",
+      "currentExists": true,
+      "currentSha256": "5172ef83e2689f40468811708a6a26e51f06d3602e1b0237eaf9c4984d6233b4",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-duty-personal-finder"
+        ],
+        "inputs": [],
+        "outputs": [
+          "onPersonalSelect"
+        ],
+        "imports": [
+          "@angular/core",
+          "@angular/forms",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/duty-personal-finder/duty-personal-finder.module.ts",
+      "referenceSha256": "2aec309f2031427262845ac3b618b878bb65bf5c5d1e6c4f49877980a3c0b9f8",
+      "currentExists": true,
+      "currentSha256": "2aec309f2031427262845ac3b618b878bb65bf5c5d1e6c4f49877980a3c0b9f8",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common",
+          "@angular/core",
+          "@angular/forms",
+          "primeng/inputtext",
+          "primeng/panel",
+          "../personal-finder/personal-finder.module",
+          "./duty-personal-finder.component",
+          "primeng/tooltip"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/dynamic-filter/dynamic-filter.component.html",
+      "referenceSha256": "0360cd44ad960534f3c7ca94a09beeb0dc199e4f57818b1bbc1566b204ff0ebc",
+      "currentExists": true,
+      "currentSha256": "62551677d2a410c669a50e8586caae4023e466a6139248799d65488d69a96e50"
+    },
+    {
+      "path": "src/app/components/dynamic-filter/dynamic-filter.component.ts",
+      "referenceSha256": "4edf9bbd114d2dabde367cbf017f2c2a62281f73f32099079966cf03d6a47fc9",
+      "currentExists": true,
+      "currentSha256": "768b3202b2c8758f85b267597955d3e20bbb74c3821dc583bfb582dbeaf99058",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-dynamic-filter"
+        ],
+        "inputs": [
+          "formOptions",
+          "submitAfterReset",
+          "isNeedToFill",
+          "onChangeFilterValue",
+          "loading",
+          "pageTitle",
+          "toggleable"
+        ],
+        "outputs": [
+          "onFilterForm",
+          "onFormValueChange",
+          "onFormReset"
+        ],
+        "imports": [
+          "@angular/core",
+          "@angular/forms",
+          "rxjs",
+          "./form.type",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/dynamic-filter/dynamic-filter.module.ts",
+      "referenceSha256": "28af3cbccbeaf022753ac553bb002eeb49a800d115b3b700085fe7ccdc5fb030",
+      "currentExists": true,
+      "currentSha256": "1f0e4d0bcffd748cd56da0977600a6160d6f23caf9dd2daebcf4be259184ba8e",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "@angular/forms",
+          "./dynamic-filter.component",
+          "../place-finder/place-finder.module",
+          "primeng/multiselect",
+          "primeng/inputtext",
+          "primeng/inputswitch",
+          "primeng/dropdown",
+          "primeng/autocomplete",
+          "primeng/button",
+          "../personal-finder/personal-finder.module",
+          "primeng/panel",
+          "../duty-personal-finder/duty-personal-finder.module",
+          "primeng/inputmask",
+          "primeng/inputnumber",
+          "../persian-date-picker/persian-date-picker.module",
+          "@ensani/organ-finder"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/dynamic-filter/dynamic-filter.style.scss",
+      "referenceSha256": "476232a7541b1b9d45343fdc46b2e0bf0745b5d7f6be52812354b3bcbb64a253",
+      "currentExists": true,
+      "currentSha256": "476232a7541b1b9d45343fdc46b2e0bf0745b5d7f6be52812354b3bcbb64a253"
+    },
+    {
+      "path": "src/app/components/dynamic-filter/form.type.ts",
+      "referenceSha256": "64a4afccf89f505e0ead33765838d60270e90ba408c8619ff473aa78d242bb5d",
+      "currentExists": true,
+      "currentSha256": "0402634371bcf3a03144956c4de6d1096dcc506bb8226a0cbc9aee8801074e3c",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@enums/PersonalType.enum"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/file-manager/enum/FileUploadStatus.enum.ts",
+      "referenceSha256": "23e3f7f5350e89371482a826a5991e9dda5235146f16b3165e7c192c40c76a59",
+      "currentExists": true,
+      "currentSha256": "23e3f7f5350e89371482a826a5991e9dda5235146f16b3165e7c192c40c76a59",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/components/file-manager/file-manager.component.html",
+      "referenceSha256": "e2cfdd9217130c7cdad4a794af4c5d2cb01630c6747eaeb9e2f63b2d256c5084",
+      "currentExists": true,
+      "currentSha256": "7a516b7c2c14f7fdcbc93ed5146adafc329d6e7141470d6c9912e22197f688e4"
+    },
+    {
+      "path": "src/app/components/file-manager/file-manager.component.scss",
+      "referenceSha256": "2f11067489fbe3f6b2a5973a44bb78aa8e18bee3db74a9062dac223b4410d7d6",
+      "currentExists": true,
+      "currentSha256": "2f11067489fbe3f6b2a5973a44bb78aa8e18bee3db74a9062dac223b4410d7d6"
+    },
+    {
+      "path": "src/app/components/file-manager/file-manager.component.ts",
+      "referenceSha256": "033b40a5ecfc213c7dbfd2a52ead4ce83cffb7d20b4e1cbd27b16064602425f7",
+      "currentExists": true,
+      "currentSha256": "4028db7aca0f34682a7b9a337c3ae29065f2b850455d13406c98256b5c0a43a4",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-file-manager"
+        ],
+        "inputs": [
+          "disabled",
+          "header",
+          "showHeader",
+          "files",
+          "callRemoveFile"
+        ],
+        "outputs": [
+          "onFileUpload",
+          "onFileDelete"
+        ],
+        "imports": [
+          "@angular/core",
+          "@angular/forms",
+          "primeng/api",
+          "rxjs",
+          "./model/file-output.model",
+          "./file-manager.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/file-manager/file-manager.module.ts",
+      "referenceSha256": "d855330083868132ad48c1bfbe6a3cf6566fc242b914ac6dd9219b512f7d86a7",
+      "currentExists": true,
+      "currentSha256": "d855330083868132ad48c1bfbe6a3cf6566fc242b914ac6dd9219b512f7d86a7",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common",
+          "@angular/core",
+          "@angular/forms",
+          "primeng/api",
+          "primeng/confirmdialog",
+          "primeng/inputtext",
+          "primeng/panel",
+          "primeng/progressspinner",
+          "primeng/table",
+          "primeng/toast",
+          "primeng/tooltip",
+          "./file-manager.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/file-manager/file-manager.service.ts",
+      "referenceSha256": "04a596bd6d441dff86c689aafe45a5eb61c0fac75d9dc9399481bee5ec26d8c9",
+      "currentExists": true,
+      "currentSha256": "04a596bd6d441dff86c689aafe45a5eb61c0fac75d9dc9399481bee5ec26d8c9",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common/http",
+          "@angular/core",
+          "rxjs",
+          "../../../environments/environment",
+          "../../@interfaces/File.interface",
+          "primeng/api"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/file-manager/model/file-output.model.ts",
+      "referenceSha256": "c013820d3b7ef9fd113cc5679a9c796407c4cccf9f1808606d74257f5882b1a2",
+      "currentExists": true,
+      "currentSha256": "c013820d3b7ef9fd113cc5679a9c796407c4cccf9f1808606d74257f5882b1a2",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/components/file-manager/model/file.model.ts",
+      "referenceSha256": "463d814b74d7c0065685b0ccfcf6067af5407e4dbd5177271dd4270878803ccd",
+      "currentExists": true,
+      "currentSha256": "463d814b74d7c0065685b0ccfcf6067af5407e4dbd5177271dd4270878803ccd",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "../enum/FileUploadStatus.enum"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/persian-date-picker/persian-date-picker.component.html",
+      "referenceSha256": "89d7b8983fc23a52e44796011fcace392135a2cb16bd0fac844944f6cb203028",
+      "currentExists": true,
+      "currentSha256": "547be0c0c499e851a5277958739d0d53ea2ac09951ce614c12d2723d480f6838"
+    },
+    {
+      "path": "src/app/components/persian-date-picker/persian-date-picker.component.scss",
+      "referenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "currentExists": true,
+      "currentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/app/components/persian-date-picker/persian-date-picker.component.ts",
+      "referenceSha256": "f3a430c98ecc8d322c6bb4c3d57ee059ad9bab6d1d8d43d23280e2e77d05912b",
+      "currentExists": true,
+      "currentSha256": "5629e5c15a01206977e7c28f3bd7607130fb0a2a4264afb9adccda9f9998258e",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-persian-date-picker"
+        ],
+        "inputs": [
+          "disabled",
+          "dataFormatmask",
+          "showDatepicker",
+          "justMonth",
+          "todayDate",
+          "label",
+          "readonly"
+        ],
+        "outputs": [
+          "onDateSelect"
+        ],
+        "imports": [
+          "@angular/core",
+          "@angular/forms",
+          "dayjs",
+          "jalali-moment",
+          "jalaliday",
+          "primeng/api",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/persian-date-picker/persian-date-picker.module.ts",
+      "referenceSha256": "7deaeae140aa2e7d2ac91de53978ae934b9fcae9f8d2c0e12d98ac99614d6a62",
+      "currentExists": true,
+      "currentSha256": "7deaeae140aa2e7d2ac91de53978ae934b9fcae9f8d2c0e12d98ac99614d6a62",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "./persian-date-picker.component",
+          "ng-persian-datepicker",
+          "@angular/forms",
+          "primeng/toast",
+          "primeng/api",
+          "primeng/inputmask"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/personal-finder/personal-finder-search-modal/personal-finder-search-modal.component.html",
+      "referenceSha256": "deed25e6996361fd78aa16b9e13d276e88dd4d73211ecd8a46b185f728d18699",
+      "currentExists": true,
+      "currentSha256": "4ba9df97841f4cfdfa55c4e0f2d398ffc20d044fa06382f18d8e4029db8edc83"
+    },
+    {
+      "path": "src/app/components/personal-finder/personal-finder-search-modal/personal-finder-search-modal.component.ts",
+      "referenceSha256": "7f821a3df952c099715ee4a205716dba2d87a9471f973050c66c573e5fd4b638",
+      "currentExists": true,
+      "currentSha256": "237870f8aaf1ebb48561929c62e091346053489197617d419a66ace3953a5c22",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-personal-finder-search-modal"
+        ],
+        "inputs": [
+          "personalType"
+        ],
+        "outputs": [],
+        "imports": [
+          "@/@enums/BaseItem.enum",
+          "@/@enums/PersonalType.enum",
+          "@/@helpers/pagination-service.helper",
+          "@/@interfaces/PersonalInterface.interface",
+          "@/@services/base-info-item/base-info-item.service",
+          "@/@services/personal-finder.service",
+          "@/@services/users.service",
+          "@angular/common/http",
+          "@angular/core",
+          "@angular/forms",
+          "primeng/dynamicdialog",
+          "src/environments/environment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/personal-finder/personal-finder.component.html",
+      "referenceSha256": "a989bdcf3689530c253758cf5a4a8189fca898fc4a25a27f86dcf89faff8b532",
+      "currentExists": true,
+      "currentSha256": "75dd4a41e98e37817c55b4c0ce9adb7eeae5d53edee21fc64a4470c85b306ba5"
+    },
+    {
+      "path": "src/app/components/personal-finder/personal-finder.component.scss",
+      "referenceSha256": "c8d3fa5ad6e7c3e79193d102e7b57557b8ecb9b8100cc9f1b9edba84bf313fa6",
+      "currentExists": true,
+      "currentSha256": "c8d3fa5ad6e7c3e79193d102e7b57557b8ecb9b8100cc9f1b9edba84bf313fa6"
+    },
+    {
+      "path": "src/app/components/personal-finder/personal-finder.component.ts",
+      "referenceSha256": "1287bd252f6e5cb22554790bb7804432667d339c7939a993b063aa3c73cac3aa",
+      "currentExists": true,
+      "currentSha256": "7992202e23bb73d55bed7d8236703494429a5b4314f7ccfb6b3215efc9d54c7c",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-personal-finder"
+        ],
+        "inputs": [
+          "personalType",
+          "disabled",
+          "value",
+          "componentTitle"
+        ],
+        "outputs": [
+          "onPersonalSelect"
+        ],
+        "imports": [
+          "@angular/core",
+          "@angular/forms",
+          "primeng/dynamicdialog",
+          "rxjs",
+          "./personal-finder-search-modal/personal-finder-search-modal.component",
+          "@/@enums/PersonalType.enum",
+          "@/@interfaces/PersonalInterface.interface",
+          "@/@services/personal/personal.service",
+          "@/@services/personal-finder.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/personal-finder/personal-finder.module.ts",
+      "referenceSha256": "31f225b8dfe6b5c7f2a5531bae78bb3883f59a181d40b58f38a5eafe003091d5",
+      "currentExists": true,
+      "currentSha256": "194a695ed9f5f8703ac7457e47cca573865ab884e43787fd241d6e2d1841c3b3",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "./personal-finder.component",
+          "./personal-finder-search-modal/personal-finder-search-modal.component",
+          "primeng/table",
+          "@angular/forms",
+          "primeng/dynamicdialog",
+          "primeng/inputmask",
+          "primeng/button",
+          "primeng/tooltip",
+          "primeng/inputtext",
+          "primeng/dropdown",
+          "@ensani/organ-finder",
+          "@/@directives/default-value.module",
+          "../persian-date-picker/persian-date-picker.module"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/place-finder/components/job-finder-search-modal/place-finder-search-modal.component.html",
+      "referenceSha256": "ae0509a1b91b5fd5d906f3c5263314b6de0b7628e2e83d9ec222746e825dc15a",
+      "currentExists": true,
+      "currentSha256": "2a27a7285cc9c16893cbba45fb66614215b4a0b505b6503917c100f9273f70e3"
+    },
+    {
+      "path": "src/app/components/place-finder/components/job-finder-search-modal/place-finder-search-modal.component.scss",
+      "referenceSha256": "3b63e7605c63dcd8c4dac4737fee47f63ffcef1a666fa56d168830315f17fd45",
+      "currentExists": true,
+      "currentSha256": "79bcf7fd731f74346e8012eca931763e9fcafd0762010b296d0a935ed0e95c97"
+    },
+    {
+      "path": "src/app/components/place-finder/components/job-finder-search-modal/place-finder-search-modal.component.ts",
+      "referenceSha256": "2a247318943c4f8a6edaf8b59fba6afcb7e915f08ab59eb5e226fa1a44d82e37",
+      "currentExists": true,
+      "currentSha256": "e6aa6506ed598586832aaece2c1092a9a6577db520b0edf9001dc825686cc445",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-place-finder-search-modal"
+        ],
+        "inputs": [
+          "parentFormData",
+          "onPlaceSelect",
+          "selecteablePlaceTypes"
+        ],
+        "outputs": [
+          "onNodeSelect"
+        ],
+        "imports": [
+          "@angular/core",
+          "@angular/forms",
+          "primeng/api",
+          "primeng/dynamicdialog",
+          "rxjs",
+          "@/@services/geographical-place/geographical-place.service",
+          "@/@enums/place-type.enum"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/place-finder/place-finder.component.html",
+      "referenceSha256": "6d932e2cee48edf2a9103dd54f610987e4a2893fa9fd9dac5ac4a5680fefab82",
+      "currentExists": true,
+      "currentSha256": "74fbf467eb11825a312e466de5f856e89bb6a083c15902b091d2b69bcfa5cf3e"
+    },
+    {
+      "path": "src/app/components/place-finder/place-finder.component.scss",
+      "referenceSha256": "6544b99bd26f477dd41b29571acbcb460762bf93a08345b5269440aafa61b535",
+      "currentExists": true,
+      "currentSha256": "6544b99bd26f477dd41b29571acbcb460762bf93a08345b5269440aafa61b535"
+    },
+    {
+      "path": "src/app/components/place-finder/place-finder.component.ts",
+      "referenceSha256": "87e5b82f3289b7942b0379ed81fa811fc243fa1b5e3b6de26f704155cb75c979",
+      "currentExists": true,
+      "currentSha256": "337b28f424fe10bd07836713dca22c516f02f9d933d956ffeae021da1ab2ad95",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-place-finder"
+        ],
+        "inputs": [
+          "selecteablePlaceTypes"
+        ],
+        "outputs": [
+          "onPlaceSelect"
+        ],
+        "imports": [
+          "@angular/core",
+          "@angular/forms",
+          "primeng/dynamicdialog",
+          "rxjs",
+          "./components/job-finder-search-modal/place-finder-search-modal.component",
+          "@/@services/geographical-place/geographical-place.service",
+          "@/@enums/place-type.enum"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/place-finder/place-finder.module.ts",
+      "referenceSha256": "904848040dc4dee740c9f48eba62b73730b4b1a5dd766281fc319c7b19cbec02",
+      "currentExists": true,
+      "currentSha256": "904848040dc4dee740c9f48eba62b73730b4b1a5dd766281fc319c7b19cbec02",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "@angular/forms",
+          "primeng/toast",
+          "primeng/inputtext",
+          "primeng/button",
+          "./place-finder.component",
+          "primeng/tree",
+          "primeng/tooltip",
+          "./components/job-finder-search-modal/place-finder-search-modal.component",
+          "primeng/dropdown"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/table/dynamic-table.component.html",
+      "referenceSha256": "49efe2e6d69dc775f9657aacf0ba21d7ecbf495fb96b04ac643c60515a3f1dba",
+      "currentExists": true,
+      "currentSha256": "0f11973a2f774cb24a7d2804dd33434a84f36da25e108091b00e5bd77b7740bd"
+    },
+    {
+      "path": "src/app/components/table/dynamic-table.component.scss",
+      "referenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "currentExists": true,
+      "currentSha256": "f15c7bc91cfeaebf15a043ad28987e5046d258c7bcb2b1d484c007e391861c5b"
+    },
+    {
+      "path": "src/app/components/table/dynamic-table.component.spec.ts",
+      "referenceSha256": "373840170d6b49810700c4f3bc898733c1af40ba7cb86f52c99c77394bf904f9",
+      "currentExists": true,
+      "currentSha256": "25bf43f309c3e04099a6a127d290e3abd514bd3aff478354e501c0ab904c0b1a",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core/testing",
+          "./dynamic-table.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/table/dynamic-table.component.ts",
+      "referenceSha256": "a6a94da3d14f3f2b351501b3b54dc4e505ed0f62d40eab0538fdaaa807ebe21a",
+      "currentExists": true,
+      "currentSha256": "80ce85171a70d6e0168c58e9f4e4af3985598d9cbd5a00dc927d5e8ab204e0fc",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-dynamic-table"
+        ],
+        "inputs": [
+          "tableData",
+          "cols",
+          "total",
+          "emptyMessage",
+          "loading",
+          "emptyMessageColSpan",
+          "selectionMode",
+          "customBodyTemplate"
+        ],
+        "outputs": [
+          "onRowSelect",
+          "onRowUnselect",
+          "pageChange",
+          "onRowDoubleClick"
+        ],
+        "imports": [
+          "@/@helpers/AccessNestedObjectValue",
+          "@/@helpers/ObjectValid",
+          "@/@helpers/URLQueryParamHelper",
+          "@angular/core",
+          "primeng/api"
+        ]
+      }
+    },
+    {
+      "path": "src/app/components/table/dynamic-table.module.ts",
+      "referenceSha256": "f066016612c13b6e137662a3c04306dbe1274388796b5a4a980acca0d34bd620",
+      "currentExists": true,
+      "currentSha256": "f066016612c13b6e137662a3c04306dbe1274388796b5a4a980acca0d34bd620",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "./dynamic-table.component",
+          "primeng/table"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/api/menuchangeevent.ts",
+      "referenceSha256": "179fe4856c9ba3f4002fe0c05d960062cc427e33f77997a5c2d889cbf8333d3d",
+      "currentExists": true,
+      "currentSha256": "179fe4856c9ba3f4002fe0c05d960062cc427e33f77997a5c2d889cbf8333d3d",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": []
+      }
+    },
+    {
+      "path": "src/app/layout/app.layout.component.html",
+      "referenceSha256": "87eb41377877838c08f61a05a5a45cfd6157fbb70889eae973846496b6b80ce4",
+      "currentExists": true,
+      "currentSha256": "7a1679f2b41e0f7140d3514ab12fe8300fc508167a57248262f2095b87cf6046"
+    },
+    {
+      "path": "src/app/layout/app.layout.component.ts",
+      "referenceSha256": "3278d56a3983608bbbc0a4c8d584daefb75182a7e9b2db8a2187ab0c70f6c713",
+      "currentExists": true,
+      "currentSha256": "eda3a772b15fb4883dd54d744966be9f558d9080225d67488b8a32a09bfd419d",
+      "typescriptMetadata": {
+        "selectors": [
+          "app-layout"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/router",
+          "rxjs",
+          "./service/app.layout.service",
+          "./sidebar/app.sidebar.component",
+          "./topbar/app.topbar.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/app.layout.module.ts",
+      "referenceSha256": "bfb02467f7674b343c4bc3e00de829ca085e5782bb9d7f886b08ad0745bf742c",
+      "currentExists": true,
+      "currentSha256": "e30cc883ab2fea7fb0b3938b4c75c84fb267c1243933de5711aa180c74d28d64",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/components/notification-item/notification-item.module",
+          "@angular/common/http",
+          "@angular/core",
+          "@angular/forms",
+          "@angular/platform-browser",
+          "@angular/platform-browser/animations",
+          "@angular/router",
+          "primeng/badge",
+          "primeng/blockui",
+          "primeng/button",
+          "primeng/card",
+          "primeng/divider",
+          "primeng/inputswitch",
+          "primeng/inputtext",
+          "primeng/menu",
+          "primeng/panelmenu",
+          "primeng/radiobutton",
+          "primeng/ripple",
+          "primeng/sidebar",
+          "primeng/tooltip",
+          "./app.layout.component",
+          "./config/config.module",
+          "./footer/app.footer.component",
+          "./menu/app.menu.component",
+          "./menu/app.menuitem.component",
+          "./sidebar/app.sidebar.component",
+          "./topbar/app.topbar.component",
+          "primeng/menubar"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/config/app.config.component.html",
+      "referenceSha256": "f66173ef426b4a4656c6bf0d9d04cea323fad3db1a47dcd0e6a677254b89aefe",
+      "currentExists": true,
+      "currentSha256": "930d9c3ecf6d0636733f8b9b448d3823c0e5ab2a1961568c094ae837a4421339"
+    },
+    {
+      "path": "src/app/layout/config/app.config.component.scss",
+      "referenceSha256": "e7be06fe81b4b14165163f5c6371c9673119d4b6b2adb529eaa7a59ffeefadc8",
+      "currentExists": false,
+      "currentSha256": null
+    },
+    {
+      "path": "src/app/layout/config/app.config.component.ts",
+      "referenceSha256": "266fa66dc22d8592572a2dd25b5a7cb2e045ed3b12a5098b9372d3ec9aac5798",
+      "currentExists": true,
+      "currentSha256": "516e33c47b3f5d76533ff08f4a0d7673b4888bb1760480d59417df0c025f0d38",
+      "typescriptMetadata": {
+        "selectors": [
+          "app-config"
+        ],
+        "inputs": [
+          "minimal"
+        ],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "../service/app.layout.service",
+          "../menu/app.menu.service",
+          "@/pages/landing/services/store-data"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/config/config.module.ts",
+      "referenceSha256": "60f522291e02cb644c52e78ee306b67e1bfbf50581095edad3ba330ef6707ba6",
+      "currentExists": true,
+      "currentSha256": "60f522291e02cb644c52e78ee306b67e1bfbf50581095edad3ba330ef6707ba6",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "@angular/forms",
+          "primeng/sidebar",
+          "primeng/radiobutton",
+          "primeng/button",
+          "primeng/inputswitch",
+          "./app.config.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/footer/app.footer.component.html",
+      "referenceSha256": "831809db33fe052521369ba98fc892f4d00b9baf3fe8a3df0d1b1a208f21dac3",
+      "currentExists": true,
+      "currentSha256": "831809db33fe052521369ba98fc892f4d00b9baf3fe8a3df0d1b1a208f21dac3"
+    },
+    {
+      "path": "src/app/layout/footer/app.footer.component.ts",
+      "referenceSha256": "78698b2ddd4668c59510108b293b6771885ef96674c92b6a410224b34812c873",
+      "currentExists": true,
+      "currentSha256": "78698b2ddd4668c59510108b293b6771885ef96674c92b6a410224b34812c873",
+      "typescriptMetadata": {
+        "selectors": [
+          "app-footer"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "../service/app.layout.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/menu/app.menu.component.html",
+      "referenceSha256": "701714a347564307202fe30626d0fc6b24d80298dca61343e15c61bd63a31671",
+      "currentExists": true,
+      "currentSha256": "99b2e6636c9ea98cab721ffc054e069fc8381621fbaead9b8c18f7276aa00972"
+    },
+    {
+      "path": "src/app/layout/menu/app.menu.component.ts",
+      "referenceSha256": "a34f0e927c129cb1eb1461c2d6942f482f2ef6f5194e0e3fb9e7ff850fddefd1",
+      "currentExists": true,
+      "currentSha256": "b2dad712ad880e67e8726d24a44b2d276a3273c27ca3b75980c34dfa918dba83",
+      "typescriptMetadata": {
+        "selectors": [
+          "app-menu"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@interfaces/MenuItem.interface",
+          "@/@interfaces/MenuResponse.interface",
+          "@angular/core",
+          "primeng/api",
+          "../service/app.layout.service",
+          "./app.menu.service",
+          "@/@services/system-id.service",
+          "@/@services/security-context.service",
+          "@/@helpers/MenuFlattener.helper",
+          "rxjs",
+          "@/@services/permission.service",
+          "@/@services/app.service",
+          "@/pages/landing/services/recent-pages.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/menu/app.menu.service.ts",
+      "referenceSha256": "606187e2499d9c7e53c556c7134c1785950f095c251f77a65fd5acecd4d70bb5",
+      "currentExists": true,
+      "currentSha256": "c8bf8b2e19c805f180e7a80203ec6f4b1e60b3e2775c8c5b2fa51f94f3ce1da7",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@services/api-client.service",
+          "@angular/core",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/menu/app.menu.styles.scss",
+      "referenceSha256": "90017bd0145691362b74ed616859c2a473862d22f15147fcd59c694a16b2656a",
+      "currentExists": true,
+      "currentSha256": "383e911d19ca9b700dee221d000ef48f8c69cb8d118183c46b6d8eff639b74ca"
+    },
+    {
+      "path": "src/app/layout/menu/app.menuitem.component.ts",
+      "referenceSha256": "e5e58bb8fd09b382138b88d36ea126aa4d2a4178c2617c2801cdcfc19acf48f4",
+      "currentExists": true,
+      "currentSha256": "e5e58bb8fd09b382138b88d36ea126aa4d2a4178c2617c2801cdcfc19acf48f4",
+      "typescriptMetadata": {
+        "selectors": [
+          "[app-menuitem]"
+        ],
+        "inputs": [
+          "item",
+          "index",
+          "parentKey"
+        ],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/router",
+          "@angular/animations",
+          "rxjs",
+          "rxjs/operators",
+          "./app.menu.service",
+          "../service/app.layout.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/service/app.layout.service.ts",
+      "referenceSha256": "40cb3ab5195e1f4d4439715dadab737af5e918c0cfe7673e8a70ae66cd7daffc",
+      "currentExists": true,
+      "currentSha256": "40cb3ab5195e1f4d4439715dadab737af5e918c0cfe7673e8a70ae66cd7daffc",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "rxjs"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/sidebar/app.sidebar.component.html",
+      "referenceSha256": "1325f98a431cd6a7d3a9db926bc58d8bcf424e1da932b355bca80f02cdda298d",
+      "currentExists": true,
+      "currentSha256": "1325f98a431cd6a7d3a9db926bc58d8bcf424e1da932b355bca80f02cdda298d"
+    },
+    {
+      "path": "src/app/layout/sidebar/app.sidebar.component.ts",
+      "referenceSha256": "cfdd1de2a218fb9a71a6b49f1bb4b5d0ff08cb923f83b8a5eaedd686cfc6dd67",
+      "currentExists": true,
+      "currentSha256": "cfdd1de2a218fb9a71a6b49f1bb4b5d0ff08cb923f83b8a5eaedd686cfc6dd67",
+      "typescriptMetadata": {
+        "selectors": [
+          "app-sidebar"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "../service/app.layout.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/topbar/app.topbar.component.html",
+      "referenceSha256": "9675bf374ba2e7f21b1d1074aeb9e802e8114d326938f12b76d54452b4978354",
+      "currentExists": true,
+      "currentSha256": "380c0598aac4d64ea6df39523b6a2724df1ed4df7f881626774ab451ec60d2f7"
+    },
+    {
+      "path": "src/app/layout/topbar/app.topbar.component.ts",
+      "referenceSha256": "439b5870144857d4ef00d125fe867b3ca8dbe269768976bbb94cff65b373dcce",
+      "currentExists": true,
+      "currentSha256": "fd04d1669a40c9a1a1a76ae71ce07c4cb9929f0bd9cb2dc258348e973185f120",
+      "typescriptMetadata": {
+        "selectors": [
+          "app-topbar"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@/@interfaces/Sse.interface",
+          "@/@services/auth.service",
+          "@/@services/security-context.service",
+          "@/@services/system-id.service",
+          "@angular/core",
+          "@angular/router",
+          "primeng/api",
+          "../service/app.layout.service"
+        ]
+      }
+    },
+    {
+      "path": "src/app/layout/topbar/app.topbar.styles.scss",
+      "referenceSha256": "bd46762bd2cc236437b4f03f5cc785d8e8d895d4736ba9a6312be6e923cc8af2",
+      "currentExists": true,
+      "currentSha256": "3d47afe3f61abd2da2dffdf9505c652479bb06727104148bd31ca68787655da8"
+    },
+    {
+      "path": "src/app/shared/components/access-denied/access-denied.component.html",
+      "referenceSha256": "d9b8b0b5527aaaae7724b9d3389c371e4d8ca0066286d63db6c5a882d9aebce1",
+      "currentExists": true,
+      "currentSha256": "bbe5d82c6e8eb92748d394b8249056bfcd1ba1b1be7a6ddd9480529f0c71cb63"
+    },
+    {
+      "path": "src/app/shared/components/access-denied/access-denied.component.scss",
+      "referenceSha256": "b2b73187b08daa69776420049bc5407dd60a36fce06978d3224f9856f5455c6d",
+      "currentExists": true,
+      "currentSha256": "b2b73187b08daa69776420049bc5407dd60a36fce06978d3224f9856f5455c6d"
+    },
+    {
+      "path": "src/app/shared/components/access-denied/access-denied.component.ts",
+      "referenceSha256": "8ab679bb07953d4652579df5b615a10a25f9860c80a17920256dfddebe3de7c3",
+      "currentExists": true,
+      "currentSha256": "8ab679bb07953d4652579df5b615a10a25f9860c80a17920256dfddebe3de7c3",
+      "typescriptMetadata": {
+        "selectors": [
+          "not-found"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@nebular/theme"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/components/confirmation-dialog/confirmation-dialog.component.html",
+      "referenceSha256": "c8fa218ef78396b3cc5d05891cb9c2084019b440a99428c92c765c62921446c1",
+      "currentExists": false,
+      "currentSha256": null
+    },
+    {
+      "path": "src/app/shared/components/confirmation-dialog/confirmation-dialog.component.scss",
+      "referenceSha256": "d363ba079e79b65978df63ab08c3cd59994b58f6b9db61dd747b4f6648fd90e4",
+      "currentExists": false,
+      "currentSha256": null
+    },
+    {
+      "path": "src/app/shared/components/confirmation-dialog/confirmation-dialog.component.spec.ts",
+      "referenceSha256": "2f91c1b41d04afd587a7f81fb304912e45793fe979c66d50946c47705212e4c4",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core/testing",
+          "./confirmation-dialog.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/components/confirmation-dialog/confirmation-dialog.component.ts",
+      "referenceSha256": "52e74d916850c45c517b7c2268b75ef633ef32ac6f8557ee5fbe671c2b1481b8",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-confirmation-dialog"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "primeng/dynamicdialog"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/info-dialog/info-dialog.component.html",
+      "referenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "currentExists": true,
+      "currentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/app/shared/info-dialog/info-dialog.component.scss",
+      "referenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "currentExists": true,
+      "currentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/app/shared/info-dialog/info-dialog.component.spec.ts",
+      "referenceSha256": "f25b4cbd75cddf222264c761b978a341f343e640bf6f2fbc250d81e8896a573b",
+      "currentExists": true,
+      "currentSha256": "f25b4cbd75cddf222264c761b978a341f343e640bf6f2fbc250d81e8896a573b",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core/testing",
+          "./info-dialog.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/info-dialog/info-dialog.component.ts",
+      "referenceSha256": "8a277bca83d23127f648e7340c5cc508b9a0ea626315a44dae55a61d2920112a",
+      "currentExists": true,
+      "currentSha256": "8a277bca83d23127f648e7340c5cc508b9a0ea626315a44dae55a61d2920112a",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-info-dialog"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/not-found-page/not-found-page.component.html",
+      "referenceSha256": "6bcd46e7c2d1f4e26b841d2ba03209bad9fe6bb6843f10f524bca15d1b2bdbb1",
+      "currentExists": true,
+      "currentSha256": "6bcd46e7c2d1f4e26b841d2ba03209bad9fe6bb6843f10f524bca15d1b2bdbb1"
+    },
+    {
+      "path": "src/app/shared/not-found-page/not-found-page.component.scss",
+      "referenceSha256": "13de26769dd56c379354d23c728b0c484e4320cf5ad7cae3b1247d27e08a9dda",
+      "currentExists": true,
+      "currentSha256": "13de26769dd56c379354d23c728b0c484e4320cf5ad7cae3b1247d27e08a9dda"
+    },
+    {
+      "path": "src/app/shared/not-found-page/not-found-page.component.spec.ts",
+      "referenceSha256": "df1723bc1b0b49f64f21e2342e64c8910654d29256c870bd2f5a78dbeeea8767",
+      "currentExists": true,
+      "currentSha256": "df1723bc1b0b49f64f21e2342e64c8910654d29256c870bd2f5a78dbeeea8767",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core/testing",
+          "./not-found-page.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/not-found-page/not-found-page.component.ts",
+      "referenceSha256": "f354d2d069b828879ef95b7efc362935fe7bf4490363ba4fe9e0b033770c8c9f",
+      "currentExists": true,
+      "currentSha256": "f354d2d069b828879ef95b7efc362935fe7bf4490363ba4fe9e0b033770c8c9f",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-not-found-page"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/organization-tree/organization-tree.component.html",
+      "referenceSha256": "faa7d72c5eea214e70e93033f5586c0e82b404dd363c63235d6aaedcae0bb403",
+      "currentExists": false,
+      "currentSha256": null
+    },
+    {
+      "path": "src/app/shared/organization-tree/organization-tree.component.scss",
+      "referenceSha256": "9f38bfbae7da38282063bd7922414d7d304fa7d3ba3563833a6d624584dc9b2b",
+      "currentExists": false,
+      "currentSha256": null
+    },
+    {
+      "path": "src/app/shared/organization-tree/organization-tree.component.spec.ts",
+      "referenceSha256": "2eed500f546597169ac729e45b736060cce35e03bc980e9bec348f59329e4ac2",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core/testing",
+          "./organization-tree.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/organization-tree/organization-tree.component.ts",
+      "referenceSha256": "5fbd1aa174b5adc2ad1905d0f0369d12aadbefaabf14ed886f71014d40f58e23",
+      "currentExists": false,
+      "currentSha256": null,
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-organization-tree"
+        ],
+        "inputs": [
+          "treeData"
+        ],
+        "outputs": [
+          "selectNode"
+        ],
+        "imports": [
+          "./../../@models/virtual-organ.model",
+          "./../../@services/users.service",
+          "@angular/core",
+          "primeng/api"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/pipes/show-yes-or-no/show-yes-or-no.module.ts",
+      "referenceSha256": "13b877654bd02fa79c2961b27ff1a844dca21565e8779d94c582d0b5e5100959",
+      "currentExists": true,
+      "currentSha256": "13b877654bd02fa79c2961b27ff1a844dca21565e8779d94c582d0b5e5100959",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "./show-yes-or-no.pipe"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/pipes/show-yes-or-no/show-yes-or-no.pipe.ts",
+      "referenceSha256": "8e0222c84605f342c64ed9fd18a62a0b289b60cb290ead0823f3a26947baeebb",
+      "currentExists": true,
+      "currentSha256": "8e0222c84605f342c64ed9fd18a62a0b289b60cb290ead0823f3a26947baeebb",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/pipes/to-persian-date/to-persian-date.module.ts",
+      "referenceSha256": "533dfe44951e4ea497b88b8f38a03f45607444eb4d86afc5b463b08ac1f0a364",
+      "currentExists": true,
+      "currentSha256": "533dfe44951e4ea497b88b8f38a03f45607444eb4d86afc5b463b08ac1f0a364",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "./to-persian-date.pipe"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/pipes/to-persian-date/to-persian-date.pipe.spec.ts",
+      "referenceSha256": "f4e9b3d8016936de0ec6f220acc1670b5d021d87dee42b6aba2a7d867d299bb7",
+      "currentExists": true,
+      "currentSha256": "f4e9b3d8016936de0ec6f220acc1670b5d021d87dee42b6aba2a7d867d299bb7",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "./to-persian-date.pipe"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/pipes/to-persian-date/to-persian-date.pipe.ts",
+      "referenceSha256": "f07b14ae6cba2fb6861b300d2a947a0d4ae19757c4eec53bb01a15697905f076",
+      "currentExists": true,
+      "currentSha256": "f07b14ae6cba2fb6861b300d2a947a0d4ae19757c4eec53bb01a15697905f076",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "jalali-moment"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/shared.module.ts",
+      "referenceSha256": "f7402d377e55346f5838e0c07fba42dbffc4db49fbd19c469c374992c7772f7a",
+      "currentExists": true,
+      "currentSha256": "e07b22aa5e1511da1552c06a63a585b7eac408ac288f0f9973ce07b6f1906981",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/common",
+          "@angular/core",
+          "primeng/button",
+          "primeng/card",
+          "primeng/panel",
+          "primeng/tree",
+          "./components/confirmation-dialog/confirmation-dialog.component",
+          "./info-dialog/info-dialog.component",
+          "./not-found-page/not-found-page.component",
+          "./organization-tree/organization-tree.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/user-profile-widget/user-profile-widget.component.html",
+      "referenceSha256": "1e60353dfbb1e6097f3dde795a01ca82ea8b2112e4d8e9bb4032047361d8c80f",
+      "currentExists": true,
+      "currentSha256": "1e60353dfbb1e6097f3dde795a01ca82ea8b2112e4d8e9bb4032047361d8c80f"
+    },
+    {
+      "path": "src/app/shared/user-profile-widget/user-profile-widget.component.scss",
+      "referenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "currentExists": true,
+      "currentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/app/shared/user-profile-widget/user-profile-widget.component.spec.ts",
+      "referenceSha256": "013d23c2780fc6354084ad4176a7ea562f76a8cab556ba48304b651fb60ba1ce",
+      "currentExists": true,
+      "currentSha256": "013d23c2780fc6354084ad4176a7ea562f76a8cab556ba48304b651fb60ba1ce",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core/testing",
+          "./user-profile-widget.component"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/user-profile-widget/user-profile-widget.component.ts",
+      "referenceSha256": "693bbd7f1e0bfe52952cb1f73349055ffefae4301af8079c810b4a896e682ec0",
+      "currentExists": true,
+      "currentSha256": "693bbd7f1e0bfe52952cb1f73349055ffefae4301af8079c810b4a896e682ec0",
+      "typescriptMetadata": {
+        "selectors": [
+          "aja-user-profile-widget"
+        ],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core"
+        ]
+      }
+    },
+    {
+      "path": "src/app/shared/user-profile-widget/user-profile-widget.module.ts",
+      "referenceSha256": "31d89298a1fe2134faf1d9bfa069143708d47f65879921e86ea309d79b2026a2",
+      "currentExists": true,
+      "currentSha256": "31d89298a1fe2134faf1d9bfa069143708d47f65879921e86ea309d79b2026a2",
+      "typescriptMetadata": {
+        "selectors": [],
+        "inputs": [],
+        "outputs": [],
+        "imports": [
+          "@angular/core",
+          "@angular/common",
+          "./user-profile-widget.component"
+        ]
+      }
+    },
+    {
+      "path": "src/assets/layout/styles/layout/layout.scss",
+      "referenceSha256": "fe2377249a741c5a8f270eb39b94ffec85944244719183b761c0d82b73ef6070",
+      "currentExists": true,
+      "currentSha256": "fe2377249a741c5a8f270eb39b94ffec85944244719183b761c0d82b73ef6070"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_config.scss",
+      "referenceSha256": "affc049e716b0967d37bb5a8a0bb07eaa9d96a0219b711160e8d8af34f6d82c1",
+      "currentExists": true,
+      "currentSha256": "affc049e716b0967d37bb5a8a0bb07eaa9d96a0219b711160e8d8af34f6d82c1"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_content.scss",
+      "referenceSha256": "de599ca57de9598c604bbdfd893499bfcc93f312add5bc03fd4b0a5cb59e756a",
+      "currentExists": true,
+      "currentSha256": "de599ca57de9598c604bbdfd893499bfcc93f312add5bc03fd4b0a5cb59e756a"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_footer.scss",
+      "referenceSha256": "92f41cc95712e0cbc99314afeec2e644d457349d96841c105c04cd9125a6ddb1",
+      "currentExists": true,
+      "currentSha256": "92f41cc95712e0cbc99314afeec2e644d457349d96841c105c04cd9125a6ddb1"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_main.scss",
+      "referenceSha256": "aaa47241fe7eb4cacd12cd4da5ad7f03796a7accbf43d5780b7c7fb952f6731b",
+      "currentExists": true,
+      "currentSha256": "3f1591e7a8302349368acbf3d1bc3b3cddb6026a21ca49eecfa9e8d6db2e8aed"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_menu.scss",
+      "referenceSha256": "1309df9a2c252f19382b131e902510dd443fd2c2daa85eeadf83339e1690685d",
+      "currentExists": true,
+      "currentSha256": "1309df9a2c252f19382b131e902510dd443fd2c2daa85eeadf83339e1690685d"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_mixins.scss",
+      "referenceSha256": "4724431a8ffa9254238bcde625a7c986a7b698894967c7d5471511f7bb21688c",
+      "currentExists": true,
+      "currentSha256": "4724431a8ffa9254238bcde625a7c986a7b698894967c7d5471511f7bb21688c"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_overrides.scss",
+      "referenceSha256": "ff03a5c58b436a96672e7782eafc0f3eaf4186010a473ba0b98ffcec4b246151",
+      "currentExists": true,
+      "currentSha256": "ff03a5c58b436a96672e7782eafc0f3eaf4186010a473ba0b98ffcec4b246151"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_preloading.scss",
+      "referenceSha256": "11e4e8f28717cac2ccfb714097a9b36b2ad3bdf676ababa35d811c8f81bfba6c",
+      "currentExists": true,
+      "currentSha256": "11e4e8f28717cac2ccfb714097a9b36b2ad3bdf676ababa35d811c8f81bfba6c"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_responsive.scss",
+      "referenceSha256": "618360273ef407d19c56b6b439d7771d3623825dad676652504c4dfeb9366538",
+      "currentExists": true,
+      "currentSha256": "618360273ef407d19c56b6b439d7771d3623825dad676652504c4dfeb9366538"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_rtl.scss",
+      "referenceSha256": "e596e0c8244a063faf1d7da31ddc1b941bf26ddc61d107e7acff6761a7159f7a",
+      "currentExists": true,
+      "currentSha256": "7fb8120f880054fa74dae424b204d736a719082d495b104964e022b9f5919377"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_topbar.scss",
+      "referenceSha256": "70a2933efb512c1759580245cc2902bee82171878c1b01b4a11681f1b66818a7",
+      "currentExists": true,
+      "currentSha256": "5d0bd492aa6e429cfb3d842a87320ff3f4f1a791f90d55f7a5780ba60f682df1"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_typography.scss",
+      "referenceSha256": "57a5126da77bc7d0f40cbc300d572e9a659a5a53bb8ee062a6003a9d557333b5",
+      "currentExists": true,
+      "currentSha256": "57a5126da77bc7d0f40cbc300d572e9a659a5a53bb8ee062a6003a9d557333b5"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_utils.scss",
+      "referenceSha256": "bd67d06b105a69f61754170efed322c096b7ef686df0e3199310dcdab0bea4d2",
+      "currentExists": true,
+      "currentSha256": "bd67d06b105a69f61754170efed322c096b7ef686df0e3199310dcdab0bea4d2"
+    },
+    {
+      "path": "src/assets/layout/styles/layout/_variables.scss",
+      "referenceSha256": "f851b53f251f8faff42ab7ecd52d0a4e7bb04f5108ca051094a515b5f9292cce",
+      "currentExists": true,
+      "currentSha256": "b81235f89fdb4cd1385ff5f09eebd586bcaeb12ca9a36c7b52a0e2c876795490"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/arya-blue/theme.css",
+      "referenceSha256": "a86a59f9e087367028fd9296a038561e32c6d5e59f2a371b2700b1a9539df4dc",
+      "currentExists": true,
+      "currentSha256": "a86a59f9e087367028fd9296a038561e32c6d5e59f2a371b2700b1a9539df4dc"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/arya-green/theme.css",
+      "referenceSha256": "84e4fa2076cf112a15955976f0b8cae9a03f6b7bc7dfb2ef28acd90d92b873ad",
+      "currentExists": true,
+      "currentSha256": "84e4fa2076cf112a15955976f0b8cae9a03f6b7bc7dfb2ef28acd90d92b873ad"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/arya-orange/theme.css",
+      "referenceSha256": "cac7910b8da3c432ee7c0757914240bae75f70d3237fa53abe949740a294534e",
+      "currentExists": true,
+      "currentSha256": "cac7910b8da3c432ee7c0757914240bae75f70d3237fa53abe949740a294534e"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/arya-purple/theme.css",
+      "referenceSha256": "522e683de6402f681c248d2981fb4b088ad7d22d206ce281f3085b39430bc231",
+      "currentExists": true,
+      "currentSha256": "522e683de6402f681c248d2981fb4b088ad7d22d206ce281f3085b39430bc231"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/bootstrap4-dark-blue/theme.css",
+      "referenceSha256": "ae8d0a3de3ec511b4d77d4384b0994b9fdff68daeca498fa370fdf42946d26a9",
+      "currentExists": true,
+      "currentSha256": "ae8d0a3de3ec511b4d77d4384b0994b9fdff68daeca498fa370fdf42946d26a9"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/bootstrap4-dark-purple/theme.css",
+      "referenceSha256": "f59b40301134ecde6a589f686363746ae127b7f71abea5921d18d437bb3ab936",
+      "currentExists": true,
+      "currentSha256": "f59b40301134ecde6a589f686363746ae127b7f71abea5921d18d437bb3ab936"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/bootstrap4-light-blue/theme.css",
+      "referenceSha256": "1895cb3b22a818cd3447a4d086fdad0f1b99701437b7fe62b97f7a2b3f21b0ad",
+      "currentExists": true,
+      "currentSha256": "1895cb3b22a818cd3447a4d086fdad0f1b99701437b7fe62b97f7a2b3f21b0ad"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/bootstrap4-light-purple/theme.css",
+      "referenceSha256": "4c466e4194d745662695b4fcd39beedcd7bc26ffe21d59e6e745e9fe520c17d4",
+      "currentExists": true,
+      "currentSha256": "4c466e4194d745662695b4fcd39beedcd7bc26ffe21d59e6e745e9fe520c17d4"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/fluent-light/theme.css",
+      "referenceSha256": "02fca5a4be7f1048296f5131585d68ce06d6cd0f076a34456d8b7dc0ce92c604",
+      "currentExists": true,
+      "currentSha256": "02fca5a4be7f1048296f5131585d68ce06d6cd0f076a34456d8b7dc0ce92c604"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-dark-blue/theme.css",
+      "referenceSha256": "988a57046ec35b3bb5db7379df038e00ce15f7a5f0dd51ad36cae28971558e5d",
+      "currentExists": true,
+      "currentSha256": "988a57046ec35b3bb5db7379df038e00ce15f7a5f0dd51ad36cae28971558e5d"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-dark-indigo/theme.css",
+      "referenceSha256": "a9b62bc9fcd5f8640f43397c950f294a7a7c00b0276a8417268b743e5a554c8a",
+      "currentExists": true,
+      "currentSha256": "a9b62bc9fcd5f8640f43397c950f294a7a7c00b0276a8417268b743e5a554c8a"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-dark-purple/theme.css",
+      "referenceSha256": "aa283005fb1f5e618280b06cc72355e8356d12f6135246d80a9498569e061fa9",
+      "currentExists": true,
+      "currentSha256": "aa283005fb1f5e618280b06cc72355e8356d12f6135246d80a9498569e061fa9"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-dark-teal/theme.css",
+      "referenceSha256": "2aed57d8a446c87b24fd4243b57dcd34cd9a9a319b678c820550d849384a6e07",
+      "currentExists": true,
+      "currentSha256": "2aed57d8a446c87b24fd4243b57dcd34cd9a9a319b678c820550d849384a6e07"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-light-blue/theme.css",
+      "referenceSha256": "62cbcfdddd4f7ec54291cf340eeb0420caeeaa38228e04a4070593918ee0b0e8",
+      "currentExists": true,
+      "currentSha256": "62cbcfdddd4f7ec54291cf340eeb0420caeeaa38228e04a4070593918ee0b0e8"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-light-indigo/theme.css",
+      "referenceSha256": "80ec1a763622cb7d3701186ebacbcc3ef0508b1578bc80cb87ce59806aeba5ee",
+      "currentExists": true,
+      "currentSha256": "80ec1a763622cb7d3701186ebacbcc3ef0508b1578bc80cb87ce59806aeba5ee"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-light-purple/theme.css",
+      "referenceSha256": "2e26fdccd8a48dccbcd6897c698ac3b95db9d1ddc750cc25128d580aaac4ba6f",
+      "currentExists": true,
+      "currentSha256": "2e26fdccd8a48dccbcd6897c698ac3b95db9d1ddc750cc25128d580aaac4ba6f"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/lara-light-teal/theme.css",
+      "referenceSha256": "9f7cd6f990a402bd1387428acc82ca209ad8366597cabb350d47a2a8c4458ce4",
+      "currentExists": true,
+      "currentSha256": "9f7cd6f990a402bd1387428acc82ca209ad8366597cabb350d47a2a8c4458ce4"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/md-dark-deeppurple/theme.css",
+      "referenceSha256": "913f4efe3533a519d993c91ddbae3f5d736b4772025872d277179122545cf085",
+      "currentExists": true,
+      "currentSha256": "913f4efe3533a519d993c91ddbae3f5d736b4772025872d277179122545cf085"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/md-dark-indigo/theme.css",
+      "referenceSha256": "2d8b76f83609c759dae260a665a5d4f1d0ca17ccffe70092e1d4d1f86df1d5ec",
+      "currentExists": true,
+      "currentSha256": "2d8b76f83609c759dae260a665a5d4f1d0ca17ccffe70092e1d4d1f86df1d5ec"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/md-light-deeppurple/theme.css",
+      "referenceSha256": "251e82afb7323327baa919a578a16376ac019fbcb07085e6128f277d472eb617",
+      "currentExists": true,
+      "currentSha256": "251e82afb7323327baa919a578a16376ac019fbcb07085e6128f277d472eb617"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/md-light-indigo/theme.css",
+      "referenceSha256": "63799c773ae28519d945b9f37b7edf102a6817270a24d8af86319635f62bd678",
+      "currentExists": true,
+      "currentSha256": "63799c773ae28519d945b9f37b7edf102a6817270a24d8af86319635f62bd678"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/mdc-dark-deeppurple/theme.css",
+      "referenceSha256": "382c77af8b60cd084e841bddf862bb9f092334dff235dd6311b632e930c46d43",
+      "currentExists": true,
+      "currentSha256": "382c77af8b60cd084e841bddf862bb9f092334dff235dd6311b632e930c46d43"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/mdc-dark-indigo/theme.css",
+      "referenceSha256": "83a32c5b8d42865a0dd55801980c614174dcb5ddde44df7eae020c53fad16a3b",
+      "currentExists": true,
+      "currentSha256": "83a32c5b8d42865a0dd55801980c614174dcb5ddde44df7eae020c53fad16a3b"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/mdc-light-deeppurple/theme.css",
+      "referenceSha256": "020efb96f37f0388f121a425c9d241db7f448fa788a216f88f439f95caaf5da8",
+      "currentExists": true,
+      "currentSha256": "020efb96f37f0388f121a425c9d241db7f448fa788a216f88f439f95caaf5da8"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/mdc-light-indigo/theme.css",
+      "referenceSha256": "931594339de56f236588c912a92a1a05d36953c4cee676154c098a8ecab9ed2c",
+      "currentExists": true,
+      "currentSha256": "931594339de56f236588c912a92a1a05d36953c4cee676154c098a8ecab9ed2c"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/saga-blue/theme.css",
+      "referenceSha256": "9bf14afd9e083b7a0284f20be7e886c71430cfade917596cfbe3ad5410551a93",
+      "currentExists": true,
+      "currentSha256": "9bf14afd9e083b7a0284f20be7e886c71430cfade917596cfbe3ad5410551a93"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/saga-green/theme.css",
+      "referenceSha256": "1d6d4be295cb9b4866e23f572f0514dba57ce5a3f4fa1e45250905f9c684fa75",
+      "currentExists": true,
+      "currentSha256": "1d6d4be295cb9b4866e23f572f0514dba57ce5a3f4fa1e45250905f9c684fa75"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/saga-orange/theme.css",
+      "referenceSha256": "0e52d00b6c74a1e4c0d3575b000f22039dedcb3b7bfb07f222eebf20e9236e86",
+      "currentExists": true,
+      "currentSha256": "0e52d00b6c74a1e4c0d3575b000f22039dedcb3b7bfb07f222eebf20e9236e86"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/saga-purple/theme.css",
+      "referenceSha256": "248f59379636c605bc81664caf21bf96bd21ffa058809a30f3c94046548ee76a",
+      "currentExists": true,
+      "currentSha256": "248f59379636c605bc81664caf21bf96bd21ffa058809a30f3c94046548ee76a"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/tailwind-light/theme.css",
+      "referenceSha256": "7eab03d5dc48de517e22bc3e6f7d3d98c3eafe697959fd9dc29913fe632babb3",
+      "currentExists": true,
+      "currentSha256": "7eab03d5dc48de517e22bc3e6f7d3d98c3eafe697959fd9dc29913fe632babb3"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/vela-blue/theme.css",
+      "referenceSha256": "141843aaa830c0ef5abd619b9837ed40d7535932cac4b800ac091c58007536b2",
+      "currentExists": true,
+      "currentSha256": "141843aaa830c0ef5abd619b9837ed40d7535932cac4b800ac091c58007536b2"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/vela-green/theme.css",
+      "referenceSha256": "f8dc56c20d2bd89a627143460e6ca25285d6685b0e3043d8282380a0f4398fe9",
+      "currentExists": true,
+      "currentSha256": "f8dc56c20d2bd89a627143460e6ca25285d6685b0e3043d8282380a0f4398fe9"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/vela-orange/theme.css",
+      "referenceSha256": "bb5d7b6ae794368adba4e6cb7ace85a558715750bd5a7a7c35b01ba86e678ba2",
+      "currentExists": true,
+      "currentSha256": "bb5d7b6ae794368adba4e6cb7ace85a558715750bd5a7a7c35b01ba86e678ba2"
+    },
+    {
+      "path": "src/assets/layout/styles/theme/vela-purple/theme.css",
+      "referenceSha256": "7f35d5d9265281c4366af6ef7c76c05fc362ddd1e1c390f36a2df7cf2392c993",
+      "currentExists": true,
+      "currentSha256": "7f35d5d9265281c4366af6ef7c76c05fc362ddd1e1c390f36a2df7cf2392c993"
+    }
+  ],
+  "structure": [
+    {
+      "area": "layout",
+      "reference": "Sakai shell + PanelMenu + LayoutService + theme config",
+      "current": "Same shell with enterprise overrides and two competing theme controllers",
+      "target": "Original Sakai shell; central loan menus untouched; one theme controller"
+    },
+    {
+      "area": "components",
+      "reference": "DynamicFilter/Table and CVA finders/date/file",
+      "current": "Original components plus bounded rowTemplate adaptations",
+      "target": "Reuse and repair; do not copy foreign identity contracts"
+    },
+    {
+      "area": "shared",
+      "reference": "Dialogs/pipes/shared module",
+      "current": "Same plus loan-specific foundation helpers",
+      "target": "Shared PrimeNG module exported to existing feature modules; no destructive relocation"
+    },
+    {
+      "area": "pages",
+      "reference": "Feature NgModules and lazy routes",
+      "current": "Legacy modules plus standalone loan features",
+      "target": "Preserve modules/routes/services; migrate actual templates and shared controls"
+    },
+    {
+      "area": "@services/@interfaces/@helpers",
+      "reference": "Another system integration and models",
+      "current": "Loan auth/client/query/date contracts",
+      "target": "Keep loan implementations; reference architecture only"
+    }
+  ]
+}

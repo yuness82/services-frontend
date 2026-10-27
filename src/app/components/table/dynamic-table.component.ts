@@ -1,8 +1,9 @@
 import getNestedObjValue from '@/@helpers/AccessNestedObjectValue';
 import isObjectValid from '@/@helpers/ObjectValid';
 import QueryParamHelper from '@/@helpers/URLQueryParamHelper';
-import { Component, EventEmitter, Input, Output, TemplateRef, ContentChild, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
+import { Component, EventEmitter, Input, Output, TemplateRef, ContentChild, ContentChildren, QueryList, ViewChild, Injector, inject, OnInit } from '@angular/core';
+import { LazyLoadEvent, PrimeTemplate } from 'primeng/api';
+import { Table, TableService } from 'primeng/table';
 
 @Component({
     selector: 'aja-dynamic-table',
@@ -14,9 +15,26 @@ export class DynamicTableComponent implements OnInit {
     _rowsPerPage: number = 10;
     _page: number = 0;
     //REQUIRED
-    @Input() tableData: { [key: string]: any }[];
-    @Input() cols: { [key: string]: any }[];
-    @Input() total: number;
+    @Input() tableData: { [key: string]: any }[] = [];
+    @Input() cols: { [key: string]: any }[] = [];
+    @Input() total: number = 0;
+    @Input() rows: number;
+    @Input() rowsPerPageOptions = [10,20,30,50];
+    @Input() lazyLoadOnInit = true;
+    @Input() selection: any;
+    @Input() customSort = false;
+    @Input() loadingIcon = 'pi pi-spin pi-spinner';
+    @Input() tableStyle: Record<string,string> = {};
+    @Input() scrollable = false;
+    @Input() scrollHeight: string;
+    @Output() selectionChange = new EventEmitter<any>();
+    @Output() onLazyLoad = new EventEmitter<LazyLoadEvent>();
+    @Output() onSort = new EventEmitter<any>();
+    @ContentChildren(PrimeTemplate) projectedTemplates: QueryList<PrimeTemplate>;
+    @ViewChild(Table,{static:true}) primeTable: Table;
+    private parentInjector = inject(Injector);
+    projectionInjector: Injector;
+    projected(type:string) { return this.projectedTemplates?.find(t=>t.getType()===type)?.template; }
 
     //OPTIONAL
     @Input() emptyMessage?: string = 'اطلاعات یافت نشد';
@@ -40,6 +58,7 @@ export class DynamicTableComponent implements OnInit {
     constructor(private queryParamHelper: QueryParamHelper) {}
 
     ngOnInit(): void {
+        this.projectionInjector=Injector.create({providers:[{provide:Table,useValue:this.primeTable},{provide:TableService,useValue:this.primeTable.tableService}],parent:this.parentInjector});
         if (!this.restoreQueryParams) return;
         const { paginationConfig } = this.queryParamHelper.resetFilterFormWithQueryParams([]);
 
@@ -80,6 +99,7 @@ export class DynamicTableComponent implements OnInit {
             limit: ev.rows,
         };
         this.pageChange.emit(paginationConfig);
+        this.onLazyLoad.emit(ev);
     };
 
     getObjectValues(obj, nestedPropertyAccessString) {

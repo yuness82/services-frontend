@@ -29,7 +29,7 @@
     <form [formGroup]="form" class="grid" (ngSubmit)="onSubmitForm()">
         <div
             *ngFor="let item of formOptions; let i = index"
-            class="md:col-{{ item.column }} my-2"
+            class="col-12 md:col-{{ item.column }} field"
         >
             <label *ngIf="item.label" [attr.for]="inputPrefix + item.name"
                 >{{ item.label }}:
@@ -42,23 +42,23 @@
                 type="text"
                 [id]="inputPrefix + item.name"
                 [name]="item.name"
-                [disabled]="item.disabled"
+                
             />
 
             <p-inputNumber
                 *ngIf="item.type == 'number'"
                 [formControlName]="item.name"
-                [disabled]="item.disabled"
+                
                 [name]="item.name"
                 mode="decimal"
-                inputId="withoutgrouping"
+                [inputId]="inputPrefix + item.name"
                 [useGrouping]="false"
             ></p-inputNumber>
 
             <aja-persian-date-picker
                 *ngIf="item.type == 'datepicker'"
                 [formControlName]="item.name"
-                [disabled]="item.disabled"
+                
             ></aja-persian-date-picker>
 
             <p-dropdown
@@ -71,10 +71,10 @@
                 optionLabel="label"
                 optionValue="value"
                 [autoDisplayFirst]="false"
-                [virtualScroll]="item?.virtualScroll"
+                [virtualScroll]="item?.virtualScroll" [virtualScrollItemSize]="40"
                 [filter]="item?.filter === false ? false : true"
-                [disabled]="item.disabled"
-                styleClass="min-w-64"
+                
+                styleClass="w-full"
             >
                 <ng-template let-dropdownItem pTemplate="selectedItem">
                     <div>
@@ -89,7 +89,7 @@
             <p-inputMask
                 *ngIf="item.type == 'inputMask'"
                 [formControlName]="item.name"
-                [disabled]="item.disabled"
+                
                 [mask]="item?.mask"
             ></p-inputMask>
 
@@ -97,7 +97,7 @@
                 *ngIf="item.type == 'inputswitch'"
                 class="flex flex-column align-items-center"
                 [formControlName]="item.name"
-                [disabled]="item.disabled"
+                
                 (onChange)="item?.onChange && item?.onChange($event)"
             ></p-inputSwitch>
 
@@ -109,14 +109,14 @@
                 optionLabel="label"
                 optionValue="value"
                 (onChange)="item?.onChange && item?.onChange($event)"
-                [disabled]="item.disabled"
+                
             ></p-multiSelect>
 
             <aja-organ-finder
                 *ngIf="item.type == 'organfinder'"
                 [formControlName]="item.name"
                 (onNodeSelect)="item?.onChange && item?.onChange($event)"
-                [disabled]="item.disabled"
+                
             ></aja-organ-finder>
 
             <aja-place-finder
@@ -124,14 +124,14 @@
                 [formControlName]="item.name"
                 [selecteablePlaceTypes]="item.selecteablePlaceTypes"
                 (onPlaceSelect)="item?.onChange && item?.onChange($event)"
-                [disabled]="item.disabled"
+                
             ></aja-place-finder>
 
-            <p-autoComplete
+            <p-autoComplete [formControlName]="item.name" [inputId]="inputPrefix + item.name"
                 *ngIf="item.type == 'autocomplete'"
                 [suggestions]="item?.autoCompleteSuggestions"
                 (completeMethod)="item?.onChange && item?.onChange($event)"
-                [disabled]="item.disabled"
+                
             ></p-autoComplete>
             <aja-personal-finder
                 [personalType]="

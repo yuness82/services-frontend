@@ -13,6 +13,10 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
     private static nextId = 0;
     readonly inputPrefix = `aja-filter-${++DynamicFilterComponent.nextId}-`;
     private subscriptions = new Subscription();
+    private loadingSubscription?: Subscription;
+    private patchSubscription?: Subscription;
+    private loadingSource?: BehaviorSubject<boolean>;
+    private patchSource?: BehaviorSubject<Record<string, null | string | number | boolean>>;
     @Input() disabled = false;
     @Input() formOptions: IFormStructure[] = [];
     @Input() submitAfterReset: boolean = true;
@@ -36,12 +40,6 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
     constructor(private fb: FormBuilder) {}
 
     ngOnInit(): void {
-        if (this.loading$)
-            this.subscriptions.add(
-                this.loading$.subscribe((res) => {
-                    this.loading = res;
-                }),
-            );
         let formGroup: { [key: string]: any } = {};
         this.formOptions.forEach((control) => {
             var validations = null;
@@ -56,24 +54,38 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
                 this.onFormValueChange.emit(res);
             }),
         );
-        if (this.onChangeFilterValue)
-            this.subscriptions.add(
-                this.onChangeFilterValue.subscribe((v) => {
-                    if (v) this.form.patchValue(v);
-                }),
-            );
         this.ngOnChanges();
     }
     ngOnChanges() {
         if (!this.form) return;
-        if (this.disabled) this.form.disable({ emitEvent: false });
-        else this.form.enable({ emitEvent: false });
-        this.formOptions
-            .filter((item) => item.disabled)
-            .forEach((item) => this.form.get(item.name)?.disable({ emitEvent: false }));
+        const names = new Set(this.formOptions.map(item => item.name));
+        Object.keys(this.form.controls).filter(name => !names.has(name)).forEach(name => this.form.removeControl(name,{emitEvent:false}));
+        this.formOptions.forEach(item => {
+            if (!this.form.contains(item.name) && !this.form.get(item.name)) this.form.addControl(item.name,this.fb.control(item.defaultValue ?? null),{emitEvent:false});
+            this.form.get(item.name)?.setValidators(item.validations?.map(v=>v.validation) ?? []);
+            this.form.get(item.name)?.updateValueAndValidity({emitEvent:false});
+        });
+        if(this.loadingSource !== this.loading$) {
+            this.loadingSubscription?.unsubscribe();this.loadingSource=this.loading$;
+            this.loading=false;
+            this.loadingSubscription=this.loading$?.subscribe(value=>{this.loading=value;this.syncDisabled();});
+        }
+        if(this.patchSource !== this.onChangeFilterValue) {
+            this.patchSubscription?.unsubscribe();this.patchSource=this.onChangeFilterValue;
+            this.patchSubscription=this.onChangeFilterValue?.subscribe(value=>{if(value)this.form.patchValue(value);});
+        }
+        this.syncDisabled();
+    }
+    private syncDisabled() {
+        this.formOptions.forEach(item=>{
+            const control=this.form.get(item.name);
+            if(this.disabled || this.loading || item.disabled)control?.disable({emitEvent:false});
+            else control?.enable({emitEvent:false});
+        });
     }
     ngOnDestroy() {
         this.subscriptions.unsubscribe();
+        this.loadingSubscription?.unsubscribe();this.patchSubscription?.unsubscribe();
     }
     get formControl() {
         return this.form.controls;
@@ -87,10 +99,12 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
     onClickReset() {
         if (this.disabled || this.loading) return;
         this.form.reset();
+        this.syncDisabled();
         this.onFormReset.emit(this.form.value);
     }
     onSubmitForm() {
         if (this.disabled || this.loading || this.form.invalid) return;
+        this.form.markAllAsTouched();
         this.onFilterForm.emit(this.form.value);
     }
     isFormEmpty() {

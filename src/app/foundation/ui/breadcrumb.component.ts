@@ -1,6 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { Subscription, filter } from 'rxjs';
 const labels: Record<string, string> = {
     applications: 'درخواست‌های وام',
@@ -19,16 +20,12 @@ const labels: Record<string, string> = {
 @Component({
     selector: 'loan-breadcrumb',
     standalone: true,
-    imports: [CommonModule, RouterModule],
-    template: `<nav class="breadcrumb" aria-label="مسیر صفحه">
-        <a routerLink="/dashboard">خانه</a
-        ><ng-container *ngFor="let label of parts; let last = last"
-            ><span aria-hidden="true">/</span
-            ><span [attr.aria-current]="last ? 'page' : null">{{ label }}</span></ng-container
-        >
-    </nav>`,
+    imports: [CommonModule, RouterModule, BreadcrumbModule],
+    template: `<p-breadcrumb [home]="home" [model]="items" aria-label="مسیر صفحه"></p-breadcrumb>`,
 })
 export class BreadcrumbComponent implements OnDestroy {
+    home = {icon:'pi pi-home',routerLink:'/dashboard'};
+    get items() { return this.parts.map(label=>({label})); }
     parts: string[] = [];
     private subscription: Subscription;
     constructor(private router: Router) {

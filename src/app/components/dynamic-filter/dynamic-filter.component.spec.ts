@@ -2,8 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { DynamicFilterModule } from './dynamic-filter.module';
 import { DynamicFilterComponent } from './dynamic-filter.component';
+import { BehaviorSubject } from 'rxjs';
 
 describe('Original dynamic filter contract', () => {
+  it('rebinds late loading/value sources, supports cascading fields and releases subscriptions', async()=>{
+    await TestBed.configureTestingModule({imports:[DynamicFilterModule,NoopAnimationsModule]}).compileComponents();
+    const f=TestBed.createComponent(DynamicFilterComponent),c=f.componentInstance;
+    c.formOptions=[{name:'query',type:'autocomplete',label:'جستجو',column:'6'}];f.detectChanges();
+    const old=new BehaviorSubject({query:'اول'}),replacement=new BehaviorSubject({query:'دوم'}),loading=new BehaviorSubject(true);
+    c.onChangeFilterValue=old;c.loading$=loading;c.ngOnChanges();expect(c.form.disabled).toBeTrue();
+    c.onChangeFilterValue=replacement;c.ngOnChanges();old.next({query:'نباید اعمال شود'});expect(c.form.get('query')?.value).toBe('دوم');
+    loading.next(false);expect(c.form.enabled).toBeTrue();
+    c.formOptions=[...c.formOptions,{name:'region',type:'text',label:'منطقه',column:'6',disabled:true}];c.ngOnChanges();expect(c.form.get('region')?.disabled).toBeTrue();
+    f.destroy();expect(old.observed).toBeFalse();expect(replacement.observed).toBeFalse();expect(loading.observed).toBeFalse();
+  });
   it('preserves false filters, clears values and blocks submits while disabled', async () => {
     await TestBed.configureTestingModule({imports:[DynamicFilterModule,NoopAnimationsModule]}).compileComponents();
     const fixture=TestBed.createComponent(DynamicFilterComponent), c=fixture.componentInstance;

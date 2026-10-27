@@ -7,6 +7,32 @@ import { TableModule } from 'primeng/table';
 import { of } from 'rxjs';
 
 import { DynamicTableComponent } from './dynamic-table.component';
+import { Component } from '@angular/core';
+import { DynamicTableModule } from './dynamic-table.module';
+
+@Component({standalone:true,imports:[DynamicTableModule,TableModule],template:`
+<aja-dynamic-table [tableData]="items" [total]="60" [rows]="20" [lazy]="true" [lazyLoadOnInit]="false" [restoreQueryParams]="false" selectionMode="single" [(selection)]="selected" (onLazyLoad)="events.push($event)">
+<ng-template pTemplate="header"><tr><th pSortableColumn="title">عنوان<p-sortIcon field="title"></p-sortIcon></th></tr></ng-template>
+<ng-template pTemplate="body" let-row let-index="rowIndex"><tr [pSelectableRow]="row"><td>{{index + 1}} {{row.title}}</td></tr></ng-template>
+</aja-dynamic-table>`})
+class ProjectedTableHost {
+ items=[{id:'test-a',title:'نمونه اول'},{id:'test-b',title:'نمونه دوم'}];selected:any;events:any[]=[];
+}
+
+describe('Reference projected table compatibility',()=>{
+ it('preserves PrimeNG selection/sort directives, row context and external initial loading',()=>{
+  TestBed.configureTestingModule({imports:[ProjectedTableHost,RouterTestingModule,NoopAnimationsModule]});
+  const f=TestBed.createComponent(ProjectedTableHost);f.detectChanges();
+  expect(f.componentInstance.events.length).toBe(0);
+  expect(f.nativeElement.querySelector('tbody').textContent).toContain('1 نمونه اول');
+  f.nativeElement.querySelector('tbody tr').click();f.detectChanges();
+  expect(f.componentInstance.selected.id).toBe('test-a');
+  f.nativeElement.querySelector('.p-paginator-next').click();f.detectChanges();
+  expect(f.componentInstance.events.at(-1).first).toBe(20);
+  expect(f.componentInstance.events.at(-1).rows).toBe(20);
+  f.destroy();
+ });
+});
 
 describe('TableComponent', () => {
     let component: DynamicTableComponent;

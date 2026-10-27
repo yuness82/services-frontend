@@ -1,18 +1,20 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { PanelModule } from 'primeng/panel';
+import { ProgressBarModule } from 'primeng/progressbar';
 @Component({
     selector: 'loan-page-frame',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, PanelModule, ProgressBarModule],
     template: `<section class="enterprise-page" dir="rtl" [attr.aria-busy]="loading">
-        <header class="page-heading">
+        <p-panel><ng-template pTemplate="header"><header class="page-heading">
             <span class="eyebrow">سامانه وام کارکنان</span>
             <h1>{{ title }}</h1>
             <p *ngIf="description">{{ description }}</p>
-        </header>
+        </header></ng-template>
         <div *ngIf="loading" class="loading-state" role="status" aria-live="polite">
             <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> در حال دریافت اطلاعات…
-            <div class="skeleton-line" aria-hidden="true"></div>
+            <p-progressBar mode="indeterminate" [style]="{height:'3px'}"></p-progressBar>
         </div>
         <div *ngIf="error" class="feedback feedback-error" role="alert">
             <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
@@ -27,7 +29,7 @@ import { Component, Input } from '@angular/core';
             <p>اطلاعاتی برای نمایش وجود ندارد.</p>
         </div>
         <div class="page-content"><ng-content></ng-content></div>
-    </section>`,
+    </p-panel></section>`,
     styles: [
         `
             :host {
