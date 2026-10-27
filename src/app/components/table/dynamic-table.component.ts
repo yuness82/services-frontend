@@ -27,6 +27,7 @@ export class DynamicTableComponent implements OnInit {
     @Input() tableStyle: Record<string,string> = {};
     @Input() scrollable = false;
     @Input() scrollHeight: string;
+    @Input() showCurrentPageReport = true;
     @Output() selectionChange = new EventEmitter<any>();
     @Output() onLazyLoad = new EventEmitter<LazyLoadEvent>();
     @Output() onSort = new EventEmitter<any>();
@@ -93,6 +94,7 @@ export class DynamicTableComponent implements OnInit {
     onPageChange = (ev?: LazyLoadEvent) => {
         if (!ev || !Number.isInteger(ev.rows) || ev.rows <= 0 || !Number.isInteger(ev.first) || ev.first < 0) return;
         this._rowsPerPage = ev.rows;
+        this.rows = ev.rows;
         this._page = ev.first;
         const paginationConfig = {
             page: this._pageCalculator(ev.first, ev.rows),

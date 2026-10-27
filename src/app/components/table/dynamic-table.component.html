@@ -8,6 +8,8 @@
     [rows]="!paginator && !lazy ? 0 : (rows || _rowsPerPage)"
     [first]="_page"
     [rowsPerPageOptions]="rowsPerPageOptions"
+    [showCurrentPageReport]="showCurrentPageReport"
+    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
     (onLazyLoad)="onPageChange($event)"
     [selectionMode]="selectionMode"
     [selection]="selection ?? rowData" (selectionChange)="selection=$event;rowData=$event;selectionChange.emit($event)"

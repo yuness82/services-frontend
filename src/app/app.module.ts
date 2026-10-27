@@ -24,6 +24,7 @@ import { AppLayoutModule } from './layout/app.layout.module';
 import { SigningOidcComponent } from './oidc-components/signing-oidc.component';
 import { SignOutOidcComponent } from './oidc-components/signout-oidc.component';
 import { DialogService } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
 
 
 @NgModule({
@@ -35,7 +36,8 @@ import { DialogService } from 'primeng/dynamicdialog';
         BlockUIModule,
         ProgressSpinnerModule,
         RequestStatusComponent,
-        CardModule
+        CardModule,
+        ButtonModule
     ],
     providers: [
         { provide: LocationStrategy, useClass: HashLocationStrategy },

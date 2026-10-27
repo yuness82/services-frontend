@@ -5,6 +5,15 @@ import { DynamicFilterComponent } from './dynamic-filter.component';
 import { BehaviorSubject } from 'rxjs';
 
 describe('Original dynamic filter contract', () => {
+  it('restores explicit defaults so displayed values match the reset query', async()=>{
+    await TestBed.configureTestingModule({imports:[DynamicFilterModule,NoopAnimationsModule]}).compileComponents();
+    const f=TestBed.createComponent(DynamicFilterComponent),c=f.componentInstance;
+    c.formOptions=[{name:'state',type:'dropdown',label:'وضعیت',column:'6',defaultValue:'active'},
+      {name:'enabled',type:'inputswitch',label:'فعال',column:'6',defaultValue:false}];
+    f.detectChanges();c.form.patchValue({state:'archived',enabled:true});
+    const reset=spyOn(c.onFormReset,'emit');c.onClickReset();
+    expect(reset).toHaveBeenCalledWith({state:'active',enabled:false});f.destroy();
+  });
   it('rebinds late loading/value sources, supports cascading fields and releases subscriptions', async()=>{
     await TestBed.configureTestingModule({imports:[DynamicFilterModule,NoopAnimationsModule]}).compileComponents();
     const f=TestBed.createComponent(DynamicFilterComponent),c=f.componentInstance;

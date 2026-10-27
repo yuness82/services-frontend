@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationError, NavigationStart, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { MessageService, PrimeNGConfig } from 'primeng/api';
 import { DataBusService } from './@services/data-bus.service';
 import { ToastService } from './@services/toast.service';
@@ -7,7 +8,7 @@ import { ToastService } from './@services/toast.service';
     selector: 'app-root',
     templateUrl: './app.component.html',
 })
-export class AppComponent implements OnInit, AfterViewInit {
+export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     constructor(
         private messageService: MessageService,
         private toastService: ToastService,
@@ -18,13 +19,19 @@ export class AppComponent implements OnInit, AfterViewInit {
     blocked: boolean;
     showCancelButton: boolean = false;
     subs = [];
+    navigationFailed = false;
+    private readonly subscriptions = new Subscription();
     
     ngOnInit() {
         this.primengConfig.ripple = true;
-        this.databus.onAction.subscribe((dd) => {
+        this.subscriptions.add(this.router.events.subscribe(event => {
+            if (event instanceof NavigationStart) this.navigationFailed = false;
+            if (event instanceof NavigationError) this.navigationFailed = true;
+        }));
+        this.subscriptions.add(this.databus.onAction.subscribe((dd) => {
             if (dd?.action == 'newRequest') this.subs.push(dd.payload);
-        });
-        this.toastService.toastObservable.subscribe((res) => {
+        }));
+        this.subscriptions.add(this.toastService.toastObservable.subscribe((res) => {
             res.map((item) => {
                 this.messageService.add({
                     key: 'error-response',
@@ -34,11 +41,11 @@ export class AppComponent implements OnInit, AfterViewInit {
                     life: 5000,
                 });
             });
-        });
+        }));
     }
 
     ngAfterViewInit(): void {
-        this.router.events.subscribe((ev) => {
+        this.subscriptions.add(this.router.events.subscribe((ev) => {
             if (ev.toString().includes('NavigationStart')) {
                 if (window['Pace']) {
                     window['Pace'].once('start', (a, b, c, d) => {
@@ -51,7 +58,7 @@ export class AppComponent implements OnInit, AfterViewInit {
                     });
                 }
             }
-        });
+        }));
 
         // this.sseService.getSystemNotifications();
         // this.sseService.systemMessage.subscribe({
@@ -75,4 +82,6 @@ export class AppComponent implements OnInit, AfterViewInit {
     onClickCancelLoading() {
         this.subs.map((dd) => dd.complete('destroyed'));
     }
+    retryNavigation() { window.location.reload(); }
+    ngOnDestroy() { this.subscriptions.unsubscribe(); }
 }

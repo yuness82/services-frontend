@@ -84,6 +84,16 @@ textarea {
     font-weight: bold;
     color: var(--loan-accent);
 }
+.p-panel-header .page-heading {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.p-panel-header .page-heading h1,
+.p-panel-header .page-heading p,
+.p-panel-header .page-heading .eyebrow {
+    color: inherit;
+}
 .page-content {
     min-width: 0;
 }

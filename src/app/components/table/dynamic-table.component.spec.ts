@@ -61,6 +61,7 @@ describe('TableComponent', () => {
             component.onPageChange({ first: rows * 2, rows });
             expect(emit).toHaveBeenCalledWith({ page: 3, limit: rows });
             expect(component._page).toBe(rows * 2);
+            expect(component.rows).toBe(rows);
         }
         emit.calls.reset();
         component.onPageChange({ first: 0, rows: 0 });

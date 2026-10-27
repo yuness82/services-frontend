@@ -98,13 +98,14 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
 
     onClickReset() {
         if (this.disabled || this.loading) return;
-        this.form.reset();
+        this.form.reset(Object.fromEntries(this.formOptions.map(item => [item.name, item.defaultValue ?? null])));
         this.syncDisabled();
         this.onFormReset.emit(this.form.value);
     }
     onSubmitForm() {
-        if (this.disabled || this.loading || this.form.invalid) return;
+        if (this.disabled || this.loading) return;
         this.form.markAllAsTouched();
+        if (this.form.invalid) return;
         this.onFilterForm.emit(this.form.value);
     }
     isFormEmpty() {
