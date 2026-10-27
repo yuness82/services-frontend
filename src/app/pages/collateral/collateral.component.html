@@ -300,7 +300,7 @@
                             {{ propertyId ? "ویرایش نسخه ملک" : "ملک جدید" }}
                         </h3>
                         <label for="deed-number">شماره سند</label
-                        ><input
+                        ><input pInputText
                             id="deed-number"
                             name="deedNumber"
                             [(ngModel)]="property.deedNumber"
@@ -320,7 +320,7 @@
                         </select>
                         <label for="property-province"
                             >استان (مرجع ثبت‌شده)</label
-                        ><input
+                        ><input pInputText
                             id="property-province"
                             name="province"
                             [(ngModel)]="property.provinceRef"
@@ -328,7 +328,7 @@
                             [disabled]="busy"
                         />
                         <label for="property-city">شهرستان (مرجع ثبت‌شده)</label
-                        ><input
+                        ><input pInputText
                             id="property-city"
                             name="city"
                             [(ngModel)]="property.cityRef"
@@ -337,7 +337,7 @@
                         />
                         <label for="property-seller"
                             >فروشنده (هویت نیازمند تأیید)</label
-                        ><input
+                        ><input pInputText
                             id="property-seller"
                             name="seller"
                             [(ngModel)]="property.sellerReference"
@@ -346,7 +346,7 @@
                         />
                         <label for="property-owner"
                             >مالک حقوقی (مستقل از فروشنده)</label
-                        ><input
+                        ><input pInputText
                             id="property-owner"
                             name="owner"
                             [(ngModel)]="property.ownerReference"
@@ -421,13 +421,13 @@
                             درسامانه مدارک لازم است.
                         </p>
                         <label for="document-item">شناسه مدرک</label
-                        ><input
+                        ><input pInputText
                             id="document-item"
                             [(ngModel)]="document.itemId"
                             [disabled]="busy"
                         />
                         <label for="document-version">شناسه نسخه</label
-                        ><input
+                        ><input pInputText
                             id="document-version"
                             [(ngModel)]="document.versionId"
                             [disabled]="busy"
@@ -615,7 +615,7 @@
                                 انتخاب، تصویب قاعده تاریخ مؤثر نیست.
                             </aside>
                             <label for="valuation-value">ارزش اعلامی ملک</label
-                            ><input
+                            ><input pInputText
                                 id="valuation-value"
                                 name="value"
                                 [(ngModel)]="valuation.value.value"
@@ -625,7 +625,7 @@
                             />
                             <label for="valuation-unit"
                                 >واحد مبلغ؛تبدیل خودکار نداریم</label
-                            ><input
+                            ><input pInputText
                                 id="valuation-unit"
                                 name="unit"
                                 [(ngModel)]="valuation.value.unit"
@@ -670,7 +670,7 @@
                                 </option>
                             </select>
                             <label for="valuation-notes">توضیحات ارزیابی</label
-                            ><textarea
+                            ><textarea pInputTextarea
                                 id="valuation-notes"
                                 name="notes"
                                 [(ngModel)]="valuation.notes"
@@ -769,7 +769,7 @@
                             />
                             <label for="agreement-reference"
                                 >مرجع پیمان؛تأیید حقوقی جداست</label
-                            ><input
+                            ><input pInputText
                                 id="agreement-reference"
                                 name="agreement"
                                 [(ngModel)]="mortgage.agreementReference"
@@ -778,7 +778,7 @@
                             />
                             <label for="permit-reference"
                                 >مرجع مجوز؛شماره‌سازی نمی‌شود</label
-                            ><input
+                            ><input pInputText
                                 id="permit-reference"
                                 name="permit"
                                 [(ngModel)]="mortgage.permitReference"
@@ -801,7 +801,7 @@
                                     {{ x.data.address }}
                                 </option></select
                             ><label for="mortgage-notes">توضیحات</label
-                            ><textarea
+                            ><textarea pInputTextarea
                                 id="mortgage-notes"
                                 name="mortgageNotes"
                                 [(ngModel)]="mortgage.notes"
@@ -972,7 +972,7 @@
                         ><label [attr.for]="'reference-' + f">{{
                             fieldLabels[f] || f
                         }}</label
-                        ><input
+                        ><input pInputText
                             [id]="'reference-' + f"
                             [name]="f"
                             [(ngModel)]="referenceData[f]"
@@ -990,7 +990,7 @@
                             [(ngModel)]="referenceData.bankEmployee"
                             [disabled]="busy" /><label for="appraiser-personnel"
                             >کد پرسنلی</label
-                        ><input
+                        ><input pInputText
                             id="appraiser-personnel"
                             name="personnel"
                             [(ngModel)]="referenceData.personnelCode"
@@ -999,7 +999,7 @@
                     /></ng-container>
                     <ng-container *ngIf="kind === 'tariff'"
                         ><label for="tariff-fee">مبلغ تعرفه</label
-                        ><input
+                        ><input pInputText
                             id="tariff-fee"
                             name="fee"
                             [(ngModel)]="referenceData.fee.value"
@@ -1007,7 +1007,7 @@
                             pattern="[0-9]+(\.[0-9]+)?"
                             [disabled]="busy" /><label for="tariff-unit"
                             >واحد مبلغ</label
-                        ><input
+                        ><input pInputText
                             id="tariff-unit"
                             name="feeUnit"
                             [(ngModel)]="referenceData.fee.unit"
@@ -1063,7 +1063,7 @@
         <details class="panel">
             <summary>بازیابی عملیات قبلی با شناسه پیگیری</summary>
             <label for="collateral-recovery">شناسه عملیات قبلی</label
-            ><input
+            ><input pInputText
                 id="collateral-recovery"
                 [(ngModel)]="recoveryKey"
                 [disabled]="loading"

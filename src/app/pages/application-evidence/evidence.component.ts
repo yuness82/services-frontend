@@ -1,6 +1,7 @@
 import { PersianTimestampPipe } from '../../foundation/ui/persian-presentation';
 import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
 import { ApplicationSectionNavComponent } from '../../foundation/ui/application-section-nav.component';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy, Optional, ViewChild, inject } from '@angular/core';
 import {
@@ -19,6 +20,7 @@ import { documentName, latestDocument, documentStatus, inquiryStatus, inquiryNam
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         CommonModule,
         FormsModule,
         HttpClientModule,

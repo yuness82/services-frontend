@@ -28,7 +28,7 @@
         >
             <fieldset [disabled]="loading || !!pending">
                 <legend>انتخاب نوع وام</legend>
-                <button type="button" (click)="loadLoanTypes()">
+                <button pButton type="button" (click)="loadLoanTypes()">
                     دریافت انواع وام مجاز برای انتخاب
                 </button>
                 <label for="create-catalog-product"
@@ -52,7 +52,7 @@
                 <details class="advanced-panel" *ngIf="diagnosticsAllowed">
                     <summary>مرجع نوع وام، برای پیگیری فنی</summary>
                     <label for="create-product"
-                        >مرجع نوع وام<input
+                        >مرجع نوع وام<input pInputText
                             id="create-product"
                             name="product"
                             [(ngModel)]="input.loanTypeRef"
@@ -77,7 +77,7 @@
                 </p>
                 <div class="form-grid" *ngIf="diagnosticsAllowed">
                     <label for="create-employee"
-                        >مرجع کارمند *<input
+                        >مرجع کارمند *<input pInputText
                             id="create-employee"
                             name="employee"
                             [(ngModel)]="input.employeeRef"
@@ -101,7 +101,7 @@
                     <label
                         for="create-beneficiary"
                         *ngIf="input.beneficiary.kind === 'dependent'"
-                        >مرجع مستقل وابسته / مستمری‌بگیر *<input
+                        >مرجع مستقل وابسته / مستمری‌بگیر *<input pInputText
                             id="create-beneficiary"
                             name="beneficiary"
                             [(ngModel)]="input.beneficiary.ref"
@@ -147,7 +147,7 @@
                     >
                 </div>
                 <label for="create-notes"
-                    >توضیحات<textarea
+                    >توضیحات<textarea pInputTextarea
                         id="create-notes"
                         name="notes"
                         [(ngModel)]="input.notes"
@@ -185,7 +185,7 @@
             <p>
                 شناسه پیگیری <bdi>{{ pending.operationId }}</bdi>
             </p>
-            <button *ngIf="!loading" type="button" (click)="sendPending()">
+            <button pButton *ngIf="!loading" type="button" (click)="sendPending()">
                 پیگیری همان عملیات
             </button>
         </div>
@@ -197,7 +197,7 @@
                     شماره رسمی درخواست صادر نشده است. از اینجا می‌توانید ادامه
                     دهید.
                 </p>
-                <button (click)="startJourney()" [disabled]="loading">
+                <button pButton (click)="startJourney()" [disabled]="loading">
                     {{
                         pendingJourney
                             ? "پیگیری همان عملیات شروع گردش"

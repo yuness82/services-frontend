@@ -1,7 +1,10 @@
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
+import { IFormStructure } from '../../components/dynamic-filter/form.type';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Validators } from '@angular/forms';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -9,7 +12,7 @@ import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { ApplicationDraftClient, DraftListItem, DraftOperation } from './application-draft.component';
 @Component({
     standalone: true,
-    imports: [DynamicTableModule, CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
+    imports: [ReferenceUiModule, DynamicTableModule, CommonModule, FormsModule, HttpClientModule, RouterModule, PageFrameComponent],
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
         title="پیش‌نویس‌های من"
@@ -17,23 +20,9 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
         [loading]="loading"
         [error]="error"
     >
-        <form (ngSubmit)="load(0)">
-            <label for="draft-state">وضعیت</label
-            ><select id="draft-state" name="state" [(ngModel)]="state" [disabled]="loading">
-                <option value="active">فعال</option>
-                <option value="archived">بایگانی‌شده</option>
-                <option value="all">همه</option>
-            </select>
-            <label for="draft-product-filter">مرجع نوع وام</label
-            ><input
-                id="draft-product-filter"
-                name="product"
-                [(ngModel)]="product"
-                maxlength="256"
-                [disabled]="loading"
-            />
-            <button type="submit" [disabled]="loading">بازیابی فهرست</button>
-        </form>
+        <aja-dynamic-filter pageTitle="جستجوی پیش‌نویس‌ها" [formOptions]="draftFilters"
+            [disabled]="loading" (onFilterForm)="filterDrafts($event)"
+            (onFormReset)="filterDrafts($event)"></aja-dynamic-filter>
         <p *ngIf="loaded && !items.length && !error" role="status">پیش‌نویسی در این فیلتر یافت نشد.</p>
         <aja-dynamic-table
             *ngIf="items.length"
@@ -78,7 +67,7 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
                 <a [routerLink]="[draftBase, draft.id]">{{
                     draft.lifecycle === 'archived' ? 'مشاهده سابقه' : 'بازکردن و ادامه'
                 }}</a>
-                <button
+                <button pButton
                     *ngIf="draft.lastOperationId"
                     type="button"
                     (click)="recover(draft.lastOperationId)"
@@ -89,18 +78,18 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
             </td>
         </ng-template>
         <nav aria-label="صفحه‌بندی پیش‌نویس">
-            <button type="button" (click)="load(offset - 20)" [disabled]="loading || offset === 0">قبلی</button
-            ><button type="button" (click)="load(offset + 20)" [disabled]="loading || !hasMore">بعدی</button>
+            <button pButton type="button" (click)="load(offset - 20)" [disabled]="loading || offset === 0">قبلی</button
+            ><button pButton type="button" (click)="load(offset + 20)" [disabled]="loading || !hasMore">بعدی</button>
         </nav>
         <form (ngSubmit)="recover(operationId)">
             <label for="draft-operation">شناسه پیگیری عملیات نامعلوم</label
-            ><input
+            ><input pInputText
                 id="draft-operation"
                 name="operation"
                 [(ngModel)]="operationId"
                 required
                 [disabled]="recovering"
-            /><button type="submit" [disabled]="recovering || !operationId">استعلام نتیجه؛ بدون ثبت مجدد</button>
+            /><button pButton type="submit" [disabled]="recovering || !operationId">استعلام نتیجه؛ بدون ثبت مجدد</button>
         </form>
         <p *ngIf="recovering" role="status">در حال استعلام نتیجه...</p>
         <p *ngIf="recoveryError" role="alert">{{ recoveryError }}</p>
@@ -119,6 +108,18 @@ export class MyDraftsComponent implements OnInit, OnDestroy {
     items: DraftListItem[] = [];
     state = 'active';
     product = '';
+    readonly draftFilters: IFormStructure[] = [
+        {type:'dropdown',name:'state',label:'وضعیت',defaultValue:'active',column:'6',selectOptions:[
+            {label:'فعال',value:'active'},{label:'بایگانی‌شده',value:'archived'},{label:'همه',value:'all'}]},
+        {type:'text',name:'product',label:'مرجع نوع وام',column:'6',
+            validations:[{name:'maxlength',validation:Validators.maxLength(256),message:'حداکثر ۲۵۶ نویسه مجاز است.'}]},
+    ];
+    filterDrafts(value: Record<string, any>) {
+        if (this.loading) return;
+        this.state = ['active','archived','all'].includes(value.state) ? value.state : 'active';
+        this.product = typeof value.product === 'string' ? value.product.trim() : '';
+        this.load(0);
+    }
     offset = 0;
     hasMore = false;
     loading = false;

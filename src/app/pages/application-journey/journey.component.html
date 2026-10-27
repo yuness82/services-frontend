@@ -26,7 +26,7 @@
                 routerLink="/loan/applications/new-draft"
                 ><i class="pi pi-plus" aria-hidden="true"></i> درخواست جدید</a
             >
-            <button (click)="load()" [disabled]="busy">
+            <button pButton (click)="load()" [disabled]="busy">
                 <i class="pi pi-refresh" aria-hidden="true"></i> بازخوانی فهرست
             </button>
         </div>
@@ -50,7 +50,7 @@
             </p>
             <div *ngIf="view === 'applicant' || view === 'administrator'">
                 <a routerLink="/loan/applications/drafts">پیش‌نویس‌های من</a
-                ><button (click)="loadDrafts()" [disabled]="busy">
+                ><button pButton (click)="loadDrafts()" [disabled]="busy">
                     پیش‌نویس‌های قابل ادامه
                 </button>
                 <label
@@ -61,7 +61,7 @@
                         </option>
                     </select></label
                 >
-                <button (click)="start()" [disabled]="busy || !draftId">
+                <button pButton (click)="start()" [disabled]="busy || !draftId">
                     شروع گردش این پیش‌نویس</button
                 ><a
                     *ngIf="draftId"
@@ -70,7 +70,7 @@
                 >
             </div>
         </details>
-        <button
+        <button pButton
             *ngIf="selected"
             class="case-picker-toggle"
             [class.office-picker-toggle]="view === 'administrator'"
@@ -104,7 +104,7 @@
                 >
                     درخواستی در دامنه مجاز یافت نشد.
                 </p>
-                <button
+                <button pButton
                     class="case-option"
                     *ngFor="let w of items"
                     (click)="open(w.id)"
@@ -122,12 +122,12 @@
                     ></small>
                 </button>
                 <div class="workspace-actions">
-                    <button
+                    <button pButton
                         (click)="page(-20)"
                         [disabled]="busy || offset === 0"
                     >
                         قبلی</button
-                    ><button (click)="page(20)" [disabled]="busy || !hasMore">
+                    ><button pButton (click)="page(20)" [disabled]="busy || !hasMore">
                         بعدی
                     </button>
                 </div>
@@ -145,7 +145,7 @@
                             stateLabel(a.state)
                         }}</span>
                     </div>
-                    <button (click)="open(a.id)" [disabled]="busy">
+                    <button pButton (click)="open(a.id)" [disabled]="busy">
                         بازخوانی درخواست
                     </button>
                 </header>
@@ -194,7 +194,7 @@
                     نسخه جدید را بررسی کنید.
                 </p>
                 <nav class="journey-tabs" aria-label="مراحل پرونده">
-                    <button
+                    <button pButton
                         *ngFor="let s of steps; let i = index"
                         (click)="selectStep(s.id)"
                         [attr.aria-current]="step === s.id ? 'step' : null"
@@ -252,21 +252,21 @@
                             <article *ngIf="view === 'applicant' || view === 'administrator'">
                                 <strong>اطلاعات و شرایط درخواستی</strong>
                                 <p>{{ stepEvidence("terms") }}</p>
-                                <button (click)="selectStep('terms')">
+                                <button pButton (click)="selectStep('terms')">
                                     مشاهده شرایط
                                 </button>
                             </article>
                             <article *ngIf="view !== 'manager'">
                                 <strong>پاسخ ضامن</strong>
                                 <p>{{ stepEvidence("guarantors") }}</p>
-                                <button (click)="selectStep('guarantors')">
+                                <button pButton (click)="selectStep('guarantors')">
                                     پیگیری ضامن
                                 </button>
                             </article>
                             <article *ngIf="view !== 'guarantor'">
                                 <strong>بررسی مدیر</strong>
                                 <p>{{ stepEvidence("manager") }}</p>
-                                <button (click)="selectStep('manager')">
+                                <button pButton (click)="selectStep('manager')">
                                     مشاهده بررسی مدیر
                                 </button>
                             </article>
@@ -402,12 +402,12 @@
                             data-edit-group="references"
                         >
                             <label
-                                >شناسه نسخه سیاست<input
+                                >شناسه نسخه سیاست<input pInputText
                                     [(ngModel)]="policyId" /></label
                             ><label
-                                >بازبینی سیاست<input
+                                >بازبینی سیاست<input pInputText
                                     [(ngModel)]="policyRevision" /></label
-                            ><button
+                            ><button pButton
                                 (click)="
                                     run('bind-policy', {
                                         reference: {
@@ -420,9 +420,9 @@
                             >
                                 ثبت مرجع صریح سیاست</button
                             ><label
-                                >بازبینی فعلی پیش‌نویس<input
+                                >بازبینی فعلی پیش‌نویس<input pInputText
                                     [(ngModel)]="draftRevision" /></label
-                            ><button
+                            ><button pButton
                                 (click)="
                                     run('refresh-draft', {
                                         expectedDraftRevision: draftRevision,
@@ -432,9 +432,9 @@
                             >
                                 تطبیق مجدد پیش‌نویس</button
                             ><label
-                                >مرجع دعوت‌نامه<input
+                                >مرجع دعوت‌نامه<input pInputText
                                     [(ngModel)]="invitationReference" /></label
-                            ><button
+                            ><button pButton
                                 (click)="
                                     run('bind-invitation', {
                                         invitationReference:
@@ -469,7 +469,7 @@
                     </div>
                     <div *ngIf="view === 'applicant'; else readOnlyTerms">
                         <div class="workspace-actions">
-                            <button
+                            <button pButton
                                 (click)="
                                     run('applicant-decision', {
                                         decision: 'ACCEPTED',
@@ -478,7 +478,7 @@
                                 [disabled]="busy"
                             >
                                 پذیرش صریح متقاضی</button
-                            ><button
+                            ><button pButton
                                 class="secondary"
                                 (click)="
                                     run('applicant-decision', {
@@ -499,7 +499,7 @@
                                 <legend>شرایط درخواستی</legend>
                                 <div class="form-grid">
                                     <label for="journey-amount"
-                                        >مبلغ درخواستی دقیق<input
+                                        >مبلغ درخواستی دقیق<input pInputText
                                             id="journey-amount"
                                             name="amount"
                                             dir="ltr"
@@ -526,7 +526,7 @@
                                         ></label
                                     >
                                     <label
-                                        >مدت درخواستی (ماه)<input
+                                        >مدت درخواستی (ماه)<input pInputText
                                             name="months"
                                             type="number"
                                             [(ngModel)]="months"
@@ -542,12 +542,12 @@
                                     صریح وارد کنید.
                                 </p>
                                 <div class="workspace-actions">
-                                    <button
+                                    <button pButton
                                         type="submit"
                                         [disabled]="termsForm.invalid"
                                     >
                                         ذخیره شرایط درخواستی</button
-                                    ><button
+                                    ><button pButton
                                         type="button"
                                         class="secondary"
                                         (click)="
@@ -620,7 +620,7 @@
                             فهرست همکاران مجاز هنوز دریافت نشده است؛ مشخصات
                             دلخواه جایگزین نمی‌شود.
                         </p>
-                        <button
+                        <button pButton
                             (click)="
                                 run('propose-guarantor', {
                                     candidateReference: candidateReference,
@@ -651,7 +651,7 @@
                                   ? "اطلاعات درخواست تغییر کرده؛ بازبینی پاسخ لازم است"
                                   : "هنوز پاسخی ثبت نشده است"
                         }}</small
-                        ><button
+                        ><button pButton
                             *ngIf="
                                 g.state === 'REJECTED' && view === 'applicant'
                             "
@@ -689,12 +689,12 @@
                             }}
                         </p>
                         <div class="workspace-actions">
-                            <button
+                            <button pButton
                                 (click)="guarantor(g.id, 'ACCEPTED')"
                                 [disabled]="busy || g.state === 'REPLACED'"
                             >
                                 پذیرش ضمانت خودم</button
-                            ><button
+                            ><button pButton
                                 class="secondary"
                                 (click)="guarantor(g.id, 'REJECTED')"
                                 [disabled]="busy || g.state === 'REPLACED'"
@@ -748,7 +748,7 @@
                     </p>
                     <div *ngIf="view === 'manager'" data-edit-group="manager">
                         <label for="manager-reason"
-                            >دلیل رد / اصلاح<textarea
+                            >دلیل رد / اصلاح<textarea pInputTextarea
                                 id="manager-reason"
                                 [(ngModel)]="reason"
                                 [disabled]="busy"
@@ -759,18 +759,18 @@
                             کنید.</small
                         >
                         <div class="workspace-actions">
-                            <button
+                            <button pButton
                                 (click)="manager('APPROVED')"
                                 [disabled]="busy"
                             >
                                 تأیید مرحله مدیر</button
-                            ><button
+                            ><button pButton
                                 class="secondary"
                                 (click)="manager('REJECTED')"
                                 [disabled]="busy || !reason.trim()"
                             >
                                 رد با دلیل</button
-                            ><button
+                            ><button pButton
                                 class="secondary"
                                 (click)="
                                     run('request-correction', {
@@ -820,9 +820,9 @@
                         </ul>
                     </div>
                     <div class="workspace-actions" *ngIf="view === 'applicant'">
-                        <button (click)="run('prepare', {})" [disabled]="busy">
+                        <button pButton (click)="run('prepare', {})" [disabled]="busy">
                             بازبینی نهایی پیش از ارسال</button
-                        ><button
+                        ><button pButton
                             (click)="run('confirm', {})"
                             [disabled]="
                                 busy || a.state !== 'PRE_SUBMISSION_REVIEW'
@@ -863,7 +863,7 @@
                         <strong>{{ blockerLabel(n.kind) }}</strong
                         ><time>{{ n.createdAt | persianTimestamp }}</time>
                         <div class="workspace-actions">
-                            <button
+                            <button pButton
                                 (click)="
                                     run('notification-received', {
                                         notificationId: n.id,
@@ -872,7 +872,7 @@
                                 [disabled]="busy"
                             >
                                 ثبت دریافت در پنل خودم</button
-                            ><button
+                            ><button pButton
                                 (click)="
                                     run('notification-view', {
                                         notificationId: n.id,
@@ -881,7 +881,7 @@
                                 [disabled]="busy"
                             >
                                 ثبت مشاهده خودم</button
-                            ><button
+                            ><button pButton
                                 (click)="
                                     run('notification-ack', {
                                         notificationId: n.id,
@@ -930,9 +930,9 @@
         </div>
         <div *ngIf="pending && !loading" class="workspace-alert" role="alert">
             نتیجه نامشخص؛عملیات تازه نفرستید. <bdi>{{ pending.key }}</bdi
-            ><button (click)="retry()" [disabled]="loading">
+            ><button pButton (click)="retry()" [disabled]="loading">
                 تکرار همان عملیات</button
-            ><button
+            ><button pButton
                 (click)="recoveryKey = pending.key; recover()"
                 [disabled]="loading"
             >
@@ -942,10 +942,10 @@
         <details class="advanced-panel">
             <summary>پیگیری عملیات در نشست دیگر</summary>
             <label
-                >شناسه عملیات برای بازیابی<input
+                >شناسه عملیات برای بازیابی<input pInputText
                     [(ngModel)]="recoveryKey"
                     dir="ltr" /></label
-            ><button (click)="recover()" [disabled]="loading || !recoveryKey">
+            ><button pButton (click)="recover()" [disabled]="loading || !recoveryKey">
                 بازیابی نتیجه
             </button>
             <p>

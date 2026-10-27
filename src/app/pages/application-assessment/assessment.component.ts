@@ -1,3 +1,4 @@
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { PersianTimestampPipe } from '../../foundation/ui/persian-presentation';
 import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
 import { ApplicationSectionNavComponent } from '../../foundation/ui/application-section-nav.component';
@@ -18,6 +19,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         CommonModule,
         FormsModule,
         HttpClientModule,
@@ -48,7 +50,7 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                     <option value="administrator">کارتابل کارشناس مجاز</option>
                 </select>
                 <p>انتخاب نما مجوز ایجاد نمی‌کند؛دامنه سمت سرور کنترل می‌شود.</p>
-                <button (click)="load()" [disabled]="busy">بازخوانی کارتابل</button>
+                <button pButton (click)="load()" [disabled]="busy">بازخوانی کارتابل</button>
                 <p *ngIf="!loading && !items.length && !error">درخواستی در دامنه مجاز نیست.</p>
                 <ul>
                     <li *ngFor="let item of items">
@@ -59,19 +61,19 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                                 (change)="toggle(item.id)"
                                 [disabled]="busy"
                             />انتخاب برای ارزیابی مستقل</label
-                        ><button (click)="open(item)" [disabled]="busy">
+                        ><button pButton (click)="open(item)" [disabled]="busy">
                             {{ friendlyTitle(loanTypeTitles[item.loanTypeRef]) }}
                         </button>
                     </li>
                 </ul>
-                <button (click)="page(-20)" [disabled]="busy || offset === 0">قبلی</button
-                ><button (click)="page(20)" [disabled]="busy || !hasMore">بعدی</button>
+                <button pButton (click)="page(-20)" [disabled]="busy || offset === 0">قبلی</button
+                ><button pButton (click)="page(20)" [disabled]="busy || !hasMore">بعدی</button>
                 <section *ngIf="view === 'administrator'">
                     <p>هر مورد تراکنش و نتیجه مستقل دارد؛این عملیات بررسی رسمی گروهی نیست و قانون یکسان فرض نمی‌کند.</p>
-                    <button (click)="batch()" [disabled]="busy || !chosen.size">ارزیابی موارد منتخب</button>
+                    <button pButton (click)="batch()" [disabled]="busy || !chosen.size">ارزیابی موارد منتخب</button>
                     <article *ngFor="let item of batchResults">
                         <p>{{ item.id }} — {{ item.status }} {{ item.message }}</p>
-                        <button *ngIf="item.result" (click)="showBatch(item.result)" [disabled]="busy">
+                        <button pButton *ngIf="item.result" (click)="showBatch(item.result)" [disabled]="busy">
                             نمایش نتیجه این مورد
                         </button>
                     </article>
@@ -108,12 +110,12 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                 </dl>
                 <p *ngIf="diagnosticsAllowed">بازبینی فعلی {{ selected.revision }}</p>
                 <p>بررسی تازه، مدارک و پاسخ‌های فعلی را کنترل می‌کند؛ نبود اطلاعات به معنی رد صلاحیت نیست.</p>
-                <button (click)="assess()" [disabled]="busy">بررسی دوباره شرایط پرونده</button>
+                <button pButton (click)="assess()" [disabled]="busy">بررسی دوباره شرایط پرونده</button>
                 <h3>نتیجه بررسی‌های قبلی</h3>
                 <p *ngIf="!history.length">ارزیابی ثبت‌شده‌ای نیست.</p>
                 <ul class="assessment-history">
                     <li *ngFor="let h of history">
-                        <button (click)="read(h.id)" [disabled]="busy">
+                        <button pButton (click)="read(h.id)" [disabled]="busy">
                             {{ h.assessedAt | persianTimestamp }}
                         </button>
                     </li>
@@ -284,16 +286,16 @@ import { AssessmentClient, AssessmentAudience, AssessmentCommand, AssessmentView
                 <ul>
                     <li *ngFor="let item of pendingBatch">{{ item.id }} / {{ item.operationId }}</li>
                 </ul>
-                <button (click)="batch()" [disabled]="loading">تکرار همان موارد با شناسه‌های قبلی</button>
+                <button pButton (click)="batch()" [disabled]="loading">تکرار همان موارد با شناسه‌های قبلی</button>
             </section>
             <p *ngIf="pending && !loading" role="alert">
-                نتیجه نامشخص؛{{ pending.key }}<button (click)="retry()" [disabled]="loading">تکرار همان ارزیابی</button
-                ><button (click)="recover()" [disabled]="loading">بازیابی همان عملیات</button>
+                نتیجه نامشخص؛{{ pending.key }}<button pButton (click)="retry()" [disabled]="loading">تکرار همان ارزیابی</button
+                ><button pButton (click)="recover()" [disabled]="loading">بازیابی همان عملیات</button>
             </p>
             <details class="advanced-panel">
                 <summary>پیگیری ارزیابی ذخیره‌شده در جلسه قبل</summary>
                 <label for="assessment-operation">کد پیگیری ذخیره قبلی</label
-                ><input id="assessment-operation" [(ngModel)]="operationKey" /><button
+                ><input pInputText id="assessment-operation" [(ngModel)]="operationKey" /><button pButton
                     (click)="recoverPrevious()"
                     [disabled]="busy || !selected || !operationKey"
                 >

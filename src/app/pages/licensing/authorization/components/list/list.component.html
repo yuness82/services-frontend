@@ -26,8 +26,8 @@
         </span>
     </ng-template>
     <ng-template pTemplate="body">
-        <p-table defaultValue (onLazyLoad)="tablePagination.onLazyLoad($event)" [totalRecords]="tableData?.total ?? 0"
-            [value]="tableData?.data" [customSort]="true" [loading]="loading" [loadingIcon]="'pi-circle-o-notch'"
+        <aja-dynamic-table [rows]="5" [rowsPerPageOptions]="[5,10,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false" (onLazyLoad)="tablePagination.onLazyLoad($event)" [total]="tableData?.total ?? 0"
+            [tableData]="tableData?.data" [customSort]="true" [loading]="loading" [loadingIcon]="'pi-circle-o-notch'"
             selectionMode="single" [(selection)]="selectedAuthorization" (onRowSelect)="onRowSelect($event)"
             (onRowUnselect)="onRowSelect($event)" (onSort)="onSortChange()">
             <ng-template pTemplate="header">
@@ -72,7 +72,7 @@
 
                 </tr>
             </ng-template>
-        </p-table>
+        </aja-dynamic-table>
     </ng-template>
 </p-panel>
 <p-confirmDialog #cd key="deleteDialog">

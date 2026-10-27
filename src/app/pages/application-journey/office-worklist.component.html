@@ -7,66 +7,16 @@
         متقاضی، اقدام بعدی و مدارک هر پرونده را بررسی کنید. نمایش این فهرست مجوز
         تصویب یا پرداخت نیست.
     </p>
-    <div class="admin-filter">
-        <label for="office-search"
-            >نام متقاضی، شعبه یا عنوان وام<input
-                id="office-search"
-                [(ngModel)]="search"
-                [disabled]="loading" /></label
-        ><label for="office-state"
-            >وضعیت درخواست<select id="office-state" [(ngModel)]="stateFilter">
-                <option value="">همه وضعیت‌های این صفحه</option>
-                <option *ngFor="let s of states" [value]="s">
-                    {{ stateLabel(s) }}
-                </option>
-            </select></label
-        ><label for="office-action"
-            >مسئول اقدام<select id="office-action" [(ngModel)]="actionFilter">
-                <option value="">همه</option>
-                <option value="applicant">متقاضی</option>
-                <option value="guarantor">ضامن</option>
-                <option value="manager">مدیر</option>
-                <option value="office">کارشناس و مرجع مربوط</option>
-            </select></label
-        >
-    </div>
-    <p class="workspace-hint">
-        جست‌وجو، فیلتر و مرتب‌سازی فقط روی همین صفحه از نتایج دریافتی اعمال
-        می‌شود؛ جست‌وجوی کل پایگاه داده نیست. دسترسی منطقه‌ای در سرور کنترل
-        می‌شود.
-    </p>
-    <details class="advanced-panel">
-        <summary>فیلترهای بیشتر همین صفحه</summary>
-        <div class="admin-form-grid">
-            <label for="office-type"
-                >نوع وام<select id="office-type" [(ngModel)]="typeFilter">
-                    <option value="">همه انواع این صفحه</option>
-                    <option *ngFor="let type of types" [value]="type">
-                        {{ friendlyTitle(loanTypeTitles[type]) }}
-                    </option>
-                </select></label
-            ><label for="office-region"
-                >منطقه<select id="office-region" [(ngModel)]="regionFilter">
-                    <option value="">همه مناطق مجاز این صفحه</option>
-                    <option *ngFor="let r of regions" [value]="r.regionRef">
-                        {{ r.region }}
-                    </option>
-                </select></label
-            ><label for="office-sort"
-                >مرتب‌سازی<select id="office-sort" [(ngModel)]="sortBy">
-                    <option value="received">ترتیب دریافت از سرور</option>
-                    <option value="name">نام متقاضی</option>
-                    <option value="type">عنوان وام</option>
-                </select></label
-            >
-        </div>
-    </details>
+    <aja-dynamic-filter pageTitle="جستجو در همین صفحه کارتابل" [formOptions]="worklistFilters"
+        [disabled]="loading" (onFormValueChange)="applyWorklistFilters($event)"
+        (onFilterForm)="applyWorklistFilters($event)" (onFormReset)="applyWorklistFilters($event)"></aja-dynamic-filter>
+    <p class="workspace-hint">جست‌وجو، فیلتر و مرتب‌سازی فقط روی همین صفحه از نتایج دریافتی اعمال می‌شود؛ جست‌وجوی کل پایگاه داده نیست. دسترسی منطقه‌ای در سرور کنترل می‌شود.</p>
     <div class="admin-result-tools">
         <p>
             {{ visibleItems.length }} مورد از {{ items.length }} درخواست این
             صفحه
         </p>
-        <button (click)="clearFilters()">پاک‌کردن فیلترها</button>
+
     </div>
     <p
         *ngIf="!loading && !visibleItems.length"
@@ -150,7 +100,7 @@
                 >
             </td>
             <td data-label="پیگیری پرونده">
-                <button (click)="openCase.emit(item.id)" [disabled]="blocked">
+                <button pButton (click)="openCase.emit(item.id)" [disabled]="blocked">
                     بازکردن پرونده</button
                 ><a
                     routerLink="/loan/applications/evidence"
@@ -182,13 +132,13 @@
         </ng-template>
     </div>
     <nav class="workspace-actions" aria-label="صفحه‌بندی کارتابل">
-        <button
+        <button pButton
             (click)="pageChange.emit(-20)"
             [disabled]="blocked || offset === 0"
         >
             صفحه قبل</button
         ><span>صفحه {{ offset / 20 + 1 }}</span
-        ><button (click)="pageChange.emit(20)" [disabled]="blocked || !hasMore">
+        ><button pButton (click)="pageChange.emit(20)" [disabled]="blocked || !hasMore">
             صفحه بعد
         </button>
     </nav>

@@ -1,3 +1,4 @@
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import {
     PERSONNEL_PRESENTATION,
@@ -18,7 +19,7 @@ import { RouterModule } from '@angular/router';
 @Component({
     selector: 'aja-dashboard',
     standalone: true,
-    imports: [CommonModule, RouterModule, HttpClientModule, PageFrameComponent, EmployeeProfileComponent],
+    imports: [ReferenceUiModule, CommonModule, RouterModule, HttpClientModule, PageFrameComponent, EmployeeProfileComponent],
     templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit, OnDestroy {

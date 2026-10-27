@@ -1,3 +1,4 @@
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { PERSONNEL_PRESENTATION, ApplicationPeople } from '../../foundation/ui/personnel-presentation';
@@ -24,6 +25,7 @@ import { JalaliDateInputComponent } from '../../foundation/ui/jalali-date-input.
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         CommonModule,
         FormsModule,
         HttpClientModule,

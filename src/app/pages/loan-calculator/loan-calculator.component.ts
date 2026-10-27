@@ -7,6 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { DropdownModule } from 'primeng/dropdown';
 import { TableModule } from 'primeng/table';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { environment } from 'src/environments/environment';
 
 interface CalculationResult {
@@ -26,7 +27,7 @@ interface CalculationResult {
 @Component({
     selector: 'aja-loan-calculator',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, DropdownModule, TableModule],
+    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, DropdownModule, TableModule, DynamicTableModule],
     templateUrl: './loan-calculator.component.html',
 })
 export class LoanCalculatorComponent implements OnDestroy {

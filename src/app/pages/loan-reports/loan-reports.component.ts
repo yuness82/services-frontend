@@ -7,6 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { DropdownModule } from 'primeng/dropdown';
 import { TableModule } from 'primeng/table';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { PersianDatePickerModule } from '@/components/persian-date-picker/persian-date-picker.module';
 import { environment } from 'src/environments/environment';
 import { printReport, spreadsheetXml } from './report-export';
@@ -14,7 +15,7 @@ import { printReport, spreadsheetXml } from './report-export';
 interface InstallmentRow { id: number; personnelNo: number; requestNo: number; loanTypeId: number; installmentNumber: number; dueDate: string; amount: string; principal: string; interest: string; fee: string; insurance: string; isSuspended: boolean; }
 interface InstallmentReport { data: InstallmentRow[]; total: number; page: number; limit: number; notice: string; summary: { totalAmount: string; totalPrincipal: string; totalInterest: string; totalFee: string; totalInsurance: string; suspendedAmount: string }; }
 @Component({ selector: 'aja-loan-reports', standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, DropdownModule, TableModule, PersianDatePickerModule],
+    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, DropdownModule, TableModule, DynamicTableModule, PersianDatePickerModule],
     templateUrl: './loan-reports.component.html' })
 export class LoanReportsComponent implements OnDestroy {
     private destroyed = new Subject<void>();

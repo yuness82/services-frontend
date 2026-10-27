@@ -45,12 +45,12 @@
                         </option>
                     </select>
                 </label>
-                <button (click)="load()" [disabled]="busy">
+                <button pButton (click)="load()" [disabled]="busy">
                     به‌روزرسانی فهرست
                 </button>
             </div>
             <label for="evidence-search">جست‌وجو در همین صفحه</label
-            ><input
+            ><input pInputText
                 id="evidence-search"
                 [(ngModel)]="search"
                 placeholder="نام وام یا وضعیت پیگیری"
@@ -63,7 +63,7 @@
                 خود را ادامه دهید.
             </p>
             <div class="evidence-case-list">
-                <button
+                <button pButton
                     *ngFor="let item of filteredItems"
                     (click)="open(item)"
                     [disabled]="busy"
@@ -82,9 +82,9 @@
                 در این صفحه موردی با این عبارت پیدا نشد.
             </p>
             <div class="workspace-actions">
-                <button (click)="page(-20)" [disabled]="busy || offset === 0">
+                <button pButton (click)="page(-20)" [disabled]="busy || offset === 0">
                     صفحه قبل</button
-                ><button (click)="page(20)" [disabled]="busy || !hasMore">
+                ><button pButton (click)="page(20)" [disabled]="busy || !hasMore">
                     صفحه بعد
                 </button>
             </div>
@@ -126,13 +126,13 @@
             class="journey-tabs"
             aria-label="بخش مدارک و استعلام"
         >
-            <button
+            <button pButton
                 (click)="setSection('documents')"
                 [attr.aria-current]="section === 'documents' ? 'page' : null"
             >
                 مدارک پرونده
             </button>
-            <button
+            <button pButton
                 (click)="setSection('inquiries')"
                 [attr.aria-current]="section === 'inquiries' ? 'page' : null"
             >
@@ -215,7 +215,7 @@
                         حقوقی نیست.
                     </p>
                     <div class="workspace-actions">
-                        <button
+                        <button pButton
                             (click)="download(entry.document.id, version)"
                             [disabled]="busy"
                         >
@@ -237,18 +237,18 @@
                         </p>
                         <label [attr.for]="'reason-' + version.id"
                             >توضیح بررسی <span>(برای رد الزامی)</span></label
-                        ><input
+                        ><input pInputText
                             [id]="'reason-' + version.id"
                             [attr.data-edit-group]="'review:' + version.id"
                             [(ngModel)]="reasons[version.id]"
                         />
                         <div class="workspace-actions">
-                            <button
+                            <button pButton
                                 (click)="review(entry, version, true)"
                                 [disabled]="busy"
                             >
                                 ثبت پذیرش مدرک</button
-                            ><button
+                            ><button pButton
                                 (click)="review(entry, version, false)"
                                 [disabled]="busy || !reasons[version.id]"
                             >
@@ -287,7 +287,7 @@
                         <bdi>{{ files[entry.target.key].name }}</bdi
                         >؛ هنوز ذخیره نشده است.
                     </p>
-                    <button
+                    <button pButton
                         class="primary-action"
                         (click)="upload(entry)"
                         [disabled]="busy || !files[entry.target.key]"
@@ -322,7 +322,7 @@
                             <p *ngIf="version.businessVerification?.reason">
                                 {{ version.businessVerification.reason }}
                             </p>
-                            <button
+                            <button pButton
                                 (click)="download(entry.document.id, version)"
                                 [disabled]="busy"
                             >
@@ -330,7 +330,7 @@
                             </button>
                         </li>
                     </ol>
-                    <button
+                    <button pButton
                         (click)="history(entry.document.id)"
                         [disabled]="busy"
                     >
@@ -430,7 +430,7 @@
                         }}</span>
                     </header>
                     <p>{{ inquiryState(jobFor(target)).next }}</p>
-                    <button
+                    <button pButton
                         *ngIf="canRequest(target)"
                         (click)="requestInquiry(target)"
                         [disabled]="busy"
@@ -473,7 +473,7 @@
                             زمان دریافت پاسخ:
                             {{ job.result.receivedAt | persianTimestamp }}
                         </p>
-                        <button (click)="history(job.id)" [disabled]="busy">
+                        <button pButton (click)="history(job.id)" [disabled]="busy">
                             سوابق این استعلام
                         </button>
                         <details *ngIf="supportView" class="advanced-panel">
@@ -497,13 +497,13 @@
                             <section *ngIf="view === 'administrator'">
                                 <label [attr.for]="'inquiry-reason-' + job.id"
                                     >دلیل اقدام عملیاتی</label
-                                ><input
+                                ><input pInputText
                                     [id]="'inquiry-reason-' + job.id"
                                     [attr.data-edit-group]="'inquiry:' + job.id"
                                     [(ngModel)]="reasons[job.id]"
                                 />
                                 <div class="workspace-actions">
-                                    <button
+                                    <button pButton
                                         (click)="
                                             operateInquiry(job, 'dispatch')
                                         "
@@ -512,12 +512,12 @@
                                         "
                                     >
                                         ارسال درخواست صف</button
-                                    ><button
+                                    ><button pButton
                                         (click)="operateInquiry(job, 'retry')"
                                         [disabled]="busy || !reasons[job.id]"
                                     >
                                         تطبیق نتیجه و تلاش دوباره</button
-                                    ><button
+                                    ><button pButton
                                         (click)="operateInquiry(job, 'cancel')"
                                         [disabled]="busy || !reasons[job.id]"
                                     >
@@ -529,7 +529,7 @@
                     </article>
                 </details>
             </ng-container>
-            <button (click)="refresh()" [disabled]="busy">
+            <button pButton (click)="refresh()" [disabled]="busy">
                 به‌روزرسانی وضعیت استعلام‌ها
             </button>
         </section>
@@ -556,9 +556,9 @@
                 فایل و اطلاعات شما حفظ شده‌اند. ابتدا نتیجه همین عملیات را
                 بازیابی کنید؛ فایل را دوباره در درخواست تازه نفرستید.
             </p>
-            <button (click)="recover(pending.key)" [disabled]="loading">
+            <button pButton (click)="recover(pending.key)" [disabled]="loading">
                 بررسی نتیجه ذخیره</button
-            ><button (click)="retry()" [disabled]="loading">
+            ><button pButton (click)="retry()" [disabled]="loading">
                 تلاش دوباره برای همان ذخیره
             </button>
         </section>
@@ -569,7 +569,7 @@
                 کنید.
             </p>
             <label for="evidence-recovery">کد پیگیری ذخیره قبلی</label
-            ><input id="evidence-recovery" [(ngModel)]="recoveryKey" /><button
+            ><input pInputText id="evidence-recovery" [(ngModel)]="recoveryKey" /><button pButton
                 (click)="recover(recoveryKey)"
                 [disabled]="busy || !recoveryKey"
             >

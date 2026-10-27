@@ -4,6 +4,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { OfficeWorklistComponent } from './office-worklist.component';
 import { PERSONNEL_PRESENTATION } from '../../foundation/ui/personnel-presentation';
+import { By } from '@angular/platform-browser';
+import { DynamicFilterComponent } from '../../components/dynamic-filter/dynamic-filter.component';
 describe('Scoped loan-office worklist UX', () => {
     let fixture: any, c: OfficeWorklistComponent, http: HttpTestingController;
     const row: any = {
@@ -84,6 +86,16 @@ describe('Scoped loan-office worklist UX', () => {
         c.sortBy = 'name';
         expect(c.visibleItems[0]).toEqual(row);
         http.expectNone((r) => r.url.includes('search='));
+    });
+    it('shares reactive filters without sending invented search or HR queries', async () => {
+        await mount(); evidence(); fixture.detectChanges();
+        const filter = fixture.debugElement.query(By.directive(DynamicFilterComponent)).componentInstance as DynamicFilterComponent;
+        filter.form.patchValue({state:'INVITED'});
+        expect(c.visibleItems.length).toBe(0);
+        filter.onClickReset();
+        expect(c.visibleItems.length).toBe(1);
+        expect(c.sortBy).toBe('received');
+        http.expectNone(r=>r.url.includes('search='));
     });
     it('clears old page context and cancels late personnel responses', async () => {
         const late = new Subject<any>();

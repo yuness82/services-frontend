@@ -7,11 +7,12 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { TableModule } from 'primeng/table';
+import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { PersianDatePickerModule } from '@/components/persian-date-picker/persian-date-picker.module';
 import { environment } from 'src/environments/environment';
 import { parsePersonnelList } from './personnel-list';
 @Component({ selector: 'aja-installment-suspensions', standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, InputTextareaModule, TableModule, PersianDatePickerModule],
+    imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputNumberModule, InputTextareaModule, TableModule, DynamicTableModule, PersianDatePickerModule],
     templateUrl: './installment-suspensions.component.html' })
 export class InstallmentSuspensionsComponent implements OnInit, OnDestroy {
     private destroyed = new Subject<void>();

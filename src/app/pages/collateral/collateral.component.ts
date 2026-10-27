@@ -1,3 +1,4 @@
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { ButtonModule } from 'primeng/button';
 import { DynamicFilterModule } from '../../components/dynamic-filter/dynamic-filter.module';
 import { IFormStructure } from '../../components/dynamic-filter/form.type';
@@ -27,6 +28,7 @@ import {
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         ButtonModule,
         DynamicFilterModule,
         DynamicTableModule,

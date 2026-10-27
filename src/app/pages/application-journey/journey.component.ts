@@ -1,5 +1,6 @@
 import { ExactAmountPipe, PersianTimestampPipe } from '../../foundation/ui/persian-presentation';
 import { WorkflowProgressComponent } from '../../foundation/ui/workflow-progress.component';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy, Optional, ViewChild, inject } from '@angular/core';
 import {
@@ -20,6 +21,7 @@ import { OfficeWorklistComponent } from './office-worklist.component';
 @Component({
     standalone: true,
     imports: [
+        ReferenceUiModule,
         CommonModule,
         FormsModule,
         HttpClientModule,

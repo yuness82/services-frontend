@@ -1,3 +1,5 @@
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
+import { IFormStructure } from '../../components/dynamic-filter/form.type';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, inject } from '@angular/core';
@@ -29,7 +31,7 @@ interface OfficeContext {
 @Component({
     selector: 'loan-office-worklist',
     standalone: true,
-    imports: [DynamicTableModule, CommonModule, FormsModule, RouterModule],
+    imports: [ReferenceUiModule, DynamicTableModule, CommonModule, FormsModule, RouterModule],
     templateUrl: './office-worklist.component.html',
     styleUrls: ['../../foundation/ui/application-workspace.scss', '../../foundation/ui/admin-workspace.scss'],
 })
@@ -48,6 +50,27 @@ export class OfficeWorklistComponent implements OnChanges, OnDestroy {
     regionFilter = '';
     actionFilter = '';
     sortBy = 'received';
+    get worklistFilters(): IFormStructure[] {
+        return [
+            {type:'text',name:'search',label:'نام متقاضی، شعبه یا عنوان وام',column:'6'},
+            {type:'dropdown',name:'state',label:'وضعیت همین صفحه',column:'6',selectOptions:this.states.map(s=>({label:this.stateLabel(s),value:s}))},
+            {type:'dropdown',name:'action',label:'مسئول اقدام',column:'6',selectOptions:[
+                {label:'متقاضی',value:'applicant'},{label:'ضامن',value:'guarantor'},
+                {label:'مدیر',value:'manager'},{label:'کارشناس و مرجع مربوط',value:'office'}]},
+            {type:'dropdown',name:'type',label:'نوع وام همین صفحه',column:'6',selectOptions:this.types.map(t=>({label:this.friendlyTitle(this.loanTypeTitles[t]),value:t}))},
+            {type:'dropdown',name:'region',label:'منطقه مجاز همین صفحه',column:'6',selectOptions:this.regions.map(r=>({label:r.region,value:r.regionRef}))},
+            {type:'dropdown',name:'sort',label:'مرتب‌سازی همین صفحه',column:'6',defaultValue:'received',selectOptions:[
+                {label:'ترتیب دریافت از سرور',value:'received'},{label:'نام متقاضی',value:'name'},{label:'عنوان وام',value:'type'}]},
+        ];
+    }
+    applyWorklistFilters(value: Record<string, any>) {
+        this.search = value.search ?? '';
+        this.stateFilter = value.state ?? '';
+        this.actionFilter = value.action ?? '';
+        this.typeFilter = value.type ?? '';
+        this.regionFilter = value.region ?? '';
+        this.sortBy = value.sort ?? 'received';
+    }
     context: Record<string, OfficeContext> = {};
     friendlyTitle = friendlyLoanTitle;
     private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });

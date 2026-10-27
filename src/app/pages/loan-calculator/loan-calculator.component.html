@@ -42,8 +42,8 @@
         <div class="col-12 md:col-3" *ngIf="r.months > 1"><p class="text-600">هر یک از سایر اقساط (ریال)</p><strong class="text-xl">{{ r.regularInstallment | number:'1.0-0' }}</strong></div>
     </div>
     <p class="text-600 mt-4">مبالغ به ریال کامل گرد شده‌اند و باقیمانده تقسیم به قسط اول اضافه شده است.</p>
-    <p-table [value]="r.installments" [paginator]="r.months > 12" [rows]="12" [tableStyle]="{'min-width': '20rem'}">
+    <aja-dynamic-table [tableData]="r.installments" [lazy]="false" [restoreQueryParams]="false" [paginator]="r.months > 12" [rows]="12" [tableStyle]="{'min-width': '20rem'}">
         <ng-template pTemplate="header"><tr><th>شماره قسط</th><th>مبلغ قسط (ریال)</th></tr></ng-template>
         <ng-template pTemplate="body" let-row><tr><td>{{ row.number | number }}</td><td>{{ row.amount | number:'1.0-0' }}</td></tr></ng-template>
-    </p-table>
+    </aja-dynamic-table>
 </section>

@@ -3,6 +3,8 @@ import { HttpClientTestingModule,HttpTestingController } from '@angular/common/h
 import { RouterTestingModule } from '@angular/router/testing';
 import { MyDraftsComponent } from './my-drafts.component';
 import { developmentRoutes } from '../../foundation/navigation/development-routes';
+import { By } from '@angular/platform-browser';
+import { DynamicFilterComponent } from '../../components/dynamic-filter/dynamic-filter.component';
 describe('My Drafts RTL and persistent recovery client',()=>{
   let fixture:ComponentFixture<MyDraftsComponent>;let http:HttpTestingController;
   const id='11111111-1111-4111-8111-111111111111',key='22222222-2222-4222-8222-222222222222';
@@ -17,6 +19,19 @@ describe('My Drafts RTL and persistent recovery client',()=>{
   it('filters and paginates without client actor or ownership parameters',()=>{
     http.expectOne(list).flush({items:[item],offset:0,limit:20,hasMore:true});const c=fixture.componentInstance;c.state='all';c.product='fixture-product';c.load(20);
     const r=http.expectOne(list);expect(r.request.params.get('offset')).toBe('20');expect(r.request.params.get('loanTypeRef')).toBe('fixture-product');expect(r.request.params.has('actorRef')).toBeFalse();r.flush({items:[],offset:20,limit:20,hasMore:false});
+  });
+  it('uses the shared filter and resets paging with optional product omitted',()=>{
+    http.expectOne(list).flush({items:[],offset:20,limit:20,hasMore:false});
+    const filter=fixture.debugElement.query(By.directive(DynamicFilterComponent)).componentInstance as DynamicFilterComponent;
+    filter.onFilterForm.emit({state:'archived',product:'fixture-product'});
+    const request=http.expectOne(list);expect(request.request.params.get('offset')).toBe('0');
+    expect(request.request.params.get('state')).toBe('archived');
+    expect(request.request.params.get('loanTypeRef')).toBe('fixture-product');
+    request.flush({items:[],offset:0,limit:20,hasMore:false});
+    filter.onFormReset.emit({});
+    const reset=http.expectOne(list);expect(reset.request.params.get('state')).toBe('active');
+    expect(reset.request.params.has('loanTypeRef')).toBeFalse();
+    reset.flush({items:[],offset:0,limit:20,hasMore:false});
   });
   it('shows archived records as preserved history',()=>{
     http.expectOne(list).flush({items:[{...item,lifecycle:'archived',archivedAt:'2026-10-16T00:00:00Z'}],offset:0,limit:20,hasMore:false});fixture.detectChanges();expect(fixture.nativeElement.textContent).toContain('مشاهده سابقه');
