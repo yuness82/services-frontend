@@ -1,1 +1,9 @@
-<div class="sidebar-heading"><strong>میز کار وام کارکنان</strong><small>خدمات در محدوده دسترسی تأییدشده</small></div><p *ngIf="development" class="sidebar-note" role="note">ناوبری توسعه؛ نمایش منو مجوز انجام عملیات نیست.</p><p *ngIf="!development && !model.length" class="sidebar-note" role="status">منوی مجاز مرکزی هنوز در دسترس نیست.</p><p-panelMenu [model]="model"></p-panelMenu>
+<div class="sidebar-heading"><strong>میز کار وام کارکنان</strong><small>منوی مرکزی الماس</small></div>
+<p *ngIf="loading" class="sidebar-note" role="status">در حال دریافت منو…</p>
+<div *ngIf="error" role="alert">
+    <p class="sidebar-note">{{ error }}</p>
+    <button pButton type="button" label="تلاش دوباره" icon="pi pi-refresh" (click)="getRoutes()" [disabled]="loading"></button>
+</div>
+<p *ngIf="!loading && !error && !authenticated" class="sidebar-note" role="status">برای دریافت منو، ورود معتبر الماس لازم است.</p>
+<p *ngIf="!loading && !error && authenticated && !model.length" class="sidebar-note" role="status">منویی برای این حساب از الماس دریافت نشد.</p>
+<p-panelMenu [model]="model" [attr.aria-busy]="loading"></p-panelMenu>

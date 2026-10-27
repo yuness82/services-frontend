@@ -9,6 +9,7 @@ import { AuthService } from './auth-service/auth.service';
 export class AuthGuard implements CanActivate {
   constructor(private authService: AuthService) { }
   async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    await this.authService.initialized;
     // if(this.authService.isAuthenticated){
 
     if (this.authService.accessToken) {

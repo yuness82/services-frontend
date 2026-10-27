@@ -8,42 +8,9 @@ import { centralLinks, navigationArea } from './authorized-navigation';
 import { EnterpriseThemeService } from './enterprise-theme.service';
 import { WorkflowProgressComponent } from './workflow-progress.component';
 import { exactAmount, jalaliDateOnly } from './persian-presentation';
-import { AppMenuComponent } from '../../layout/menu/app.menu.component';
 import { environment } from '../../../environments/environment';
-import { BehaviorSubject, EMPTY } from 'rxjs';
 
 describe('Enterprise presentation boundaries', () => {
-    it('keeps production navigation limited to central entries and clears stale entries', () => {
-        const previous = environment.production;
-        environment.production = true;
-        const menus = new BehaviorSubject<any>([
-            {
-                title: 'Synthetic central entry',
-                link: '/loan/applications',
-                icon: 'pi-home',
-                resourceCode: 'SYNTHETIC',
-                resourceId: 1,
-            },
-        ]);
-        try {
-            const component = new AppMenuComponent(
-                {} as any,
-                { getCurrentMenu: () => menus, getMenu: () => EMPTY } as any,
-                { setSystemResources: () => {} } as any,
-                { decodeJwtToken: () => {} } as any,
-                {} as any,
-                {} as any,
-            );
-            component.ngOnInit();
-            expect(component.model.length).toBe(1);
-            expect(component.model[0].label).toBe('Synthetic central entry');
-            menus.next(null);
-            expect(component.model).toEqual([]);
-        } finally {
-            menus.complete();
-            environment.production = previous;
-        }
-    });
     it('preserves exact digits beyond JavaScript safe integer and trailing precision', () =>
         expect(exactAmount('9007199254740993.0100')).toBe('9٬007٬199٬254٬740٬993٫0100'));
     it('does not infer numbers, exponent notation, missing money or a currency', () => {

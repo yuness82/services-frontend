@@ -81,14 +81,14 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
             return prev;
         }, {});
         // const token = this.localstorageService.getToken();
-        const token = `Bearer ${this.authService.accessToken}`
+        const accessToken = this.authService.accessToken;
 
-        if (!token) {
+        if (!accessToken) {
             return request;
         }
 
         const newHeaders = new HttpHeaders({
-            Authorization: token,
+            Authorization: `Bearer ${accessToken}`,
             ...additionalHeaders,
         });
 
