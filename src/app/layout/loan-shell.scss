@@ -130,3 +130,29 @@
         }
     }
 }
+
+.loan-shell .enterprise-page > p-panel > .p-panel > .p-panel-header {
+    --primary-color: #153e42;
+    --primary-color-text: #fff;
+    background: var(--primary-color);
+    color: var(--primary-color-text);
+    border-color: #28595b;
+    border-inline-start-color: #81c3ad;
+}
+.loan-shell .enterprise-page .page-heading :is(h1, p) { color: inherit; }
+.loan-shell .enterprise-page .page-heading p { opacity: .92; line-height: 1.75; margin-block: .35rem 0; }
+.loan-shell .policy-workspace .policy-section-nav .p-button {
+    justify-content: flex-start;
+    text-align: start;
+    background: var(--surface-card);
+    color: var(--text-color);
+    border: 1px solid var(--surface-border);
+    box-shadow: none;
+}
+.loan-shell .policy-workspace .policy-section-nav .p-button[aria-current="step"] {
+    border-inline-start: 4px solid #398776;
+    color: var(--highlight-text-color);
+    background: var(--highlight-bg);
+}
+.loan-shell .policy-workspace .policy-savebar, .loan-shell .admin-editor { scroll-margin-block-start: 5rem; }
+.loan-shell .admin-workspace h2[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }

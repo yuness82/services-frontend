@@ -1,3 +1,4 @@
+import { LoanAdministrationNavComponent } from '../../shared/loan-administration-nav.component';
 import { DynamicFilterModule } from '../../components/dynamic-filter/dynamic-filter.module';
 import { IFormStructure } from '../../components/dynamic-filter/form.type';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
@@ -20,6 +21,7 @@ import { PolicyClient, PolicyVersion } from '../loan-policies/policy.client';
 @Component({
     standalone: true,
     imports: [
+        LoanAdministrationNavComponent,
         ReferenceUiModule,
         DropdownModule,
         DynamicFilterModule,
@@ -219,6 +221,12 @@ export class CatalogComponent implements OnInit, OnDestroy {
     activeFilter = '';
     groupFilter = '';
     groupSearch = '';
+    groupLookupError = '';
+    groupLookupBusy = false;
+    moreGroups = false;
+    private nextGroupOffset = 0;
+    private appliedGroupSearch = '';
+    private groupRequest?: Subscription;
     offset = 0;
     hasMore = false;
     editing = false;
@@ -323,18 +331,33 @@ export class CatalogComponent implements OnInit, OnDestroy {
                 }),
         );
     }
-    loadGroups() {
-        this.subscriptions.add(
-            this.client
-                .list('groups', { limit: '100', ...(this.groupSearch ? { search: this.groupSearch } : {}) })
-                .subscribe({
-                    next: (p) => (this.groups = p.items),
-                    error: () => {
-                        this.groups = [];
-                        this.error = 'جستجوی گروه در دسترس نیست.';
-                    },
-                }),
-        );
+    loadGroups(append = false) {
+        if (append && (this.groupLookupBusy || !this.moreGroups)) return;
+        this.groupRequest?.unsubscribe();
+        if (!append) {
+            this.appliedGroupSearch = this.groupSearch.trim();
+            this.nextGroupOffset = 0;
+            this.moreGroups = false;
+            this.groups = [];
+        }
+        this.groupLookupBusy = true;
+        this.groupLookupError = '';
+        const query = this.appliedGroupSearch;
+        this.groupRequest = this.client.list('groups', {
+            limit: '100', offset: String(this.nextGroupOffset), ...(query ? {search: query} : {}),
+        }).subscribe({
+            next: page => {
+                this.groups = append ? [...new Map([...this.groups, ...page.items].map(g => [g.id, g])).values()] : page.items;
+                this.nextGroupOffset = page.offset + page.items.length;
+                this.moreGroups = page.hasMore && page.items.length > 0;
+                this.groupLookupBusy = false;
+            },
+            error: error => {
+                this.groupLookupError = this.explain(error);
+                this.groupLookupBusy = false;
+            },
+        });
+        this.subscriptions.add(this.groupRequest);
     }
     newRecord() {
         if (this.busy || !allowEditLeave(this.edits, () => this.newRecord())) return;

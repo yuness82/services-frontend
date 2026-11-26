@@ -11,17 +11,24 @@
         #ed="loanEdits"
         [pending]="pending"
     >
-        <nav class="journey-tabs" aria-label="کاتالوگ وام">
-            <a
-                routerLink="/loan/configuration/loan-groups"
-                [attr.aria-current]="kind === 'groups' ? 'page' : null"
-                >گروه‌های وام</a
-            ><a
-                routerLink="/loan/configuration/loan-types"
-                [attr.aria-current]="kind === 'types' ? 'page' : null"
-                >انواع وام</a
-            ><a routerLink="/loan/configuration/loan-policies">قوانین وام</a>
-        </nav>
+        <loan-administration-nav></loan-administration-nav>
+        <ng-template #groupLookup>
+        <details class="advanced-panel" *ngIf="kind === 'types'">
+            <summary>جست‌وجوی گروه‌های بیشتر</summary>
+            <label for="catalog-group-search-filter">عنوان یا کد گروه</label
+            ><input pInputText
+                id="catalog-group-search-filter"
+                [(ngModel)]="groupSearch" [ngModelOptions]="{standalone:true}" (keydown.enter)="loadGroups()"
+                [disabled]="busy"
+            /><button pButton (click)="loadGroups()" [disabled]="busy">
+                دریافت گروه‌ها
+            </button>
+            <button *ngIf="moreGroups" pButton type="button" class="p-button-text" (click)="loadGroups(true)" [disabled]="groupLookupBusy">نمایش گروه‌های بیشتر</button>
+            <p *ngIf="groupLookupBusy" role="status">در حال دریافت گروه‌ها…</p>
+        </details>
+        <p *ngIf="groupLookupError" role="alert">{{groupLookupError}} <button pButton type="button" (click)="loadGroups()" class="p-button-text">تلاش مجدد</button></p>
+        </ng-template>
+        <ng-container *ngIf="!editing">
         <div class="admin-toolbar">
             <p>
                 {{
@@ -54,7 +61,7 @@
                 >گروه وام<p-dropdown
                     inputId="catalog-group-filter" [showClear]="true"
                     name="groupFilter"
-                    [(ngModel)]="groupFilter"
+                    [ngModel]="groupFilter" (ngModelChange)="groupFilter = $event; load(0)"
                  [options]="groupChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" placeholder="همه گروه‌ها" [filter]="true" styleClass="w-full" [disabled]="busy"></p-dropdown></label
             >
         </div>
@@ -62,21 +69,7 @@
             جست‌وجوی کد، عنوان و وضعیت توسط سرور در دامنه مجاز انجام می‌شود؛ ۲۰
             نتیجه در هر صفحه نمایش داده می‌شود.
         </p>
-        <details class="advanced-panel" *ngIf="kind === 'types'">
-            <summary>جست‌وجوی گروه‌های بیشتر</summary>
-            <label for="catalog-group-search-filter">عنوان یا کد گروه</label
-            ><input pInputText
-                id="catalog-group-search-filter"
-                [(ngModel)]="groupSearch"
-                [disabled]="busy"
-            /><button pButton (click)="loadGroups()" [disabled]="busy">
-                دریافت گروه‌ها
-            </button>
-            <p>
-                حداکثر ۱۰۰ نتیجه از جست‌وجوی گروه نمایش داده می‌شود؛ این فهرست،
-                تمام گروه‌های پایگاه داده نیست.
-            </p>
-        </details>
+        <ng-container *ngTemplateOutlet="groupLookup"></ng-container>
         <div class="admin-result-tools">
             <p *ngIf="loaded">{{ items.length }} مورد در این صفحه</p>
             <label for="catalog-sort"
@@ -179,6 +172,7 @@
                 بعدی
             </button>
         </nav>
+        </ng-container>
         <section
             class="admin-editor"
             *ngIf="editing"
@@ -224,6 +218,7 @@
                     بازخوانی رکورد فعلی
                 </button>
             </p>
+            <ng-container *ngTemplateOutlet="groupLookup"></ng-container>
             <form #form="ngForm" (ngSubmit)="save(form.valid === true)">
                 <fieldset
                     [disabled]="busy || metadataLocked || conflict"

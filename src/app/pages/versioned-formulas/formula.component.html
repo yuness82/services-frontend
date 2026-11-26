@@ -11,15 +11,9 @@
         #edits="loanEdits"
         [pending]="pending"
     >
-        <nav aria-label="مسیر فرمول">
-            <a routerLink="/loan/configuration/loan-policies">قوانین وام</a> /
-            مدیریت فرمول
-            <a routerLink="/loan/configuration/review-cases">کارتابل بازبینی</a>
-        </nav>
+        <loan-administration-nav></loan-administration-nav>
         <p class="workspace-alert" role="note">
-            <strong>TEST / SIMULATION — صرفاً آزمایش</strong>؛ نتیجه، پیشنهاد
-            وام یا مجوز پرداخت نیست. واحدها، دقت، نمونه بانکی مرجع و تصمیم‌های
-            Q02/Q05/Q06/Q07 و IAM واقعی همچنان نیازمند تأییدند.
+            <strong>محاسبهٔ آزمایشی</strong> · نتیجه برای بررسی فرمول است. اجرای مالی به تأیید واحد، دقت محاسبه و قواعد بانکی نیاز دارد.
         </p>
         <div class="admin-toolbar">
             <h2>نسخه‌های فرمول</h2>
@@ -120,10 +114,12 @@
                 اعمال صریح عبارت و واحد قبلی روی پیش‌نویس فعلی
             </button>
         </section>
+        <aja-dynamic-filter pageTitle="جستجو در نسخه‌های دریافت‌شده" [formOptions]="searchOptions"
+            [toggleable]="false" (onFilterForm)="listQuery = $event.query || ''" (onFormReset)="listQuery = ''"></aja-dynamic-filter>
         <aja-dynamic-table
-            [tableData]="items"
+            [tableData]="filteredVersions"
             [cols]="[{ title: 'نسخه فرمول' }, { title: 'بازکردن' }]"
-            [total]="items.length"
+            [total]="filteredVersions.length" emptyMessage="نسخه‌ای مطابق جستجو پیدا نشد."
             [loading]="loading"
             [paginator]="false"
             [lazy]="false"

@@ -43,7 +43,7 @@ describe('RTL versioned formula administration', () => {
     it('renders RTL expression builder and explicit nonfinancial simulation label', () => {
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('[dir="rtl"]')).toBeTruthy();
-        expect(fixture.nativeElement.textContent).toContain('TEST / SIMULATION');
+        expect(fixture.nativeElement.textContent).toContain('محاسبهٔ آزمایشی');
         expect(fixture.nativeElement.querySelector('loan-expression-editor')).toBeTruthy();
     });
     it('guides an empty authorized list through draft creation, saved-version testing and banking limits without a mutation', () => {

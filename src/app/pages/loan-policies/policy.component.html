@@ -11,19 +11,22 @@
         #ed="loanEdits"
         [pending]="pending || reviewPending"
     >
-        <nav class="admin-tabs" aria-label="مسیر تنظیم قانون">
-            <a routerLink="/loan/configuration/loan-groups">گروه‌های وام</a
-            ><a routerLink="/loan/configuration/loan-types">انواع وام</a
-            ><span aria-current="page">نسخه‌های قانون</span>
-        </nav>
+        <loan-administration-nav></loan-administration-nav>
         <p class="workspace-alert">
-            این بخش برای تعریف و بازبینی پیش‌نویس است. انتشار و اجرای مالی مسدود
-            است؛ بررسی فنی، تصویب بانکی نیست.
+            پیش‌نویس را ذخیره کنید و برای بررسی فنی بفرستید. انتشار و اجرای مالی مسدود است و به تأیید قواعد مالی نیاز دارد.
         </p>
         <p *ngIf="metadataError" role="alert">{{ metadataError }}</p>
         <p *ngIf="success" role="status" aria-live="polite">{{ success }}</p>
         <section *ngIf="!editing" aria-label="نسخه‌های قانون">
-            <p-panel header="جستجوی نوع وام"><div class="grid align-items-end"><div class="col-12 md:col-9 field"><label for="policy-type-search">کد یا عنوان نوع وام</label><input pInputText class="w-full" id="policy-type-search" [(ngModel)]="typeSearch" [disabled]="busy" /></div><div class="col-12 md:col-3"><button pButton type="button" (click)="loadTypes()" [disabled]="busy">جستجوی نوع</button></div></div></p-panel>
+            <form class="type-lookup" (ngSubmit)="loadTypes()">
+                <label for="policy-type-search">جستجوی نوع وام با کد یا عنوان</label>
+                <div class="p-inputgroup">
+                    <input pInputText id="policy-type-search" name="typeSearch" [(ngModel)]="typeSearch" [disabled]="busy" />
+                    <button pButton type="submit" icon="pi pi-search" label="جستجو" [disabled]="busy || typeLookupBusy"></button>
+                </div>
+                <p *ngIf="typeLookupBusy" role="status">در حال دریافت انواع وام…</p>
+                <p *ngIf="typeLookupError" role="alert">{{typeLookupError}}</p>
+            </form>
 <aja-dynamic-filter pageTitle="نسخه‌های قانون وام" [toggleable]="false" [formOptions]="versionFilters" [disabled]="busy" (onFilterForm)="filterPolicyVersions($event)" (onFormReset)="filterPolicyVersions($event)"></aja-dynamic-filter>
             <p class="workspace-hint">
                 جست‌وجوی نوع در سرور؛ حداکثر ۱۰۰ نوع نمایش داده می‌شود. برای
@@ -147,7 +150,7 @@
                             ? "کپی بدون تغییر منبع"
                             : readonly
                               ? "نسخه تاریخی؛ ویرایش مجاز نیست"
-                              : "ویرایش پیش‌نویس"
+                              : selected ? "ویرایش پیش‌نویس" : "پیش‌نویس جدید"
                     }}</span>
                     <h2 id="policy-editor-heading" tabindex="-1">
                         {{ activeType?.title || "نوع وام انتخاب‌شده" }}
@@ -156,7 +159,7 @@
                         >
                     </h2>
                     <p *ngIf="group">{{ group.title }}</p>
-                    <p>
+                    <p *ngIf="selected">
                         آخرین ثبت:
                         {{
                             lastRecordedAt
@@ -183,7 +186,7 @@
                                   ? "تعارض نسخه؛ ورودی محلی محفوظ است"
                                   : ed.dirty
                                     ? "تغییرات ذخیره‌نشده دارید"
-                                    : "نسخه دریافت‌شده؛ بدون تغییر محلی"
+                                    : selected ? "نسخه دریافت‌شده؛ بدون تغییر محلی" : "این پیش‌نویس هنوز ذخیره نشده است"
                         }}
                     </p>
                 </div>
@@ -315,7 +318,7 @@
                         تعداد تعریف‌شده، نشانه تصویب یا کامل‌بودن الزامات نیست.
                     </p>
                 </nav>
-                <main class="policy-section" aria-label="بخش انتخاب‌شده">
+                <section class="policy-section" aria-label="بخش انتخاب‌شده">
                     <label class="policy-mobile-nav" for="policy-mobile-section"
                         >انتخاب بخش قانون<p-dropdown
                             inputId="policy-mobile-section"
@@ -702,7 +705,7 @@
                             دریافت تاریخچه همین نسخه
                         </button>
                     </section>
-                </main>
+                </section>
             </div>
         </section>
         <section

@@ -1,3 +1,4 @@
+import { LoanAdministrationNavComponent } from '../../shared/loan-administration-nav.component';
 import { ButtonModule } from 'primeng/button';
 import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
@@ -22,6 +23,7 @@ import { FormulaVersionWorkspaceComponent } from './formula-version-workspace.co
 @Component({
     standalone: true,
     imports: [
+        LoanAdministrationNavComponent,
         ReferenceUiModule,
         ButtonModule,
         DynamicTableModule,
@@ -371,6 +373,19 @@ export class FormulaComponent implements OnInit, OnDestroy {
     error = '';
     message = '';
     items: FormulaVersion[] = [];
+    listQuery = '';
+    readonly searchOptions: import('../../components/dynamic-filter/form.type').IFormStructure[] = [
+        {type: 'text', name: 'query', label: 'هدف فرمول، شناسه یا شماره نسخه', column: '12'},
+    ];
+
+    get filteredVersions() {
+        const normalize = (value: string) => value.replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776)).toLocaleLowerCase('fa');
+        const query = normalize(this.listQuery.trim());
+        if (!query) return this.items;
+        return this.items.filter(version =>
+            normalize([this.categoryLabel(version.definition.purpose), version.formulaId, version.id,
+                version.version, version.revision].join(' ')).includes(query));
+    }
     variables: FormulaVariable[] = [];
     purposes: string[] = [];
     selected: FormulaVersion | null = null;

@@ -1,3 +1,4 @@
+import { LoanAdministrationNavComponent } from '../../shared/loan-administration-nav.component';
 import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { IFormStructure } from '../../components/dynamic-filter/form.type';
 import { ButtonModule } from 'primeng/button';
@@ -51,6 +52,7 @@ export function policyDiff(before: Record<string, unknown>, after: Record<string
 @Component({
     standalone: true,
     imports: [
+        LoanAdministrationNavComponent,
         ReferenceUiModule,
         ButtonModule,
         DynamicTableModule,
@@ -73,7 +75,9 @@ export function policyDiff(before: Record<string, unknown>, after: Record<string
     ],
 })
 export class PolicyComponent implements OnInit, OnDestroy {
-    get versionFilters(): IFormStructure[] { return [{type:'dropdown',name:'loanTypeId',label:'نوع وام',column:'12',selectOptions:this.types.map(t=>({label:`${t.title} · ${t.code}`,value:t.id}))}]; }
+    versionFilters: IFormStructure[] = [
+        {type: 'dropdown', name: 'loanTypeId', label: 'نوع وام', column: '12', selectOptions: []},
+    ];
     filterPolicyVersions(value: Record<string, any>) {
         if (this.busy) return;
         this.loanTypeId = value.loanTypeId ?? '';
@@ -134,6 +138,10 @@ export class PolicyComponent implements OnInit, OnDestroy {
     group: CatalogRecord | null = null;
     historyLoading = false;
     private subscriptions = new Subscription();
+    private typeLookup?: Subscription;
+    private groupLookup?: Subscription;
+    typeLookupBusy = false;
+    typeLookupError = '';
     private destroyed = false;
     private resumeId = '';
     node = policyNode;
@@ -336,29 +344,38 @@ export class PolicyComponent implements OnInit, OnDestroy {
             .join(' ');
     }
     loadTypes() {
-        this.subscriptions.add(
-            this.catalog
-                .list('types', { ...(this.typeSearch ? { search: this.typeSearch } : {}), limit: '100' })
-                .subscribe({
-                    next: (r) => {
-                        this.types = r.items;
-                        this.loadGroup();
-                    },
-                    error: (e) => (this.error = this.explain(e)),
-                }),
-        );
+        this.typeLookup?.unsubscribe();
+        this.typeLookupBusy = true;
+        this.typeLookupError = '';
+        const search = this.typeSearch.trim();
+        this.typeLookup = this.catalog.list('types', {limit: '100', ...(search ? {search} : {})}).subscribe({
+            next: page => {
+                this.types = page.items;
+                this.versionFilters = [{
+                    ...this.versionFilters[0],
+                    defaultValue: this.loanTypeId || undefined,
+                    selectOptions: page.items.map(t => ({label: t.title + ' · ' + t.code, value: t.id})),
+                }];
+                this.typeLookupBusy = false;
+                this.loadGroup();
+            },
+            error: error => {
+                this.typeLookupBusy = false;
+                this.typeLookupError = this.explain(error);
+            },
+        });
+        this.subscriptions.add(this.typeLookup);
     }
     private loadGroup() {
+        this.groupLookup?.unsubscribe();
+        this.group = null;
         const id = this.activeType?.groupId;
-        if (!id) {
-            this.group = null;
-            return;
-        }
-        this.subscriptions.add(
-            this.catalog
-                .read('groups', id)
-                .subscribe({ next: (r) => (this.group = r), error: () => (this.group = null) }),
-        );
+        if (!id) return;
+        this.groupLookup = this.catalog.read('groups', id).subscribe({
+            next: record => this.group = record,
+            error: error => this.typeLookupError = this.explain(error),
+        });
+        this.subscriptions.add(this.groupLookup);
     }
     load(offset: number) {
         if (this.pending) return;

@@ -34,6 +34,23 @@ describe('Loan catalog administrative RTL forms and typed HTTP', () => {
         http.expectOne(match('groups')).flush(page([group]));
         http.expectOne(match('debt-codes')).flush([{ ref: 'debt', code: 'D', title: 'کد بدهی' }]);
     }
+    it('paginates group lookup results with the applied search term', () => {
+        types();
+        const c = fixture.componentInstance;
+        c.groupSearch = 'نمونه';
+        c.loadGroups();
+        const first = http.expectOne(match('groups'));
+        expect(first.request.params.get('search')).toBe('نمونه');
+        first.flush({...page([group]), hasMore:true});
+        c.groupSearch = 'عبارت جدید';
+        c.loadGroups(true);
+        const next = http.expectOne(match('groups'));
+        expect(next.request.params.get('offset')).toBe('1');
+        expect(next.request.params.get('search')).toBe('نمونه');
+        next.flush({...page([{...group, id:'next'}]), offset:1});
+        expect(c.groups.map(g => g.id)).toEqual([id, 'next']);
+        expect(c.moreGroups).toBeFalse();
+    });
     it('renders RTL and required field validation without synthetic fallback', async () => {
         http.expectOne(match('groups')).flush(page());
         fixture.componentInstance.newRecord();
@@ -256,6 +273,8 @@ describe('Loan catalog administrative RTL forms and typed HTTP', () => {
     it('shows scope and restrictions while keeping technical identifiers in disclosure', async () => {
         http.expectOne(match('groups')).flush(page([group]));
         const c = fixture.componentInstance;
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('table').textContent).not.toContain(id);
         c.open(group);
         http.expectOne((q) => q.url.endsWith('/groups/' + id)).flush({ ...group, hasTypes: true });
         fixture.detectChanges();
@@ -263,7 +282,8 @@ describe('Loan catalog administrative RTL forms and typed HTTP', () => {
         fixture.detectChanges();
         expect(fixture.nativeElement.textContent).toContain('رکوردهای غیرفعال');
         expect(fixture.nativeElement.textContent).toContain('تغییر وضعیت آن نیز مجاز نیست');
-        expect(fixture.nativeElement.querySelector('table').textContent).not.toContain(id);
+        expect(fixture.nativeElement.querySelector('.admin-table-wrap')).toBeNull();
+        expect(fixture.nativeElement.querySelector('.admin-editor details')).toBeTruthy();
         c.changeState({ ...group, hasTypes: true });
         http.expectNone((q) => q.method === 'POST');
     });
