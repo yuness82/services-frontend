@@ -1,0 +1,132 @@
+.loan-shell {
+    .layout-topbar {
+        border-block-end: 1px solid var(--surface-border);
+        box-shadow: none;
+        gap: 0.65rem;
+    }
+    .layout-topbar-logo {
+        gap: 0.65rem;
+    }
+    .brand-emblem {
+        display: grid;
+        place-items: center;
+        width: 2.65rem;
+        height: 2.65rem;
+        background: #184e4e;
+        color: #fff;
+        border-radius: 0.85rem;
+        margin: 0;
+    }
+    .brand-emblem i {
+        font-size: 1.25rem;
+    }
+    .layout-sidebar {
+        border: 1px solid var(--surface-border);
+        border-radius: 1rem;
+        box-shadow: none;
+    }
+    .sidebar-heading {
+        padding: 0.8rem 0.65rem 1rem;
+        border-bottom: 1px solid var(--surface-border);
+        margin-bottom: 0.75rem;
+    }
+    .layout-main {
+        max-width: 100rem;
+        margin-inline: auto;
+        width: 100%;
+        min-width: 0;
+    }
+    loan-breadcrumb .p-breadcrumb {
+        background: transparent;
+        border: 0;
+        padding: 0.6rem 0.15rem 1.2rem;
+    }
+    .page-heading .eyebrow {
+        display: none;
+    }
+    .page-heading h1 {
+        font-size: clamp(1.45rem, 2.5vw, 2rem);
+        margin: 0;
+    }
+    .enterprise-page > p-panel > .p-panel {
+        border-radius: 1rem;
+        overflow: clip;
+    }
+    .enterprise-page > p-panel > .p-panel > .p-panel-header {
+        border-inline-start: 4px solid #398776;
+        padding: 1.25rem;
+    }
+    .admin-workspace {
+        min-width: 0;
+    }
+    :is(a, button, input):focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+    }
+    @media (max-width: 640px) {
+        .layout-main-container {
+            padding-inline: 0.75rem;
+        }
+        .page-heading p {
+            font-size: 0.9rem;
+        }
+        .layout-topbar-logo {
+            width: auto;
+        }
+    }
+}
+
+.loan-shell .admin-workspace {
+    .admin-toolbar,
+    .admin-result-tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .admin-toolbar > p {
+        max-width: 58ch;
+        line-height: 1.85;
+        margin: 0.4rem 0;
+        color: var(--text-color-secondary);
+    }
+    .admin-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    .p-datatable .p-datatable-thead > tr > th {
+        background: var(--surface-ground);
+        font-size: 0.9rem;
+        white-space: normal;
+    }
+    .p-datatable .p-datatable-tbody > tr > td {
+        vertical-align: middle;
+    }
+    .type-lookup {
+        display: grid;
+        gap: 0.5rem;
+        max-width: 38rem;
+        margin: 1rem 0;
+    }
+    .type-lookup input {
+        min-width: 0;
+    }
+    @media (max-width: 640px) {
+        .p-inputgroup input {
+            min-width: 0;
+        }
+        .admin-toolbar > .p-button {
+            width: 100%;
+            justify-content: center;
+        }
+        .admin-result-tools label {
+            width: 100%;
+        }
+        .workspace-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+    }
+}

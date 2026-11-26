@@ -1,103 +1,135 @@
-import { ReferenceUiModule } from '../../shared/reference-ui.module';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import {
-    PERSONNEL_PRESENTATION,
-    ApplicationPeople,
-    friendlyLoanTitle,
-} from '../../foundation/ui/personnel-presentation';
-import { EmployeeProfileComponent } from '../../foundation/ui/employee-profile.component';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
-import { Subscription } from 'rxjs';
-import { JourneyClient, JourneyView } from '../application-journey/journey.client';
-import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { BehaviorSubject, Observable, catchError, combineLatest, map, of, startWith } from 'rxjs';
+import { SkeletonModule } from 'primeng/skeleton';
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { MenuService } from '../../layout/menu/app.menu.service';
 import { centralLinks, NavigationLink } from '../../foundation/ui/authorized-navigation';
-import { environment } from '../../../environments/environment';
-import { RouterModule } from '@angular/router';
+import { CatalogClient } from '../loan-catalog/catalog.client';
+import { PolicyClient } from '../loan-policies/policy.client';
+import { JourneyClient } from '../application-journey/journey.client';
+
+interface Summary {
+    path: string;
+    title: string;
+    icon: string;
+    workflow?: boolean;
+    read: () => Observable<{ items: object[]; hasMore: boolean }>;
+}
 
 @Component({
     selector: 'aja-dashboard',
     standalone: true,
-    imports: [ReferenceUiModule, CommonModule, RouterModule, HttpClientModule, PageFrameComponent, EmployeeProfileComponent],
+    imports: [CommonModule, FormsModule, RouterModule, ReferenceUiModule, SkeletonModule],
     templateUrl: './dashboard.component.html',
+    styleUrls: ['./dashboard.component.scss'],
 })
-export class DashboardComponent implements OnInit, OnDestroy {
-    private personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
-    people: ApplicationPeople | null = null;
-    friendlyTitle = friendlyLoanTitle;
-    nextSection(item: JourneyView) {
-        if (item.state === 'INVITED') return { id: 'terms', label: 'بررسی دعوت‌نامه و اعلام نظر' };
-        const blockers: string[] = item.readiness?.transitionBlockers ?? [];
-        if (blockers.includes('GUARANTOR_ACCEPTANCE_INCOMPLETE'))
-            return { id: 'guarantors', label: 'پیگیری ضامن؛ تصمیم مستقل لازم است' };
-        if (blockers.includes('MANAGER_REVIEW_INCOMPLETE_OR_STALE'))
-            return { id: 'manager', label: 'پیگیری بررسی مدیر' };
-        if (item.state === 'CORRECTION_REQUIRED') return { id: 'terms', label: 'بررسی دلیل اصلاح و شرایط' };
-        return { id: 'overview', label: 'مرور پرونده و پیش‌نیازها' };
+export class DashboardComponent {
+    private readonly menu = inject(MenuService);
+    private readonly catalog = inject(CatalogClient);
+    private readonly policies = inject(PolicyClient);
+    private readonly journeys = inject(JourneyClient);
+    private readonly refresh = new BehaviorSubject(0);
+    private readonly number = new Intl.NumberFormat('fa-IR');
+    readonly today = new Intl.DateTimeFormat('fa-IR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date());
+    query = '';
+    private readonly summaries: Summary[] = [
+        {
+            path: '/loan/configuration/loan-groups',
+            title: 'گروه‌های وام',
+            icon: 'pi-sitemap',
+            read: () => this.catalog.list('groups', { limit: '100' }),
+        },
+        {
+            path: '/loan/configuration/loan-types',
+            title: 'انواع وام',
+            icon: 'pi-th-large',
+            read: () => this.catalog.list('types', { limit: '100' }),
+        },
+        {
+            path: '/loan/configuration/loan-policies',
+            title: 'نسخه‌های سیاست',
+            icon: 'pi-book',
+            read: () => this.policies.list('', 0),
+        },
+        {
+            path: '/loan/applications',
+            title: 'درخواست‌های من',
+            icon: 'pi-inbox',
+            workflow: true,
+            read: () => this.journeys.list('applicant', 0),
+        },
+        {
+            path: '/loan/applications/manager',
+            title: 'کارتابل مدیر',
+            icon: 'pi-briefcase',
+            workflow: true,
+            read: () => this.journeys.list('manager', 0),
+        },
+    ];
+    readonly view$ = combineLatest([this.menu.getCurrentMenu(), this.refresh]).pipe(
+        map(([nodes]) => {
+            const links = centralLinks(nodes).filter(
+                (link) => link.path !== '/dashboard' && link.path !== '/',
+            );
+            const cards = this.summaries
+                .filter((s) => links.some((link) => link.path === s.path))
+                .map((s) => ({
+                    ...s,
+                    value$: s.read().pipe(
+                        map((page) => ({
+                            value: this.number.format(page.items.length) + (page.hasMore ? '+' : ''),
+                            states: s.workflow ? this.statusCounts(page.items) : [],
+                            error: '',
+                        })),
+                        catchError((e) =>
+                            of({
+                                value: '',
+                                states: [],
+                                error: e.status === 403 ? 'مجوز مشاهده ندارید' : 'دریافت آمار ناموفق بود',
+                            }),
+                        ),
+                        startWith({ value: '', states: [], error: '' }),
+                    ),
+                }));
+            return { links, cards, menuReady: Array.isArray(nodes) };
+        }),
+    );
+    private statusCounts(items: object[]) {
+        const labels: Record<string, string> = {
+            DRAFT: 'پیش‌نویس',
+            INVITED: 'دارای دعوت‌نامه',
+            ACCEPTED: 'در حال تکمیل',
+            APPLICANT_REJECTED: 'رد متقاضی',
+            PRE_SUBMISSION_REVIEW: 'بازبینی پیش از ارسال',
+            CORRECTION_REQUIRED: 'نیازمند اصلاح',
+            TECHNICALLY_CONFIRMED: 'تأیید فنی',
+        };
+        const counts = new Map<string, number>();
+        for (const item of items) {
+            if (!('state' in item) || typeof item.state !== 'string') continue;
+            const label = labels[item.state] ?? item.state;
+            counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
+        return Array.from(counts, ([title, count]) => ({ title, count: this.number.format(count) }));
     }
-    loanTypeTitles: Record<string, string> = {};
-    navigationTitle = 'خدمات منوی مرکزی';
-    readonly development = !environment.production;
-    canNavigate(path: string) {
-        return this.development || this.links.some((link) => link.path === path);
+    matching(links: NavigationLink[]) {
+        const normalized = (s: string) =>
+            s
+                .replace(/ي/g, 'ی')
+                .replace(/ك/g, 'ک')
+                .replace(/\u200c/g, ' ')
+                .trim();
+        return links.filter((link) => normalized(link.title).includes(normalized(this.query)));
     }
-    items: JourneyView[] = [];
-    links: NavigationLink[] = [];
-    loading = false;
-    error = '';
-    hasMore = false;
-    private subscriptions = new Subscription();
-    constructor(
-        private client: JourneyClient,
-        private menu: MenuService,
-    ) {}
-    ngOnInit() {
-        if (this.personnel) this.subscriptions.add(this.personnel.own().subscribe((p) => (this.people = p)));
-        this.subscriptions.add(this.menu.getCurrentMenu().subscribe((nodes) => (this.links = centralLinks(nodes))));
-        this.load();
-    }
-    load() {
-        this.loading = true;
-        this.error = '';
-        this.items = [];
-        this.subscriptions.add(
-            this.client.list('applicant', 0).subscribe({
-                next: (r) => {
-                    this.items = r.items;
-                    this.hasMore = r.hasMore;
-                    this.loading = false;
-                },
-                error: () => {
-                    this.loading = false;
-                    this.error =
-                        'اطلاعات کارتابل قابل دریافت نیست. اتصال و دسترسی تأییدشده لازم است؛ آمار جایگزین نمایش داده نمی‌شود.';
-                },
-            }),
-        );
-    }
-    get corrections() {
-        return this.items.filter((x) => x.state === 'CORRECTION_REQUIRED').length;
-    }
-    get drafts() {
-        return this.items.filter((x) => x.state === 'DRAFT').length;
-    }
-    stateLabel(s: string) {
-        return (
-            (
-                {
-                    DRAFT: 'پیش‌نویس',
-                    INVITED: 'دعوت‌نامه موجود',
-                    ACCEPTED: 'در حال تکمیل',
-                    APPLICANT_REJECTED: 'رد متقاضی',
-                    CORRECTION_REQUIRED: 'نیازمند اصلاح',
-                    PRE_SUBMISSION_REVIEW: 'بازبینی پیش از ارسال',
-                    TECHNICALLY_CONFIRMED: 'تأیید فنی؛ ارسال نشده',
-                } as Record<string, string>
-            )[s] ?? 'وضعیت ثبت‌شده: ' + s
-        );
-    }
-    ngOnDestroy() {
-        this.subscriptions.unsubscribe();
+    reload() {
+        this.refresh.next(this.refresh.value + 1);
     }
 }

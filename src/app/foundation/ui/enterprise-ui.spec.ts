@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { DashboardComponent } from '../../pages/dashboard/dashboard.component';
 import { MenuService } from '../../layout/menu/app.menu.service';
 import { centralLinks, navigationArea } from './authorized-navigation';
 import { EnterpriseThemeService } from './enterprise-theme.service';
 import { WorkflowProgressComponent } from './workflow-progress.component';
 import { exactAmount, jalaliDateOnly } from './persian-presentation';
-import { environment } from '../../../environments/environment';
 
 describe('Enterprise presentation boundaries', () => {
     it('preserves exact digits beyond JavaScript safe integer and trailing precision', () =>
@@ -66,77 +65,54 @@ describe('Enterprise presentation boundaries', () => {
         f.destroy();
     });
 });
-describe('Authorized employee dashboard', () => {
+describe('Menu-scoped loan dashboard', () => {
     let http: HttpTestingController;
+    let menu: BehaviorSubject<Array<{title: string; link: string}> | null>;
     beforeEach(async () => {
+        menu = new BehaviorSubject<Array<{title: string; link: string}> | null>(null);
         await TestBed.configureTestingModule({
             imports: [DashboardComponent, RouterTestingModule, HttpClientTestingModule],
-            providers: [{ provide: MenuService, useValue: { getCurrentMenu: () => of(null) } }],
+            providers: [{provide: MenuService, useValue: {getCurrentMenu: () => menu.asObservable()}}],
         }).compileComponents();
         http = TestBed.inject(HttpTestingController);
     });
     afterEach(() => http.verify());
-    it('requires central navigation entries for production dashboard actions', () => {
-        const previous = environment.production;
-        environment.production = true;
+
+    it('restores actions from the central menu without requesting employee data', () => {
         const f = TestBed.createComponent(DashboardComponent);
-        try {
-            f.detectChanges();
-            http.expectOne((q) => q.url.endsWith('/application-journeys')).flush({ items: [], hasMore: false });
-            f.detectChanges();
-            expect(f.nativeElement.querySelector('a[href="/loan/applications/new-draft"]')).toBeNull();
-            expect(f.componentInstance.canNavigate('/loan/applications')).toBeFalse();
-            f.componentInstance.links = [
-                { title: 'Synthetic central navigation', path: '/loan/applications/new-draft' },
-            ];
-            f.detectChanges();
-            expect(f.nativeElement.querySelector('a[href="/loan/applications/new-draft"]')).toBeTruthy();
-            http.expectNone((q) => q.method === 'POST');
-        } finally {
-            f.destroy();
-            environment.production = previous;
-        }
+        f.detectChanges();
+        expect(f.nativeElement.querySelector('a')).toBeNull();
+        menu.next([{title:'درخواست جدید', link:'/loan/applications/new-draft'}]);
+        f.detectChanges();
+        expect(f.nativeElement.querySelector('a[href="/loan/applications/new-draft"]')).toBeTruthy();
+        http.expectNone(() => true);
     });
-    it('loads actual applicant API and limits metrics to the returned page', () => {
+
+    it('labels incomplete totals and groups the states on the actual page', () => {
+        menu.next([{title:'درخواست‌ها', link:'/loan/applications'}]);
         const f = TestBed.createComponent(DashboardComponent);
         f.detectChanges();
-        const r = http.expectOne((q) => q.url.endsWith('/application-journeys'));
-        expect(r.request.params.get('view')).toBe('applicant');
-        r.flush({
-            items: [
-                { id: 'one', state: 'DRAFT', revision: '1', loanTypeRef: 'synthetic-type' },
-                { id: 'two', state: 'CORRECTION_REQUIRED', revision: '2', loanTypeRef: 'synthetic-type' },
-            ],
-            hasMore: true,
-        });
+        const request = http.expectOne(q => q.url.endsWith('/application-journeys'));
+        expect(request.request.params.get('view')).toBe('applicant');
+        request.flush({items:[{state:'DRAFT'},{state:'CORRECTION_REQUIRED'}], hasMore:true});
         f.detectChanges();
-        expect(f.componentInstance.drafts).toBe(1);
-        expect(f.componentInstance.corrections).toBe(1);
-        expect(f.nativeElement.querySelectorAll('.portal-application').length).toBe(2);
-        expect(f.nativeElement.textContent).not.toContain('synthetic-type');
-        expect(f.nativeElement.querySelector('a[href*="application=one"]')).toBeTruthy();
-        f.destroy();
+        expect(f.nativeElement.querySelector('.metric strong').textContent).toBe('۲+');
+        expect(f.nativeElement.textContent).toContain('نیازمند اصلاح');
     });
-    it('shows empty state after an authorized empty response', () => {
+
+    it('distinguishes an empty result from a permission error on refresh', () => {
+        menu.next([{title:'گروه‌ها', link:'/loan/configuration/loan-groups'}]);
         const f = TestBed.createComponent(DashboardComponent);
         f.detectChanges();
-        http.expectOne((q) => q.url.endsWith('/application-journeys')).flush({ items: [], hasMore: false });
+        const groups = () => http.expectOne(q => q.url.endsWith('/loan-catalog/groups'));
+        groups().flush({items:[], hasMore:false});
         f.detectChanges();
-        expect(f.nativeElement.querySelector('.empty-state')).toBeTruthy();
-        expect(f.nativeElement.textContent).toContain('هنوز درخواستی');
-        f.destroy();
-    });
-    it('does not display fake zero metrics after unavailable or denied evidence', () => {
-        const f = TestBed.createComponent(DashboardComponent);
+        expect(f.nativeElement.querySelector('.metric strong').textContent).toBe('۰');
+        f.componentInstance.reload();
         f.detectChanges();
-        http.expectOne((q) => q.url.endsWith('/application-journeys')).flush(
-            {},
-            { status: 403, statusText: 'Forbidden' },
-        );
+        groups().flush({}, {status:403, statusText:'Forbidden'});
         f.detectChanges();
-        expect(f.nativeElement.querySelector('.metric-grid')).toBeNull();
-        expect(f.nativeElement.querySelector('[role=alert]')).toBeTruthy();
-        expect(f.componentInstance.items).toEqual([]);
-        f.destroy();
+        expect(f.nativeElement.querySelector('.metric strong')).toBeNull();
+        expect(f.nativeElement.querySelector('.metric [role=alert]')).toBeTruthy();
     });
 });

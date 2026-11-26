@@ -1,15 +1,14 @@
 <a class="skip-link" href="#main-content" (click)="focusMain($event)">رفتن به محتوای اصلی</a>
-<div class="layout-wrapper" [ngClass]="containerClass" (keydown.escape)="hideMenu();hideProfileMenu()">
+<div class="layout-wrapper loan-shell" dir="rtl" [ngClass]="containerClass" (keydown.escape)="hideMenu();hideProfileMenu()">
     <app-topbar></app-topbar>
-    <div class="layout-sidebar" id="primary-navigation" aria-label="ناوبری سامانه">
+    <aside class="layout-sidebar" id="primary-navigation" aria-label="منوی اصلی">
         <app-sidebar></app-sidebar>
-    </div>
+    </aside>
     <div class="layout-main-container">
         <main class="layout-main" id="main-content" tabindex="-1">
             <loan-breadcrumb></loan-breadcrumb>
             <router-outlet></router-outlet>
         </main>
-        <app-footer></app-footer>
     </div>
     <app-config [minimal]="true"></app-config>
     <div class="layout-mask"></div>

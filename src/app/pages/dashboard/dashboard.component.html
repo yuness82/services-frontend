@@ -1,156 +1,55 @@
-<loan-page-frame
-    title="خدمات وام من"
-    description="درخواست خود را شروع کنید، ادامه دهید و از اقدام بعدی باخبر شوید."
-    [loading]="loading"
-    [error]="error"
->
-    <loan-employee-profile [people]="people"></loan-employee-profile>
-    <div class="portal-intro">
+<section class="desk" dir="rtl">
+    <header class="desk-head">
         <div>
-            <h2>امروز چه کاری می‌خواهید انجام دهید؟</h2>
-            <p>
-                برای ادامه، درخواست موردنظر را باز کنید. اقدام بعدی در همان
-                پرونده مشخص است.
-            </p>
+            <span class="date"><i class="pi pi-calendar" aria-hidden="true"></i>{{ today }}</span>
+            <h1>میز کار وام</h1>
         </div>
-        <a
-            class="portal-primary"
-            *ngIf="canNavigate('/loan/applications/new-draft')"
-            routerLink="/loan/applications/new-draft"
-            ><i class="pi pi-plus" aria-hidden="true"></i> درخواست وام جدید</a
-        >
-    </div>
-    <div class="portal-layout">
-        <section aria-labelledby="my-applications-heading">
-            <div class="worklist-toolbar">
-                <h2 id="my-applications-heading">
-                    درخواست‌ها و دعوت‌نامه‌های من
-                </h2>
-                <button pButton
-                    (click)="load()"
-                    [disabled]="loading"
-                    aria-label="به‌روزرسانی درخواست‌ها"
-                >
-                    <i class="pi pi-refresh" aria-hidden="true"></i> به‌روزرسانی
-                </button>
-            </div>
-            <div
-                *ngIf="!loading && !error && !items.length"
-                class="empty-state"
-            >
-                <i class="pi pi-inbox" aria-hidden="true"></i>
-                <h3>هنوز درخواستی در این فهرست ندارید</h3>
-                <p>
-                    اگر قبلاً پیش‌نویسی ذخیره کرده‌اید، از «پیش‌نویس‌های من» آن
-                    را ادامه دهید.
-                </p>
-                <a
-                    routerLink="/loan/applications/drafts"
-                    *ngIf="canNavigate('/loan/applications/drafts')"
-                    >رفتن به پیش‌نویس‌های من</a
-                >
-            </div>
-            <article class="portal-application" *ngFor="let item of items">
-                <div class="portal-application-heading">
-                    <span class="portal-loan-icon" aria-hidden="true"
-                        ><i class="pi pi-folder"></i
-                    ></span>
-                    <div>
-                        <h3>
-                            {{
-                                friendlyTitle(loanTypeTitles[item.loanTypeRef])
-                            }}
-                        </h3>
-                        <span
-                            class="status-pill"
-                            [class.warning]="
-                                item.state === 'CORRECTION_REQUIRED'
-                            "
-                            >{{ stateLabel(item.state) }}</span
-                        >
-                    </div>
-                </div>
-                <p class="portal-next">
-                    <i class="pi pi-arrow-left" aria-hidden="true"></i>
-                    {{ nextSection(item).label }}
-                </p>
-                <div class="portal-application-actions">
-                    <a
-                        class="portal-primary"
-                        *ngIf="canNavigate('/loan/applications')"
-                        routerLink="/loan/applications"
-                        [queryParams]="{
-                            application: item.id,
-                            section: nextSection(item).id,
-                        }"
-                        >ادامه و پیگیری
-                        <i class="pi pi-arrow-left" aria-hidden="true"></i></a
-                    ><a
-                        *ngIf="canNavigate('/loan/applications')"
-                        routerLink="/loan/applications"
-                        [queryParams]="{
-                            application: item.id,
-                            section: 'history',
-                        }"
-                        >سوابق درخواست</a
-                    >
-                    <a
-                        *ngIf="canNavigate('/loan/applications/evidence')"
-                        routerLink="/loan/applications/evidence"
-                        [queryParams]="{
-                            application: item.id,
-                            section: 'documents',
-                        }"
-                        >مدارک این درخواست</a
-                    >
-                    <a
-                        *ngIf="canNavigate('/loan/applications/readiness')"
-                        routerLink="/loan/applications/readiness"
-                        [queryParams]="{ application: item.id }"
-                        >موارد باقی‌مانده</a
-                    >
-                </div>
-            </article>
-            <a
-                *ngIf="hasMore && canNavigate('/loan/applications')"
-                routerLink="/loan/applications"
-                >مشاهده ادامه فهرست درخواست‌ها</a
-            >
+        <button
+            pButton
+            type="button"
+            class="p-button-outlined"
+            icon="pi pi-refresh"
+            label="به‌روزرسانی آمار"
+            (click)="reload()"
+        ></button>
+    </header>
+    <ng-container *ngIf="view$ | async as view">
+        <section *ngIf="view.cards.length" class="metrics" aria-label="خلاصهٔ فعالیت">
+            <a class="metric" *ngFor="let card of view.cards" [routerLink]="card.path">
+                <span class="metric-icon"><i class="pi" [ngClass]="card.icon" aria-hidden="true"></i></span>
+                <span>{{ card.title }}</span
+                ><ng-container *ngIf="card.value$ | async as data">
+                    <strong *ngIf="data.value" dir="ltr">{{ data.value }}</strong
+                    ><small *ngIf="data.error" role="alert">{{ data.error }}</small>
+                    <small *ngFor="let state of data.states">{{ state.title }} · {{ state.count }}</small>
+                    <p-skeleton *ngIf="!data.value && !data.error" width="3rem" height="2rem"></p-skeleton>
+                </ng-container>
+            </a>
         </section>
-        <aside class="portal-help">
-            <h2>مسیر دریافت خدمت</h2>
-            <ol>
-                <li>
-                    <strong>درخواست را تکمیل کنید</strong>
-                    <p>نوع وام و مشخصات خود یا ذی‌نفع را بررسی کنید.</p>
-                </li>
-                <li>
-                    <strong>اقدام‌های لازم را انجام دهید</strong>
-                    <p>
-                        شرایط درخواستی، ضامن و مدارک را در پرونده پیگیری کنید.
-                    </p>
-                </li>
-                <li>
-                    <strong>نتیجه بررسی را ببینید</strong>
-                    <p>
-                        اگر اطلاعات یا اقدام دیگری لازم باشد، دلیل و مسیر پیگیری
-                        نمایش داده می‌شود.
-                    </p>
-                </li>
-            </ol>
-            <a
-                *ngIf="canNavigate('/loan/applications/drafts')"
-                routerLink="/loan/applications/drafts"
-                ><i class="pi pi-file-edit" aria-hidden="true"></i> پیش‌نویس‌های
-                ذخیره‌شده من</a
-            >
-            <div class="portal-notice">
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
-                <p>
-                    این محیط برای آشنایی و آزمایش است. تکمیل مراحل به معنی تصویب
-                    وام نیست؛ ثبت رسمی و پرداخت هنوز در دسترس نیست.
-                </p>
+        <section class="directory">
+            <header>
+                <h2>دسترسی سریع</h2>
+                <label class="search"
+                    ><i class="pi pi-search" aria-hidden="true"></i
+                    ><input
+                        pInputText
+                        [(ngModel)]="query"
+                        aria-label="جستجو در منوی من"
+                        placeholder="جستجو در منوی من"
+                /></label>
+            </header>
+            <div class="link-grid">
+                <a *ngFor="let item of matching(view.links)" [routerLink]="item.path"
+                    >{{ item.title }}<i class="pi pi-arrow-left" aria-hidden="true"></i
+                ></a>
             </div>
-        </aside>
-    </div>
-</loan-page-frame>
+            <p *ngIf="!view.menuReady" role="status">
+                منوی حساب هنوز دریافت نشده است. وضعیت اتصال و گزینهٔ تلاش مجدد در منوی اصلی نمایش داده می‌شود.
+            </p>
+            <p *ngIf="view.menuReady && !view.links.length">
+                برای این حساب پیوندی در منوی الماس ثبت نشده است.
+            </p>
+            <p *ngIf="view.links.length && !matching(view.links).length">پیوندی با این نام پیدا نشد.</p>
+        </section>
+    </ng-container>
+</section>
