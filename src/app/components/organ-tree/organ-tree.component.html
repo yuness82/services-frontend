@@ -1,4 +1,8 @@
-<div style="position: relative">
+<p-tree *ngIf="directoryNodes !== undefined" [value]="directoryNodes" [filter]="true"
+  filterPlaceholder="جست‌وجوی واحد سازمانی" emptyMessage="واحد سازمانی در دسترس نیست"
+  [selection]="directorySelection" selectionMode="single" ariaLabel="انتخاب واحد سازمانی"
+  (onNodeSelect)="onNodeSelectHandler($event)" (onNodeUnselect)="onNodeUnselect()"></p-tree>
+<div *ngIf="directoryNodes === undefined" style="position: relative">
   <div *ngIf="disabled" class="blocker"></div>
 
   <div [ngClass]="{ 'disabled-tree': disabled }">

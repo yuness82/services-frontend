@@ -62,6 +62,7 @@ import { RouterModule } from '@angular/router';
 })
 export class LoanAdministrationNavComponent {
     private readonly items = [
+        { title: 'گردش‌کار سازمانی', path: '/loan/configuration/workflow-templates', icon: 'pi-share-alt' },
         { title: 'گروه‌ها', path: '/loan/configuration/loan-groups', icon: 'pi-sitemap' },
         { title: 'انواع وام', path: '/loan/configuration/loan-types', icon: 'pi-th-large' },
         { title: 'کدهای بدهی', path: '/loan/configuration/debt-codes', icon: 'pi-bookmark' },

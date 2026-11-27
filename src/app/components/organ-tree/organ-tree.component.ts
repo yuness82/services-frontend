@@ -64,6 +64,9 @@ export class OrganTreeComponent
   @Input() permissionFilter: boolean = true; //for filter result with user permission
   @Input() searchId: string | number = null;
   @ViewChild("searchInput") searchInput: ElementRef;
+  // Optional preloaded directory from the calling feature's authorized API.
+  @Input() directoryNodes?: TreeNode[];
+  @Input() directorySelection?: TreeNode;
   @Input() disabled: boolean = false;
   @Input() withStatusButton: boolean = false;
 
@@ -96,12 +99,13 @@ export class OrganTreeComponent
   }
 
   ngOnInit(): void {
+    if (this.directoryNodes !== undefined) return;
     this.showFilterLoading = true;
     this.fetchTree();
   }
 
   ngAfterViewInit(): void {
-    this.setUpSearchInputListener();
+    if (this.directoryNodes === undefined) this.setUpSearchInputListener();
   }
 
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
