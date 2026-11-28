@@ -1,0 +1,413 @@
+{
+  "runId": "5b9f478c-d03c-4f56-bd6d-0ff0a554a354",
+  "cases": [
+    {
+      "width": 1440,
+      "id": "b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "draftId": "1541df30-a422-42d2-a13e-bbf48e641400",
+      "draftRevision": "2",
+      "journeyRevision": "1",
+      "history": 1,
+      "denied": 403
+    },
+    {
+      "width": 390,
+      "id": "b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "draftId": "1541df30-a422-42d2-a13e-bbf48e641400",
+      "draftRevision": "3",
+      "journeyRevision": "1",
+      "history": 1,
+      "denied": 403
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 401
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 401
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 401
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/loan-types",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/loan-types",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts",
+      "status": 201
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys",
+      "status": 201
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/application-context/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d/configuration",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 403
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d/history",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/loan-types",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/loan-types",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/guarantor-candidate",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/application-context/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d/history",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d/notifications",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d/configuration",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/personas",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/health",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/local-demo/session",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-drafts/1541df30-a422-42d2-a13e-bbf48e641400",
+      "status": 200
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d",
+      "status": 403
+    },
+    {
+      "path": "/api/application-journeys/b821a433-a46a-43bd-b3d3-224ed3a0761d/history",
+      "status": 200
+    }
+  ]
+}
