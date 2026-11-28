@@ -39,6 +39,9 @@
                     [(ngModel)]="input.loanTypeRef"
                     required
                  [options]="loanTypeChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown>
+                <small role="status" *ngIf="typesLoading">در حال دریافت انواع وام…</small>
+                <p role="alert" *ngIf="typesError">فهرست انواع وام قابل دریافت نیست. دریافت مجدد را انتخاب کنید.</p>
+                <small *ngIf="!typesError && !typesLoading && !loanTypes.length">نوع وامی در دامنه دسترسی شما ارائه نشده است.</small>
                 <small
                     >نمایش در کاتالوگ به معنی تأیید دریافت وام یا انتخاب قانون
                     مؤثر نیست.</small
@@ -65,6 +68,10 @@
                 <loan-employee-profile
                     [people]="people"
                 ></loan-employee-profile>
+                <p *ngIf="people" class="identity-summary"><i class="pi pi-user"></i>
+                    ذی‌نفع درخواست <strong>{{ people.beneficiary?.fullName || people.employee.fullName }}</strong>
+                    <span>{{ people.beneficiary ? 'وابسته ثبت‌شده' : 'خود کارمند' }}</span>
+                </p>
                 <p *ngIf="!people" role="status">
                     مشخصات پرسنلی برای نمایش دریافت نشده است. نبود این اطلاعات
                     به معنی رد درخواست نیست.

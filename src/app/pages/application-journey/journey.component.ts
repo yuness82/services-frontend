@@ -17,6 +17,7 @@ import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
 import { ApplicationDraftClient, DraftListItem } from '../application-drafts/application-draft.component';
 import { JourneyAudience, JourneyClient, JourneyCommand, JourneyView } from './journey.client';
 import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
+import { CaseConfigurationComponent } from './case-configuration.component';
 import { OfficeWorklistComponent } from './office-worklist.component';
 @Component({
     standalone: true,
@@ -33,7 +34,7 @@ import { OfficeWorklistComponent } from './office-worklist.component';
         PersianTimestampPipe,
         EditBoundaryDirective,
         EmployeeProfileComponent,
-        OfficeWorklistComponent,
+        OfficeWorklistComponent, CaseConfigurationComponent,
     ],
     templateUrl: './journey.component.html',
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
@@ -276,7 +277,7 @@ export class JourneyComponent implements OnInit, OnDestroy {
     ) {}
     ngOnInit() {
         const audience = this.route?.snapshot?.data['audience'];
-        if (audience === 'guarantor' || audience === 'manager') this.view = audience;
+        if (audience === 'guarantor' || audience === 'manager' || audience === 'administrator') this.view = audience;
         this.load();
         this.step = this.view === 'guarantor' ? 'guarantors' : this.view === 'manager' ? 'manager' : 'overview';
         this.routeSubscription = this.route?.queryParamMap?.subscribe((p) => {
@@ -314,16 +315,21 @@ export class JourneyComponent implements OnInit, OnDestroy {
         this.offset = 0;
         this.load();
     }
+    private listSequence=0;
     load() {
+        const seq=++this.listSequence;
         this.loading = true;
         this.error = '';
         this.client.list(this.view, this.offset).subscribe({
             next: (r) => {
+                if (seq!==this.listSequence || this.destroyed)return;
+                this.loanTypeTitles=Object.fromEntries(r.items.filter(i=>i.loanTypeTitle).map(i=>[i.loanTypeRef,i.loanTypeTitle!]));
                 this.items = r.items;
                 this.hasMore = r.hasMore;
                 this.loading = false;
             },
             error: () => {
+                if (seq!==this.listSequence || this.destroyed)return;
                 this.items = [];
                 this.loading = false;
                 this.error = 'دسترسی یا اتصال معتبر IAM/HR در دسترس نیست؛داده جایگزین نمایش داده نمی‌شود.';
@@ -364,6 +370,7 @@ export class JourneyComponent implements OnInit, OnDestroy {
         this.client.read(id, this.view).subscribe({
             next: (r) => {
                 if (sequence !== this.readSequence || this.destroyed) return;
+                if(r.loanTypeTitle)this.loanTypeTitles[r.loanTypeRef]=r.loanTypeTitle;
                 this.selected = r;
                 this.caseListOpen = false;
                 this.amount = r.terms?.amount?.value ?? '';

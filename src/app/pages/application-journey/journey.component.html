@@ -26,6 +26,7 @@
                 routerLink="/loan/applications/new-draft"
                 ><i class="pi pi-plus" aria-hidden="true"></i> درخواست جدید</a
             >
+            <a *ngIf="view==='applicant'" class="workspace-link" routerLink="/loan/applications/drafts"><i class="pi pi-folder-open"></i> پیش‌نویس‌های من</a>
             <button pButton (click)="load()" [disabled]="busy">
                 <i class="pi pi-refresh" aria-hidden="true"></i> بازخوانی فهرست
             </button>
@@ -298,6 +299,7 @@
                         اطلاعات ثبت‌شده و هویت‌های مستقل را مرور کنید. نمایش
                         مرجع سیاست به معنی تأیید بانکی آن نیست.
                     </p>
+                    <loan-case-configuration *ngIf="view === 'applicant' || view === 'administrator'" [application]="a" [busy]="busy || !!pending" (bind)="run($event.action,{reference:$event.reference})"></loan-case-configuration>
                     <loan-employee-profile
                         [people]="people"
                         [context]="true"

@@ -5,15 +5,20 @@ import { Router } from '@angular/router';
 import { CreateDraftComponent } from './create-draft.component';
 import { developmentRoutes } from '../../foundation/navigation/development-routes';
 import { By } from '@angular/platform-browser';
+import { BehaviorSubject } from 'rxjs';
+import { ApplicationPeople, PERSONNEL_PRESENTATION } from '../../foundation/ui/personnel-presentation';
 import { Dropdown } from 'primeng/dropdown';
 
 describe('Create draft controlled UI (synthetic HTTP fixtures only)', () => {
     let fixture: ComponentFixture<CreateDraftComponent>;
     let http: HttpTestingController;
+    let profile: BehaviorSubject<ApplicationPeople | null>;
     const matches = (r: { url: string }) => r.url.endsWith('/application-drafts');
     const result = { id: '11111111-1111-4111-8111-111111111111', notes: '', revision: '1', archivedAt: null };
     beforeEach(async () => {
+        profile = new BehaviorSubject<ApplicationPeople | null>(null);
         await TestBed.configureTestingModule({
+            providers: [{ provide: PERSONNEL_PRESENTATION, useValue: {own: () => profile} }],
             imports: [CreateDraftComponent, HttpClientTestingModule, RouterTestingModule],
         }).compileComponents();
         fixture = TestBed.createComponent(CreateDraftComponent);
@@ -34,6 +39,17 @@ describe('Create draft controlled UI (synthetic HTTP fixtures only)', () => {
         c.input.calculationDate = '2026-10-16';
         return c;
     }
+    it('uses stable employee and beneficiary references from the received profile', () => {
+        const employee = {personRef:'hr-employee',fullName:'نمونه',regionRef:'R',unitTitle:'واحد',employmentStatus:'active'};
+        profile.next({employee,beneficiary:{...employee,personRef:'hr-dependent'},guarantors:{},synthetic:true});
+        const input = fixture.componentInstance.input;
+        expect(input.employeeRef).toBe('hr-employee');
+        expect(input.beneficiary).toEqual({kind:'dependent',ref:'hr-dependent'});
+        profile.next({employee,beneficiary:null,guarantors:{},synthetic:true});
+        expect(input.beneficiary).toEqual({kind:'employee',ref:'hr-employee'});
+        profile.next(null);
+        expect(input.employeeRef).toBe('');
+    });
     it('locks the PrimeNG loan selector during a request without losing its identifier', async () => {
         const c=fill(); fixture.detectChanges(); await fixture.whenStable();
         const dropdown=fixture.debugElement.queryAll(By.directive(Dropdown))
@@ -133,6 +149,9 @@ describe('Create draft controlled UI (synthetic HTTP fixtures only)', () => {
             queryParams: { application: '22222222-2222-4222-8222-222222222222', section: 'overview' },
         });
         expect(c.pendingJourney).toBeNull();
+        expect(c.edits?.canLeave()).toBeTrue();
+        c.startJourney();
+        http.expectNone(r => r.url.endsWith('/application-journeys'));
     });
     it('does not create another draft after workflow conflict', () => {
         const c = fixture.componentInstance;

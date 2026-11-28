@@ -9,6 +9,8 @@ const routes: Routes = [
   {path:'configuration/workflow-templates',loadComponent:()=>import('../workflow-templates/workflow.component').then(m=>m.WorkflowComponent),canActivate:[AuthGuard],canDeactivate:[(component:{canLeave():boolean})=>component.canLeave()]},
   {path:'configuration/debt-codes',loadComponent:()=>import('../loan-catalog/debt-codes.component').then(m=>m.DebtCodesComponent),canActivate:[AuthGuard]},
   {path:'applications/guarantees',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'guarantor'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/technical-review',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'administrator'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'applications/approvals',loadComponent:()=>import('../application-journey/organization-inbox.component').then(m=>m.OrganizationInboxComponent),canActivate:[AuthGuard]},
   {path:'applications/manager',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'manager'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'applications/drafts',loadComponent:()=>import('../application-drafts/my-drafts.component').then(m=>m.MyDraftsComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'applications/collateral',loadComponent:()=>import('../collateral/collateral.component').then(m=>m.CollateralComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},

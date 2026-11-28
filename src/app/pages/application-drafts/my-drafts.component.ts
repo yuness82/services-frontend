@@ -16,7 +16,7 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
     styleUrls: ['../../foundation/ui/application-workspace.scss'],
     template: ` <loan-page-frame
         title="پیش‌نویس‌های من"
-        description="پیش‌نویس‌های دارای مالکیت و دسترسی تأییدشده؛ اتصال IAM تولیدی هنوز مسدود است."
+        description="درخواست‌های ذخیره‌شده را جست‌وجو کنید و تکمیل آن‌ها را ادامه دهید."
         [loading]="loading"
         [error]="error"
     >

@@ -1,6 +1,6 @@
 import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { PERSONNEL_PRESENTATION, ApplicationPeople } from '../../foundation/ui/personnel-presentation';
 import { EmployeeProfileComponent } from '../../foundation/ui/employee-profile.component';
 import { FormsModule } from '@angular/forms';
@@ -49,12 +49,27 @@ export class CreateDraftComponent implements OnDestroy, OnInit {
     people: ApplicationPeople | null = null;
     diagnosticsAllowed = false;
     ngOnInit() {
-        if (this.personnel) this.subscriptions.add(this.personnel.own().subscribe((p) => (this.people = p)));
+        if (this.personnel) this.subscriptions.add(this.personnel.own().subscribe({
+            next: (people) => {
+                this.people = people;
+                this.input.employeeRef = people?.employee.personRef ?? '';
+                this.input.beneficiary = people?.beneficiary
+                    ? {kind:'dependent',ref:people.beneficiary.personRef}
+                    : {kind:'employee',ref:this.input.employeeRef};
+            },
+            error: () => { this.people = null; this.input.employeeRef = ''; }
+        }));
         this.loadLoanTypes();
     }
+    private changeDetector = inject(ChangeDetectorRef);
+    createdJourneyId: string | null = null;
     pendingJourney: JourneyCommand | null = null;
     startJourney() {
         if (!this.created || this.loading || this.pending) return;
+        if (this.createdJourneyId) {
+            void this.openCreatedJourney();
+            return;
+        }
         this.pendingJourney ??= {
             view: 'applicant',
             id: null,
@@ -69,9 +84,10 @@ export class CreateDraftComponent implements OnDestroy, OnInit {
                 next: (result) => {
                     this.pendingJourney = null;
                     this.loading = false;
-                    void this.router.navigate(['/loan/applications'], {
-                        queryParams: { application: result.id, section: 'overview' },
-                    });
+                    this.createdJourneyId = result.id;
+                    // Propagate the acknowledged operation to the unsaved-changes guard before navigation.
+                    this.changeDetector.detectChanges();
+                    void this.openCreatedJourney();
                 },
                 error: (e) => {
                     this.loading = false;
@@ -85,6 +101,11 @@ export class CreateDraftComponent implements OnDestroy, OnInit {
                 },
             }),
         );
+    }
+    private openCreatedJourney() {
+        return this.router.navigate(['/loan/applications'], {
+            queryParams: { application: this.createdJourneyId, section: 'overview' },
+        });
     }
     @ViewChild(EditBoundaryDirective) edits?: EditBoundaryDirective;
     setCalculationDate(value: string) {
@@ -109,14 +130,18 @@ export class CreateDraftComponent implements OnDestroy, OnInit {
         private journey: JourneyClient,
         private router: Router,
     ) {}
+    typesLoading = false;
+    typesError = false;
     loadLoanTypes() {
-        this.journey.loanTypes('applicant').subscribe({
-            next: (r) => (this.loanTypes = r.items),
+        if(this.typesLoading)return;
+        this.typesLoading=true;this.typesError=false;
+        this.subscriptions.add(this.journey.loanTypes('applicant').subscribe({
+            next: (r) => {this.loanTypes=r.items;this.typesLoading=false;},
             error: () => {
                 this.loanTypes = [];
-                this.error = 'انواع وام در دامنه مجاز قابل دریافت نیستند.';
+                this.typesError=true;this.typesLoading=false;
             },
-        });
+        }));
     }
     submit(valid: boolean) {
         if (!valid || this.pending || this.loading || this.created) return;
