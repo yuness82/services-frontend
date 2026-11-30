@@ -8,14 +8,14 @@ import {
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, from, throwError } from 'rxjs';
-import { catchError, filter, finalize, switchMap, take } from 'rxjs/operators';
+import { catchError, filter, finalize, switchMap, take, timeout } from 'rxjs/operators';
 import { ToastService } from './toast.service';
 import { AuthService } from './auth-service/auth.service';
 
 @Injectable()
 export class HttpInterceptorSerivce implements HttpInterceptor {
     private refreshTokenInProgress = false;
-    private refreshTokenSubject = new BehaviorSubject(null);
+    private refreshTokenSubject = new BehaviorSubject<{ token: string } | { failed: true } | null>(null);
 
     constructor(
         private toastService: ToastService,
@@ -34,26 +34,32 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
                     if (token) {
                         if (this.refreshTokenInProgress) {
                             return this.refreshTokenSubject.pipe(
-                                filter((result) => result),
+                                filter((result) => result !== null),
                                 take(1),
-                                switchMap(() =>
-                                    next.handle(this.addAuthToken(request))
+                                switchMap(result =>
+                                    'failed' in result
+                                        ? throwError(() => requestError)
+                                        : next.handle(this.addAuthToken(request))
                                 )
                             );
                         } else {
                             this.refreshTokenSubject.next(null);
                             this.refreshTokenInProgress = true;
                             return from(this.authService.refreshToken()).pipe(
+                                timeout({ first: 30000 }),
                                 switchMap(() => {
+                                    const refreshedToken = this.authService.accessToken;
+                                    if (!refreshedToken) return throwError(() => requestError);
                                     const clonedReq = request.clone({
                                         setHeaders: {
-                                            Authorization: `Bearer ${this.authService.accessToken}`,
+                                            Authorization: `Bearer ${refreshedToken}`,
                                         },
                                     });
-                                    this.refreshTokenSubject.next(this.authService.accessToken);
+                                    this.refreshTokenSubject.next({token: refreshedToken});
                                     return next.handle(clonedReq);
                                 }),
                                 catchError(() => {
+                                    this.refreshTokenSubject.next({failed: true});
                                     this.authService.login();
                                     return throwError(() => requestError);
                                 }),

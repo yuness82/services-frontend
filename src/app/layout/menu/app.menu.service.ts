@@ -1,7 +1,7 @@
 import { ApiClientService } from '@/@services/api-client.service';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, defer, of } from 'rxjs';
-import { finalize, map, shareReplay, tap } from 'rxjs/operators';
+import { finalize, map, shareReplay, tap, timeout } from 'rxjs/operators';
 import { MenuItemRes } from '@/@interfaces/system-interfaces/MenuItem.interface';
 
 /** Actual loan proxy returns ALMAS ServiceResult.Success(ServiceResult.Success(tree)). */
@@ -41,6 +41,7 @@ export class MenuService {
         if (this.inFlight) return this.inFlight;
         const session = this.session;
         const request = defer(() => this.getMenu()).pipe(
+            timeout({ first: 30000 }),
             map(readAlmasMenus),
             tap(menus => { if (this.session === session) this.setCurrentMenu(menus); }),
             finalize(() => { if (this.inFlight === request) this.inFlight = undefined; }),

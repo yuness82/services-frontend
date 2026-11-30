@@ -56,7 +56,9 @@ export class AppMenuComponent implements OnInit, OnDestroy {
                             tap(() => this.loading = false),
                             catchError(error => {
                                 this.loading = false;
-                                this.error = error?.message === 'ALMAS_MENU_RESPONSE_INVALID'
+                                this.error = error?.name === 'TimeoutError'
+                                    ? 'دریافت منوی الماس بیش از ۳۰ ثانیه طول کشید. اتصال سرویس را بررسی و دوباره تلاش کنید.'
+                                    : error?.message === 'ALMAS_MENU_RESPONSE_INVALID'
                                     ? 'پاسخ منوی مرکزی معتبر نیست. لطفاً موضوع را به پشتیبانی اطلاع دهید.'
                                     : 'دریافت منوی الماس انجام نشد. دوباره تلاش کنید.';
                                 return of(null);
