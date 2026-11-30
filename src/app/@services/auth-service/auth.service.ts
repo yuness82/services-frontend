@@ -49,17 +49,25 @@ export class AuthService {
     return this.userManager.signinRedirect();
   }
 
-  async completeLogin() {
-    const currentUrl = localStorage.getItem('currentUrl') || '/dashboard';
-    await this.userManager.signinRedirectCallback().then(
-      (user) => {
-        this.setUser(user);
-        this.router.navigateByUrl(currentUrl);
-      },
-      () => {
-        this.router.navigateByUrl('/');
+  async completeLogin(): Promise<string | null> {
+    // Finish restoration before the callback publishes the newly validated user.
+    await this.initialized;
+    try {
+      const user = await this.userManager.signinRedirectCallback();
+      if (!user || user.expired || !user.access_token) {
+        throw new Error('Invalid callback session');
       }
-    );
+      this.setUser(user);
+      const currentUrl = localStorage.getItem('currentUrl');
+      localStorage.removeItem('currentUrl');
+      return currentUrl?.startsWith('/') && !currentUrl.startsWith('//')
+        ? currentUrl : '/dashboard';
+    } catch {
+      this.setUser(null);
+      await this.userManager.removeUser();
+      await this.router.navigateByUrl('/', { replaceUrl: true });
+      return null;
+    }
   }
 
   logout() {
@@ -74,11 +82,11 @@ export class AuthService {
   }
 
   get isAuthenticated(): boolean {
-    return this.user != null && !this.user.expired;
+    return this.user != null && !this.user.expired && !!this.user.access_token;
   }
 
   get accessToken(): string | null {
-    return this.user?.access_token ?? null;
+    return this.isAuthenticated ? this.user!.access_token : null;
   }
   async refreshToken() {
     try {
