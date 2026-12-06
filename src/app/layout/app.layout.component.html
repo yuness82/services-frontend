@@ -1,7 +1,10 @@
 <a class="skip-link" href="#main-content" (click)="focusMain($event)">رفتن به محتوای اصلی</a>
-<div class="layout-wrapper loan-shell" dir="rtl" [ngClass]="containerClass" (keydown.escape)="hideMenu();hideProfileMenu()">
+<div class="layout-wrapper loan-shell" dir="rtl" [ngClass]="containerClass" (keydown.escape)="dismissMenus()">
     <app-topbar></app-topbar>
-    <aside class="layout-sidebar" id="primary-navigation" aria-label="منوی اصلی">
+    <aside class="layout-sidebar" id="primary-navigation" aria-label="منوی اصلی"
+        [attr.inert]="layoutService.menuVisible ? null : ''" [attr.aria-hidden]="!layoutService.menuVisible">
+        <button *ngIf="!layoutService.isDesktop()" pButton type="button" class="p-button-text"
+            icon="pi pi-times" label="بستن منو" (click)="dismissMenus()"></button>
         <app-sidebar></app-sidebar>
     </aside>
     <div class="layout-main-container">
@@ -11,5 +14,5 @@
         </main>
     </div>
     <app-config [minimal]="true"></app-config>
-    <div class="layout-mask"></div>
+    <div class="layout-mask" (click)="dismissMenus()" aria-hidden="true"></div>
 </div>

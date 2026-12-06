@@ -101,7 +101,14 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges, OnD
     }
 
     getSystemMessages() {
-        return JSON.parse(localStorage.getItem('systemMessages'));
+        try {
+            const stored: unknown = JSON.parse(localStorage.getItem('systemMessages') ?? '[]');
+            return Array.isArray(stored)
+                ? stored.filter(item => item && typeof item === 'object' && typeof item.isRead === 'boolean')
+                : [];
+        } catch {
+            return [];
+        }
     }
 
     logout(): void {
@@ -118,6 +125,7 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges, OnD
 
         if (!this.systemResourceService.isResourceSame(notifDetail.resourceId)) {
             const selectedResource = this.systemResourceService.findResourceIdLink(notifDetail.resourceId);
+            if (!selectedResource) return;
             if (selectedResource == location.hash.replace("#", ""))
                 location.reload();
             else

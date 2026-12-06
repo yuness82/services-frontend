@@ -36,9 +36,10 @@ export class MenuService {
         this.inFlight = undefined;
         this.setCurrentMenu(null);
     }
-    loadMenu(): Observable<MenuItemRes[]> {
-        if (this.menus.value !== null) return of(this.menus.value);
+    loadMenu(refresh = false): Observable<MenuItemRes[]> {
         if (this.inFlight) return this.inFlight;
+        if (refresh) this.setCurrentMenu(null);
+        if (this.menus.value !== null) return of(this.menus.value);
         const session = this.session;
         const request = defer(() => this.getMenu()).pipe(
             timeout({ first: 30000 }),

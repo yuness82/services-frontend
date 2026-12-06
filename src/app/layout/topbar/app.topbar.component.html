@@ -1,5 +1,5 @@
 <div class="layout-topbar">
-    <button #menubutton class="p-link layout-menu-button layout-topbar-button" aria-label="باز و بسته کردن ناوبری" aria-controls="primary-navigation" [attr.aria-expanded]="layoutService.isDesktop() ? !layoutService.state.staticMenuDesktopInactive : layoutService.state.staticMenuMobileActive" (click)="layoutService.onMenuToggle()">
+    <button #menubutton class="p-link layout-menu-button layout-topbar-button" aria-label="باز و بسته کردن ناوبری" aria-controls="primary-navigation" [attr.aria-expanded]="layoutService.menuVisible" (click)="layoutService.onMenuToggle()">
         <i class="pi pi-bars"></i>
     </button>
 

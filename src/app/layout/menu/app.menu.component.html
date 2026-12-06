@@ -1,9 +1,25 @@
-<div class="sidebar-heading"><strong>منوی اصلی</strong></div>
-<p *ngIf="loading" class="sidebar-note" role="status">در حال دریافت منو…</p>
-<div *ngIf="error" role="alert">
-    <p class="sidebar-note">{{ error }}</p>
-    <button pButton type="button" label="تلاش دوباره" icon="pi pi-refresh" (click)="getRoutes()" [disabled]="loading"></button>
+<div class="sidebar-heading">
+    <div><strong>منوی اصلی</strong><small>خدمات در دسترس شما</small></div>
+    <button *ngIf="authenticated" pButton type="button" class="p-button-rounded p-button-text"
+        icon="pi pi-refresh" aria-label="تازه‌سازی منو" title="تازه‌سازی منو"
+        (click)="getRoutes(true)" [disabled]="loading"></button>
+</div>
+<div class="menu-search" *ngIf="authenticated && model.length">
+    <label for="navigation-search">جست‌وجو در منو</label>
+    <div class="menu-search-field">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input id="navigation-search" pInputText type="search" [value]="query"
+            (input)="query = $any($event.target).value; updateVisibleMenu()" placeholder="نام بخش مورد نظر…" />
+    </div>
+</div>
+<p *ngIf="loading" class="sidebar-note" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> در حال دریافت منو…</p>
+<div *ngIf="error" class="menu-feedback" role="alert">
+    <p>{{ error }}</p>
+    <button pButton type="button" label="تلاش دوباره" icon="pi pi-refresh" (click)="getRoutes(true)" [disabled]="loading"></button>
 </div>
 <p *ngIf="!loading && !error && !authenticated" class="sidebar-note" role="status">برای دریافت منو، ورود معتبر الماس لازم است.</p>
-<p *ngIf="!loading && !error && authenticated && !model.length" class="sidebar-note" role="status">منویی برای این حساب از الماس دریافت نشد.</p>
-<p-panelMenu [model]="model" [attr.aria-busy]="loading"></p-panelMenu>
+<p *ngIf="!loading && !error && authenticated && !model.length" class="sidebar-note" role="status">منویی برای این حساب از الماس دریافت نشد. پس از تنظیم دسترسی‌ها، منو را تازه‌سازی کنید.</p>
+<p *ngIf="model.length && !visibleModel.length" class="sidebar-note" role="status">نتیجه‌ای پیدا نشد. عبارت دیگری جست‌وجو کنید.</p>
+<nav aria-label="خدمات سامانه" [attr.aria-busy]="loading">
+    <p-panelMenu [model]="visibleModel" [multiple]="true"></p-panelMenu>
+</nav>

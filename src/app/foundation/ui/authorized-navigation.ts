@@ -8,6 +8,10 @@ const editorPaths: Record<string, string> = {
     '/formula-management/formula': '/loan/configuration/formula-definitions',
 };
 
+export function canonicalMenuPath(path: string): string {
+    return editorPaths[path] ?? path;
+}
+
 /** Presentation grouping only, never an IAM role or permission registry. */
 export function navigationArea(path: string): string {
     if (/configuration/.test(path)) return 'مدیریت و پیکربندی';
@@ -26,7 +30,7 @@ export function centralLinks(nodes: unknown): NavigationLink[] {
             /^\/(?!\/)[a-zA-Z0-9/_-]+$/.test(item.link) &&
             typeof item.title === 'string'
         )
-            links.push({ title: item.title, path: editorPaths[item.link] ?? item.link });
+            links.push({ title: item.title, path: canonicalMenuPath(item.link) });
         links.push(...centralLinks(item.children));
     }
     return links.filter((v, i, all) => all.findIndex((x) => x.path === v.path) === i);

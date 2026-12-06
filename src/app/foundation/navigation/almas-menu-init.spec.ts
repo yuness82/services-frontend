@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -35,7 +35,7 @@ describe('real ALMAS menu initialization boundary', () => {
     const endpoint = environment.apiUrl + 'oauth/client/system/menu';
     const user = { expired: false, access_token: 'test-only-not-real', profile: { iss: 'unit', sub: '7', aud: '21' } };
     const makeComponent = () => new AppMenuComponent({} as any, menu, resources,
-        { decodeJwtToken: () => {} } as any, permissions, auth);
+        { decodeJwtToken: () => {} } as any, permissions, auth, TestBed.inject(Router));
     beforeEach(() => {
         state = new ReplaySubject<any>(1);
         auth = { authentication$: state.asObservable(), accessToken: null };
@@ -76,6 +76,40 @@ describe('real ALMAS menu initialization boundary', () => {
         component.ngOnInit(); signIn(); http.expectOne(endpoint).flush(envelope());
         component.ngOnDestroy(); component = makeComponent(); component.ngOnInit();
         http.expectNone(endpoint); expect(component.model[0].items.length).toBe(2);
+    });
+    it('explicitly refreshes an empty cached menu without retaining stale grants', () => {
+        component.ngOnInit(); signIn(); http.expectOne(endpoint).flush(envelope([]));
+        component.getRoutes(true);
+        http.expectOne(endpoint).flush(envelope());
+        expect(component.model.length).toBe(1);
+        component.getRoutes(true);
+        expect(component.model).toEqual([]);
+        expect(permissions.permissionsRoutes).toEqual([]);
+        http.expectOne(endpoint).flush({}, { status: 503, statusText: 'Unavailable' });
+        expect(component.visibleModel).toEqual([]);
+        component.getRoutes(true);
+        http.expectOne(endpoint).flush(envelope());
+        expect(component.model.length).toBe(1);
+    });
+    it('ends a hanging request after 30 seconds and allows another attempt', fakeAsync(() => {
+        component.ngOnInit(); signIn(); const request = http.expectOne(endpoint);
+        tick(30001);
+        expect(request.cancelled).toBeTrue();
+        expect(component.loading).toBeFalse();
+        expect(component.error).toContain('۳۰');
+        component.getRoutes(true); http.expectOne(endpoint).flush(envelope());
+        expect(component.error).toBe('');
+    }));
+    it('opens ancestors of an active nested route without filtering permissions', () => {
+        spyOn(TestBed.inject(Router), 'isActive').and.callFake((url: any) => url === nodes[0].children[0].link);
+        component.ngOnInit(); signIn(); http.expectOne(endpoint).flush(envelope());
+        expect(component.model[0].expanded).toBeTrue();
+        const routes = permissions.permissionsRoutes;
+        component.query = 'no matching result'; component.updateVisibleMenu();
+        expect(component.visibleModel).toEqual([]);
+        expect(permissions.permissionsRoutes).toBe(routes);
+        component.query = ''; component.updateVisibleMenu();
+        expect(component.visibleModel.length).toBe(1);
     });
     it('shares concurrent requests and caches a legitimate empty response', () => {
         menu.setSession('unit'); const first: any[] = [], second: any[] = [];
@@ -119,6 +153,10 @@ describe('real ALMAS menu initialization boundary', () => {
     it('does not turn unsafe links into executable sidebar navigation', () => {
         const mapped = component.mapDataToPrimeMenuItemModel([{title:'bad',link:'//external.invalid'},{title:'bad',link:'/\\external.invalid'}]);
         expect(mapped.every(item=>item.disabled && !item.routerLink)).toBeTrue();
+    });
+    it('uses the existing canonical editor routes for central legacy bookmarks', () => {
+        const mapped = component.mapDataToPrimeMenuItemModel([{ title: 'policy', link: '/loan-rule-engine/rule-engine' }]);
+        expect(mapped[0].routerLink).toBe('/loan/configuration/loan-policies');
     });
 });
 

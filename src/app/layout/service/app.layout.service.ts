@@ -45,6 +45,8 @@ export class LayoutService {
     private configUpdate = new Subject<AppConfig>();
 
     private overlayOpen = new Subject<any>();
+    private menuClosed = new Subject<void>();
+    readonly menuClosed$ = this.menuClosed.asObservable();
 
     configUpdate$ = this.configUpdate.asObservable();
 
@@ -56,23 +58,25 @@ export class LayoutService {
     }
 
     onMenuToggle() {
-        if (this.isOverlay()) {
+        if (!this.isDesktop()) {
+            this.state.staticMenuMobileActive = !this.state.staticMenuMobileActive;
+            this.state.overlayMenuActive = false;
+            if (this.state.staticMenuMobileActive) this.overlayOpen.next(null);
+        } else if (this.isOverlay()) {
             this.state.overlayMenuActive = !this.state.overlayMenuActive;
             if (this.state.overlayMenuActive) {
                 this.overlayOpen.next(null);
             }
-        }
-
-        if (this.isDesktop()) {
+        } else {
             this.state.staticMenuDesktopInactive = !this.state.staticMenuDesktopInactive;
         }
-        else {
-            this.state.staticMenuMobileActive = !this.state.staticMenuMobileActive;
+        if (!this.menuVisible) this.menuClosed.next();
+    }
 
-            if (this.state.staticMenuMobileActive) {
-                this.overlayOpen.next(null);
-            }
-        }
+    get menuVisible(): boolean {
+        return this.isDesktop()
+            ? this.isOverlay() ? this.state.overlayMenuActive : !this.state.staticMenuDesktopInactive
+            : this.state.staticMenuMobileActive;
     }
 
     showProfileSidebar() {
