@@ -1,3 +1,4 @@
+import { EnterpriseThemeService } from '../../foundation/ui/enterprise-theme.service';
 import { Component, Input, OnInit } from '@angular/core';
 import { LayoutService } from '../service/app.layout.service';
 import { MenuService } from '../menu/app.menu.service';
@@ -13,19 +14,19 @@ export class AppConfigComponent implements OnInit {
 
     constructor(
         public layoutService: LayoutService,
-        public menuService: MenuService
+        public menuService: MenuService, public theme: EnterpriseThemeService
     ) {}
 
     ngOnInit(): void {
-        const userSelectedTheme = JSON.parse(localStorage.getItem('theme'));
-        const scaleConfig = JSON.parse(localStorage.getItem('scaleConfig'))
+        let userSelectedTheme, scaleConfig; try { userSelectedTheme=JSON.parse(localStorage.getItem('theme')); scaleConfig=JSON.parse(localStorage.getItem('scaleConfig')); } catch {} 
+        
         if (userSelectedTheme) {
             this.changeTheme(
                 userSelectedTheme.theme,
                 userSelectedTheme.colorScheme
             );
         }
-        if (scaleConfig) {
+        if (Number.isInteger(+scaleConfig) && +scaleConfig >= 12 && +scaleConfig <= 16) {
             this.scale = +scaleConfig
             document.documentElement.style.fontSize = scaleConfig + "px"
         }
@@ -71,39 +72,7 @@ export class AppConfigComponent implements OnInit {
         this.layoutService.config.ripple = _val;
     }
 
-    changeTheme(theme: string, colorScheme: string) {
-        localStorage.setItem('theme', JSON.stringify({ theme, colorScheme }));
-        const themeLink = <HTMLLinkElement>document.getElementById('theme-css');
-        const newHref = themeLink
-            .getAttribute('href')!
-            .replace(this.layoutService.config.theme, theme);
-        this.layoutService.config.colorScheme;
-        this.replaceThemeLink(newHref, () => {
-            this.layoutService.config.theme = theme;
-            this.layoutService.config.colorScheme = colorScheme;
-            this.layoutService.onConfigUpdate();
-        });
-    }
-
-    replaceThemeLink(href: string, onComplete: Function) {
-        const id = 'theme-css';
-        const themeLink = <HTMLLinkElement>document.getElementById('theme-css');
-        const cloneLinkElement = <HTMLLinkElement>themeLink.cloneNode(true);
-
-        cloneLinkElement.setAttribute('href', href);
-        cloneLinkElement.setAttribute('id', id + '-clone');
-
-        themeLink.parentNode!.insertBefore(
-            cloneLinkElement,
-            themeLink.nextSibling
-        );
-
-        cloneLinkElement.addEventListener('load', () => {
-            themeLink.remove();
-            cloneLinkElement.setAttribute('id', id);
-            onComplete();
-        });
-    }
+    changeTheme(theme: string, colorScheme: string) { this.theme.select(theme, colorScheme); }
 
     decrementScale() {
         this.scale--;

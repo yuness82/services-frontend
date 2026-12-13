@@ -1,4 +1,5 @@
 import { CommonModule } from "@angular/common";
+import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { NgModule } from "@angular/core";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
@@ -53,6 +54,7 @@ import { AttributeDefinitionModule } from "./attribute-definition/attribute-defi
     { provide: MessageService },
   ],
   imports: [
+    ReferenceUiModule,
     DynamicFilterModule,
     PersianDatePickerModule,
     CardModule,

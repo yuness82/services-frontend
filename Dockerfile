@@ -14,8 +14,5 @@ FROM nginx:alpine
 
 COPY --from=builder /app/ssl/ssl.conf /etc/nginx/conf.d
 
-COPY --from=builder /app/ssl/ssl.crt /etc/ssl
-
-COPY --from=builder /app/ssl/ssl.key /etc/ssl
-
+# Supply ssl.crt and ssl.key via a read-only runtime mount at /run/secrets/loan-tls.
 COPY --from=builder /app/dist /usr/share/nginx/html 

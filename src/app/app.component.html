@@ -1,7 +1,10 @@
-<ng-http-loader
-[backgroundColor]="'#3366ff'"
-[backdropBackgroundColor]="'#70737bb5'"
-></ng-http-loader> 
+<loan-request-status></loan-request-status>
+
+<section *ngIf="navigationFailed" class="surface-card border-round p-4 m-4" dir="rtl" role="alert">
+    <h1 class="text-xl">بارگذاری صفحه انجام نشد</h1>
+    <p>ارتباط با سرویس ورود یا صفحه درخواستی برقرار نشد. اتصال شبکه را بررسی و دوباره تلاش کنید.</p>
+    <button pButton type="button" label="تلاش دوباره" icon="pi pi-refresh" (click)="retryNavigation()"></button>
+</section>
 
 <router-outlet></router-outlet>
 

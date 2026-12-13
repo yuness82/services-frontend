@@ -1,22 +1,25 @@
 import { LocalstorageService } from '@/@services/localstorage.service';
 import { SseService } from '@/@services/sse/sse.service';
-import { AfterViewInit, Component, ElementRef, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, OnDestroy, Component, ElementRef, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { MenuItem, PrimeIcons } from 'primeng/api';
 import { environment } from 'src/environments/environment';
 import { LayoutService } from '../service/app.layout.service';
 import { Router } from '@angular/router';
 import { SystemMessage } from '@/@interfaces/system-interfaces/Sse.interface';
 import { SystemResourceService } from '@/@services/system-id.service';
-import { skip } from 'rxjs';
+import { skip, Subject, takeUntil } from 'rxjs';
 import { SecurityContextService } from '@/@services/security-context.service';
 import { AuthService } from '@/@services/auth-service/auth.service';
+import { EnterpriseThemeService } from '../../foundation/ui/enterprise-theme.service';
 
 @Component({
     selector: 'app-topbar',
     templateUrl: './app.topbar.component.html',
     styleUrls: ['./app.topbar.styles.scss'],
 })
-export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
+export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges, OnDestroy {
+    private destroyed = new Subject<void>();
+    ngOnDestroy() { this.destroyed.next(); this.destroyed.complete(); }
     items!: MenuItem[];
     profileMenuItems: MenuItem[];
     notificationMenuItems: MenuItem[] = [];
@@ -35,6 +38,7 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
 
     constructor(
         public layoutService: LayoutService,
+        public theme: EnterpriseThemeService,
         private router: Router,
         private localstorageService: LocalstorageService,
         private systemResourceService: SystemResourceService,
@@ -42,7 +46,7 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
         private authService: AuthService,
         private sseService: SseService
     ) {
-        securitySerivce.userSecurityContext$.subscribe(res=>{
+        securitySerivce.userSecurityContext$.pipe(takeUntil(this.destroyed)).subscribe(res=>{
             this.userInfo=res
         }) 
         this.profileMenuItems=[
@@ -60,9 +64,9 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
     }
 
     ngAfterViewInit(): void {
-        this.sseService.systemMessage.pipe(skip(2)).subscribe({
+        this.sseService.systemMessage.pipe(skip(2), takeUntil(this.destroyed)).subscribe({
             next: (value) => {
-                if (value) {
+                if (Array.isArray(value) && value.length) {
                     this.systemMessages = value;
                     this.calcUnreadMessages();
                     const selectedResource = this.systemResourceService.findResourceIdLink(value[0].systemResourceId);
@@ -73,13 +77,13 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
                 }
             },
             error: (err) => {
-                console.log(err);
+                this.notificationVisibility = false;
             },
         });
     }
 
     ngOnChanges(changes: SimpleChanges): void {
-        console.log(changes);
+        // No user/security context is logged.
     }
 
     sortMessages() {
@@ -97,7 +101,14 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
     }
 
     getSystemMessages() {
-        return JSON.parse(localStorage.getItem('systemMessages'));
+        try {
+            const stored: unknown = JSON.parse(localStorage.getItem('systemMessages') ?? '[]');
+            return Array.isArray(stored)
+                ? stored.filter(item => item && typeof item === 'object' && typeof item.isRead === 'boolean')
+                : [];
+        } catch {
+            return [];
+        }
     }
 
     logout(): void {
@@ -114,6 +125,7 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges {
 
         if (!this.systemResourceService.isResourceSame(notifDetail.resourceId)) {
             const selectedResource = this.systemResourceService.findResourceIdLink(notifDetail.resourceId);
+            if (!selectedResource) return;
             if (selectedResource == location.hash.replace("#", ""))
                 location.reload();
             else

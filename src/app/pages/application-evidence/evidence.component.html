@@ -1,0 +1,588 @@
+<loan-page-frame
+    [title]="
+        view === 'administrator'
+            ? 'پیگیری مدارک و استعلام‌ها'
+            : 'مدارک و استعلام‌های من'
+    "
+    description="مدارک را تکمیل کنید و از نتیجه بررسی‌ها باخبر شوید"
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        dir="rtl"
+        class="application-workspace evidence-workspace"
+        loanEditBoundary
+        [pending]="pending"
+    >
+        <loan-application-section-nav
+            [application]="selected"
+        ></loan-application-section-nav>
+        <p class="workspace-hint">
+            تکمیل این صفحه به معنی تصویب وام نیست؛ ارسال رسمی، شماره درخواست و
+            تعهد مالی فعال نیست.
+        </p>
+        <details class="advanced-panel" [open]="!selected">
+            <summary>
+                {{
+                    selected
+                        ? "انتخاب پرونده دیگر"
+                        : "پرونده موردنظر را انتخاب کنید"
+                }}
+            </summary>
+            <div class="workspace-actions">
+                <label *ngIf="viewSelectionAvailable" for="evidence-view"
+                    >حوزه پیگیری
+                    <p-dropdown
+                        inputId="evidence-view"
+                        [ngModel]="view"
+                        (ngModelChange)="changeView($event)"
+                        [disabled]="busy"
+                     [options]="viewChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+                </label>
+                <button pButton (click)="load()" [disabled]="busy">
+                    به‌روزرسانی فهرست
+                </button>
+            </div>
+            <label for="evidence-search">جست‌وجو در همین صفحه</label
+            ><input pInputText
+                id="evidence-search"
+                [(ngModel)]="search"
+                placeholder="نام وام یا وضعیت پیگیری"
+            />
+            <p
+                *ngIf="!loading && !items.length && !error"
+                class="workspace-empty"
+            >
+                درخواستی برای نمایش ندارید. از صفحه درخواست‌ها می‌توانید پرونده
+                خود را ادامه دهید.
+            </p>
+            <div class="evidence-case-list">
+                <button pButton
+                    *ngFor="let item of filteredItems"
+                    (click)="open(item)"
+                    [disabled]="busy"
+                    [attr.aria-pressed]="selected?.id === item.id"
+                >
+                    <strong *ngIf="caseNames[item.id]">{{
+                        caseNames[item.id]
+                    }}</strong>
+                    <strong>{{
+                        friendlyTitle(loanTypeTitles[item.loanTypeRef])
+                    }}</strong>
+                    <small>{{ trackingText(item) }}</small>
+                </button>
+            </div>
+            <p *ngIf="items.length && !filteredItems.length">
+                در این صفحه موردی با این عبارت پیدا نشد.
+            </p>
+            <div class="workspace-actions">
+                <button pButton (click)="page(-20)" [disabled]="busy || offset === 0">
+                    صفحه قبل</button
+                ><button pButton (click)="page(20)" [disabled]="busy || !hasMore">
+                    صفحه بعد
+                </button>
+            </div>
+        </details>
+        <section *ngIf="selected" class="evidence-heading">
+            <div>
+                <span class="eyebrow">پیگیری همین پرونده</span>
+                <h2>
+                    {{
+                        people?.beneficiary?.fullName ||
+                            people?.employee?.fullName
+                    }}
+                    <span *ngIf="people">·</span>
+                    {{ friendlyTitle(loanTypeTitles[selected.loanTypeRef]) }}
+                </h2>
+                <p>{{ trackingText(selected) }}</p>
+            </div>
+            <a
+                class="workspace-link"
+                routerLink="/loan/applications"
+                [queryParams]="{
+                    application: selected.id,
+                    section: 'overview',
+                }"
+                >بازگشت به پرونده</a
+            >
+        </section>
+        <details *ngIf="people" class="advanced-panel">
+            <summary>مشخصات متقاضی و منابع انسانی</summary>
+            <loan-employee-profile
+                [people]="people"
+                [context]="true"
+            ></loan-employee-profile>
+        </details>
+        <p *ngIf="peopleLoading" role="status">در حال دریافت مشخصات پرسنلی…</p>
+        <p *ngIf="peopleError" role="status">{{ peopleError }}</p>
+        <div
+            *ngIf="selected"
+            class="journey-tabs"
+            aria-label="بخش مدارک و استعلام"
+        >
+            <button pButton
+                (click)="setSection('documents')"
+                [attr.aria-current]="section === 'documents' ? 'page' : null"
+            >
+                مدارک پرونده
+            </button>
+            <button pButton
+                (click)="setSection('inquiries')"
+                [attr.aria-current]="section === 'inquiries' ? 'page' : null"
+            >
+                استعلام‌های پرونده
+            </button>
+            <a
+                routerLink="/loan/applications/readiness"
+                [queryParams]="{ application: selected.id }"
+                >بررسی موارد باقی‌مانده</a
+            >
+        </div>
+        <section
+            *ngIf="checklist"
+            [hidden]="section !== 'documents'"
+            aria-label="فهرست مدارک"
+        >
+            <div class="evidence-summary">
+                <i class="pi pi-file" aria-hidden="true"></i>
+                <div>
+                    <h2>مدارک شما</h2>
+                    <p>{{ documentSummary }}</p>
+                    <p>
+                        فایل را بارگذاری کنید؛ بررسی و اعلام نتیجه با کارشناس
+                        مجاز است.
+                    </p>
+                </div>
+            </div>
+            <p *ngIf="checklist.blockers?.length" class="workspace-alert">
+                فهرست مدارک هنوز به‌طور کامل قابل تأیید نیست. کارشناس باید ضوابط
+                و اطلاعات پرونده را بررسی کند.
+            </p>
+            <p *ngIf="!checklist.documents.length" class="workspace-empty">
+                مدرکی در این فهرست نمایش داده نشده است. این وضعیت به‌تنهایی به
+                معنی کامل‌بودن مدارک نیست.
+            </p>
+            <label *ngIf="optionalDocuments" class="workspace-actions"
+                ><p-checkbox  [(ngModel)]="showOptional"  [binary]="true"></p-checkbox> نمایش
+                مدارک اختیاری دریافت‌نشده ({{ optionalDocuments }})</label
+            >
+            <article
+                class="document-task"
+                *ngFor="let entry of visibleDocuments"
+            >
+                <header>
+                    <div>
+                        <span class="eyebrow">{{
+                            subjectLabel(entry.target.kind)
+                        }}</span>
+                        <h3>{{ documentTitle(entry) }}</h3>
+                    </div>
+                    <span class="status-pill">{{
+                        entry.target.required ? "الزامی" : "اختیاری"
+                    }}</span>
+                </header>
+                <div
+                    class="evidence-status"
+                    [attr.data-tone]="documentStatus(entry).tone"
+                >
+                    <strong>{{ documentStatus(entry).label }}</strong>
+                    <p>{{ documentStatus(entry).next }}</p>
+                </div>
+                <ng-container *ngIf="latest(entry) as version">
+                    <p class="file-description">
+                        <i class="pi pi-paperclip" aria-hidden="true"></i
+                        ><bdi>{{ version.originalFilename }}</bdi> ·
+                        {{ sizeLabel(version.size) }} ·
+                        {{ version.uploadedAt | persianTimestamp }}
+                    </p>
+                    <p
+                        *ngIf="version.businessVerification?.reason"
+                        class="workspace-alert"
+                    >
+                        دلیل بررسی: {{ version.businessVerification.reason }}
+                    </p>
+                    <p
+                        *ngIf="syntheticContext && version.state === 'ACCEPTED'"
+                        class="workspace-hint"
+                    >
+                        پذیرش در محیط آزمایشی ثبت شده است؛ تأیید اصالت بانکی یا
+                        حقوقی نیست.
+                    </p>
+                    <div class="workspace-actions">
+                        <button pButton
+                            (click)="download(entry.document.id, version)"
+                            [disabled]="busy"
+                        >
+                            دریافت فایل ثبت‌شده
+                        </button>
+                    </div>
+                    <section
+                        *ngIf="
+                            view === 'administrator' &&
+                            !['ACCEPTED', 'REJECTED'].includes(version.state)
+                        "
+                        class="review-box"
+                    >
+                        <h4>بررسی این مدرک</h4>
+                        <p>
+                            دریافت فایل، بررسی سلامت و پذیرش کارشناس مراحل
+                            جداگانه‌اند. سرور اختیار بررسی‌کننده را کنترل
+                            می‌کند.
+                        </p>
+                        <label [attr.for]="'reason-' + version.id"
+                            >توضیح بررسی <span>(برای رد الزامی)</span></label
+                        ><input pInputText
+                            [id]="'reason-' + version.id"
+                            [attr.data-edit-group]="'review:' + version.id"
+                            [(ngModel)]="reasons[version.id]"
+                        />
+                        <div class="workspace-actions">
+                            <button pButton
+                                (click)="review(entry, version, true)"
+                                [disabled]="busy"
+                            >
+                                ثبت پذیرش مدرک</button
+                            ><button pButton
+                                (click)="review(entry, version, false)"
+                                [disabled]="busy || !reasons[version.id]"
+                            >
+                                رد مدرک با دلیل
+                            </button>
+                        </div>
+                    </section>
+                </ng-container>
+                <div class="upload-task">
+                    <label
+                        class="file-picker"
+                        [attr.for]="'file-' + entry.target.key"
+                        >{{
+                            latest(entry)
+                                ? "انتخاب فایل جایگزین"
+                                : "انتخاب فایل مدرک"
+                        }}
+                        <input
+                            [id]="'file-' + entry.target.key"
+                            [attr.data-edit-group]="'file:' + entry.target.key"
+                            type="file"
+                            accept="application/pdf,image/png,image/jpeg"
+                            (change)="choose(entry.target.key, $event)"
+                            [disabled]="busy"
+                            [attr.aria-describedby]="
+                                'file-help-' + entry.target.key
+                            "
+                        />
+                    </label>
+                    <small [id]="'file-help-' + entry.target.key"
+                        >PDF، PNG یا JPEG، حداکثر ۸ مگابایت. نسخه قبلی با
+                        جایگزینی حذف نمی‌شود.</small
+                    >
+                    <p *ngIf="files[entry.target.key]">
+                        آماده بارگذاری:
+                        <bdi>{{ files[entry.target.key].name }}</bdi
+                        >؛ هنوز ذخیره نشده است.
+                    </p>
+                    <button pButton
+                        class="primary-action"
+                        (click)="upload(entry)"
+                        [disabled]="busy || !files[entry.target.key]"
+                    >
+                        {{
+                            latest(entry)
+                                ? "بارگذاری فایل جایگزین"
+                                : "بارگذاری مدرک"
+                        }}
+                    </button>
+                </div>
+                <details
+                    class="advanced-panel"
+                    *ngIf="entry.document.versions?.length"
+                >
+                    <summary>
+                        نسخه‌های قبلی و وضعیت بررسی ({{
+                            entry.document.versions.length
+                        }})
+                    </summary>
+                    <ol class="evidence-timeline">
+                        <li *ngFor="let version of entry.document.versions">
+                            <strong
+                                ><bdi>{{
+                                    version.originalFilename
+                                }}</bdi></strong
+                            >
+                            <p>
+                                {{ evidenceLabel(version.state) }} ·
+                                {{ version.uploadedAt | persianTimestamp }}
+                            </p>
+                            <p *ngIf="version.businessVerification?.reason">
+                                {{ version.businessVerification.reason }}
+                            </p>
+                            <button pButton
+                                (click)="download(entry.document.id, version)"
+                                [disabled]="busy"
+                            >
+                                دریافت این نسخه
+                            </button>
+                        </li>
+                    </ol>
+                    <button pButton
+                        (click)="history(entry.document.id)"
+                        [disabled]="busy"
+                    >
+                        نمایش رویدادهای این مدرک
+                    </button>
+                </details>
+                <details class="advanced-panel" *ngIf="supportView">
+                    <summary>جزئیات تخصصی مدرک</summary>
+                    <p>
+                        نوع: <bdi>{{ entry.target.typeRef }}</bdi> · بازبینی
+                        {{ entry.document.revision }}
+                    </p>
+                    <div *ngFor="let version of entry.document.versions">
+                        <p>
+                            <bdi
+                                >{{ version.fileVersion }} ·
+                                {{ version.evidenceSource }}</bdi
+                            >
+                        </p>
+                        <p>
+                            یکپارچگی:
+                            {{ evidenceLabel(version.storageIntegrity) }}؛ اسکن:
+                            {{ evidenceLabel(version.malwareScan?.result) }}؛
+                            بررسی:
+                            {{
+                                evidenceLabel(
+                                    version.businessVerification?.status
+                                )
+                            }}
+                        </p>
+                        <p>
+                            <bdi>{{
+                                version.businessVerification?.reviewerActor
+                            }}</bdi>
+                        </p>
+                    </div>
+                </details>
+            </article>
+        </section>
+        <section
+            *ngIf="selected"
+            [hidden]="section !== 'inquiries'"
+            aria-label="فهرست استعلام‌ها"
+        >
+            <div class="evidence-summary">
+                <i class="pi pi-search" aria-hidden="true"></i>
+                <div>
+                    <h2>پیگیری استعلام‌ها</h2>
+                    <p>
+                        این بررسی‌ها از مرجع مربوط دریافت می‌شوند. در انتظار
+                        پاسخ بودن به معنی رد درخواست شما نیست.
+                    </p>
+                </div>
+            </div>
+            <p *ngIf="inquiryError" role="alert">{{ inquiryError }}</p>
+            <p *ngIf="!inquiryChecklist && loading" role="status">
+                در حال دریافت فهرست استعلام‌ها…
+            </p>
+            <ng-container *ngIf="inquiryChecklist && checklist">
+                <p class="workspace-hint">
+                    {{
+                        syntheticContext
+                            ? "این محیط از پاسخ‌های مصنوعی استفاده می‌کند؛ سرویس واقعی بانکی متصل نیست."
+                            : "پاسخ فقط پس از بررسی منبع، اعتبار و ضوابط مرتبط قابل استناد است."
+                    }}
+                </p>
+                <p
+                    *ngIf="inquiryChecklist.blockers?.length"
+                    class="workspace-alert"
+                >
+                    اطلاعات لازم برای بعضی استعلام‌ها کامل نیست؛ پیگیری کارشناس
+                    لازم است.
+                </p>
+                <p
+                    *ngIf="
+                        !inquiryChecklist.targets?.length &&
+                        !checklist.inquiries?.length
+                    "
+                    class="workspace-empty"
+                >
+                    استعلامی در این فهرست نمایش داده نشده است؛ کامل‌بودن ضوابط
+                    باید جداگانه بررسی شود.
+                </p>
+                <article
+                    class="document-task"
+                    *ngFor="let target of inquiryChecklist.targets"
+                >
+                    <header>
+                        <div>
+                            <span class="eyebrow">{{
+                                subjectLabel(target.kind)
+                            }}</span>
+                            <h3>{{ inquiryTitle(target.typeRef) }}</h3>
+                        </div>
+                        <span class="status-pill">{{
+                            inquiryState(jobFor(target)).label
+                        }}</span>
+                    </header>
+                    <p>{{ inquiryState(jobFor(target)).next }}</p>
+                    <button pButton
+                        *ngIf="canRequest(target)"
+                        (click)="requestInquiry(target)"
+                        [disabled]="busy"
+                        class="primary-action"
+                    >
+                        شروع پیگیری استعلام
+                    </button>
+                    <p
+                        *ngIf="!jobFor(target) && !canRequest(target)"
+                        class="workspace-hint"
+                    >
+                        ابتدا اطلاعات یا نتیجه قبلی باید توسط کارشناس بررسی شود.
+                    </p>
+                </article>
+                <details
+                    class="advanced-panel"
+                    [open]="
+                        view === 'administrator' ||
+                        !!checklist.inquiries?.length
+                    "
+                >
+                    <summary>درخواست‌های ثبت‌شده و سابقه پاسخ</summary>
+                    <article
+                        class="document-task"
+                        *ngFor="let job of checklist.inquiries"
+                    >
+                        <h3>
+                            {{ inquiryTitle(job.target.typeRef) }} ·
+                            {{ subjectLabel(job.target.kind) }}
+                        </h3>
+                        <strong class="status-pill">{{
+                            inquiryState(job).label
+                        }}</strong>
+                        <p>{{ inquiryState(job).next }}</p>
+                        <p>
+                            زمان درخواست:
+                            {{ job.requestedAt | persianTimestamp }}
+                        </p>
+                        <p *ngIf="job.result">
+                            زمان دریافت پاسخ:
+                            {{ job.result.receivedAt | persianTimestamp }}
+                        </p>
+                        <button pButton (click)="history(job.id)" [disabled]="busy">
+                            سوابق این استعلام
+                        </button>
+                        <details *ngIf="supportView" class="advanced-panel">
+                            <summary>جزئیات تخصصی و پیگیری عملیاتی</summary>
+                            <p>
+                                <bdi
+                                    >{{ job.target.typeRef }} ·
+                                    {{ job.state }}</bdi
+                                >
+                                · بازبینی {{ job.revision }}
+                            </p>
+                            <p>
+                                منبع:
+                                <bdi>{{ job.result?.proof?.sourceRef }}</bdi> ·
+                                اعتبار تا
+                                {{
+                                    job.result?.proof?.validUntil ||
+                                        "تعیین نشده"
+                                }}
+                            </p>
+                            <section *ngIf="view === 'administrator'">
+                                <label [attr.for]="'inquiry-reason-' + job.id"
+                                    >دلیل اقدام عملیاتی</label
+                                ><input pInputText
+                                    [id]="'inquiry-reason-' + job.id"
+                                    [attr.data-edit-group]="'inquiry:' + job.id"
+                                    [(ngModel)]="reasons[job.id]"
+                                />
+                                <div class="workspace-actions">
+                                    <button pButton
+                                        (click)="
+                                            operateInquiry(job, 'dispatch')
+                                        "
+                                        [disabled]="
+                                            busy || job.state !== 'QUEUED'
+                                        "
+                                    >
+                                        ارسال درخواست صف</button
+                                    ><button pButton
+                                        (click)="operateInquiry(job, 'retry')"
+                                        [disabled]="busy || !reasons[job.id]"
+                                    >
+                                        تطبیق نتیجه و تلاش دوباره</button
+                                    ><button pButton
+                                        (click)="operateInquiry(job, 'cancel')"
+                                        [disabled]="busy || !reasons[job.id]"
+                                    >
+                                        توقف پیگیری با حفظ سابقه
+                                    </button>
+                                </div>
+                            </section>
+                        </details>
+                    </article>
+                </details>
+            </ng-container>
+            <button pButton (click)="refresh()" [disabled]="busy">
+                به‌روزرسانی وضعیت استعلام‌ها
+            </button>
+        </section>
+        <section *ngIf="events.length" aria-label="تاریخچه بررسی">
+            <h3>سوابق ثبت‌شده</h3>
+            <ol class="evidence-timeline">
+                <li *ngFor="let e of events">
+                    {{ eventTitle(e.action) }} ·
+                    {{ e.recordedAt | persianTimestamp
+                    }}<bdi *ngIf="supportView"> · {{ e.action }}</bdi>
+                </li>
+            </ol>
+        </section>
+        <p *ngIf="pending && loading" role="status">
+            در حال ذخیره؛ لطفاً منتظر پاسخ بمانید و دوباره ارسال نکنید.
+        </p>
+        <section
+            *ngIf="pending && !loading"
+            class="workspace-alert"
+            role="alert"
+        >
+            <h3>پاسخ ذخیره هنوز مشخص نیست</h3>
+            <p>
+                فایل و اطلاعات شما حفظ شده‌اند. ابتدا نتیجه همین عملیات را
+                بازیابی کنید؛ فایل را دوباره در درخواست تازه نفرستید.
+            </p>
+            <button pButton (click)="recover(pending.key)" [disabled]="loading">
+                بررسی نتیجه ذخیره</button
+            ><button pButton (click)="retry()" [disabled]="loading">
+                تلاش دوباره برای همان ذخیره
+            </button>
+        </section>
+        <details *ngIf="selected" class="advanced-panel">
+            <summary>بازیابی ذخیره در نشست قبلی</summary>
+            <p>
+                اگر کد پیگیری ذخیره قبلی را دارید، نتیجه همان عملیات را بازیابی
+                کنید.
+            </p>
+            <label for="evidence-recovery">کد پیگیری ذخیره قبلی</label
+            ><input pInputText id="evidence-recovery" [(ngModel)]="recoveryKey" /><button pButton
+                (click)="recover(recoveryKey)"
+                [disabled]="busy || !recoveryKey"
+            >
+                بازیابی نتیجه قبلی
+            </button>
+            <p *ngIf="pending">
+                <bdi>{{ pending.key }}</bdi>
+            </p>
+        </details>
+        <details *ngIf="supportView && checklist" class="advanced-panel">
+            <summary>منشأ و موانع تخصصی</summary>
+            <p>
+                بازبینی درخواست {{ checklist.applicationRevision }}؛ سیاست
+                <bdi>{{ checklist.policyReference?.id }}</bdi> /
+                {{ checklist.policyReference?.revision }}
+            </p>
+            <p *ngFor="let b of checklist.blockers">{{ b }}</p>
+            <p *ngFor="let b of inquiryChecklist?.blockers">{{ b }}</p>
+        </details>
+        <p role="status" aria-live="polite">{{ message }}</p>
+    </div></loan-page-frame
+>

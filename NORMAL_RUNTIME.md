@@ -1,0 +1,2 @@
+# Normal local frontend
+Run `npm start` from this project with Node20. This uses the actual development configuration on https://localhost:4214, not local-demo. It connects to the existing environment.apiUrl https://localhost:3009/. No dependencies or API/security semantics changed. Backend and TLS/trust requirements, verification limits and ALMAS boundary are documented in ../services-backend-mobin/NORMAL_RUNTIME.md. Browser trust acceptance is still blocked; do not mistake HTML200 for authenticated business access.

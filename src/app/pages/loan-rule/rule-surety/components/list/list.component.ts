@@ -2,6 +2,7 @@ import { RecruitmentStatusEnum } from '@/@enums/RecruitmentStatus.enum';
 import { queryParamsBuilder } from '@/@helpers/QueryParamBuilder.helper';
 import { PaginationServiceHelper } from '@/@helpers/pagination-service.helper';
 import { RuleSuretyService } from '../../rule-surety.service';
+import { RuleDraftValidationError } from '@/pages/loan-rule/prior-loan-selection';
 import { IFormStructure } from '@/components/dynamic-filter/form.type';
 import { Component, OnInit } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -57,6 +58,7 @@ export class RuleSuretyListComponent implements OnInit {
     }
 
     fetchData() {
+        if (this.loanRuleFormService.configurationRevision && Number(this.loanRuleFormService.loanRuleId) === Number(this.ruleSuretyId)) return;
         this.ruleSuretyService.getRuleSuretyById(this.ruleSuretyId).subscribe(res => this.ruleSurety.patchValue(res));
         this.ruleSuretyPersonnelStatusService.getRuleSurteyPersonnelStatusId(this.ruleSuretyId).subscribe(res => this.ruleSuretyPersonnelStatus.patchValue(res));
     }
@@ -87,15 +89,16 @@ export class RuleSuretyListComponent implements OnInit {
     }
 
     edit() {
-        this.router.navigateByUrl('loan-rule-engine/rule-engine');
-        return this.loanRuleFormService.updateLoanRule(this.ruleSuretyId)
-        .subscribe(res => {
-            this.messageService.add({
-                severity: 'success',
-                summary: 'موفق',
-                detail: 'با موفقیت ذخیره گردید'
-            })
-        })
+        if (this.loanRuleFormService.saving) return;
+        this.loanRuleFormService.updateLoanRule(this.ruleSuretyId).subscribe({
+            next: () => {
+                this.messageService.add({ severity: 'success', detail: 'قاعده و تمام اجزای آن ذخیره شد.' });
+                this.router.navigateByUrl('loan-rule-engine/rule-engine');
+            },
+            error: error => this.messageService.add({ severity: 'error', detail: error instanceof RuleDraftValidationError ? error.message : error.status === 409
+                ? 'قاعده تغییر کرده یا در پرونده استفاده شده است؛ بازخوانی یا نسخه جدید لازم است.'
+                : 'ذخیره کامل انجام نشد؛ مقادیر مراحل را بررسی کنید. اطلاعات قبلی حفظ شد.' }),
+        });
     }
 
     returnToListPage(event: Event) {

@@ -91,7 +91,7 @@ export class RuleEngineShowComponent implements OnInit {
     }
 
     getRuleEngineById() {
-        this.ruleEngineService.getRuleEngineId(this.ruleEngineId).subscribe(res => {
+        this.loanRuleFormService.loadConfiguration(Number(this.ruleEngineId)).subscribe(res => {
             this.step1.patchValue(res)
             this.loanRuleFormService.step_3.patchValue(res);
             this.loanRuleFormService.step_4.patchValue(res);

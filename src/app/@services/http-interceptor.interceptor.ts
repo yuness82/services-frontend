@@ -8,14 +8,14 @@ import {
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, from, throwError } from 'rxjs';
-import { catchError, filter, finalize, switchMap, take } from 'rxjs/operators';
+import { catchError, filter, finalize, switchMap, take, timeout } from 'rxjs/operators';
 import { ToastService } from './toast.service';
 import { AuthService } from './auth-service/auth.service';
 
 @Injectable()
 export class HttpInterceptorSerivce implements HttpInterceptor {
     private refreshTokenInProgress = false;
-    private refreshTokenSubject = new BehaviorSubject(null);
+    private refreshTokenSubject = new BehaviorSubject<{ token: string } | { failed: true } | null>(null);
 
     constructor(
         private toastService: ToastService,
@@ -28,53 +28,40 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
     ): Observable<HttpEvent<any>> {
         return next.handle(this.addAuthToken(request)).pipe(
             catchError((requestError: HttpErrorResponse) => {
-                if (Array.isArray(requestError?.error?.message))
-                    this.toastService.toastSubject.next(
-                        requestError.error.message
-                    );
-
-                // 400: قبلاً JSON.parse روی بدنه اجرا می‌شد (روی آبجکت crash می‌کرد).
-                // حالا هم رشته JSON و هم آبجکت به صورت امن خوانده می‌شود.
-                if (requestError?.status === 400) {
-                    const message400 = this.extractErrorMessage(
-                        requestError.error
-                    );
-                    if (Array.isArray(message400))
-                        this.toastService.toastSubject.next(message400);
-                    else if (typeof message400 === 'string' && message400)
-                        this.toastService.toastSubject.next([
-                            { message: message400 },
-                        ]);
-                }
-
                 if (requestError && requestError.status === 401) {
                     const token = this.authService.accessToken;
 
                     if (token) {
                         if (this.refreshTokenInProgress) {
                             return this.refreshTokenSubject.pipe(
-                                filter((result) => result),
+                                filter((result) => result !== null),
                                 take(1),
-                                switchMap(() =>
-                                    next.handle(this.addAuthToken(request))
+                                switchMap(result =>
+                                    'failed' in result
+                                        ? throwError(() => requestError)
+                                        : next.handle(this.addAuthToken(request))
                                 )
                             );
                         } else {
                             this.refreshTokenSubject.next(null);
                             this.refreshTokenInProgress = true;
                             return from(this.authService.refreshToken()).pipe(
+                                timeout({ first: 30000 }),
                                 switchMap(() => {
+                                    const refreshedToken = this.authService.accessToken;
+                                    if (!refreshedToken) return throwError(() => requestError);
                                     const clonedReq = request.clone({
                                         setHeaders: {
-                                            Authorization: `Bearer ${this.authService.accessToken}`,
+                                            Authorization: `Bearer ${refreshedToken}`,
                                         },
                                     });
-                                    this.refreshTokenSubject.next(this.authService.accessToken);
+                                    this.refreshTokenSubject.next({token: refreshedToken});
                                     return next.handle(clonedReq);
                                 }),
                                 catchError(() => {
+                                    this.refreshTokenSubject.next({failed: true});
                                     this.authService.login();
-                                    return throwError(requestError.error);
+                                    return throwError(() => requestError);
                                 }),
                                 finalize(
                                     () => (this.refreshTokenInProgress = false)
@@ -93,26 +80,6 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
         );
     }
 
-    /**
-     * استخراج امن پیام از بدنه خطا. اگر بدنه رشته JSON باشد parse می‌شود؛
-     * روی آبجکت هرگز JSON.parse اجرا نمی‌شود.
-     */
-    private extractErrorMessage(body: any): unknown {
-        if (body == null) return null;
-        if (typeof body === 'string') {
-            try {
-                const parsed = JSON.parse(body);
-                return parsed && typeof parsed === 'object'
-                    ? parsed.message ?? null
-                    : null;
-            } catch {
-                return null;
-            }
-        }
-        if (typeof body === 'object') return body.message ?? null;
-        return null;
-    }
-
     addAuthToken(request: HttpRequest<any>) {
         const addHeaders = request.headers.keys();
         const additionalHeaders = addHeaders.reduce((prev, curr) => {
@@ -120,14 +87,14 @@ export class HttpInterceptorSerivce implements HttpInterceptor {
             return prev;
         }, {});
         // const token = this.localstorageService.getToken();
-        const token = `Bearer ${this.authService.accessToken}`
+        const accessToken = this.authService.accessToken;
 
-        if (!token) {
+        if (!accessToken) {
             return request;
         }
 
         const newHeaders = new HttpHeaders({
-            Authorization: token,
+            Authorization: `Bearer ${accessToken}`,
             ...additionalHeaders,
         });
 

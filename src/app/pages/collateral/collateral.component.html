@@ -1,0 +1,1016 @@
+<loan-page-frame
+    title="ملک و وثیقه درخواست"
+    description="مشخصات ملک، ارزیابی‌ها و پیش‌نیازهای ترهین را در یک پرونده دنبال کنید."
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        class="collateral-workspace"
+        dir="rtl"
+        loanEditBoundary
+        #edits="loanEdits"
+        [pending]="pending"
+    >
+        <nav aria-label="مسیر پرونده" class="context-links">
+            <a
+                routerLink="/loan/applications"
+                [queryParams]="{ application: selected?.id }"
+                >بازگشت به درخواست</a
+            ><a
+                routerLink="/loan/applications/evidence"
+                [queryParams]="{
+                    application: selected?.id,
+                    section: 'documents',
+                }"
+                >مدارک درخواست</a
+            ><a
+                routerLink="/loan/applications/readiness"
+                [queryParams]="{ application: selected?.id }"
+                >آمادگی درخواست</a
+            >
+        </nav>
+        <aside class="notice" role="note">
+            ثبت قانونی رهن،پرداخت و ارسال رسمی فعال نیست. ثبت مشخصات، ارزیابی و
+            آماده‌سازی به معنی پذیرش بانکی یا ترهین قانونی نیست.
+        </aside>
+        <details class="panel" [open]="!selected">
+            <summary>انتخاب یا تغییر درخواست</summary>
+            <div class="section-heading">
+                <div>
+                    <h2>انتخاب درخواست</h2>
+                    <p>فقط پرونده‌های قابل دسترسی از سرور دریافت می‌شوند.</p>
+                </div>
+                <button pButton (click)="reloadWorklist()" [disabled]="busy">
+                    بازخوانی درخواست‌ها
+                </button>
+            </div>
+            <div class="filters">
+                <label for="collateral-view">نمای پرونده</label
+                ><p-dropdown
+                    inputId="collateral-view"
+                    [ngModel]="view"
+                    (ngModelChange)="changeView($event)"
+                    [disabled]="busy"
+                 [options]="viewChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><aja-dynamic-filter
+                    pageTitle="جستجو در درخواست‌های همین صفحه"
+                    [toggleable]="false"
+                    [formOptions]="requestFilters"
+                    [disabled]="busy"
+                    (onFormValueChange)="search = $event['search'] ?? ''"
+                    (onFilterForm)="search = $event['search'] ?? ''"
+                ></aja-dynamic-filter>
+            </div>
+            <p class="muted">
+                جستجو فقط روی صفحه دریافت‌شده است؛ انتخاب نما مجوز دسترسی ایجاد
+                نمی‌کند.
+            </p>
+            <aja-dynamic-table
+                [tableData]="filteredItems"
+                [cols]="[{ title: 'درخواست قابل دسترسی' }, { title: 'انتخاب' }]"
+                [total]="filteredItems.length"
+                [loading]="loading"
+                [paginator]="false"
+                [lazy]="false"
+                [restoreQueryParams]="false"
+                [rowTemplate]="collateralRow"
+                caption="انتخاب درخواست برای مدیریت وثایق"
+            ></aja-dynamic-table
+            ><ng-template #collateralRow let-item
+                ><td>
+                    {{ applicationTitle(item) }}
+                    <span class="muted">پرونده {{ shortId(item.id) }}</span>
+                </td>
+                <td>
+                    <button
+                        pButton
+                        type="button"
+                        [attr.aria-pressed]="selected?.id === item.id"
+                        (click)="open(item)"
+                        [disabled]="busy"
+                    >
+                        انتخاب درخواست
+                    </button>
+                </td></ng-template
+            >
+            <p *ngIf="!loading && !filteredItems.length">
+                درخواستی در این صفحه با این جستجو یافت نشد.
+            </p>
+            <div class="pagination">
+                <button
+                    pButton
+                    (click)="page(-1)"
+                    [disabled]="busy || offset === 0"
+                >
+                    قبلی</button
+                ><span
+                    >بازه دریافت {{ offset + 1 }} تا
+                    {{ offset + items.length }}</span
+                ><button
+                    pButton
+                    (click)="page(1)"
+                    [disabled]="busy || !hasMoreApplications"
+                >
+                    بعدی
+                </button>
+            </div>
+        </details>
+        <section *ngIf="selected" class="panel">
+            <div class="section-heading">
+                <div>
+                    <h2>{{ applicationTitle(selected) }}</h2>
+                    <p>
+                        املاک این درخواست را بررسی کنید یا مشخصات ملک جدیدی را
+                        ثبت کنید.
+                    </p>
+                </div>
+                <button pButton (click)="newProperty()" [disabled]="busy">
+                    ثبت ملک جدید
+                </button>
+            </div>
+            <p *ngIf="!properties.length">
+                ملکی ثبت نشده است. در صورت نیاز سیاست وام، از «ثبت ملک جدید»
+                شروع کنید.
+            </p>
+            <ul class="record-list">
+                <li *ngFor="let p of properties">
+                    <button
+                        pButton
+                        (click)="selectProperty(p)"
+                        [attr.aria-pressed]="propertyId === p.id"
+                        [disabled]="busy"
+                    >
+                        سند <bdi>{{ p.data.deedNumber }}</bdi
+                        ><span>{{ statusLabel(p.state) }}</span>
+                    </button>
+                </li>
+            </ul>
+            <div class="workspace-header">
+                <div>
+                    <span class="eyebrow">{{
+                        propertyId
+                            ? "پرونده ملک انتخاب‌شده"
+                            : "ثبت اطلاعات اولیه"
+                    }}</span>
+                    <h2>
+                        {{
+                            propertyId
+                                ? "سند " + property.deedNumber
+                                : "ملک جدید"
+                        }}
+                    </h2>
+                    <p>{{ nextAction }}</p>
+                </div>
+                <span class="save-state" role="status">{{
+                    loading
+                        ? "در حال دریافت یا ثبت…"
+                        : pending
+                          ? "نتیجه عملیات نامشخص؛ پیگیری لازم است"
+                          : conflicted
+                            ? "تعارض؛ ورودی محلی حفظ شده"
+                            : edits.dirty
+                              ? "تغییرات ذخیره‌نشده"
+                              : message || "اطلاعات دریافت‌شده از سرور"
+                }}</span>
+            </div>
+            <aside *ngIf="conflicted" class="notice conflict" role="alert">
+                <strong
+                    >این ملک یا درخواست در نشست دیگری تغییر کرده، یا تعارض
+                    استفاده دارد.</strong
+                >
+                <p>
+                    ورودی شما محفوظ است. ابتدا وضعیت فعلی سرور را جداگانه بررسی
+                    کنید. هیچ تغییر تازه‌ای خودکار ارسال نمی‌شود.
+                </p>
+                <button
+                    pButton
+                    (click)="inspectConflict()"
+                    [disabled]="loading"
+                >
+                    بررسی وضعیت سرور بدون تغییر فرم
+                </button>
+                <div *ngIf="serverConflict">
+                    <p>
+                        سند سرور:
+                        <bdi>{{ serverConflict.property.data.deedNumber }}</bdi>
+                        · {{ statusLabel(serverConflict.property.state) }} ·
+                        ارزیابی‌ها: {{ serverConflict.valuations.length }}
+                    </p>
+                    <button pButton (click)="adoptServer()" [disabled]="busy">
+                        باز کردن نسخه سرور با تأیید کنارگذاشتن ورودی
+                    </button>
+                </div>
+            </aside>
+            <p role="alert" *ngIf="edits.notice">{{ edits.notice }}</p>
+            <nav aria-label="بخش‌های پرونده ملک" class="section-nav">
+                <button
+                    pButton
+                    *ngFor="let s of sections"
+                    [attr.aria-pressed]="section === s.id"
+                    (click)="showSection(s.id)"
+                >
+                    {{ s.label }}
+                </button>
+            </nav>
+            <section
+                aria-labelledby="collateral-section-heading"
+                class="editor-section"
+            >
+                <h3 id="collateral-section-heading" tabindex="-1">
+                    {{ sectionTitle }}
+                </h3>
+                <ng-container *ngIf="section === 'overview'"
+                    ><div class="summary-grid">
+                        <article>
+                            <span>وضعیت اطلاعات ملک</span
+                            ><strong>{{
+                                detail
+                                    ? statusLabel(detail.property.state)
+                                    : propertyId
+                                      ? "دریافت جزئیات لازم است"
+                                      : "هنوز ذخیره نشده"
+                            }}</strong>
+                        </article>
+                        <article>
+                            <span>تعداد ارزیابی‌های ثبت‌شده</span
+                            ><strong>{{
+                                detail
+                                    ? detail.valuations.length
+                                    : propertyId
+                                      ? "دریافت جزئیات لازم است"
+                                      : "ذخیره ملک لازم است"
+                            }}</strong>
+                        </article>
+                        <article>
+                            <span>ترهین قانونی</span
+                            ><strong>تأیید قانونی در دسترس نیست</strong>
+                        </article>
+                    </div>
+                    <div class="summary-grid">
+                        <article>
+                            <h4>مشخصات سند</h4>
+                            <p>
+                                {{
+                                    property.deedKind === "ORIGINAL"
+                                        ? "اصل سند"
+                                        : "سند پشتوانه"
+                                }}
+                                ·
+                                <bdi>{{
+                                    property.deedNumber || "ثبت نشده"
+                                }}</bdi>
+                            </p>
+                            <p>
+                                {{ property.provinceRef || "استان ثبت نشده" }} /
+                                {{ property.cityRef || "شهرستان ثبت نشده" }}
+                            </p>
+                            <button pButton (click)="showSection('property')">
+                                مشاهده و ویرایش مشخصات
+                            </button>
+                        </article>
+                        <article>
+                            <h4>مسئول اقدام بعدی</h4>
+                            <p>{{ nextAction }}</p>
+                            <button
+                                pButton
+                                (click)="
+                                    showSection(
+                                        propertyId ? 'readiness' : 'property'
+                                    )
+                                "
+                            >
+                                بررسی اقدام لازم
+                            </button>
+                        </article>
+                    </div>
+                    <p class="muted">
+                        شماره سند به تنهایی هویت فیزیکی ملک را ثابت نمی‌کند؛
+                        مالک، فروشنده و متقاضی مفاهیم مستقل‌اند.
+                    </p></ng-container
+                >
+                <div [hidden]="section !== 'property'">
+                    <form
+                        data-edit-group="property"
+                        #propertyForm="ngForm"
+                        (ngSubmit)="saveProperty()"
+                    >
+                        <h3>
+                            {{ propertyId ? "ویرایش نسخه ملک" : "ملک جدید" }}
+                        </h3>
+                        <label for="deed-number">شماره سند</label
+                        ><input pInputText
+                            id="deed-number"
+                            name="deedNumber"
+                            [(ngModel)]="property.deedNumber"
+                            required
+                            maxlength="256"
+                            [disabled]="busy"
+                        />
+                        <label for="deed-kind">نوع سند</label
+                        ><p-dropdown
+                            inputId="deed-kind"
+                            name="deedKind"
+                            [(ngModel)]="property.deedKind"
+                            [disabled]="busy"
+                         [options]="deedChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+                        <label for="property-province"
+                            >استان (مرجع ثبت‌شده)</label
+                        ><input pInputText
+                            id="property-province"
+                            name="province"
+                            [(ngModel)]="property.provinceRef"
+                            required
+                            [disabled]="busy"
+                        />
+                        <label for="property-city">شهرستان (مرجع ثبت‌شده)</label
+                        ><input pInputText
+                            id="property-city"
+                            name="city"
+                            [(ngModel)]="property.cityRef"
+                            required
+                            [disabled]="busy"
+                        />
+                        <label for="property-seller"
+                            >فروشنده (هویت نیازمند تأیید)</label
+                        ><input pInputText
+                            id="property-seller"
+                            name="seller"
+                            [(ngModel)]="property.sellerReference"
+                            required
+                            [disabled]="busy"
+                        />
+                        <label for="property-owner"
+                            >مالک حقوقی (مستقل از فروشنده)</label
+                        ><input pInputText
+                            id="property-owner"
+                            name="owner"
+                            [(ngModel)]="property.ownerReference"
+                            required
+                            [disabled]="busy"
+                        />
+                        <p
+                            *ngIf="propertyForm.invalid && propertyForm.touched"
+                            role="alert"
+                        >
+                            شماره سند،استان،شهرستان،فروشنده ومالک
+                            الزامی‌اند؛ادعای واردشده به‌تنهایی تأیید هویت نیست.
+                        </p>
+                        <button
+                            pButton
+                            type="submit"
+                            [disabled]="busy || propertyForm.invalid"
+                        >
+                            ذخیره نسخه ملک
+                        </button>
+                    </form>
+                </div>
+                <ng-container *ngIf="section === 'parties'"
+                    ><dl class="facts">
+                        <dt>متقاضی درخواست</dt>
+                        <dd>
+                            هویت تحت کنترل دسترسی درخواست است؛ نام تأییدشده
+                            طرف‌های ملک در این API موجود نیست.
+                        </dd>
+                        <dt>مالک حقوقی</dt>
+                        <dd>
+                            <bdi>{{
+                                property.ownerReference || "ثبت نشده"
+                            }}</bdi>
+                            — این ارجاع به تنهایی اثبات مالکیت نیست.
+                        </dd>
+                        <dt>فروشنده</dt>
+                        <dd>
+                            <bdi>{{
+                                property.sellerReference || "ثبت نشده"
+                            }}</bdi>
+                            — رابطه خانوادگی نیازمند شاهد معتبر منابع انسانی
+                            است.
+                        </dd>
+                        <dt>ذی‌نفع و کارمند</dt>
+                        <dd>
+                            هویت‌های مستقل پرونده‌اند؛ از تطابق مالک یا فروشنده
+                            استنباط نمی‌شوند.
+                        </dd>
+                    </dl>
+                    <button pButton (click)="showSection('property')">
+                        ویرایش ارجاع طرف‌ها
+                    </button></ng-container
+                >
+                <div [hidden]="section !== 'documents'">
+                    <h3>مدارک مرتبط با ملک</h3>
+                    <p>
+                        ارجاع مدرک را به فرم ملک اضافه کنید و سپس در بخش مشخصات
+                        ملک ذخیره کنید. افزودن ارجاع، تأیید حقوقی مدرک نیست.
+                    </p>
+                    <a
+                        routerLink="/loan/applications/evidence"
+                        [queryParams]="{
+                            application: selected?.id,
+                            section: 'documents',
+                        }"
+                        >باز کردن مدارک همین درخواست</a
+                    >
+                    <div data-edit-group="property">
+                        <p>
+                            URL آزاد پذیرفته نمی‌شود؛نسخه پذیرفته‌شده ومرتبط
+                            درسامانه مدارک لازم است.
+                        </p>
+                        <label for="document-item">شناسه مدرک</label
+                        ><input pInputText
+                            id="document-item"
+                            [(ngModel)]="document.itemId"
+                            [disabled]="busy"
+                        />
+                        <label for="document-version">شناسه نسخه</label
+                        ><input pInputText
+                            id="document-version"
+                            [(ngModel)]="document.versionId"
+                            [disabled]="busy"
+                        />
+                        <label for="document-purpose">کاربرد</label
+                        ><p-dropdown
+                            inputId="document-purpose"
+                            [(ngModel)]="document.purpose"
+                            [disabled]="busy"
+                         [options]="purposeChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><button
+                            pButton
+                            (click)="addDocument()"
+                            [disabled]="
+                                busy || !document.itemId || !document.versionId
+                            "
+                        >
+                            افزودن ارجاع به فرم
+                        </button>
+                        <ul>
+                            <li *ngFor="let d of property.documents">
+                                {{ purposeLabel(d.purpose) }} — ارجاع نسخه محفوظ
+                                است
+                                <details>
+                                    <summary>شناسه‌های ارجاع</summary>
+                                    <bdi>{{ d.itemId }}</bdi> /
+                                    <bdi>{{ d.versionId }}</bdi>
+                                </details>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div [hidden]="section !== 'valuations'">
+                    <p *ngIf="!detail">
+                        ابتدا مشخصات ملک را ذخیره یا یک ملک موجود را انتخاب
+                        کنید.
+                    </p>
+                    <ng-container *ngIf="detail"
+                        ><p>
+                            ارزیابی جدید سابقه قبلی را حذف نمی‌کند. آخرین
+                            ارزیابی معتبر را سرور تعیین می‌کند؛ ترتیب نمایش به
+                            تنهایی اثبات اعتبار نیست.
+                        </p>
+                        <p *ngIf="!detail.valuations.length">
+                            هنوز ارزیابی ثبت نشده است.
+                        </p>
+                        <article
+                            class="valuation-card"
+                            *ngFor="let v of detail.valuations"
+                        >
+                            <div class="section-heading">
+                                <h4>{{ dateOnly(v.data.valuationDate) }}</h4>
+                                <strong
+                                    ><bdi>{{
+                                        v.data.value.value | exactAmount
+                                    }}</bdi>
+                                    {{ v.data.value.unit }}</strong
+                                >
+                            </div>
+                            <p>
+                                {{
+                                    v.appraiserSnapshot?.data?.fullName ||
+                                        "نام ارزیاب در پاسخ موجود نیست"
+                                }}
+                                · {{ statusLabel(v.state) }}
+                            </p>
+                            <p>
+                                پذیرش مستقل ارزیابی:
+                                {{ statusLabel(v.reviewAcceptance) }}
+                            </p>
+                            <p>
+                                هزینه:
+                                <bdi>{{ v.fee.value | exactAmount }}</bdi>
+                                {{ v.fee.unit }} ·
+                                {{ statusLabel(v.feePaymentState) }}
+                            </p>
+                            <p>
+                                ثبت سرور: {{ v.recordedAt | persianTimestamp }}
+                            </p>
+                            <details>
+                                <summary>تعرفه، شواهد و زمان‌های ثبت</summary>
+                                <p>
+                                    شهرستان
+                                    {{
+                                        v.tariffSnapshot?.data?.cityRef ||
+                                            "در پاسخ موجود نیست"
+                                    }}
+                                    · تاریخ اجرا
+                                    {{
+                                        dateOnly(
+                                            v.tariffSnapshot?.data
+                                                ?.effectiveDate
+                                        )
+                                    }}
+                                </p>
+                                <p>
+                                    قیمت‌گذاری:
+                                    {{ v.pricingTimestamp | persianTimestamp }}
+                                </p>
+                                <p>
+                                    پرداخت هزینه:
+                                    {{
+                                        v.feePaymentDate
+                                            ? dateOnly(v.feePaymentDate)
+                                            : "پرداخت اثبات‌شده ثبت نشده"
+                                    }}
+                                </p>
+                                <p>
+                                    {{ v.data.notes || "توضیحی ثبت نشده است." }}
+                                </p>
+                                <p *ngIf="!v.data.mortgageable">
+                                    ملک در این ارزیابی غیرقابل ترهین اعلام شده؛
+                                    دلیل ثبت‌شده در اطلاعات تخصصی محفوظ است.
+                                </p>
+                                <bdi>{{ v.id }}</bdi>
+                            </details>
+                        </article>
+                        <form
+                            *ngIf="view === 'administrator'"
+                            #valuationForm="ngForm"
+                            data-edit-group="valuation"
+                            (ngSubmit)="saveValuation()"
+                        >
+                            <h3>ارزیابی جدید</h3>
+                            <label for="appraiser-id">ارزیاب مجاز منطقه</label
+                            ><p-dropdown
+                                inputId="appraiser-id"
+                                name="appraiser"
+                                [(ngModel)]="valuation.appraiserId"
+                                required
+                                [disabled]="busy"
+                             [options]="appraiserChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+                            <loan-jalali-date-input
+                                inputId="valuation-date"
+                                label="تاریخ ارزیابی"
+                                [value]="valuation.valuationDate"
+                                (valueChange)="
+                                    valuation.valuationDate = $event;
+                                    edits.mark('valuation')
+                                "
+                                [disabled]="busy"
+                            />
+                            <label for="tariff-id"
+                                >نسخه صریح تعرفه؛انتخاب خودکار نداریم</label
+                            ><p-dropdown
+                                inputId="tariff-id"
+                                name="tariff"
+                                [(ngModel)]="valuation.tariffId"
+                                required
+                                [disabled]="busy"
+                             [options]="tariffChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+                            <aside
+                                class="notice"
+                                *ngIf="selectedTariff as tariff"
+                            >
+                                هزینه تعرفه انتخابی:
+                                <bdi>{{
+                                    tariff.data.fee.value | exactAmount
+                                }}</bdi>
+                                {{ tariff.data.fee.unit }} · شهرستان
+                                {{ tariff.data.cityRef }} · اجرا
+                                {{ dateOnly(tariff.data.effectiveDate) }}. این
+                                انتخاب، تصویب قاعده تاریخ مؤثر نیست.
+                            </aside>
+                            <label for="valuation-value">ارزش اعلامی ملک</label
+                            ><input pInputText
+                                id="valuation-value"
+                                name="value"
+                                [(ngModel)]="valuation.value.value"
+                                pattern="[0-9]+(\.[0-9]+)?"
+                                required
+                                [disabled]="busy"
+                            />
+                            <label for="valuation-unit"
+                                >واحد مبلغ؛تبدیل خودکار نداریم</label
+                            ><input pInputText
+                                id="valuation-unit"
+                                name="unit"
+                                [(ngModel)]="valuation.value.unit"
+                                required
+                                [disabled]="busy"
+                            />
+                            <label for="fee-method"
+                                >روش پرداخت هزینه؛بدون ایجاد پرداخت</label
+                            ><p-dropdown
+                                inputId="fee-method"
+                                name="feeMethod"
+                                [(ngModel)]="valuation.feeMethod"
+                                [disabled]="busy"
+                             [options]="feeMethodChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+                            <label for="mortgageable">قابلیت رهن اعلامی</label
+                            ><p-checkbox
+                                inputId="mortgageable"
+                                name="mortgageable"
+
+                                [(ngModel)]="valuation.mortgageable"
+                                [disabled]="busy"
+                             [binary]="true"></p-checkbox>
+                            <label for="reason-id">دلیل عدم ترهین</label
+                            ><p-dropdown
+                                inputId="reason-id"
+                                name="reason"
+                                [(ngModel)]="valuation.reasonId"
+                                [required]="!valuation.mortgageable"
+                                [disabled]="busy || valuation.mortgageable"
+                             [options]="reasonChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+                            <label for="valuation-notes">توضیحات ارزیابی</label
+                            ><textarea pInputTextarea
+                                id="valuation-notes"
+                                name="notes"
+                                [(ngModel)]="valuation.notes"
+                                maxlength="4000"
+                                [disabled]="busy"
+                            ></textarea>
+                            <p>
+                                زمان قیمت‌گذاری،ثبت وپرداختِ اثبات‌شده فقط توسط
+                                سرور ثبت می‌شود؛ثبت روش پرداخت،پرداخت واقعی
+                                نیست.
+                            </p>
+                            <button
+                                pButton
+                                [disabled]="
+                                    busy ||
+                                    valuationForm.invalid ||
+                                    !valuation.valuationDate
+                                "
+                                type="submit"
+                            >
+                                ثبت ارزیابی جدید باحفظ سابقه
+                            </button>
+                        </form>
+                    </ng-container>
+                </div>
+                <div [hidden]="section !== 'mortgage'">
+                    <aside class="notice">
+                        آماده‌سازی فقط ثبت اطلاعات مقدماتی است؛ ثبت قانونی، صدور
+                        مجوز و پرداخت انجام نمی‌شود.
+                    </aside>
+                    <p *ngIf="!detail">ابتدا ملک موجود را انتخاب کنید.</p>
+                    <ng-container *ngIf="detail"
+                        ><p *ngIf="!detail.preparations.length">
+                            رکورد آماده‌سازی ثبت نشده است.
+                        </p>
+                        <article
+                            class="valuation-card"
+                            *ngFor="let m of detail.preparations"
+                        >
+                            <h4>{{ statusLabel(m.state) }}</h4>
+                            <p>
+                                {{ m.recordedAt | persianTimestamp }} · ثبت
+                                قانونی: {{ statusLabel(m.legalCompletion) }}
+                            </p>
+                            <details>
+                                <summary>مشخصات آماده‌سازی</summary>
+                                <p>
+                                    تاریخ اعلامی
+                                    {{ dateOnly(m.data.mortgageDate) }}
+                                </p>
+                                <p>
+                                    مرجع پیمان
+                                    <bdi>{{ m.data.agreementReference }}</bdi>
+                                </p>
+                                <p>
+                                    مرجع مجوز
+                                    <bdi>{{ m.data.permitReference }}</bdi>
+                                </p>
+                                <p>{{ m.data.notes }}</p>
+                            </details>
+                        </article>
+                        <form
+                            *ngIf="view === 'administrator'"
+                            #mortgageForm="ngForm"
+                            data-edit-group="mortgage"
+                            (ngSubmit)="prepare()"
+                        >
+                            <h3>آماده‌سازی رکورد رهن</h3>
+                            <label for="mortgage-valuation">آخرین ارزیابی</label
+                            ><p-dropdown
+                                inputId="mortgage-valuation"
+                                name="mortgageValuation"
+                                [(ngModel)]="mortgage.valuationId"
+                                required
+                                [disabled]="busy"
+                             [options]="valuationChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown>
+                            <loan-jalali-date-input
+                                inputId="mortgage-date"
+                                label="تاریخ ترهین اعلامی"
+                                [value]="mortgage.mortgageDate"
+                                (valueChange)="
+                                    mortgage.mortgageDate = $event;
+                                    edits.mark('mortgage')
+                                "
+                                [disabled]="busy"
+                            />
+                            <label for="agreement-reference"
+                                >مرجع پیمان؛تأیید حقوقی جداست</label
+                            ><input pInputText
+                                id="agreement-reference"
+                                name="agreement"
+                                [(ngModel)]="mortgage.agreementReference"
+                                required
+                                [disabled]="busy"
+                            />
+                            <label for="permit-reference"
+                                >مرجع مجوز؛شماره‌سازی نمی‌شود</label
+                            ><input pInputText
+                                id="permit-reference"
+                                name="permit"
+                                [(ngModel)]="mortgage.permitReference"
+                                required
+                                [disabled]="busy"
+                            />
+                            <label for="notary-id">دفترخانه</label
+                            ><p-dropdown
+                                inputId="notary-id"
+                                name="notary"
+                                [(ngModel)]="mortgage.notaryId"
+                                [disabled]="busy"
+                             [options]="notaryChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><label for="mortgage-notes">توضیحات</label
+                            ><textarea pInputTextarea
+                                id="mortgage-notes"
+                                name="mortgageNotes"
+                                [(ngModel)]="mortgage.notes"
+                                [disabled]="busy"
+                            ></textarea
+                            ><button
+                                pButton
+                                type="submit"
+                                [disabled]="
+                                    busy ||
+                                    mortgageForm.invalid ||
+                                    !mortgage.mortgageDate
+                                "
+                            >
+                                آماده‌سازی؛ثبت قانونی نیست
+                            </button>
+                        </form>
+                    </ng-container>
+                </div>
+                <ng-container *ngIf="section === 'readiness'"
+                    ><button
+                        pButton
+                        (click)="check()"
+                        [disabled]="busy || !propertyId"
+                    >
+                        بررسی مجدد پیش‌نیازها
+                    </button>
+                    <p *ngIf="!readiness">
+                        نتیجه‌ای دریافت نشده است؛ نبود نتیجه به معنی آمادگی
+                        نیست.
+                    </p>
+                    <ng-container *ngIf="readiness"
+                        ><p>
+                            جمع‌بندی فنی:
+                            {{ statusLabel(readiness.technicalState) }}. ثبت
+                            قانونی: {{ statusLabel(readiness.legalCompletion) }}
+                        </p>
+                        <article
+                            *ngFor="let c of readiness.checks"
+                            class="finding"
+                            [class.blocked]="
+                                c.result !== 'PASS' &&
+                                c.result !== 'NOT_APPLICABLE'
+                            "
+                        >
+                            <span class="badge">{{
+                                resultLabel(c.result)
+                            }}</span>
+                            <h4>{{ findingTitle(c.id) }}</h4>
+                            <p>{{ findingMessage(c) }}</p>
+                            <button
+                                pButton
+                                *ngIf="findingSection(c.id) as target"
+                                (click)="showSection(target)"
+                            >
+                                مشاهده بخش مرتبط
+                            </button>
+                            <details>
+                                <summary>شرح و مرجع بررسی</summary>
+                                <p>{{ c.reason }}</p>
+                                <bdi
+                                    >{{ c.requirement }} · {{ c.id }} ·
+                                    {{ c.result }}</bdi
+                                >
+                            </details>
+                        </article></ng-container
+                    ></ng-container
+                >
+                <ng-container *ngIf="section === 'history'"
+                    ><button
+                        pButton
+                        (click)="history()"
+                        [disabled]="busy || !propertyId"
+                    >
+                        دریافت تاریخچه ملک
+                    </button>
+                    <p *ngIf="!events.length">
+                        تاریخچه‌ای در این نما دریافت نشده است.
+                    </p>
+                    <ol class="timeline">
+                        <li *ngFor="let e of events">
+                            <strong>{{ statusLabel(e.kind) }}</strong>
+                            <p>{{ e.recorded_at | persianTimestamp }}</p>
+                            <details>
+                                <summary>جزئیات فنی رویداد</summary>
+                                <bdi
+                                    >{{ e.kind }} ·
+                                    {{
+                                        e.snapshot?.revision || e.snapshot?.id
+                                    }}</bdi
+                                >
+                            </details>
+                        </li>
+                    </ol></ng-container
+                >
+            </section>
+            <details class="diagnostics">
+                <summary>شناسه‌ها و اطلاعات فنی پرونده</summary>
+                <p>
+                    درخواست <bdi>{{ selected.id }}</bdi> · نسخه
+                    {{ applicationRevision }}
+                </p>
+                <p>
+                    ملک <bdi>{{ propertyId || "هنوز ذخیره نشده" }}</bdi> · نسخه
+                    {{ propertyRevision }}
+                </p>
+                <p>
+                    ارزیابی منتخب سرور
+                    <bdi>{{ readiness?.valuationId || "تعیین نشده" }}</bdi>
+                </p>
+            </details>
+        </section>
+        <details
+            *ngIf="view === 'administrator' && referenceAdministration"
+            class="panel"
+        >
+            <summary>مدیریت اطلاعات پایه وثیقه (رابط موجود)</summary>
+            <section
+                *ngIf="view === 'administrator' && referenceAdministration"
+            >
+                <h2>کاتالوگ مرجع وثیقه</h2>
+                <label for="reference-kind">کاتالوگ</label
+                ><p-dropdown
+                    inputId="reference-kind"
+                    [(ngModel)]="kind"
+                    (ngModelChange)="loadCatalog()"
+                    [disabled]="busy"
+                 [options]="referenceKindChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown><button pButton (click)="newReference()" [disabled]="busy">
+                    رکورد جدید
+                </button>
+                <p>
+                    دامنه یکتایی {{ codePolicy }}؛تعرفه ثبت‌شده ویرایش
+                    نمی‌شود؛انتخاب نسخه صریح است.
+                </p>
+                <ul>
+                    <li *ngFor="let x of references">
+                        <button
+                            pButton
+                            (click)="editReference(x)"
+                            [disabled]="busy"
+                        >
+                            {{ x.data.code || x.data.cityRef }} /
+                            {{
+                                x.data.title ||
+                                    x.data.fullName ||
+                                    x.data.effectiveDate
+                            }}
+                            / نسخه {{ x.revision }}
+                        </button>
+                    </li>
+                </ul>
+                <button
+                    pButton
+                    (click)="loadCatalog(true)"
+                    [disabled]="busy || !hasMore"
+                >
+                    صفحه بعد
+                </button>
+                <form #referenceForm="ngForm" (ngSubmit)="saveReference()">
+                    <ng-container *ngFor="let f of referenceFields"
+                        ><label [attr.for]="'reference-' + f">{{
+                            fieldLabels[f] || f
+                        }}</label
+                        ><input pInputText
+                            [id]="'reference-' + f"
+                            [name]="f"
+                            [(ngModel)]="referenceData[f]"
+                            required
+                            maxlength="2000"
+                            [disabled]="busy"
+                    /></ng-container>
+                    <ng-container *ngIf="kind === 'appraiser'"
+                        ><label for="bank-employee"
+                            >ارزیاب کارمند بانک است</label
+                        ><p-checkbox
+                            inputId="bank-employee"
+                            name="bankEmployee"
+
+                            [(ngModel)]="referenceData.bankEmployee"
+                            [disabled]="busy"  [binary]="true"></p-checkbox><label for="appraiser-personnel"
+                            >کد پرسنلی</label
+                        ><input pInputText
+                            id="appraiser-personnel"
+                            name="personnel"
+                            [(ngModel)]="referenceData.personnelCode"
+                            [required]="referenceData.bankEmployee"
+                            [disabled]="busy || !referenceData.bankEmployee"
+                    /></ng-container>
+                    <ng-container *ngIf="kind === 'tariff'"
+                        ><label for="tariff-fee">مبلغ تعرفه</label
+                        ><input pInputText
+                            id="tariff-fee"
+                            name="fee"
+                            [(ngModel)]="referenceData.fee.value"
+                            required
+                            pattern="[0-9]+(\.[0-9]+)?"
+                            [disabled]="busy" /><label for="tariff-unit"
+                            >واحد مبلغ</label
+                        ><input pInputText
+                            id="tariff-unit"
+                            name="feeUnit"
+                            [(ngModel)]="referenceData.fee.unit"
+                            required
+                            [disabled]="busy"
+                    /></ng-container>
+                    <ng-container *ngIf="kind !== 'tariff'"
+                        ><label for="reference-active">فعال</label
+                        ><p-checkbox
+                            inputId="reference-active"
+                            name="active"
+
+                            [(ngModel)]="referenceData.active"
+                            [disabled]="busy"  [binary]="true"></p-checkbox></ng-container
+                    ><button
+                        pButton
+                        type="submit"
+                        [disabled]="
+                            busy ||
+                            referenceForm.invalid ||
+                            (kind === 'tariff' && !!referenceId)
+                        "
+                    >
+                        ذخیره مرجع
+                    </button>
+                </form>
+                <button
+                    pButton
+                    *ngIf="referenceId"
+                    (click)="referenceHistory()"
+                    [disabled]="busy"
+                >
+                    تاریخچه مرجع
+                </button>
+            </section>
+        </details>
+        <section class="panel" *ngIf="pending">
+            <h2>پیگیری نتیجه ثبت</h2>
+            <p>
+                قطع ارتباط ثابت نمی‌کند عملیات ثبت نشده است. ابتدا نتیجه همین
+                عملیات را بازیابی کنید.
+            </p>
+            <button pButton (click)="recoverPending()" [disabled]="loading">
+                بازیابی نتیجه همین عملیات</button
+            ><button pButton (click)="retry()" [disabled]="loading">
+                تکرار دقیق همان عملیات
+            </button>
+            <details>
+                <summary>شناسه پیگیری</summary>
+                <bdi>{{ pending.key }}</bdi>
+            </details>
+        </section>
+        <details class="panel">
+            <summary>بازیابی عملیات قبلی با شناسه پیگیری</summary>
+            <label for="collateral-recovery">شناسه عملیات قبلی</label
+            ><input pInputText
+                id="collateral-recovery"
+                [(ngModel)]="recoveryKey"
+                [disabled]="loading"
+            /><button
+                pButton
+                (click)="recover()"
+                [disabled]="
+                    loading ||
+                    (!selected && view !== 'administrator') ||
+                    !recoveryKey
+                "
+            >
+                بازیابی نتیجه مجاز
+            </button>
+        </details>
+        <p role="status" aria-live="polite">{{ message }}</p>
+    </div></loan-page-frame
+>

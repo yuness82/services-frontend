@@ -1,0 +1,447 @@
+{
+  "scope": "Owner frontend reuse and new owner HR APIs; coherent increment; full mission IN_PROGRESS",
+  "baselines": {
+    "backend": "0886923af4072dc270888839199818671f5cfd49",
+    "frontend": "65dce02"
+  },
+  "installed": {
+    "angular": "16.2.12",
+    "primeng": "16.0.2",
+    "sakai": "16.0.0"
+  },
+  "checks": {
+    "frontendProductionBuild": "PASS",
+    "backendBuild": "PASS",
+    "frontendSpecs": {
+      "passed": 309,
+      "failed": 0,
+      "browser": "Chrome Headless 155; requested window-size 390x900",
+      "boundary": "Actual Angular templates and original PrimeNG components, HttpTestingController; not live ALMAS E2E"
+    },
+    "backendTests": {
+      "passed": 24,
+      "failed": 0,
+      "suites": 3
+    },
+    "artifactSecurityTests": {
+      "passed": 12,
+      "failed": 0
+    },
+    "artifactScan": "PASS",
+    "typescriptSpecs": "PASS",
+    "diffCheck": "PASS",
+    "runtimeHttp": {
+      "readOnly": true,
+      "noTokenOrPersonnelDataSupplied": true,
+      "certificateValidation": true,
+      "health": {
+        "path": "/health",
+        "status": 200,
+        "requestIdPresent": true
+      },
+      "frontend": {
+        "path": "/",
+        "status": 200,
+        "requestIdPresent": false
+      },
+      "protectedEndpoints": [
+        {
+          "path": "/open-api/non-military-education",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/assignment",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/medical-status",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/transfers",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/vacation-yearly",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/vacation",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/seniorities",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/salary-promotion",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/promotion",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/previous-works-info",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/personnel-information-change",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/organization-house",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/military-education",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/intercity-missions",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/guardianship",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/encouragementsreason",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/encouragements",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/employment",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/appointments",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/change-category",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/absences-escape",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/changes-employment-status",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/conviction",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/cost-purchas-agent",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/education-cost",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/employed-veterns",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/enslavement",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/establishing-inc-faculty-members",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/exam-score",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/extremely-special-review-faculty-members",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/faculty-member",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/foreign-vacation",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/issued-rules",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/judicial-personel-rights-informations",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/last-years-bonus-or-service",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/marriage-present",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/mission",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/personnel-retention",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/punishments",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/punishments-type",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/radiation-right-usage-discontinues",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/release",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/service-restoration",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/skill-level",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/super-operational",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/tuition",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/usage-discontinuous-exclusion-from-office",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/veteran-events",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/women-parttime-service",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/adoption",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/employment-change-status",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/wage",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/household-medical",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/guardianship-exit",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/therapeutic-coverage",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/household-info",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/contractual",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/highereducationalgrade",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/elitetalent",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/change-operational-cost",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/authorities",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/open-api/personal-information",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/borhan-files/personal-image/test-no-token",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/loan-catalog/groups",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/loan-catalog/types",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/loan-policies",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/formula-definitions",
+          "status": 401,
+          "requestIdPresent": true
+        },
+        {
+          "path": "/review-cases",
+          "status": 401,
+          "requestIdPresent": true
+        }
+      ],
+      "browser": "ERR_CERT_AUTHORITY_INVALID in IAB; no bypass or TLS change",
+      "authorizedAcceptance": "NOT_VERIFIED_NO_AUTHENTICATED_BROWSER_SESSION"
+    },
+    "artifactScanDetail": "Public artifact security check PASS (345 files)"
+  },
+  "warnings": [
+    "Existing budget/CommonJS/autoprefixer warnings retained",
+    "Legacy PreviewDataTableWorkflow spec logs missing PrimeNG template declarations despite passing assertion; not changed or hidden",
+    "Initial restricted Chrome/GPU startup failed; native approved execution passed",
+    "Inherited external HttpClient TLS validation issue remains unchanged per owner restriction"
+  ],
+  "liveAcceptance": {
+    "authorizedBrowser": "BLOCKED_CERTIFICATE_AND_NO_AUTHENTICATED_SESSION",
+    "hrModels": "BLOCKED_UNKNOWN_UPSTREAM_RESPONSE_SCHEMA_AND_IDENTITY_ORGANIZATION_MAPPING",
+    "serverPermissions": "Anonymous 401 verified; authorized role/action/region NOT_VERIFIED",
+    "mobileDarkKeyboard": "Only targeted PrimeNG table display regression; complete manual acceptance NOT_VERIFIED",
+    "databaseFinancialReconciliation": "NOT_REPEATED_NO_DATABASE_WRITES_AUTHORIZED_OR_ISSUED"
+  },
+  "restrictions": {
+    "almasChanged": false,
+    "tlsChanged": false,
+    "redisChanged": false,
+    "migrationFilesChanged": false,
+    "dependencyFilesChanged": false,
+    "productionFakeDataAdded": false,
+    "pushOrDeployment": false
+  },
+  "officialRequirementsSha256": "1efa22f5126eb5df3d3ab14643cba8a331e65aba61ca64af97a3ca83a0b81ab2",
+  "logs": {
+    "frontend-reuse-build-final.log": {
+      "localPath": ".local/frontend-reuse-build-final.log",
+      "sha256": "ed095ee26fb89408d47e8e4f4a5fd58a1d629f2ab2c8b9c1ae8e8e32e447d744"
+    },
+    "frontend-reuse-backend-build-final.log": {
+      "localPath": ".local/frontend-reuse-backend-build-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "frontend-reuse-tests-mobile.log": {
+      "localPath": ".local/frontend-reuse-tests-mobile.log",
+      "sha256": "9780bac2b7329a7f6ddd963a993f868d9864ba0f6e61097cba7a91fa55eafd59"
+    },
+    "frontend-reuse-backend-tests-final.log": {
+      "localPath": ".local/frontend-reuse-backend-tests-final.log",
+      "sha256": "3086aacced4242239eaba84e5501b1f1c042f2c2de5e9e36d8d6cd28a509f288"
+    },
+    "frontend-reuse-security.log": {
+      "localPath": ".local/frontend-reuse-security.log",
+      "sha256": "ffe6bad6b4db37b3e20c9e94c959bf0cc661b5ab5527b5e5fffb40f0c015854f"
+    },
+    "frontend-reuse-artifacts.log": {
+      "localPath": ".local/frontend-reuse-artifacts.log",
+      "sha256": "c54f70c7b5eb80681d118b45c3cb686c6bab31bc6ee9f17102fbd0f3141b5a3d"
+    },
+    "frontend-reuse-types.log": {
+      "localPath": ".local/frontend-reuse-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,131 @@
+.admin-workspace {
+    .admin-toolbar,
+    .admin-result-tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-block: 1rem;
+    }
+    .admin-toolbar p {
+        max-width: 48rem;
+        line-height: 1.9;
+    }
+    .admin-filter,
+    .admin-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        gap: 1rem;
+        align-items: start;
+    }
+    .admin-filter {
+        padding: 1rem;
+        border: 1px solid var(--loan-line);
+        border-radius: 0.75rem;
+        background: var(--loan-surface);
+        align-items: end;
+    }
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        line-height: 1.8;
+    }
+    small,
+    .admin-row-note {
+        color: var(--loan-muted);
+        line-height: 1.8;
+    }
+    .admin-primary {
+        background: var(--loan-primary);
+        color: var(--loan-on-primary);
+    }
+    .admin-table-wrap {
+        overflow-x: auto;
+    }
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .admin-table th,
+    .admin-table td {
+        text-align: start;
+        padding: 1rem;
+        vertical-align: top;
+        border-bottom: 1px solid var(--loan-line);
+    }
+    .admin-table caption {
+        text-align: start;
+        padding: 1rem;
+        font-weight: 600;
+    }
+    .admin-table strong {
+        display: block;
+    }
+    .admin-table p {
+        margin-block: 0.4rem;
+    }
+    .admin-table td > a {
+        display: block;
+        margin-block: 0.5rem;
+    }
+    .admin-editor,
+    .admin-history {
+        background: var(--loan-surface);
+        border: 1px solid var(--loan-line);
+        border-radius: 0.75rem;
+        padding: 1.2rem;
+        margin-block: 1.5rem;
+    }
+    .admin-state,
+    .admin-related {
+        border-block-start: 1px solid var(--loan-line);
+        padding-block: 1rem;
+    }
+    fieldset {
+        min-width: 0;
+        border: 1px solid var(--loan-line);
+        border-radius: 0.5rem;
+        padding: 1rem;
+    }
+    input,
+    select {
+        max-width: 100%;
+        min-width: 0;
+    }
+    .evidence-timeline li {
+        padding-block: 0.7rem;
+        line-height: 1.9;
+    }
+    .workspace-actions button {
+        margin: 0;
+    }
+    @media (max-width: 700px) {
+        .admin-table thead {
+            display: none;
+        }
+        .admin-table tr {
+            display: block;
+            border: 1px solid var(--loan-line);
+            border-radius: 0.5rem;
+            margin-block: 0.75rem;
+            padding: 0.5rem;
+        }
+        .admin-table td {
+            display: block;
+            border: 0;
+            padding: 0.6rem;
+        }
+        .admin-table td:before {
+            content: attr(data-label);
+            display: block;
+            color: var(--loan-muted);
+            font-size: 0.85rem;
+            margin-block-end: 0.4rem;
+        }
+        .admin-editor {
+            padding: 0.8rem;
+        }
+    }
+}

@@ -1,13 +1,16 @@
-:host ::ng-deep .p-panelmenu-header {
-    position: relative;
+:host { display: block; }
+.sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.sidebar-heading small { display: block; margin-top: .35rem; color: var(--text-color-secondary); font-size: .8rem; }
+.menu-search { padding: .5rem 1rem 1rem; }
+.menu-search label { display: block; font-size: .85rem; margin-bottom: .5rem; }
+.menu-search-field { display: flex; align-items: center; gap: .5rem; }
+.menu-search-field input { width: 100%; min-width: 0; }
+.menu-feedback { margin: 1rem; padding: 1rem; border: 1px solid var(--surface-border); border-radius: .75rem; line-height: 1.9; }
+:host ::ng-deep {
+    .p-panelmenu .p-panelmenu-header .p-panelmenu-header-content { border-radius: .65rem; }
+    .p-panelmenu .p-menuitem-link, .p-panelmenu .p-panelmenu-header-action { gap: .5rem; min-height: 2.8rem; }
+    .p-menuitem-icon { margin: 0 .25rem; flex-shrink: 0; }
+    .p-menuitem-text { line-height: 1.7; overflow-wrap: anywhere; }
+    .p-panelmenu .p-submenu-list { padding-inline-start: .65rem; }
+    .p-menuitem-link-active { background: var(--highlight-bg); color: var(--highlight-text-color); border-inline-start: 3px solid var(--primary-color); }
 }
-
-:host ::ng-deep .p-menuitem-icon {
-    margin: 0 0.5rem;
-}
-
-// :host ::ng-deep .p-icon-wrapper {
-//     position: absolute;
-//     left: 1rem
-// }
-

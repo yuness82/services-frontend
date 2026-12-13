@@ -68,14 +68,14 @@ export class PersianDatePickerComponent implements ControlValueAccessor, OnInit 
         this.form.patchValue({
           control: moment(data).format('jYYYY-jMM-jDD'),
           dateString: data
-        });
-        this.form.updateValueAndValidity()
+        }, { emitEvent: false });
+        this.form.updateValueAndValidity({ emitEvent: false })
       }, 0)
     } else {
       this.form.patchValue({
         control: '',
         dateString: ''
-      });
+      }, { emitEvent: false });
     }
   }
   registerOnChange(fn: any): void {
@@ -107,7 +107,7 @@ export class PersianDatePickerComponent implements ControlValueAccessor, OnInit 
     this.onTouch = fn;
   }
   setDisabledState(isDisabled: boolean): void {
-    isDisabled ? this.form.disable() : this.form.enable()
+    isDisabled ? this.form.disable({ emitEvent: false }) : this.form.enable({ emitEvent: false })
     // this.form.disable()    
     this.disabled = isDisabled;
   }

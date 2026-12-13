@@ -3,3 +3,20 @@ Dockerfile
 node_modules
 dist
 .git
+
+# Never send local credentials or historical TLS copies to Docker
+.local
+src/assets/crt
+ssl/*.key
+ssl/*.crt
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.jks
+**/.env
+**/.env.*
+**/.npmrc
+**/.ssh
+**/.aws
+**/*.key
+!src/assets/stimulsoft/license.key

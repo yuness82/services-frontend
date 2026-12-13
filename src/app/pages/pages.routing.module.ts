@@ -11,6 +11,15 @@ const routes: Routes = [
         path: '',
         component: PagesComponent,
         children: [
+            { path: 'formula-evaluator', loadComponent: () => import('./formula-evaluator/formula-evaluator.component').then(m => m.FormulaEvaluatorComponent), canActivate: [AuthGuard] },
+            { path: 'installment-suspensions', loadComponent: () => import('./installment-suspensions/installment-suspensions.component').then(m => m.InstallmentSuspensionsComponent), canActivate: [AuthGuard] },
+            { path: 'loan-reports', loadComponent: () => import('./loan-reports/loan-reports.component').then(m => m.LoanReportsComponent), canActivate: [AuthGuard] },
+            { path: 'loan-settings', loadComponent: () => import('./loan-settings/loan-settings.component').then(m => m.LoanSettingsComponent), canActivate: [AuthGuard] },
+            {
+                path: 'loan-calculator',
+                loadComponent: () => import('./loan-calculator/loan-calculator.component').then(m => m.LoanCalculatorComponent),
+                canActivate: [AuthGuard],
+            },
             {
                 path: '',
                 pathMatch: 'full',

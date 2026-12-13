@@ -1,0 +1,401 @@
+<loan-page-frame
+    title="ساخت و آزمایش فرمول"
+    description="فرمول را با متغیرها و عملگرهای مجاز بسازید؛ سپس نسخه ذخیره‌شده را آزمایش کنید."
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        dir="rtl"
+        class="admin-workspace formula-workspace"
+        loanEditBoundary
+        #edits="loanEdits"
+        [pending]="pending"
+    >
+        <loan-administration-nav></loan-administration-nav>
+        <p class="workspace-alert" role="note">
+            <strong>محاسبهٔ آزمایشی</strong> · نتیجه برای بررسی فرمول است. اجرای مالی به تأیید واحد، دقت محاسبه و قواعد بانکی نیاز دارد.
+        </p>
+        <div class="admin-toolbar">
+            <h2>نسخه‌های فرمول</h2>
+            <div>
+                <button
+                    pButton
+                    type="button"
+                    (click)="load()"
+                    [disabled]="busy"
+                >
+                    بازخوانی</button
+                ><button
+                    pButton
+                    type="button"
+                    (click)="newDraft()"
+                    [disabled]="busy"
+                >
+                    فرمول جدید
+                </button>
+            </div>
+        </div>
+        <p>
+            حداکثر ۱۰۰ نسخه دریافت می‌شود؛ این فهرست جای جستجوی سراسری را
+            نمی‌گیرد.
+        </p>
+        <section
+            *ngIf="!loading && !items.length && !error"
+            aria-labelledby="formula-start-heading"
+        >
+            <h2 id="formula-start-heading">هنوز فرمولی در این فهرست نیست</h2>
+            <p>
+                برای شروع، «فرمول جدید» را انتخاب کنید و این مراحل را دنبال
+                کنید:
+            </p>
+            <ol>
+                <li>
+                    هدف فرمول را انتخاب کنید؛ مثلاً مبلغ کل وام یا مدت
+                    بازپرداخت.
+                </li>
+                <li>
+                    واحد نتیجه و عبارت را با گزینه‌های فرم مشخص کنید؛ واحد پول
+                    یا نرخ را حدس نزنید.
+                </li>
+                <li>
+                    پیش‌نویس را ذخیره کنید؛ سپس همان نسخه ذخیره‌شده را
+                    اعتبارسنجی و با ورودی‌های مصنوعی آزمایش کنید.
+                </li>
+            </ol>
+            <p>
+                ذخیره و آزمایش به معنی تصویب بانکی نیست و اجرای مالی را فعال
+                نمی‌کند.
+            </p>
+        </section>
+        <p *ngIf="selected">
+            <strong
+                >{{ categoryLabel(selected.definition.purpose) }} · نسخه
+                {{ selected.version }}</strong
+            >
+            · {{ readOnly ? "فقط‌خواندنی" : "پیش‌نویس" }} · {{ saveState }}
+        </p>
+        <p *ngIf="conflict" role="alert">
+            نسخه سرور تغییر کرده است؛ ورودی شما محفوظ است. برای دیدن تفاوت‌ها
+            «بررسی نسخه سرور» را بزنید.
+        </p>
+        <button
+            pButton
+            *ngIf="conflict"
+            type="button"
+            (click)="inspectServer()"
+            [disabled]="busy"
+        >
+            بررسی نسخه سرور
+        </button>
+        <section *ngIf="remote" class="formula-panel" aria-label="تطبیق تعارض">
+            <h3>نسخه سرور، بدون جایگزینی ورودی محلی</h3>
+            <p dir="ltr">{{ math(remote) }}</p>
+            <p>
+                ورودی شما: <bdi>{{ expressionText }}</bdi>
+            </p>
+            <button
+                pButton
+                type="button"
+                (click)="reloadRemote()"
+                [disabled]="busy"
+            >
+                دریافت آگاهانه نسخه سرور و نگه‌داشتن ورودی قبلی
+            </button>
+        </section>
+        <section *ngIf="localRecovery" class="formula-panel">
+            <h3>ورودی قبلی برای تطبیق محفوظ است</h3>
+            <p dir="ltr">{{ recoveryMath }}</p>
+            <button
+                pButton
+                type="button"
+                (click)="reapplyExpression()"
+                [disabled]="busy || readOnly"
+            >
+                اعمال صریح عبارت و واحد قبلی روی پیش‌نویس فعلی
+            </button>
+        </section>
+        <aja-dynamic-filter pageTitle="جستجو در نسخه‌های دریافت‌شده" [formOptions]="searchOptions"
+            [toggleable]="false" (onFilterForm)="listQuery = $event.query || ''" (onFormReset)="listQuery = ''"></aja-dynamic-filter>
+        <aja-dynamic-table
+            [tableData]="filteredVersions"
+            [cols]="[{ title: 'نسخه فرمول' }, { title: 'بازکردن' }]"
+            [total]="filteredVersions.length" emptyMessage="نسخه‌ای مطابق جستجو پیدا نشد."
+            [loading]="loading"
+            [paginator]="false"
+            [lazy]="false"
+            [restoreQueryParams]="false"
+            [rowTemplate]="formulaRow"
+            caption="نسخه‌های فرمول؛ حداکثر ۱۰۰ نسخه"
+        >
+        </aja-dynamic-table
+        ><ng-template #formulaRow let-v
+            ><td>
+                {{ versionLabel(v) }}<small>پیش‌نویس؛ تصویب بانکی نیست</small>
+            </td>
+            <td>
+                <button
+                    pButton
+                    type="button"
+                    (click)="open(v)"
+                    [disabled]="busy"
+                    [attr.aria-pressed]="selected?.id === v.id"
+                >
+                    بازکردن نسخه {{ v.version }}
+                </button>
+            </td></ng-template
+        >
+
+        <loan-formula-version-workspace [workspace]="this" />
+        <section
+            *ngIf="!closed"
+            id="formula-editor"
+            tabindex="-1"
+            aria-label="ویرایش فرمول"
+            data-edit-group="formula"
+            class="formula-panel"
+        >
+            <h2>
+                {{
+                    selected
+                        ? "ویرایش نسخه " + selected.version
+                        : "پیش‌نویس جدید"
+                }}
+            </h2>
+            <p role="status">
+                {{
+                    edits.dirty
+                        ? "تغییرات ذخیره‌نشده دارید"
+                        : "ورودی محلی ذخیره‌نشده‌ای علامت‌گذاری نشده است"
+                }}
+                · {{ busy ? "در حال پیگیری عملیات" : "آماده ویرایش" }}
+            </p>
+            <h3>۱. هدف و واحد نتیجه</h3>
+            <div class="admin-form-grid">
+                <label
+                    >هدف فرمول<p-dropdown
+                        [ngModel]="definition.purpose"
+                        [disabled]="!!selected || busy || !!pending"
+                        (ngModelChange)="changePurpose($event)"
+                        [options]="purposeChoices" optionLabel="label" optionValue="value"
+                        [autoDisplayFirst]="false" [style]="{width:'100%'}"
+                    ></p-dropdown></label
+                ><label
+                    >کد واحد نتیجه<input pInputText
+                        [(ngModel)]="definition.result.unit"
+                        (ngModelChange)="changed()"
+                        [disabled]="busy || !!pending || readOnly"
+                        dir="ltr"
+                        list="formula-units"
+                /></label>
+            </div>
+            <datalist id="formula-units">
+                <option value="scalar">عدد بدون واحد</option>
+                <option *ngFor="let v of variables" [value]="v.unit">
+                    {{ unit(v.unit) }}
+                </option>
+            </datalist>
+            <p>
+                {{ unit(definition.result.unit) }}؛ انتخاب این کد، تصویب واحد
+                پول یا نرخ نیست.
+            </p>
+            <h3>۲. ساخت عبارت</h3>
+            <p>
+                نوع بخش را انتخاب کنید. برای ترکیب متغیر با یک مقدار ثابت، پس از
+                درج متغیر «افزودن عملگر به این عبارت» را بزنید. برای جستجو یا
+                ویرایش، همان بخش عبارت را باز کنید.
+            </p>
+            <loan-expression-editor
+                [node]="definition.expression"
+                [variables]="variables"
+                [categories]="categories"
+                [versions]="referenceVersions"
+                [disabled]="busy || !!pending || readOnly"
+                (changed)="changed()"
+                (snapshot)="addReferenceSnapshot($event)"
+            />
+            <section class="formula-readable" aria-label="نمای خوانای عبارت">
+                <h3>عبارت شما</h3>
+                <p aria-live="polite" dir="ltr">{{ expressionText }}</p>
+                <small
+                    >ترتیب ریاضی از چپ به راست است. نمای خواندنی است؛ محاسبه و
+                    تأیید سازگاری واحدها فقط در سرور انجام می‌شود.</small
+                >
+            </section>
+            <ul *ngIf="localIssues.length" role="alert">
+                <li *ngFor="let issue of localIssues">{{ issue }}</li>
+            </ul>
+            <button
+                pButton
+                type="button"
+                (click)="save()"
+                [disabled]="
+                    busy ||
+                    !!pending ||
+                    readOnly ||
+                    conflict ||
+                    !!localIssues.length
+                "
+            >
+                ذخیره پیش‌نویس
+            </button>
+            <ng-container *ngIf="selected"
+                ><button
+                    pButton
+                    type="button"
+                    (click)="run('copy')"
+                    [disabled]="busy || !!pending || readOnly"
+                >
+                    کپی نسخه</button
+                ><button
+                    pButton
+                    type="button"
+                    (click)="run('validate')"
+                    [disabled]="busy || !!pending || readOnly"
+                >
+                    اعتبارسنجی نسخه ذخیره‌شده</button
+                ><button
+                    pButton
+                    type="button"
+                    (click)="run('readiness')"
+                    [disabled]="busy || !!pending || readOnly"
+                >
+                    آمادگی بررسی
+                </button></ng-container
+            >
+            <p *ngIf="selected && !savedDefinitionMatches" role="note">
+                عبارت با نسخه ذخیره‌شده متفاوت است؛ ابتدا ذخیره کنید. آزمایش،
+                ورودی ذخیره‌نشده را اجرا نمی‌کند.
+            </p>
+            <details>
+                <summary>نمای فنی عبارت و شناسه نسخه</summary>
+                <bdi>{{ selected?.id }} / {{ selected?.revision }}</bdi>
+                <pre dir="ltr">{{ definition | json }}</pre>
+            </details>
+        </section>
+        <section
+            class="formula-panel"
+            id="formula-simulation"
+            tabindex="-1"
+            aria-label="آزمایش مصنوعی فرمول"
+        >
+            <h2>۳. آزمایش نسخه ذخیره‌شده</h2>
+            <p>
+                این ورودی‌ها فقط مصنوعی‌اند؛ جایگزین اطلاعات رسمی HR یا مصوبه
+                بانک نمی‌شوند. مقادیر خالی صفر محسوب نمی‌شوند.
+            </p>
+            <p *ngIf="!selected">برای آزمایش ابتدا پیش‌نویس را ذخیره کنید.</p>
+            <ng-container *ngIf="selected"
+                ><p
+                    *ngIf="
+                        !requiredInputs.variables.length &&
+                        !requiredInputs.issues.length
+                    "
+                >
+                    این عبارت متغیر ورودی ندارد؛ فقط مقادیر ثابت ثبت‌شده استفاده
+                    می‌شوند.
+                </p>
+                <ul *ngIf="requiredInputs.issues.length" role="alert">
+                    <li *ngFor="let issue of requiredInputs.issues">
+                        {{ issue }}
+                    </li>
+                </ul>
+                <fieldset>
+                    <legend>فقط متغیرهای موردنیاز همین نسخه</legend>
+                    <div class="admin-form-grid">
+                        <label *ngFor="let v of requiredInputs.variables"
+                            >{{ v.label }} — {{ unit(v.unit)
+                            }}<input pInputText
+                                [(ngModel)]="inputs[v.id]"
+                                inputmode="decimal"
+                                dir="ltr"
+                                placeholder="خالی = فراهم نشده"
+                                [attr.aria-invalid]="
+                                    inputs[v.id] !== undefined &&
+                                    !validDecimal(inputs[v.id])
+                                "
+                            /><small>{{ help(v) }}</small></label
+                        >
+                    </div>
+                </fieldset>
+                <ul *ngIf="simulationIssues.length" role="alert">
+                    <li *ngFor="let issue of simulationIssues">{{ issue }}</li>
+                </ul>
+                <button
+                    pButton
+                    type="button"
+                    (click)="run('preview')"
+                    [disabled]="
+                        busy ||
+                        !!pending ||
+                        readOnly ||
+                        !savedDefinitionMatches ||
+                        !!simulationIssues.length
+                    "
+                >
+                    آزمایش نسخه ذخیره‌شده
+                </button></ng-container
+            >
+            <section *ngIf="result?.preview" aria-label="نتیجه آزمایش">
+                <h3>نتیجه صرفاً آزمایشی</h3>
+                <p *ngIf="resultIsStale" role="alert">
+                    این نتیجه به ویرایش یا ورودی فعلی تعلق ندارد؛ دوباره ذخیره و
+                    آزمایش کنید.
+                </p>
+                <p *ngIf="result.preview.result">
+                    <bdi>{{ result.preview.result.value }}</bdi> —
+                    {{ unit(result.preview.result.unit) }}
+                </p>
+                <p *ngIf="result.preview.status === 'BLOCKED'" role="alert">
+                    آزمایش قابل انجام نیست:
+                    {{ diagnostic(result.preview.code) }}
+                </p>
+                <p>این نتیجه تصویب بانکی یا مجوز اجرای مالی نیست.</p>
+            </section>
+            <p *ngIf="result?.validationState" role="status">
+                ساختار نسخه ذخیره‌شده توسط سرور بررسی شد؛ این نتیجه تأیید بانکی
+                نیست.
+            </p>
+        </section>
+        <p role="status">{{ message }}</p>
+        <section *ngIf="pending" role="alert">
+            <h3>نتیجه عملیات هنوز مشخص نیست</h3>
+            <p>ورودی و شناسه پیگیری محفوظ است؛ عملیات تازه نفرستید.</p>
+            <button pButton type="button" (click)="retry()" [disabled]="busy">
+                تکرار همان درخواست
+            </button>
+            <details>
+                <summary>شناسه پیگیری</summary>
+                <bdi>{{ pending.key }}</bdi>
+            </details>
+        </section>
+        <details>
+            <summary>بازیابی عملیات قبلی</summary>
+            <label
+                >شناسه عملیات برای بازیابی<input pInputText
+                    [(ngModel)]="recoveryKey"
+                    dir="ltr" /></label
+            ><button
+                pButton
+                type="button"
+                (click)="recover()"
+                [disabled]="busy || !recoveryKey"
+            >
+                بازیابی
+            </button>
+            <p>
+                خواندن نتیجه، نسخه تازه نمی‌سازد و ورودی محلی را بازنویسی
+                نمی‌کند.
+            </p>
+            <button
+                pButton
+                type="button"
+                *ngIf="recoveredVersion as v"
+                (click)="open(v)"
+                [disabled]="busy || !!pending"
+            >
+                بازکردن نسخه بازیابی‌شده با کنترل تغییرات
+            </button>
+            <pre dir="ltr">{{ recovered | json }}</pre>
+        </details>
+    </div></loan-page-frame
+>

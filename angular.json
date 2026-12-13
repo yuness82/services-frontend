@@ -32,7 +32,33 @@
                         "aot": true,
                         "assets": [
                             "src/favicon.ico",
-                            "src/assets"
+                            {
+                                "glob": "**/*",
+                                "input": "src/assets",
+                                "output": "/assets/",
+                                "ignore": [
+                                    "crt/**",
+                                    "**/*.key",
+                                    "**/*.pem",
+                                    "**/*.p12",
+                                    "**/*.pfx",
+                                    "**/*.jks",
+                                    "**/.env",
+                                    "**/.env.*",
+                                    "**/.npmrc",
+                                    "**/.git/**",
+                                    "**/.ssh/**",
+                                    "**/.aws/**",
+                                    "**/credentials*.json",
+                                    "**/service-account*.json",
+                                    "**/serviceAccount*.json"
+                                ]
+                            },
+                            {
+                                "glob": "license.key",
+                                "input": "src/assets/stimulsoft",
+                                "output": "/assets/stimulsoft/"
+                            }
                         ],
                         "styles": [
                             "src/styles.scss"
@@ -66,6 +92,23 @@
                             "extractLicenses": false,
                             "sourceMap": true,
                             "namedChunks": true
+                        },
+                        "local-demo": {
+                            "main": "src/main.demo.ts",
+                            "tsConfig": "tsconfig.demo.json",
+                            "outputPath": "dist-local-demo",
+                            "buildOptimizer": false,
+                            "optimization": false,
+                            "vendorChunk": true,
+                            "extractLicenses": false,
+                            "sourceMap": true,
+                            "namedChunks": true,
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.local-demo.ts"
+                                }
+                            ]
                         }
                     },
                     "defaultConfiguration": "production"
@@ -75,8 +118,8 @@
                     "options": {
                         "browserTarget": "sakai-ng:build",
                         "ssl": true,
-                        "sslKey": "src/assets/crt/ssl.key",
-                        "sslCert": "src/assets/crt/ssl.crt"
+                        "sslKey": ".local/tls/ssl.key",
+                        "sslCert": ".local/tls/ssl.crt"
                     },
                     "configurations": {
                         "production": {
@@ -84,6 +127,11 @@
                         },
                         "development": {
                             "browserTarget": "sakai-ng:build:development"
+                        },
+                        "local-demo": {
+                            "browserTarget": "sakai-ng:build:local-demo",
+                            "proxyConfig": "scripts/local-demo-proxy.cjs",
+                            "ssl": false
                         }
                     },
                     "defaultConfiguration": "development"
@@ -112,7 +160,33 @@
                         "assets": [
                             "src/favicon.ico",
                             "src/upload.php",
-                            "src/assets"
+                            {
+                                "glob": "**/*",
+                                "input": "src/assets",
+                                "output": "/assets/",
+                                "ignore": [
+                                    "crt/**",
+                                    "**/*.key",
+                                    "**/*.pem",
+                                    "**/*.p12",
+                                    "**/*.pfx",
+                                    "**/*.jks",
+                                    "**/.env",
+                                    "**/.env.*",
+                                    "**/.npmrc",
+                                    "**/.git/**",
+                                    "**/.ssh/**",
+                                    "**/.aws/**",
+                                    "**/credentials*.json",
+                                    "**/service-account*.json",
+                                    "**/serviceAccount*.json"
+                                ]
+                            },
+                            {
+                                "glob": "license.key",
+                                "input": "src/assets/stimulsoft",
+                                "output": "/assets/stimulsoft/"
+                            }
                         ]
                     }
                 },

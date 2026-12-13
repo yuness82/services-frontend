@@ -1,0 +1,1228 @@
+{
+  "installed": {
+    "angular": "16.2.12",
+    "primeng": "16.0.2",
+    "sakai": "16.0.0"
+  },
+  "originalCommit": "62059db",
+  "scope": "Static actual decorators, constructor dependencies, imports, nearby module source and real template usages; not operational certification",
+  "components": [
+    {
+      "class": "ApplicantFinderSearchModalComponent",
+      "selector": "aja-applicant-finder-search-modal",
+      "file": "src/app/components/applicant-finder/applicant-finder-search-modal/applicant-finder-search-modal.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "private fb: FormBuilder",
+        "public dialogService: DialogService",
+        "private applicantService: ApplicantService",
+        "public ref: DynamicDialogRef",
+        "public config: DynamicDialogConfig"
+      ],
+      "imports": [
+        "import { PaginationServiceHelper } from '@/@helpers/pagination-service.helper';",
+        "import { PersonalInfoInterface } from '@/@interfaces/PersonalInterface.interface';",
+        "import { ApplicantService } from '@/@services/applicant/applicant.service';",
+        "import { Component, OnInit } from '@angular/core';",
+        "import { FormBuilder, FormGroup } from '@angular/forms';",
+        "import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';"
+      ],
+      "modules": [],
+      "usages": []
+    },
+    {
+      "class": "ApplicantFinderComponent",
+      "selector": "aja-applicant-finder",
+      "file": "src/app/components/applicant-finder/applicant-finder.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false;",
+        "@Input() componentTitle: string = 'جستجوی پیشرفته متقاضیان';"
+      ],
+      "outputs": [
+        "@Output() onUserSelect = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "public dialogServiceprime: DialogService"
+      ],
+      "imports": [
+        "import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, forwardRef } from '@angular/core';",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';",
+        "import { DialogService } from 'primeng/dynamicdialog';",
+        "import { BehaviorSubject, map, pairwise, startWith } from 'rxjs';",
+        "import { ApplicantFinderSearchModalComponent } from './applicant-finder-search-modal/applicant-finder-search-modal.component';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/applicant-finder/applicant-finder.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { TableModule } from 'primeng/table';\nimport { ReactiveFormsModule } from '@angular/forms';\nimport { DynamicDialogModule } from 'primeng/dynamicdialog';\nimport { InputMaskModule } from 'primeng/inputmask';\nimport { ButtonModule } from 'primeng/button';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { OrganTreeModule } from '../organ-tree/organ-tree.module';\nimport { DefaultValueModule } from '@/@directives/default-value.module';\nimport { PersianDatePickerModule } from '../persian-date-picker/persian-date-picker.module';\nimport { ApplicantFinderComponent } from './applicant-finder.component';\nimport { ApplicantFinderSearchModalComponent } from './applicant-finder-search-modal/applicant-finder-search-modal.component';\n\n\n\n@NgModule({\n  declarations: [\n    ApplicantFinderComponent,\n    ApplicantFinderSearchModalComponent\n  ],\n  imports: [\n    CommonModule,\n    ReactiveFormsModule,\n    TableModule,\n    DynamicDialogModule,\n    InputMaskModule,\n    ButtonModule,\n    TooltipModule,\n    InputTextModule,\n    DropdownModule,\n    OrganTreeModule,\n    DefaultValueModule,\n    PersianDatePickerModule\n  ],\n  exports: [ApplicantFinderComponent]\n})\nexport class ApplicantFinderModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/dynamic-filter/dynamic-filter.component.html"
+      ]
+    },
+    {
+      "class": "ConfirmEntryComponent",
+      "selector": "app-confirm-entry",
+      "file": "src/app/components/confirm-entry/confirm-entry.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "public ref: DynamicDialogRef",
+        "public config: DynamicDialogConfig",
+        "public notificationService: NotificationService",
+        "private securityContext: SecurityContextService"
+      ],
+      "imports": [
+        "import { Component, OnInit } from '@angular/core';",
+        "import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';",
+        "import { NotificationService } from '@/@services/notification/notification.service';",
+        "import { SecurityContextService } from '@/@services/security-context.service';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/confirm-entry/confirm-entry.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { ConfirmEntryComponent } from './confirm-entry.component';\nimport { ButtonModule } from 'primeng/button';\n\n@NgModule({\n    declarations: [ConfirmEntryComponent],\n    imports: [CommonModule, ButtonModule],\n    exports: [ConfirmEntryComponent],\n})\nexport class ConfirmEntryModule {}\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "CustomOrganSelectComponent",
+      "selector": "aja-custom-organ-select",
+      "file": "src/app/components/custom-organ-select/custom-organ-select.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false;",
+        "@Input() permissionFilter: boolean = true;"
+      ],
+      "outputs": [
+        "@Output() onNodeSelect: EventEmitter<any> = new EventEmitter<any>();",
+        "@Output() onOrganSelect = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "public dialogServicePrime: DialogService",
+        "private oauthUserService: UserService",
+        "public config: DynamicDialogConfig",
+        "public ref: DynamicDialogRef"
+      ],
+      "imports": [
+        "import { Component, EventEmitter, Input, OnInit, Output, ViewChild, forwardRef } from \"@angular/core\";",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from \"@angular/forms\";",
+        "import { DialogService, DynamicDialogConfig, DynamicDialogRef } from \"primeng/dynamicdialog\";",
+        "import { Observable, map, noop } from \"rxjs\";",
+        "import { OrganInterface } from \"@/@interfaces/Organ.interface\";",
+        "import { UserService } from \"@/@services/user.service\";",
+        "import { formValue } from \"../organ-finder/organ-finder-interface\";",
+        "import { queryParamsBuilder } from \"@/@helpers/QueryParamBuilder.helper\";",
+        "import { TreeNode } from \"primeng/api\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/custom-organ-select/custom-organ-select.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { ButtonModule } from 'primeng/button';\nimport { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { PanelModule } from 'primeng/panel';\nimport { ToastModule } from 'primeng/toast';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { TreeModule } from 'primeng/tree';\nimport { CustomOrganSelectComponent } from './custom-organ-select.component';\nimport { PickListModule } from 'primeng/picklist';\nimport { MultiSelectModule } from 'primeng/multiselect';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { ScrollingModule } from '@angular/cdk/scrolling';\nimport { VirtualTreeComponent } from '../organ-finder/virtual-tree/virtual-tree.component';\nimport { OrganFinderModule } from '../organ-finder/organ-finder.module'; \nimport { CardModule } from 'primeng/card';\n\n\n\n@NgModule({\n  declarations: [\n    CustomOrganSelectComponent,\n\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    PanelModule,\n    InputTextModule,\n    TreeModule,\n    ToastModule,\n    TooltipModule,\n    DynamicDialogModule,\n    ScrollingModule,\n    CommonModule,\n    ButtonModule,\n    DropdownModule,\n    OrganFinderModule,\n    CardModule,\n  ],\n  providers: [DialogService],\n  exports: [\n    CustomOrganSelectComponent,\n\n  ]\n})\nexport class CustomOrganSelectModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "DatePickerComponent",
+      "selector": "aja-date-picker",
+      "file": "src/app/components/date-picker/date-picker.component.ts",
+      "inputs": [
+        "@Input() placeholder = \"\";",
+        "@Input() disable = false;",
+        "@Input() control = null;"
+      ],
+      "outputs": [
+        "@Output() onDate: EventEmitter<any> = new EventEmitter();"
+      ],
+      "constructor": [
+        "private toPersianDate: ToPersianDatePipe",
+        "private fb: FormBuilder",
+        "private toastService: ToastService"
+      ],
+      "imports": [
+        "import {\n  Component,\n  forwardRef,\n  Input,\n  OnInit,\n  Output,\n  Pipe,\n  PipeTransform,\n  EventEmitter,\n  AfterContentChecked\n} from \"@angular/core\";",
+        "import {\n  ControlValueAccessor,\n  FormBuilder,\n  FormGroup,\n  NG_VALUE_ACCESSOR,\n} from \"@angular/forms\";",
+        "import { IActiveDate } from \"ng-persian-datepicker\";",
+        "import { BehaviorSubject } from \"rxjs\";",
+        "import * as moment from \"jalali-moment\";",
+        "import { Jalali } from 'jalali-ts';",
+        "import { ToastService } from \"@/@services/toast.service\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/date-picker/date-picker.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { DatePickerComponent, ToPersianDatePipe } from './date-picker.component';\nimport { NgPersianDatepickerModule } from 'ng-persian-datepicker';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { InputMaskModule } from 'primeng/inputmask';\n\n\n\n@NgModule({\n  declarations: [\n    DatePickerComponent,\n    ToPersianDatePipe\n  ],\n  imports: [\n    CommonModule,\n    NgPersianDatepickerModule,\n    FormsModule,\n    ReactiveFormsModule,\n    InputMaskModule\n  ],\n  exports: [\n    DatePickerComponent\n  ],\n  providers: [ToPersianDatePipe]\n})\nexport class DatePickerModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "DutyPersonalFinderComponent",
+      "selector": "aja-duty-personal-finder",
+      "file": "src/app/components/duty-personal-finder/duty-personal-finder.component.ts",
+      "inputs": [],
+      "outputs": [
+        "@Output() onPersonalSelect = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder"
+      ],
+      "imports": [
+        "import {\n  Component,\n  EventEmitter,\n  forwardRef,\n  OnInit,\n  Output\n} from \"@angular/core\";",
+        "import {\n  ControlValueAccessor,\n  FormBuilder,\n  FormGroup,\n  NG_VALUE_ACCESSOR,\n  Validators,\n} from \"@angular/forms\";",
+        "import { BehaviorSubject, map } from \"rxjs\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/duty-personal-finder/duty-personal-finder.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { PanelModule } from 'primeng/panel';\nimport { PersonalFinderModule } from '../personal-finder/personal-finder.module';\nimport { DutyPersonalFinderComponent } from './duty-personal-finder.component';\nimport { TooltipModule } from 'primeng/tooltip';\n\n\n\n@NgModule({\n  declarations: [\n    DutyPersonalFinderComponent,\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    PanelModule,\n    InputTextModule,\n    PersonalFinderModule,\n    TooltipModule\n  ],\n  exports: [DutyPersonalFinderComponent]\n})\nexport class DutyPersonalFinderModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/dynamic-filter/dynamic-filter.component.html"
+      ]
+    },
+    {
+      "class": "DynamicFilterComponent",
+      "selector": "aja-dynamic-filter",
+      "file": "src/app/components/dynamic-filter/dynamic-filter.component.ts",
+      "inputs": [
+        "@Input() disabled = false;",
+        "@Input() formOptions: IFormStructure[] = [];",
+        "@Input() submitAfterReset: boolean = true;",
+        "@Input() isNeedToFill: boolean = true;",
+        "@Input() onChangeFilterValue: BehaviorSubject<{\n        [key: string]: null | string | number | boolean;\n    }>;",
+        "@Input() loading$: BehaviorSubject<boolean>;",
+        "@Input() pageTitle: string = '';",
+        "@Input() toggleable: boolean = true;"
+      ],
+      "outputs": [
+        "@Output() onFilterForm = new EventEmitter<Record<string, any>>();",
+        "@Output() onFormValueChange = new EventEmitter<Record<string, any>>();",
+        "@Output() onFormReset = new EventEmitter<Record<string, any>>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder"
+      ],
+      "imports": [
+        "import { AfterViewInit, Component, EventEmitter, Input, OnInit, OnDestroy, OnChanges, Output } from '@angular/core';",
+        "import { FormBuilder, FormGroup } from '@angular/forms';",
+        "import { BehaviorSubject, Subject, Subscription } from 'rxjs';",
+        "import { IFormStructure } from './form.type';",
+        "import { PersonalTypeEnum } from '@/@enums/PersonalType.enum';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/dynamic-filter/dynamic-filter.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { ReactiveFormsModule } from '@angular/forms';\nimport { DynamicFilterComponent } from './dynamic-filter.component';\nimport { PlaceFinderModule } from '../place-finder/place-finder.module';\nimport { OrganFinderModule } from '../organ-finder/organ-finder.module';  \nimport { MultiSelectModule } from 'primeng/multiselect';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { InputSwitchModule } from 'primeng/inputswitch';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { AutoCompleteModule } from 'primeng/autocomplete';\nimport { ButtonModule } from 'primeng/button';\nimport { PersonalFinderModule } from '../personal-finder/personal-finder.module';\nimport { PanelModule } from 'primeng/panel';\nimport { DutyPersonalFinderModule } from '../duty-personal-finder/duty-personal-finder.module';\nimport {InputMaskModule} from 'primeng/inputmask';\nimport { InputNumberModule } from 'primeng/inputnumber';\nimport { PersianDatePickerModule } from '../persian-date-picker/persian-date-picker.module';\nimport { ApplicantFinderModule } from '../applicant-finder/applicant-finder.module';\n\n\n@NgModule({\n  declarations: [\n    DynamicFilterComponent\n  ],\n  imports: [\n    CommonModule,\n    ReactiveFormsModule,\n    PanelModule,\n    ButtonModule,\n    InputTextModule,\n    DropdownModule,\n    InputSwitchModule,\n    MultiSelectModule,\n    OrganFinderModule,\n    // PlaceFinderModule,\n    AutoCompleteModule,\n    PersonalFinderModule,\n    DutyPersonalFinderModule,\n    InputMaskModule,\n    InputNumberModule,\n    PersianDatePickerModule,\n    ApplicantFinderModule\n\n\n  ],\n  exports: [DynamicFilterComponent]\n})\nexport class DynamicFilterModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/pages/account-heading/account-creditors/components/list/list.component.html",
+        "src/app/pages/account-heading/account-loan-debt/components/list/list.component.html",
+        "src/app/pages/account-heading/account-loan-insurance/components/list/list.component.html",
+        "src/app/pages/account-heading/account-next-year-income/components/list/list.component.html",
+        "src/app/pages/account-heading/account-payble-val/components/list/list.component.html",
+        "src/app/pages/arrange-installment-period/components/list/list.component.html",
+        "src/app/pages/basic-info/attribute-definition/components/list/list.component.html",
+        "src/app/pages/basic-info/base-info/base-info.component.html",
+        "src/app/pages/basic-info/base-item/base-item.component.html",
+        "src/app/pages/collateral/collateral.component.html",
+        "src/app/pages/formula-management/formula/component/list/list.component.html",
+        "src/app/pages/formula-management/variable-category/component/list/list.component.html",
+        "src/app/pages/formula-management/variables/components/list/list.component.html",
+        "src/app/pages/installment/components/list/list.component.html",
+        "src/app/pages/licensing/authorization/components/list/list.component.html",
+        "src/app/pages/loan/loan-info/component/list/list.component.html",
+        "src/app/pages/loan/non-payment/components/list/list.component.html",
+        "src/app/pages/loan-catalog/catalog.component.html",
+        "src/app/pages/loan-payments/components/list/list.component.html",
+        "src/app/pages/loan-requests/components/list/list.component.html",
+        "src/app/pages/loan-rule/rule-engine/components/list/list.component.html",
+        "src/app/pages/review-workflow/review.component.html"
+      ]
+    },
+    {
+      "class": "FileManagerComponent",
+      "selector": "aja-file-manager",
+      "file": "src/app/components/file-manager/file-manager.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false;",
+        "@Input() header: string = \"فایل ها\";",
+        "@Input() showHeader: boolean = true;",
+        "@Input() callRemoveFile: boolean = false"
+      ],
+      "outputs": [
+        "@Output() onFileUpload: BehaviorSubject<FileOutputModel[]> = new BehaviorSubject<FileOutputModel[]>([]);"
+      ],
+      "constructor": [
+        "private messageService: MessageService",
+        "private confirmationService: ConfirmationService",
+        "private fb: FormBuilder",
+        "private fileManagerService: FileManagerService"
+      ],
+      "imports": [
+        "import {\n  Component,\n  ElementRef,\n  forwardRef,\n  Input,\n  OnInit,\n  Output,\n  ViewChild\n} from \"@angular/core\";",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from \"@angular/forms\";",
+        "import { ConfirmationService, MessageService } from \"primeng/api\";",
+        "import { BehaviorSubject, map } from \"rxjs\";",
+        "import { FileOutputModel, FileTypeModel } from \"./model/file-output.model\";",
+        "import { FileManagerService } from \"./file-manager.service\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/file-manager/file-manager.module.ts",
+          "source": "\nimport { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { MessageService } from 'primeng/api';\nimport { ConfirmDialogModule } from 'primeng/confirmdialog';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { PanelModule } from 'primeng/panel';\nimport { ProgressSpinnerModule } from 'primeng/progressspinner';\nimport { TableModule } from 'primeng/table';\nimport { ToastModule } from 'primeng/toast';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { FileManagerComponent } from './file-manager.component';\n\n\n\n@NgModule({\n  declarations: [\n    FileManagerComponent,\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    ProgressSpinnerModule,\n    TableModule,\n    ToastModule,\n    ConfirmDialogModule,\n    TooltipModule,\n    PanelModule,\n    InputTextModule\n  ],\n  exports: [\n    FileManagerComponent\n  ],\n  providers: [\n    MessageService\n  ]\n})\nexport class FileManagerModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "FileManagerNewComponent",
+      "selector": "aja-file-manager-new",
+      "file": "src/app/components/File-manager-new/file-manager/file-manager-new.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false;",
+        "@Input() header: string = \"فایل ها\";",
+        "@Input() showHeader: boolean = true;",
+        "@Input() callRemoveFile: boolean = false"
+      ],
+      "outputs": [
+        "@Output() onFileUpload: BehaviorSubject<FileOutputModel[]> = new BehaviorSubject<FileOutputModel[]>([]);"
+      ],
+      "constructor": [
+        "private messageService: MessageService",
+        "private confirmationService: ConfirmationService",
+        "private fb: FormBuilder",
+        "private fileManagerService: FileManagerService"
+      ],
+      "imports": [
+        "import {\n  Component,\n  ElementRef,\n  forwardRef,\n  Input,\n  OnInit,\n  Output,\n  ViewChild\n} from \"@angular/core\";",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from \"@angular/forms\";",
+        "import { ConfirmationService, MessageService } from \"primeng/api\";",
+        "import { BehaviorSubject, map } from \"rxjs\";",
+        "import { FileOutputModel, FileTypeModel } from \"./model/file-output.model\";",
+        "import { FileManagerService } from \"./file-manager.service\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/File-manager-new/file-manager/file-manager.module.ts",
+          "source": "\nimport { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { MessageService } from 'primeng/api';\nimport { ConfirmDialogModule } from 'primeng/confirmdialog';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { PanelModule } from 'primeng/panel';\nimport { ProgressSpinnerModule } from 'primeng/progressspinner';\nimport { TableModule } from 'primeng/table';\nimport { ToastModule } from 'primeng/toast';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { FileManagerNewComponent } from './file-manager-new.component';\n\n\n\n@NgModule({\n  declarations: [\n    FileManagerNewComponent,\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    ProgressSpinnerModule,\n    TableModule,\n    ToastModule,\n    ConfirmDialogModule,\n    TooltipModule,\n    PanelModule,\n    InputTextModule\n  ],\n  exports: [\n    FileManagerNewComponent\n  ],\n  providers: [\n    MessageService\n  ]\n})\nexport class FileManagerNewModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "FilterButtonsComponent",
+      "selector": "aja-filter-buttons",
+      "file": "src/app/components/filter-buttons/filter-buttons.component.ts",
+      "inputs": [
+        "@Input() resetButtonVisibility: boolean;",
+        "@Input() okButtonDisable?: boolean;"
+      ],
+      "outputs": [
+        "@Output() clickOk: EventEmitter<any> = new EventEmitter<any>();",
+        "@Output() clickReset: EventEmitter<any> = new EventEmitter<any>();"
+      ],
+      "constructor": [],
+      "imports": [
+        "import { Component, Output, Input, EventEmitter } from '@angular/core';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/filter-buttons/filter-buttons.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { FilterButtonsComponent } from './filter-buttons.component';\nimport { ButtonModule } from 'primeng/button';\nimport { TooltipModule } from 'primeng/tooltip';\n\n\n\n@NgModule({\n  declarations: [FilterButtonsComponent],\n  imports: [\n    CommonModule,\n    ButtonModule,\n    TooltipModule\n  ],\n  exports:[FilterButtonsComponent]\n})\nexport class FilterButtonsModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "JobFinderSearchModalComponent",
+      "selector": "aja-job-finder-search-modal",
+      "file": "src/app/components/job-finder/components/job-finder-search-modal/job-finder-search-modal.component.ts",
+      "inputs": [
+        "@Input() parentFormData = null",
+        "@Input() onJobSelect = null"
+      ],
+      "outputs": [],
+      "constructor": [
+        "private fb: FormBuilder",
+        "public dialogService: DialogService",
+        "public dialogRef: DynamicDialogRef",
+        "private confirmationService: ConfirmationService",
+        "private jobFinderService: JobFinderService",
+        "public config: DynamicDialogConfig"
+      ],
+      "imports": [
+        "import { Component, Input, OnInit } from '@angular/core';",
+        "import { FormBuilder, FormGroup } from '@angular/forms';",
+        "import { queryParamsBuilder } from '@/@helpers/QueryParamBuilder.helper';",
+        "import { PaginationServiceHelper } from '@/@helpers/pagination-service.helper';",
+        "import { ConfirmationService, LazyLoadEvent } from 'primeng/api';",
+        "import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';",
+        "import { JobFinderService } from '../../job-finder.service';"
+      ],
+      "modules": [],
+      "usages": []
+    },
+    {
+      "class": "JobFinderComponent",
+      "selector": "aja-job-finder",
+      "file": "src/app/components/job-finder/job-finder.component.ts",
+      "inputs": [],
+      "outputs": [
+        "@Output() onJobSelect = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "private jobFinderService: JobFinderService",
+        "private dialogService: DialogService"
+      ],
+      "imports": [
+        "import { Component, EventEmitter, OnInit, Output, forwardRef } from \"@angular/core\";",
+        "import { MessageService } from \"primeng/api\";",
+        "import { map } from \"rxjs\";",
+        "import { JobFinderSearchModalComponent } from \"./components/job-finder-search-modal/job-finder-search-modal.component\";",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from \"@angular/forms\";",
+        "import { JobInformationModel } from \"../../@models/job.model\";",
+        "import { DialogService } from \"primeng/dynamicdialog\";",
+        "import { JobFinderService } from \"./job-finder.service\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/job-finder/job-finder.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { ConfirmationService } from 'primeng/api';\nimport { ButtonModule } from 'primeng/button';\nimport { CardModule } from 'primeng/card';\nimport { ConfirmDialogModule } from 'primeng/confirmdialog';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { TableModule } from 'primeng/table';\nimport { ToastModule } from 'primeng/toast';\nimport { JobFinderSearchModalComponent } from './components/job-finder-search-modal/job-finder-search-modal.component';\nimport { JobFinderComponent } from './job-finder.component';\nimport { NgModule } from '@angular/core';\nimport { DialogService } from 'primeng/dynamicdialog';\n\n@NgModule({\n    declarations: [JobFinderComponent, JobFinderSearchModalComponent],\n    imports: [\n        CommonModule,\n        FormsModule,\n        ReactiveFormsModule,\n        CardModule,\n        ToastModule,\n        TableModule,\n        InputTextModule,\n        ButtonModule,\n        DropdownModule,\n        ConfirmDialogModule,\n    ],\n    providers: [ConfirmationService,DialogService],\n    exports: [JobFinderComponent],\n})\nexport class JobFinderModule {}\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "ConfirmationModalComponent",
+      "selector": "confirmation-modal",
+      "file": "src/app/components/Modal/confirmation-modal/confirmation-modal.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "protected ref: DynamicDialogRef",
+        "public config: DynamicDialogConfig"
+      ],
+      "imports": [
+        "import { Component, Input } from \"@angular/core\";",
+        "import { DynamicDialogConfig, DynamicDialogRef } from \"primeng/dynamicdialog\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/Modal/confirmation-modal/confirmation-modal.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { CardModule } from 'primeng/card';\nimport { ConfirmationModalComponent } from './confirmation-modal.component';\nimport { ButtonModule } from 'primeng/button';\nimport { DynamicDialogModule } from 'primeng/dynamicdialog';\n\n\n\n@NgModule({\n  declarations: [ConfirmationModalComponent],\n  imports: [\n    CommonModule,\n    CardModule,\n    ButtonModule,\n    DynamicDialogModule\n  ]\n})\nexport class ConfirmationModalModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "RemoveModalComponent",
+      "selector": "aja-remove-modal",
+      "file": "src/app/components/Modal/remove-modal/remove-modal.component.ts",
+      "inputs": [
+        "@Input() key: string;",
+        "@Input() content: string;"
+      ],
+      "outputs": [],
+      "constructor": [
+        "private confirmationService: ConfirmationService"
+      ],
+      "imports": [
+        "import { Component, Input } from '@angular/core';",
+        "import { ConfirmationService } from 'primeng/api';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/Modal/remove-modal/remove-modal.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { RemoveModalComponent } from './remove-modal.component';\nimport { MessageService } from 'primeng/api';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { CardModule } from 'primeng/card';\nimport { ButtonModule } from 'primeng/button';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { ToastModule } from 'primeng/toast';\nimport { TableModule } from 'primeng/table';\nimport { ProgressSpinnerModule } from 'primeng/progressspinner';\nimport { ConfirmDialogModule } from 'primeng/confirmdialog';\n\n@NgModule({\n  declarations: [RemoveModalComponent],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    CardModule,\n    ButtonModule,\n    InputTextModule,\n    ProgressSpinnerModule,\n    TableModule,\n    ToastModule,\n    ConfirmDialogModule\n  ],\n  exports: [\n    RemoveModalComponent,\n  ],\n  providers: [\n    MessageService\n  ]\n})\nexport class RemoveModalModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "NotificationItemComponent",
+      "selector": "aja-notification-item",
+      "file": "src/app/components/notification-item/notification-item.component.ts",
+      "inputs": [
+        "@Input('id') id: string = '';",
+        "@Input('time') time: string = '';",
+        "@Input('title') title: string = '';",
+        "@Input('description') description: string = '';",
+        "@Input('status') status: string = null;",
+        "@Input('isLastItem') isLastItem: boolean = false;",
+        "@Input('resourceId') resourceId: number;",
+        "@Input('IsSuccess') IsSuccess: any;"
+      ],
+      "outputs": [
+        "@Output() onClick = new EventEmitter();"
+      ],
+      "constructor": [
+        "private readonly sseService: SseService"
+      ],
+      "imports": [
+        "import { SseService } from '@/@services/sse/sse.service';",
+        "import { Component, EventEmitter, Input, Output } from '@angular/core';",
+        "import moment from 'jalali-moment';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/notification-item/notification-item.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { NotificationItemComponent } from './notification-item.component';\nimport { DividerModule } from 'primeng/divider';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { ProgressSpinnerModule } from 'primeng/progressspinner';\n\n\n\n@NgModule({\n  declarations: [\n    NotificationItemComponent\n  ],\n  imports: [\n    CommonModule,\n    DividerModule,\n    TooltipModule,\n    ProgressSpinnerModule\n  ],\n  exports: [\n    NotificationItemComponent\n  ],\n})\nexport class NotificationItemModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/@theme/components/header/header.component.html",
+        "src/app/layout/topbar/app.topbar.component.html"
+      ]
+    },
+    {
+      "class": "OrganFinderSearchModalComponent",
+      "selector": "aja-organ-finder-search-modal",
+      "file": "src/app/components/organ-finder/components/organ-finder-search-modal/organ-finder-search-modal.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false;"
+      ],
+      "outputs": [
+        "@Output() onNodeSelect: EventEmitter<any> = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private oauthUserService: UserService",
+        "public ref: DynamicDialogRef",
+        "public config: DynamicDialogConfig"
+      ],
+      "imports": [
+        "import { OrganTree } from '@/@interfaces/OrganTree.interface';",
+        "import { UserService } from '@/@services/user.service';",
+        "import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';",
+        "import { TreeNode } from 'primeng/api';",
+        "import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';",
+        "import { fromEvent } from 'rxjs';",
+        "import { formValue, Organ } from '../../organ-finder-interface';",
+        "import { queryParamsBuilder } from '@/@helpers/QueryParamBuilder.helper';"
+      ],
+      "modules": [],
+      "usages": []
+    },
+    {
+      "class": "OrganFinderComponent",
+      "selector": "aja-organ-finder",
+      "file": "src/app/components/organ-finder/organ-finder.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false;",
+        "@Input() permissionFilter: boolean = true;"
+      ],
+      "outputs": [
+        "@Output() onOrganSelect = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "public dialogServicePrime: DialogService",
+        "private UserService: UserService"
+      ],
+      "imports": [
+        "import { Component, EventEmitter, Input, OnInit, Output, forwardRef } from \"@angular/core\";",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from \"@angular/forms\";",
+        "import { DialogService } from \"primeng/dynamicdialog\";",
+        "import { Observable, map } from \"rxjs\";",
+        "import { OrganFinderSearchModalComponent } from \"./components/organ-finder-search-modal/organ-finder-search-modal.component\";",
+        "import { OrganInterface } from \"@/@interfaces/Organ.interface\";",
+        "import { UserService } from \"@/@services/user.service\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/organ-finder/organ-finder.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { ButtonModule } from 'primeng/button';\nimport { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { PanelModule } from 'primeng/panel';\nimport { ToastModule } from 'primeng/toast';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { TreeModule } from 'primeng/tree';\nimport { OrganFinderSearchModalComponent } from './components/organ-finder-search-modal/organ-finder-search-modal.component';\nimport { OrganFinderComponent } from './organ-finder.component';\nimport { PickListModule } from 'primeng/picklist';\nimport { MultiSelectModule } from 'primeng/multiselect';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { VirtualTreeComponent } from './virtual-tree/virtual-tree.component';\nimport { ScrollingModule } from '@angular/cdk/scrolling';\n\n\n\n@NgModule({\n  declarations: [\n    OrganFinderComponent,\n    OrganFinderSearchModalComponent,\n    VirtualTreeComponent,\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    PanelModule,\n    InputTextModule,\n    TreeModule,\n    ToastModule,\n    TooltipModule,\n    DynamicDialogModule,\n    ScrollingModule,\n    CommonModule,\n    ButtonModule,\n    DropdownModule,\n    \n  ],\n  providers: [DialogService],\n  exports: [\n    OrganFinderComponent,\n    VirtualTreeComponent,\n  ]\n})\nexport class OrganFinderModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/dynamic-filter/dynamic-filter.component.html",
+        "src/app/components/organ-select/component/organ-select.component.html",
+        "src/app/pages/query/querybuilder-page.component.html"
+      ]
+    },
+    {
+      "class": "VirtualTreeComponent",
+      "selector": "app-virtual-tree",
+      "file": "src/app/components/organ-finder/virtual-tree/virtual-tree.component.ts",
+      "inputs": [
+        "@Input() isLazy: boolean = true;",
+        "@Input() isLoading: boolean = true;",
+        "@Input() trash: boolean = false;",
+        "@Input() set nodes(value: TreeNode[]) {\n        this._nodes = value;\n\n        this.expanded = new Set();\n        const allIds: number[] = [];\n        const collect = (nodes: TreeNode[]) => {\n            for (const n of nodes) {\n                if (n.children?.length) {\n                    allIds.push(n.id);\n                    collect(n.children);\n                }\n            }\n        };\n        collect(this._nodes);\n        this.expanded = new Set(allIds);\n\n        this.rebuild();\n    }"
+      ],
+      "outputs": [
+        "@Output() onLazyExpand = new EventEmitter<TreeNode>();",
+        "@Output() onSelectOrgan = new EventEmitter<any>();",
+        "@Output() onDelete = new EventEmitter<any>();"
+      ],
+      "constructor": [],
+      "imports": [
+        "import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';",
+        "import { BehaviorSubject } from 'rxjs';",
+        "import { ScrollingModule } from '@angular/cdk/scrolling';",
+        "import { CommonModule } from '@angular/common';",
+        "import { BrowserModule } from '@angular/platform-browser';"
+      ],
+      "modules": [],
+      "usages": [
+        "src/app/components/custom-organ-select/custom-organ-select.component.html",
+        "src/app/components/organ-finder/components/organ-finder-search-modal/organ-finder-search-modal.component.html"
+      ]
+    },
+    {
+      "class": "CreateCustomFlowComponent",
+      "selector": "aja-create-custom-flow",
+      "file": "src/app/components/organ-select/component/organ-select-modal.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "private httpQeueu: HttpQueue",
+        "private messageService: MessageService",
+        "private fb: FormBuilder",
+        "private router: Router",
+        "public dialogServiceRef: DynamicDialogRef"
+      ],
+      "imports": [
+        "import { AfterViewInit, Component, OnInit } from '@angular/core';",
+        "import { LazyLoadEvent, MessageService } from 'primeng/api';",
+        "import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';",
+        "import { PrimeNGPaginationHelper } from '@/@helpers/PrimeNGTable.helper';",
+        "import { HttpQueue } from '@/@services/http-queue.servise';",
+        "import { FormBuilder, FormGroup, Validators } from '@angular/forms';",
+        "import { Router } from '@angular/router';",
+        "import { RequestType } from '@/@enums/RequestType.enum';",
+        "import { environment } from 'src/environments/environment';"
+      ],
+      "modules": [],
+      "usages": []
+    },
+    {
+      "class": "OrganSelectComponent",
+      "selector": "aja-organ-select",
+      "file": "src/app/components/organ-select/organ-selcet.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false;",
+        "@Input() permissionFilter: boolean = true;"
+      ],
+      "outputs": [
+        "@Output() onOrganSelect = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "public dialogServicePrime: DialogService",
+        "private UserService: UserService"
+      ],
+      "imports": [
+        "import { Component, EventEmitter, Input, OnInit, Output, forwardRef } from \"@angular/core\";",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from \"@angular/forms\";",
+        "import { DialogService } from \"primeng/dynamicdialog\";",
+        "import { Observable, map } from \"rxjs\";",
+        "import { OrganInterface } from \"@/@interfaces/Organ.interface\";",
+        "import { UserService } from \"@/@services/user.service\";",
+        "import { CreateCustomFlowComponent } from \"./component/organ-select-modal.component\";",
+        "import { an } from \"@fullcalendar/core/internal-common\";",
+        "import { CustomOrganSelectComponent } from \"../custom-organ-select/custom-organ-select.component\";",
+        "import { LoanRuleFormService } from \"@/pages/loan-rule/loan-rule-form.service\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/organ-select/organ-select.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { ButtonModule } from 'primeng/button';\nimport { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { PanelModule } from 'primeng/panel';\nimport { ToastModule } from 'primeng/toast';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { TreeModule } from 'primeng/tree';\nimport { PickListModule } from 'primeng/picklist';\nimport { MultiSelectModule } from 'primeng/multiselect';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { CreateCustomFlowComponent } from './component/organ-select-modal.component';\nimport { OrganFinderModule } from '../organ-finder/organ-finder.module'; \nimport { OrganSelectComponent } from './organ-selcet.component';\nimport { OrganTreeModule } from '../organ-tree/organ-tree.module'; \nimport { BrowserModule } from '@angular/platform-browser';\nimport { CustomOrganSelectModule } from '../custom-organ-select/custom-organ-select.module';\n\n\n\n@NgModule({\n  declarations: [\n    CreateCustomFlowComponent,\n    OrganSelectComponent\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    PanelModule,\n    InputTextModule,\n    ButtonModule,\n    TreeModule,\n    ToastModule,\n    TooltipModule,\n    DynamicDialogModule,\n    PickListModule,\n    MultiSelectModule,\n    DropdownModule,\n    PanelModule,\n    OrganFinderModule,\n    OrganTreeModule,\n    CustomOrganSelectModule,\n\n  ],\n  providers: [DialogService],\n  exports: [\n    CreateCustomFlowComponent,\n    OrganSelectComponent\n  ]\n})\nexport class OrganSelectModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/pages/loan-rule/rule-document-type/components/list/list.component.html",
+        "src/app/pages/loan-rule/rule-document-type/components/modify-create/modify-create.component.html"
+      ]
+    },
+    {
+      "class": "OrganTreeComponent",
+      "selector": "aja-organ-tree",
+      "file": "src/app/components/organ-tree/organ-tree.component.ts",
+      "inputs": [
+        "@Input() status: string = \"\";",
+        "@Input() permissionFilter: boolean = true;",
+        "@Input() searchId: string | number = null;",
+        "@Input() disabled: boolean = false;",
+        "@Input() withStatusButton: boolean = false;"
+      ],
+      "outputs": [
+        "@Output() onNodeSelect: EventEmitter<any> = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private oauthUserService: UserService"
+      ],
+      "imports": [
+        "import { UserService } from \"@/@services/user.service\";",
+        "import {\n  AfterViewInit,\n  Component,\n  ElementRef,\n  EventEmitter,\n  forwardRef,\n  Input,\n  OnDestroy,\n  OnInit,\n  Output,\n  SimpleChanges,\n  ViewChild,\n} from \"@angular/core\";",
+        "import { ControlValueAccessor, NG_VALUE_ACCESSOR } from \"@angular/forms\";",
+        "import { TreeNode } from \"primeng/api\";",
+        "import { BehaviorSubject, fromEvent, map, Subscription } from \"rxjs\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/organ-tree/organ-tree.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { OrganTreeComponent } from './organ-tree.component';\nimport { TreeModule } from 'primeng/tree';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { PanelModule } from 'primeng/panel';\n\n\n\n@NgModule({\n  declarations: [\n    OrganTreeComponent\n  ],\n  imports: [\n    CommonModule,\n    TreeModule,\n    InputTextModule,\n    FormsModule,\n    ReactiveFormsModule,\n    DropdownModule,\n    PanelModule\n  ],\n  exports: [OrganTreeComponent]\n\n})\nexport class OrganTreeModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/personal-finder/personal-finder-search-modal/personal-finder-search-modal.component.html",
+        "src/app/components/personel-finder/personel-finder-advanced.component.html"
+      ]
+    },
+    {
+      "class": "PersianDatePickerComponent",
+      "selector": "aja-persian-date-picker",
+      "file": "src/app/components/persian-date-picker/persian-date-picker.component.ts",
+      "inputs": [
+        "@Input() disabled: boolean = false",
+        "@Input() dataFormatmask: string = \"9999/99\"",
+        "@Input() showDatepicker: boolean = true",
+        "@Input() justMonth: boolean = false",
+        "@Input() todayDate: boolean = false",
+        "@Input() label: string = \"\"",
+        "@Input() readonly: boolean = false;",
+        "@Input() dateMax: Date = null;",
+        "@Input() dateMin: Date = null;"
+      ],
+      "outputs": [
+        "@Output() onDateSelect = new EventEmitter();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "private messageService: MessageService"
+      ],
+      "imports": [
+        "import { Component, EventEmitter, Input, OnInit, Output, Pipe, PipeTransform, ViewChild, forwardRef } from '@angular/core';",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';",
+        "import dayjs from 'dayjs';",
+        "import moment from \"jalali-moment\";",
+        "import jalaliday from 'jalaliday';",
+        "import { MessageService } from 'primeng/api';",
+        "import { map } from 'rxjs';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/persian-date-picker/persian-date-picker.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { IsoStringToPersianDatePipe, PersianDatePickerComponent } from './persian-date-picker.component';\nimport { NgPersianDatepickerModule } from 'ng-persian-datepicker';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { ToastModule } from 'primeng/toast';\nimport { MessageService } from 'primeng/api';\nimport { InputMaskModule } from 'primeng/inputmask';\n\n@NgModule({\n  declarations: [\n    PersianDatePickerComponent,\n    IsoStringToPersianDatePipe\n  ],\n  imports: [\n    CommonModule,\n    ReactiveFormsModule,\n    FormsModule,\n    NgPersianDatepickerModule,\n    ToastModule,\n    InputMaskModule\n  ],\n  exports: [\n    PersianDatePickerComponent,\n    IsoStringToPersianDatePipe\n  ],\n  providers: [\n    MessageService\n  ]\n})\nexport class PersianDatePickerModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/dynamic-filter/dynamic-filter.component.html",
+        "src/app/components/personal-finder/personal-finder-search-modal/personal-finder-search-modal.component.html",
+        "src/app/demo/components/uikit/input/inputdemo.component.html",
+        "src/app/pages/arrange-installment-period/components/modify-create/modify-create.component.html",
+        "src/app/pages/eligibility/eligibility.component.html",
+        "src/app/pages/installment/components/modify-create/modify-create.component.html",
+        "src/app/pages/installment-suspensions/installment-suspensions.component.html",
+        "src/app/pages/licensing/authorization/components/modify-create/modify-create.component.html",
+        "src/app/pages/loan/loan-info/component/create-update/create-update.component.html",
+        "src/app/pages/loan/non-payment/components/modify-create/modify-create.component.html",
+        "src/app/pages/loan-payments/components/modify-create/modify-create.component.html",
+        "src/app/pages/loan-reports/loan-reports.component.html",
+        "src/app/pages/loan-requests/components/modify-create/modify-create.component.html",
+        "src/app/pages/loan-rule/rule-engine/components/modify-create/modify-create.component.html",
+        "src/app/pages/loan-rule/rule-engine/components/show/show.component.html",
+        "src/app/pages/loan-settings/loan-settings.component.html",
+        "src/app/pages/query/querybuilder-page.component.html"
+      ]
+    },
+    {
+      "class": "PersonalFinderSearchModalComponent",
+      "selector": "aja-personal-finder-search-modal",
+      "file": "src/app/components/personal-finder/personal-finder-search-modal/personal-finder-search-modal.component.ts",
+      "inputs": [
+        "@Input() personalType: PersonalTypeEnum"
+      ],
+      "outputs": [],
+      "constructor": [
+        "private fb: FormBuilder",
+        "public dialogService: DialogService",
+        "private volunteerInfoService: VolunteerInfoService",
+        "private oauthPrsonalFinderService: PersonalFinderService",
+        "private personService:PersonService",
+        "public ref: DynamicDialogRef",
+        "public config: DynamicDialogConfig",
+        "private baseItemService: BaseInfoItemService"
+      ],
+      "imports": [
+        "import { BaseItemId } from '@/@enums/BaseItem.enum';",
+        "import { PersonalTypeEnum } from '@/@enums/PersonalType.enum';",
+        "import { PaginationServiceHelper } from '@/@helpers/pagination-service.helper';",
+        "import { PersonalInfoInterface } from '@/@interfaces/PersonalInterface.interface';",
+        "import { BaseInfoItemService } from '@/@services/base-info-item/base-info-item.service';",
+        "import { PersonalFinderService } from '@/@services/oauth';",
+        "import { PersonService } from '@/@services/person/person.service';",
+        "import { VolunteerInfoService } from '@/@services/volunteer-manager/volunteer-info.service';",
+        "import { Component, Input, OnInit } from '@angular/core';",
+        "import { FormBuilder, FormGroup } from '@angular/forms';",
+        "import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';"
+      ],
+      "modules": [],
+      "usages": []
+    },
+    {
+      "class": "PersonalFinderComponent",
+      "selector": "aja-personal-finder",
+      "file": "src/app/components/personal-finder/personal-finder.component.ts",
+      "inputs": [
+        "@Input() personalType: PersonalTypeEnum = PersonalTypeEnum.Duty",
+        "@Input() disabled: boolean = false;",
+        "@Input() value: BehaviorSubject<number> = null",
+        "@Input() componentTitle: string=\"جستجوی پیشرفته متقاضیان\""
+      ],
+      "outputs": [
+        "@Output() onPersonalSelect: EventEmitter<any> = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "public dialogService: DialogService",
+        "private fb: FormBuilder",
+        "private volunteerInfoService: VolunteerInfoService",
+        "private personalService: PersonalFinderService"
+      ],
+      "imports": [
+        "import { AfterViewInit, Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';",
+        "import { ControlValueAccessor, FormBuilder, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';",
+        "import { DialogService } from 'primeng/dynamicdialog';",
+        "import { BehaviorSubject, debounceTime, map, pairwise, startWith } from 'rxjs';",
+        "import { PersonalFinderSearchModalComponent } from './personal-finder-search-modal/personal-finder-search-modal.component';",
+        "import { PersonalTypeEnum } from '@/@enums/PersonalType.enum';",
+        "import { PersonalInterface } from '@/@interfaces/PersonalInterface.interface';",
+        "import { PersonalService } from '@/@services/personal/personal.service';",
+        "import { PersonalFinderService } from '@/@services/oauth';",
+        "import { VolunteerInfoService } from '@/@services/volunteer-manager/volunteer-info.service';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/personal-finder/personal-finder.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { PersonalFinderComponent } from './personal-finder.component';\nimport { PersonalFinderSearchModalComponent } from './personal-finder-search-modal/personal-finder-search-modal.component';\nimport { TableModule } from 'primeng/table';\nimport { ReactiveFormsModule } from '@angular/forms';\nimport { DynamicDialogModule } from 'primeng/dynamicdialog';\nimport { InputMaskModule } from 'primeng/inputmask';\nimport { ButtonModule } from 'primeng/button';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { OrganTreeModule } from '../organ-tree/organ-tree.module';\nimport { DefaultValueModule } from '@/@directives/default-value.module';\nimport { PersianDatePickerModule } from '../persian-date-picker/persian-date-picker.module';\n\n\n\n@NgModule({\n  declarations: [\n    PersonalFinderComponent,\n    PersonalFinderSearchModalComponent\n  ],\n  imports: [\n    CommonModule,\n    ReactiveFormsModule,\n    TableModule,\n    DynamicDialogModule,\n    InputMaskModule,\n    ButtonModule,\n    TooltipModule,\n    InputTextModule,\n    DropdownModule,\n    OrganTreeModule,\n    DefaultValueModule,\n    PersianDatePickerModule\n  ],\n  exports: [PersonalFinderComponent]\n})\nexport class PersonalFinderModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/duty-personal-finder/duty-personal-finder.component.html",
+        "src/app/components/dynamic-filter/dynamic-filter.component.html"
+      ]
+    },
+    {
+      "class": "PersonelFinderAdvancedComponent",
+      "selector": "aja-personel-finder-advanced",
+      "file": "src/app/components/personel-finder/personel-finder-advanced.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "public dialogRef: DynamicDialogRef",
+        "public dialogConfig: DynamicDialogConfig",
+        "private messageService: MessageService",
+        "private personalFinderService: PersonalFinderService",
+        "private httpClient: HttpClient"
+      ],
+      "imports": [
+        "import { RequestType } from '@/@enums/RequestType.enum';",
+        "import { OrganTree } from '@/@interfaces/OrganTree.interface';",
+        "import { HttpClient, HttpResponse } from '@angular/common/http';",
+        "import { Component, OnInit } from '@angular/core';",
+        "import { LazyLoadEvent, MessageService, TreeNode } from 'primeng/api';",
+        "import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';",
+        "import { Subscription, map } from 'rxjs';",
+        "import { environment } from 'src/environments/environment';",
+        "import PERSONAL_FINDER_TABLE_COLUMNS from './personal-finder-constants';",
+        "import { PersonalFinderService } from './personel-finder.service';",
+        "import PaginationHelper from '@/@interfaces/system-interfaces/PaginationHelper.interface';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/personel-finder/personel-finder.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { PersonelFinderComponent } from './personel-finder.component';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { MessageService } from 'primeng/api';\nimport { ToastModule } from 'primeng/toast';\nimport { TableModule } from 'primeng/table';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { TreeModule } from 'primeng/tree';\nimport { MultiSelectModule } from 'primeng/multiselect';\nimport { SelectButtonModule } from 'primeng/selectbutton';\nimport { OrganTreeModule } from '../organ-tree/organ-tree.module';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { CardModule } from 'primeng/card';\nimport { ButtonModule } from 'primeng/button';\nimport {DialogModule} from 'primeng/dialog';\nimport { DynamicDialogModule } from 'primeng/dynamicdialog';\nimport { PersonelFinderAdvancedComponent } from './personel-finder-advanced.component';\nimport { DynamicTableModule } from '../table/dynamic-table.module';\nimport { TooltipModule } from 'primeng/tooltip';\n\n\n@NgModule({\n  declarations: [\n    PersonelFinderComponent,\n    PersonelFinderAdvancedComponent\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    ButtonModule,\n    ToastModule,\n    DialogModule,\n    DynamicDialogModule,\n    TableModule,\n    CardModule,\n    DropdownModule,\n    MultiSelectModule,\n    InputTextModule,\n    CardModule,\n    TooltipModule,\n    ButtonModule,\n    SelectButtonModule,\n    OrganTreeModule,\n    DynamicTableModule\n  ],\n  providers: [MessageService],\n  exports: [\n    PersonelFinderComponent\n  ]\n})\nexport class PersonelFinderModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "PersonelFinderComponent",
+      "selector": "aja-personel-finder",
+      "file": "src/app/components/personel-finder/personel-finder.component.ts",
+      "inputs": [
+        "@Input() disabled;",
+        "@Input() backend;",
+        "@Input() project;",
+        "@Input() updateMode;",
+        "@Input() for = 1;",
+        "@Input() onlySoldiers: boolean = false;",
+        "@Input() onlyPersonel: boolean = false;"
+      ],
+      "outputs": [
+        "@Output() onUserSelect = new EventEmitter<any>();",
+        "@Output() personInformation = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private messageService: MessageService",
+        "private dialogService: DialogService",
+        "private personalFinderService: PersonalFinderService"
+      ],
+      "imports": [
+        "import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';",
+        "import { DialogService } from 'primeng/dynamicdialog';",
+        "import { PersonalFinderService } from './personel-finder.service';",
+        "import { PersonelFinderAdvancedComponent } from './personel-finder-advanced.component';",
+        "import { MessageService } from 'primeng/api';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/personel-finder/personel-finder.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { PersonelFinderComponent } from './personel-finder.component';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { MessageService } from 'primeng/api';\nimport { ToastModule } from 'primeng/toast';\nimport { TableModule } from 'primeng/table';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { TreeModule } from 'primeng/tree';\nimport { MultiSelectModule } from 'primeng/multiselect';\nimport { SelectButtonModule } from 'primeng/selectbutton';\nimport { OrganTreeModule } from '../organ-tree/organ-tree.module';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { CardModule } from 'primeng/card';\nimport { ButtonModule } from 'primeng/button';\nimport {DialogModule} from 'primeng/dialog';\nimport { DynamicDialogModule } from 'primeng/dynamicdialog';\nimport { PersonelFinderAdvancedComponent } from './personel-finder-advanced.component';\nimport { DynamicTableModule } from '../table/dynamic-table.module';\nimport { TooltipModule } from 'primeng/tooltip';\n\n\n@NgModule({\n  declarations: [\n    PersonelFinderComponent,\n    PersonelFinderAdvancedComponent\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    ButtonModule,\n    ToastModule,\n    DialogModule,\n    DynamicDialogModule,\n    TableModule,\n    CardModule,\n    DropdownModule,\n    MultiSelectModule,\n    InputTextModule,\n    CardModule,\n    TooltipModule,\n    ButtonModule,\n    SelectButtonModule,\n    OrganTreeModule,\n    DynamicTableModule\n  ],\n  providers: [MessageService],\n  exports: [\n    PersonelFinderComponent\n  ]\n})\nexport class PersonelFinderModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "PlaceFinderSearchModalComponent",
+      "selector": "aja-place-finder-search-modal",
+      "file": "src/app/components/place-finder/components/job-finder-search-modal/place-finder-search-modal.component.ts",
+      "inputs": [
+        "@Input() parentFormData: FormGroup = null;",
+        "@Input() onPlaceSelect: EventEmitter<any> = null;",
+        "@Input() selecteablePlaceTypes: PlaceType[] = [];"
+      ],
+      "outputs": [
+        "@Output() onNodeSelect: EventEmitter<any> = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private dialogRef: DynamicDialogRef",
+        "private config: DynamicDialogConfig",
+        "private geographicalPlaceService: GeographicalPlaceService"
+      ],
+      "imports": [
+        "import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';",
+        "import { FormGroup } from '@angular/forms';",
+        "import { TreeNode } from 'primeng/api';",
+        "import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';",
+        "import { Subject, fromEvent, map } from 'rxjs';",
+        "import { GeographicalPlaceService } from '@/@services/geographical-place/geographical-place.service';",
+        "import { PlaceType } from '@/@enums/place-type.enum';"
+      ],
+      "modules": [],
+      "usages": []
+    },
+    {
+      "class": "PlaceFinderComponent",
+      "selector": "aja-place-finder",
+      "file": "src/app/components/place-finder/place-finder.component.ts",
+      "inputs": [
+        "@Input() selecteablePlaceTypes: PlaceType[] = [];"
+      ],
+      "outputs": [
+        "@Output() onPlaceSelect = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "private dialogService: DialogService",
+        "private geographicalPlaceService: GeographicalPlaceService"
+      ],
+      "imports": [
+        "import {\n  Component,\n  EventEmitter,\n  Input,\n  OnInit,\n  Output,\n  forwardRef,\n} from \"@angular/core\";",
+        "import {\n  ControlValueAccessor,\n  FormBuilder,\n  FormGroup,\n  NG_VALUE_ACCESSOR,\n} from \"@angular/forms\";",
+        "import { DialogService } from \"primeng/dynamicdialog\";",
+        "import { Observable, map } from \"rxjs\";",
+        "import { PlaceFinderSearchModalComponent } from \"./components/job-finder-search-modal/place-finder-search-modal.component\";",
+        "import { PlaceType } from \"@/@enums/place-type.enum\";",
+        "import { GeographicalPlaceService } from \"@/@services/geographical-place/geographical-place.service\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/place-finder/place-finder.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { ToastModule } from 'primeng/toast';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { ButtonModule } from 'primeng/button';\nimport { PlaceFinderComponent } from './place-finder.component';\nimport { TreeModule } from 'primeng/tree';\nimport { TooltipModule } from 'primeng/tooltip';\nimport { PlaceFinderSearchModalComponent } from './components/job-finder-search-modal/place-finder-search-modal.component';\nimport {DropdownModule} from 'primeng/dropdown';\n\n\n@NgModule({\n  declarations: [\n    PlaceFinderComponent,\n    PlaceFinderSearchModalComponent\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    ToastModule,\n    InputTextModule,\n    ButtonModule,\n    TreeModule,\n    TooltipModule,\n    DropdownModule\n  ],\n  exports: [\n    PlaceFinderComponent\n  ]\n})\nexport class PlaceFinderModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/dynamic-filter/dynamic-filter.component.html"
+      ]
+    },
+    {
+      "class": "PlaceTreeSelectComponent",
+      "selector": "aja-place-tree-select",
+      "file": "src/app/components/place-tree-select/place-tree-select.component.ts",
+      "inputs": [
+        "@Input() placeholder = '';",
+        "@Input() options: NodeProps[] = [];"
+      ],
+      "outputs": [],
+      "constructor": [
+        "private fb: FormBuilder",
+        "private placeService: PlacesService"
+      ],
+      "imports": [
+        "import { PaginationServiceHelper } from '@/@helpers/pagination-service.helper';",
+        "import PlacesService from '@/@services/places.service';",
+        "import { Component, forwardRef, Input, OnInit, ViewChild } from '@angular/core';",
+        "import {\n    ControlValueAccessor,\n    FormBuilder,\n    FormGroup,\n    NG_VALUE_ACCESSOR\n} from '@angular/forms';",
+        "import { TreeNode } from 'primeng/api';",
+        "import { BehaviorSubject } from 'rxjs';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/place-tree-select/place-tree-select.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { PlaceTreeSelectComponent } from './place-tree-select.component';\nimport {TreeSelectModule} from 'primeng/treeselect';\n\n\n@NgModule({\n  declarations: [\n    PlaceTreeSelectComponent,\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    TreeSelectModule\n  ],\n  exports: [\n    PlaceTreeSelectComponent\n  ],\n  providers: []\n})\nexport class PlaceTreeSelectModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "PreviewDataTableWorkflowComponent",
+      "selector": "aja-preview-data-table-workflow",
+      "file": "src/app/components/preview-data-table-workflow/preview-data-table-workflow.component.ts",
+      "inputs": [
+        "@Input() tableData: any;",
+        "@Input() tableConfig: any[];",
+        "@Input() tableFilter: any[];",
+        "@Input() hasFilter: boolean;"
+      ],
+      "outputs": [],
+      "constructor": [],
+      "imports": [
+        "import { debounceTime } from 'rxjs/operators';",
+        "import { FormGroup, FormBuilder, FormControl } from '@angular/forms';",
+        "import { Component, Input, OnInit, AfterViewInit, AfterContentInit } from '@angular/core';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/preview-data-table-workflow/preview-data-table-workflow.module.ts",
+          "source": "import { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { PreviewDataTableWorkflowComponent } from './preview-data-table-workflow.component';\nimport { TableModule } from 'primeng/table';\n\n\n\n@NgModule({\n  declarations: [\n    PreviewDataTableWorkflowComponent\n  ],\n  imports: [\n    CommonModule,\n    TableModule,\n    FormsModule,\n    ReactiveFormsModule\n  ],\n  exports: [\n    PreviewDataTableWorkflowComponent\n  ]\n})\nexport class PreviewDataTableWorkflowModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "QuizItemComponent",
+      "selector": "aja-quiz-item",
+      "file": "src/app/components/quiz-active/components/quiz-item/quiz-item.component.ts",
+      "inputs": [
+        "@Input() question;",
+        "@Input() checkedIndex;"
+      ],
+      "outputs": [
+        "@Output() answer = new EventEmitter<any>();"
+      ],
+      "constructor": [],
+      "imports": [
+        "import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';"
+      ],
+      "modules": [],
+      "usages": [
+        "src/app/components/quiz-active/quiz-active.component.html"
+      ]
+    },
+    {
+      "class": "QuizActiveComponent",
+      "selector": "aja-quiz-active",
+      "file": "src/app/components/quiz-active/quiz-active.component.ts",
+      "inputs": [
+        "@Input() questions;"
+      ],
+      "outputs": [],
+      "constructor": [
+        "private messageService:MessageService"
+      ],
+      "imports": [
+        "import { Component, OnInit, Input } from '@angular/core';",
+        "import { MessageService } from 'primeng/api';",
+        "import { interval, Subscription } from 'rxjs';"
+      ],
+      "modules": [],
+      "usages": []
+    },
+    {
+      "class": "ReportViewerComponent",
+      "selector": "aja-report-viewer",
+      "file": "src/app/components/report-viewer/report-viewer.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "private reportService: ReportsService",
+        "public ref: DynamicDialogRef",
+        "public config: DynamicDialogConfig",
+        "private securityService: SecurityContextService"
+      ],
+      "imports": [
+        "import { Component, OnInit } from \"@angular/core\";",
+        "import { DynamicDialogConfig, DynamicDialogRef } from \"primeng/dynamicdialog\";",
+        "import { ReportsService } from '@/@services/reports/reports.service';",
+        "import { SecurityContextService } from '@/@services/security-context.service';",
+        "import * as moment from \"jalali-moment\";",
+        "import { Stimulsoft } from \"src/assets/stimulsoft/Scripts/stimulsoft.viewer\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/report-viewer/report-viewer.component.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { TreeSelectModule } from 'primeng/treeselect';\nimport { ReportViewerComponent } from './report-viewer.component';\n\n\n@NgModule({\n  declarations: [\n    ReportViewerComponent,\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    TreeSelectModule\n  ],\n  exports: [\n    ReportViewerComponent\n  ],\n  providers: [\n    \n  ]\n})\nexport class ReportViewerModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "ReportViewerForDastoorComponent",
+      "selector": "aja-report-viewer",
+      "file": "src/app/components/report-viewer-dastoor/report-viewer-dastoor.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "private reportService: ReportsService",
+        "public ref: DynamicDialogRef",
+        "public config: DynamicDialogConfig",
+        "private securityService: SecurityContextService"
+      ],
+      "imports": [
+        "import { Component, OnInit } from \"@angular/core\";",
+        "import { DynamicDialogConfig, DynamicDialogRef } from \"primeng/dynamicdialog\";",
+        "import { ReportsService } from '@/@services/reports/reports.service';",
+        "import { SecurityContextService } from '@/@services/security-context.service';",
+        "import * as moment from \"jalali-moment\";",
+        "import { Stimulsoft } from \"src/assets/stimulsoft/Scripts/stimulsoft.viewer\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/report-viewer-dastoor/report-viewer-dastoor.component.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\nimport { TreeSelectModule } from 'primeng/treeselect';\nimport { ReportViewerForDastoorComponent } from './report-viewer-dastoor.component';\n\n\n@NgModule({\n  declarations: [\n    ReportViewerForDastoorComponent,\n  ],\n  imports: [\n    CommonModule,\n    FormsModule,\n    ReactiveFormsModule,\n    TreeSelectModule\n  ],\n  exports: [\n    ReportViewerForDastoorComponent\n  ],\n  providers: [\n    \n  ]\n})\nexport class ReportViewerForDastoorModule { }\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "ResendPersonalSelectionModal",
+      "selector": "aja-resend-personal-selection",
+      "file": "src/app/components/resend-personal-selection/resend-personal-selection.component.ts",
+      "inputs": [
+        "@Input() organId: string | number;"
+      ],
+      "outputs": [
+        "@Output() handleClose: EventEmitter<any> = new EventEmitter();",
+        "@Output() handleSelection: EventEmitter<any> = new EventEmitter();"
+      ],
+      "constructor": [
+        "private fb: FormBuilder",
+        "private personalService: PersonalService"
+      ],
+      "imports": [
+        "import { PaginationServiceHelper } from '@/@helpers/pagination-service.helper';",
+        "import { PersonalService } from '@/@services/personal/personal.service';",
+        "import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';",
+        "import { FormBuilder, FormGroup } from '@angular/forms';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/resend-personal-selection/resend-personal-selection.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { ResendPersonalSelectionModal } from './resend-personal-selection.component';\nimport { PanelModule } from 'primeng/panel';\nimport { TableModule } from 'primeng/table';\nimport { ButtonModule } from 'primeng/button';\nimport { InputTextModule } from 'primeng/inputtext';\nimport { DialogModule } from 'primeng/dialog';\nimport { ReactiveFormsModule } from '@angular/forms';\nimport { PaginatorModule } from 'primeng/paginator';\n\n@NgModule({\n    declarations: [ResendPersonalSelectionModal],\n    imports: [\n        PanelModule, \n        TableModule, \n        ButtonModule, \n        InputTextModule,\n        DialogModule,\n        ReactiveFormsModule,\n        PaginatorModule\n    ],\n    exports: [ResendPersonalSelectionModal],\n})\nexport class ResendPersonSelectionModule {}\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "ShowingHowToCalculateSalaryComponent",
+      "selector": "aja-showing-how-to-calculate-salary",
+      "file": "src/app/components/showing-how-to-calculate-salary/showing-how-to-calculate-salary.component.ts",
+      "inputs": [],
+      "outputs": [],
+      "constructor": [
+        "private payrollCalculateDefineService: PayrollCalculateDefineService",
+        "private route: ActivatedRoute",
+        "private router: Router",
+        "private location: Location"
+      ],
+      "imports": [
+        "import queryBuilderHelper from '@/@helpers/QueryParamsBuilder.helper';",
+        "import { PayrollCalculateDefineService } from '@/@services/calculate-define.service';",
+        "import { Location } from '@angular/common';",
+        "import { Component, OnInit } from '@angular/core';",
+        "import { ActivatedRoute, Router } from '@angular/router';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/showing-how-to-calculate-salary/showing-how-to-calculate-salary.module.ts",
+          "source": "import { CommonModule } from '@angular/common';\nimport { NgModule } from '@angular/core';\nimport { ShowingHowToCalculateSalaryComponent } from './showing-how-to-calculate-salary.component';\nimport { TableModule } from 'primeng/table';\nimport { TreeTableModule } from 'primeng/treetable';\nimport { PersonelFinderModule } from '../personel-finder/personel-finder.module';\nimport { DropdownModule } from 'primeng/dropdown';\nimport { TreeModule } from 'primeng/tree';\nimport { ButtonModule } from 'primeng/button';\nimport { PanelModule } from 'primeng/panel';\nimport { CardModule } from 'primeng/card';\n\n@NgModule({\n    declarations: [ShowingHowToCalculateSalaryComponent],\n    imports: [\n        CommonModule,\n        TableModule,\n        TreeTableModule,\n        PersonelFinderModule,\n        ButtonModule,\n        DropdownModule,\n        TreeModule,\n        CardModule\n    ],\n\n    providers: [],\n    exports: [ShowingHowToCalculateSalaryComponent],\n})\nexport class ShowingHowToCalculateSalaryModule {}\n"
+        }
+      ],
+      "usages": []
+    },
+    {
+      "class": "DynamicTableComponent",
+      "selector": "aja-dynamic-table",
+      "file": "src/app/components/table/dynamic-table.component.ts",
+      "inputs": [
+        "@Input() tableData: { [key: string]: any }[];",
+        "@Input() cols: { [key: string]: any }[];",
+        "@Input() total: number;",
+        "@Input() emptyMessage?: string = 'اطلاعات یافت نشد';",
+        "@Input() loading?: boolean;",
+        "@Input() emptyMessageColSpan?: number | string;",
+        "@Input() selectionMode?: 'single' | 'multiple';",
+        "@Input() customBodyTemplate!: TemplateRef<any>;",
+        "@Input() rowTemplate?: TemplateRef<any>;",
+        "@Input() caption = '';",
+        "@Input() paginator = true;",
+        "@Input() lazy = true;",
+        "@Input() restoreQueryParams = true;"
+      ],
+      "outputs": [
+        "@Output() onRowSelect = new EventEmitter<any>();",
+        "@Output() onRowUnselect = new EventEmitter<any>();",
+        "@Output() pageChange = new EventEmitter<any>();",
+        "@Output() onRowDoubleClick = new EventEmitter<any>();"
+      ],
+      "constructor": [
+        "private queryParamHelper: QueryParamHelper"
+      ],
+      "imports": [
+        "import getNestedObjValue from '@/@helpers/AccessNestedObjectValue';",
+        "import isObjectValid from '@/@helpers/ObjectValid';",
+        "import QueryParamHelper from '@/@helpers/URLQueryParamHelper';",
+        "import { Component, EventEmitter, Input, Output, TemplateRef, ContentChild, OnInit } from '@angular/core';",
+        "import { LazyLoadEvent } from 'primeng/api';"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/table/dynamic-table.module.ts",
+          "source": "import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { DynamicTableComponent } from './dynamic-table.component';\nimport { TableModule } from 'primeng/table';\n\n@NgModule({\n  declarations: [\n    DynamicTableComponent\n  ],\n  exports: [\n    DynamicTableComponent\n  ],\n  providers: [\n    TableModule\n  ],\n  imports: [\n    CommonModule,\n    TableModule\n  ]\n})\nexport class DynamicTableModule { }\n"
+        }
+      ],
+      "usages": [
+        "src/app/components/personel-finder/personel-finder-advanced.component.html",
+        "src/app/pages/application-drafts/my-drafts.component.ts",
+        "src/app/pages/application-journey/office-worklist.component.html",
+        "src/app/pages/collateral/collateral.component.html",
+        "src/app/pages/loan-catalog/catalog.component.html",
+        "src/app/pages/loan-policies/policy.component.html",
+        "src/app/pages/review-workflow/review.component.html",
+        "src/app/pages/versioned-formulas/formula.component.html"
+      ]
+    },
+    {
+      "class": "UiMessageErrComponent",
+      "selector": "aja-ui-message-err",
+      "file": "src/app/components/ui-message-err/ui-message-err.component.ts",
+      "inputs": [
+        "@Input() control: any;"
+      ],
+      "outputs": [],
+      "constructor": [],
+      "imports": [
+        "import { Component, Input } from \"@angular/core\";"
+      ],
+      "modules": [
+        {
+          "file": "src/app/components/ui-message-err/ui-message-err.module.ts",
+          "source": "import { CommonModule } from \"@angular/common\";\nimport { NgModule } from \"@angular/core\";\n\nimport { UiMessageErrComponent } from \"./ui-message-err.component\";\n\n@NgModule({\n  declarations: [UiMessageErrComponent],\n  imports: [CommonModule],\n\n  providers: [],\n  exports: [UiMessageErrComponent],\n})\nexport class UiMessageErrModule {}\n"
+        }
+      ],
+      "usages": [
+        "src/app/pages/eligibility/eligibility.component.html"
+      ]
+    }
+  ]
+}

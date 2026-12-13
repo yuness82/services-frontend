@@ -9,8 +9,8 @@ import { AuthService } from './auth-service/auth.service';
 export class AuthGuard implements CanActivate {
   constructor(private authService: AuthService) { }
   async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    // if(this.authService.isAuthenticated){
-
+    await this.authService.initialized;
+    // accessToken is exposed only for a non-expired session.
     if (this.authService.accessToken) {
       return true;
     } else {

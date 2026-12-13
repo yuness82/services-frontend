@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, OnInit, ViewChild } from "@angular/core";
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { Observable, find, from, map, pipe } from "rxjs";
+import { Observable, find, from, map, pipe, finalize } from "rxjs";
 import { BaseInfoItemService } from "@/@services/base-info-item/base-info-item.service";
 import { PersonelFinderComponent } from "@/components/personel-finder/personel-finder.component";
 import { BaseItemId } from "@/@enums/BaseItem.enum";
@@ -37,6 +37,8 @@ export class CreateUpdateComponent implements OnInit {
   formulaId?: number = NaN;
   categoryId?: number
   isLoading = false;
+  revision: string | null = null;
+  loadVersion = 0;
   sorted: any[] = [];
   formOptions: any;
 
@@ -85,7 +87,7 @@ export class CreateUpdateComponent implements OnInit {
       Number(this.route.snapshot.paramMap.get('category'));
     if (this.formulaId) {
       this.variablesService.getVariablesById(this.formulaId).subscribe((res) => {
-        this.formulaName = res
+        this.formulaName = [res]
 
       })
       this.baseInfoItemService.getBaseItemById(this.categoryId).subscribe((res) => {
@@ -107,21 +109,28 @@ export class CreateUpdateComponent implements OnInit {
   fetchDropDownField() {
     this.variablesService.getAllVariables().subscribe((res) => {
       this.operatorsConstant = res.data;
+      this.itmes?.controls.forEach((row, index) => this.updateOperator(null, index, row.value.variableId));
     })
 
   }
 
   loadFormula(id: number, category: number | null) {
     this.formReset();
-    this.variableDetailsService.getVariableDetailsById(id).subscribe({
-      next: (res) => {
-        this.sorted = res.sort((a, b) => a.indexVal - b.indexVal)
-        this.fm.patchValue({
-          variableId: this.sorted[0].mainVariableId,
-        })
+    this.revision = null;
+    const version = ++this.loadVersion;
+    this.isLoading = true;
+    this.variableDetailsService.getDefinition(id).pipe(finalize(() => {
+      if (version === this.loadVersion) this.isLoading = false;
+    })).subscribe({
+      next: res => {
+        if (version !== this.loadVersion) return;
+        this.revision = res.revision;
+        this.sorted = res.data;
+        this.fm.patchValue({ variableId: id });
         this.editOperator(this.sorted);
-      }
-    })
+      },
+      error: () => this.messageService.add({ severity: 'error', detail: 'دریافت فرمول انجام نشد؛ دوباره انتخاب کنید.' }),
+    });
     if (category) {
       this.baseInfoItemService.getBaseItemById(category).pipe(map((res: any) => res.id)).subscribe((res) => {
         this.fm.patchValue({
@@ -181,7 +190,7 @@ export class CreateUpdateComponent implements OnInit {
       selected = id;
     else
       selected = event.value;
-    const temp = this.operatorsConstant.find(op => op.id == selected);
+    const temp = (this.operatorsConstant || []).find(op => op.id == selected);
 
     this.selectedOperators[index] = {
       ...temp,
@@ -235,26 +244,21 @@ export class CreateUpdateComponent implements OnInit {
   }
 
   save() {
-    const mainVariableId = this.fm.controls.variableId.value;
-    const items = this.form.value.items;
-    const payload = items.map((item: any) => ({
-      mainVariableId: mainVariableId,
-      variableId: item.variableId,
-      indexVal: item.indexVal
-    }))
-    this.variableDetailsService.deleteVariableDetails(mainVariableId).subscribe(res => {});
-    this.variableDetailsService.newVariableDetails(payload).subscribe((res) => {
-      this.messageService.add({
-        severity: "success",
-        detail: " اطلاعات با موفقیت ثبت گردید",
-      }), this.returnToListPage()
+    if (this.isLoading || !this.revision || this.form.invalid || this.fm.invalid || !this.itmes.length) return;
+    const mainVariableId = this.fm.getRawValue().variableId;
+    this.isLoading = true;
+    this.variableDetailsService.replaceDefinition(mainVariableId, {
+      variableIds: this.itmes.getRawValue().map(item => item.variableId), expectedRevision: this.revision,
+    }).pipe(finalize(() => this.isLoading = false)).subscribe({
+      next: res => {
+        this.revision = res.revision;
+        this.messageService.add({ severity: 'success', detail: 'فرمول به‌صورت کامل ذخیره شد.' });
+        this.returnToListPage();
+      },
+      error: error => this.messageService.add({ severity: 'error', detail: error.status === 409
+        ? 'فرمول هم‌زمان تغییر کرده است؛ ابتدا آن را بازخوانی کنید.'
+        : 'ذخیره انجام نشد. ترتیب عملگرها و ارجاع‌های فرمول را بررسی کنید؛ نسخه قبلی حفظ شد.' }),
     });
-    err =>
-      this.messageService.add({
-        severity: "error",
-        detail: "خطا در ثبت اطلاعات",
-      })
-
   }
-
+  trackByIndex(index: number) { return index; }
 }

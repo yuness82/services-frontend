@@ -1,0 +1,613 @@
+/* Reference Sakai/Lara owns shell and interactive controls. Domain helpers use its tokens. */
+:root {
+ --loan-bg:var(--surface-ground); --loan-surface:var(--surface-card); --loan-subtle:var(--surface-hover);
+ --loan-surface-soft:var(--surface-section); --loan-text:var(--text-color); --loan-muted:var(--text-color-secondary);
+ --loan-line:var(--surface-border); --loan-primary:var(--primary-color); --loan-on-primary:var(--primary-color-text);
+ --loan-accent:var(--primary-color); --loan-focus:var(--primary-color); --loan-radius:var(--border-radius);
+ --loan-warning:var(--yellow-700); --loan-warning-bg:var(--yellow-50); --loan-danger:var(--red-700); --loan-danger-bg:var(--red-50);
+ --loan-shadow:0 2px 8px rgb(0 0 0 / 5%); --font-family:iransans,Tahoma,sans-serif;
+}
+.brand-emblem {display:inline-flex;align-items:center;justify-content:center;color:var(--primary-color);margin-inline-end:.75rem;font-size:1.75rem}
+.layout-topbar-logo span:last-child {font-size:1rem;white-space:nowrap}
+.enterprise-page {min-width:0}.page-heading {margin-block-end:1.5rem}.page-heading h1{font-size:1.5rem;color:var(--text-color)}
+.page-content {min-width:0}.page-content .p-panel{margin-block-end:1rem}.page-content .p-button{gap:.5rem}
+
+/* RE-UIUX-01: shared visual system. No financial values or authorization rules. */
+html {
+    scroll-padding-block-start: 7rem;
+}
+body {
+    background: var(--loan-bg);
+    color: var(--loan-text);
+    font-family: var(--font-family);
+    line-height: 1.8;
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--loan-focus);
+    outline-offset: 3px;
+}
+.skip-link {
+    position: fixed;
+    inset-block-start: -8rem;
+    inset-inline-start: 1rem;
+    z-index: 1200;
+    background: var(--loan-primary);
+    color: var(--loan-on-primary);
+    padding: 0.75rem 1rem;
+}
+.skip-link:focus {
+    inset-block-start: 0.5rem;
+}
+.sidebar-heading {
+    padding: 0.75rem 0.5rem 1rem;
+    border-block-end: 1px solid var(--loan-line);
+    margin-block-end: 1rem;
+}
+.sidebar-heading strong {
+    display: block;
+    color: var(--loan-text);
+}
+.sidebar-heading small,
+.sidebar-note {
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+}
+.enterprise-page {
+    max-width: 1500px;
+    margin-inline: auto;
+    min-width: 0;
+}
+.page-heading {
+    margin-block-end: 1.75rem;
+    padding-block-end: 1.25rem;
+    border-block-end: 1px solid var(--loan-line);
+}
+.page-heading h1 {
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    letter-spacing: -0.025em;
+    margin: 0.4rem 0;
+    color: var(--loan-text);
+}
+.page-heading p {
+    margin: 0;
+    max-width: 80ch;
+    color: var(--loan-muted);
+}
+.eyebrow {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--loan-accent);
+}
+.p-panel-header .page-heading {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.p-panel-header .page-heading h1,
+.p-panel-header .page-heading p,
+.p-panel-header .page-heading .eyebrow {
+    color: inherit;
+}
+.page-content {
+    min-width: 0;
+}
+.page-content > div > section,
+.page-content > section,
+.workspace-panel,
+.workflow-summary {
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: var(--loan-radius);
+    padding: var(--loan-space-3);
+    margin-block: 1rem;
+    box-shadow: var(--loan-shadow);
+}
+.page-content section section {
+    border-block-start: 1px solid var(--loan-line);
+    padding-block: 1.25rem;
+    margin-block: 1rem;
+}
+.page-content h2 {
+    font-size: 1.2rem;
+    margin-block: 0 1rem;
+    color: var(--loan-text);
+}
+.page-content h3 {
+    font-size: 1rem;
+    margin-block: 1.5rem 0.75rem;
+    color: var(--loan-text);
+}
+.page-content label {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: bottom;
+    gap: 0.4rem;
+    min-width: min(13rem, 100%);
+    max-width: 100%;
+    margin: 0.5rem 0 0.5rem 1rem;
+    color: var(--loan-muted);
+    font-size: 0.88rem;
+}
+.page-content
+    :where(
+        input:not(.p-inputtext):not([type="checkbox"]):not([type="radio"]):not(
+                [type="file"]
+            ),
+        select,
+        textarea
+    ) {
+    min-height: 2.8rem;
+    width: 100%;
+    max-width: 100%;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 0.5rem;
+    color: var(--loan-text);
+    padding: 0.6rem 0.8rem;
+}
+.page-content [dir="ltr"],
+.technical-id {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.page-content .primary-action {
+    background: var(--loan-primary) !important;
+    color: var(--loan-on-primary) !important;
+    border-color: var(--loan-primary) !important;
+}
+.page-content a {
+    color: var(--loan-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+.page-content nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block: 1rem;
+}
+.page-content pre {
+    background: var(--loan-subtle);
+    color: var(--loan-text);
+    padding: 1rem;
+    border: 1px solid var(--loan-line);
+    max-width: 100%;
+    overflow: auto;
+    font-size: 0.8rem;
+    border-radius: 0.5rem;
+}
+.page-content article {
+    padding: 1rem;
+    border-inline-start: 2px solid var(--loan-line);
+    margin-block: 0.75rem;
+    background: var(--loan-subtle);
+    overflow-wrap: anywhere;
+}
+.page-content details {
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 0.65rem;
+    padding: 1rem;
+    margin-block: 1rem;
+}
+.page-content summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--loan-primary);
+}
+.feedback,
+.page-content [role="alert"] {
+    display: flex;
+    align-items: start;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.65rem;
+    background: var(--loan-warning-bg);
+    color: var(--loan-warning);
+    border-inline-start: 3px solid currentColor;
+    margin-block: 1rem;
+}
+.feedback-error {
+    background: var(--loan-danger-bg);
+    color: var(--loan-danger);
+}
+.feedback p {
+    margin: 0.35rem 0;
+}
+.page-content > div > p[role="status"],
+.page-content > p[role="status"],
+.security-notice {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--loan-line);
+    background: var(--loan-subtle);
+    border-radius: 0.5rem;
+    color: var(--loan-muted);
+    font-size: 0.85rem;
+}
+.loading-state,
+.empty-state {
+    padding: 2rem;
+    text-align: center;
+    color: var(--loan-muted);
+    background: var(--loan-surface);
+    border: 1px dashed var(--loan-line);
+    border-radius: var(--loan-radius);
+    margin-block: 1rem;
+}
+.empty-state .pi {
+    font-size: 2rem;
+}
+.skeleton-line {
+    height: 0.5rem;
+    margin: 1rem auto 0;
+    background: var(--loan-line);
+    width: min(22rem, 80%);
+    border-radius: 1rem;
+    animation: loan-pulse 1.6s ease infinite;
+}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    gap: 1.5rem;
+}
+.dashboard-grid .workspace-panel {
+    margin: 0;
+}
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block: 1.5rem;
+}
+.metric {
+    padding: 1.25rem;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: var(--loan-radius);
+}
+.metric strong {
+    display: block;
+    font-size: 1.9rem;
+    color: var(--loan-primary);
+    line-height: 1.5;
+}
+.metric small,
+.muted {
+    color: var(--loan-muted);
+}
+.status-pill {
+    display: inline-block;
+    border: 1px solid var(--loan-line);
+    background: var(--loan-subtle);
+    border-radius: 2rem;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.78rem;
+    color: var(--loan-text);
+}
+.status-pill.warning {
+    background: var(--loan-warning-bg);
+    color: var(--loan-warning);
+}
+.workflow-steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0;
+    margin-block: 1.5rem;
+}
+.workflow-steps li {
+    padding-block-start: 1rem;
+    border-block-start: 2px solid var(--loan-line);
+}
+.workflow-steps strong,
+.workflow-steps small {
+    display: block;
+}
+.workflow-steps small {
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+}
+.step-index {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 50%;
+    margin-block-end: 0.65rem;
+    color: var(--loan-primary);
+}
+.is-blocked .step-index {
+    color: var(--loan-warning);
+    background: var(--loan-warning-bg);
+}
+.next-action {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    background: var(--loan-subtle);
+    border-radius: 0.5rem;
+    padding: 0.8rem 1rem;
+}
+.next-action p {
+    margin: 0;
+}
+.worklist-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.6rem;
+    justify-content: space-between;
+}
+.worklist-toolbar label {
+    flex: 1;
+}
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+    margin-block-end: 1rem;
+}
+.breadcrumb a {
+    color: var(--loan-muted);
+}
+.notification-panel {
+    inset-inline-end: 0;
+    inset-inline-start: auto !important;
+    transform: none !important;
+    width: min(25rem, 90vw) !important;
+}
+.p-menu .p-menuitem-link:not(.p-disabled):hover {
+    background: var(--loan-subtle) !important;
+}
+.p-menu .p-menuitem-link:not(.p-disabled):hover .p-menuitem-text,
+.p-menu .p-menuitem-link:not(.p-disabled):hover .p-menuitem-icon {
+    color: var(--loan-primary) !important;
+}
+@keyframes loan-pulse {
+    50% {
+        opacity: 0.4;
+    }
+}
+@media (max-width: 991px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .workflow-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .page-heading h1 {
+        font-size: 1.45rem;
+    }
+    .page-content > div > section,
+    .page-content > section,
+    .workspace-panel,
+    .workflow-summary {
+        padding: 1rem;
+    }
+    .metric-grid {
+        gap: 0.5rem;
+    }
+    .metric {
+        padding: 0.7rem;
+    }
+    .metric strong {
+        font-size: 1.5rem;
+    }
+    .workflow-steps {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+    .workflow-steps li {
+        display: grid;
+        grid-template-columns: 2rem 1fr;
+        column-gap: 0.75rem;
+    }
+    .workflow-steps small {
+        grid-column: 2;
+    }
+    .step-index {
+        grid-row: span 2;
+    }
+    .page-content label {
+        width: 100%;
+        margin-inline-end: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.identity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1rem;
+    background: var(--loan-subtle);
+    padding: 1rem;
+    border-radius: 0.5rem;
+}
+.identity-grid dt {
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+}
+.identity-grid dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+/* Native modal dialog supplies focus containment and Escape behavior for local edit protection. */
+.loan-unsaved-dialog {
+    max-width: min(32rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 1rem;
+    background: var(--loan-surface);
+    color: var(--loan-text);
+    font-family: inherit;
+}
+.loan-unsaved-dialog::backdrop {
+    background: rgba(12, 24, 43, 0.5);
+}
+.loan-unsaved-dialog p {
+    line-height: 1.9;
+}
+.loan-unsaved-dialog button {
+    font-family: inherit;
+    padding: 0.75rem 1rem;
+    margin: 0.4rem;
+    border: 1px solid var(--loan-line);
+    border-radius: 0.5rem;
+    background: var(--loan-subtle);
+    color: var(--loan-primary);
+    cursor: pointer;
+}
+.loan-unsaved-dialog button:focus-visible {
+    outline: 3px solid var(--loan-primary);
+    outline-offset: 3px;
+}
+
+.portal-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.2rem 0 1.8rem;
+    flex-wrap: wrap;
+}
+.portal-intro h2 {
+    font-size: 1.35rem;
+    margin: 0 0 0.5rem;
+}
+.portal-intro p,
+.portal-help p {
+    color: var(--loan-muted);
+    line-height: 1.9;
+    margin: 0.4rem 0;
+}
+.portal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+    gap: 1.5rem;
+}
+.portal-primary {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--loan-primary);
+    color: var(--loan-on-primary) !important;
+    border-radius: 8px;
+    padding: 0.7rem 1.1rem;
+    min-height: 44px;
+    text-decoration: none !important;
+}
+.portal-application {
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-block-end: 1rem;
+}
+.portal-application-heading {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+}
+.portal-application-heading h3 {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin: 0 0 0.5rem;
+}
+.portal-loan-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    background: var(--loan-subtle);
+    border-radius: 8px;
+    color: var(--loan-primary);
+}
+.portal-next {
+    padding: 0.8rem 0;
+    color: var(--loan-text);
+    line-height: 1.9;
+    border-bottom: 1px solid var(--loan-line);
+}
+.portal-application-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.portal-help {
+    align-self: start;
+    background: var(--loan-surface);
+    border: 1px solid var(--loan-line);
+    border-radius: 12px;
+    padding: 1.3rem;
+}
+.portal-help h2 {
+    font-size: 1.2rem;
+}
+.portal-help ol {
+    padding-inline-start: 1.3rem;
+}
+.portal-help li {
+    padding: 0.5rem 0.3rem;
+}
+.portal-notice {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--loan-line);
+}
+@media (max-width: 900px) {
+    .portal-layout {
+        grid-template-columns: 1fr;
+    }
+    .portal-help {
+        order: 2;
+    }
+}
+@media (max-width: 600px) {
+    .portal-intro {
+        align-items: stretch;
+    }
+    .portal-intro > .portal-primary {
+        width: 100%;
+    }
+    .portal-application {
+        padding: 1rem;
+    }
+    .portal-application-actions {
+        align-items: stretch;
+    }
+    .portal-application-actions .portal-primary {
+        flex: 1;
+    }
+    .portal-layout {
+        gap: 1rem;
+    }
+}

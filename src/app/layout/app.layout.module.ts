@@ -26,6 +26,7 @@ import { AppMenuitemComponent } from './menu/app.menuitem.component';
 import { AppSidebarComponent } from "./sidebar/app.sidebar.component";
 import { AppTopBarComponent } from './topbar/app.topbar.component';
 import { MenubarModule } from 'primeng/menubar';
+import { BreadcrumbComponent } from '../foundation/ui/breadcrumb.component';
 
 
 @NgModule({
@@ -38,6 +39,7 @@ import { MenubarModule } from 'primeng/menubar';
         AppLayoutComponent,
     ],
     imports: [
+        BreadcrumbComponent,
         PanelMenuModule,
         BrowserModule,
         FormsModule,

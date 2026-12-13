@@ -1,29 +1,32 @@
 <p-table
-    [lazy]="true"
-    [paginator]="true"
+    [lazy]="lazy" [lazyLoadOnInit]="lazyLoadOnInit" [customSort]="customSort" (onSort)="onSort.emit($event)" [tableStyle]="tableStyle" [scrollable]="scrollable" [scrollHeight]="scrollHeight"
+    [paginator]="paginator"
     [value]="tableData"
     [loading]="loading"
-    [loadingIcon]="'pi-circle-o-notch'"
+    [loadingIcon]="loadingIcon"
     [columns]="cols"
-    [rows]="_rowsPerPage"
+    [rows]="!paginator && !lazy ? 0 : (rows || _rowsPerPage)"
     [first]="_page"
-    [rowsPerPageOptions]="[10, 20, 30, 50]"
+    [rowsPerPageOptions]="rowsPerPageOptions"
+    [showCurrentPageReport]="showCurrentPageReport"
+    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
     (onLazyLoad)="onPageChange($event)"
     [selectionMode]="selectionMode"
-    [(selection)]="rowData"
+    [selection]="selection ?? rowData" (selectionChange)="selection=$event;rowData=$event;selectionChange.emit($event)"
     (onRowSelect)="rowSelect($event)"
     (onRowUnselect)="rowUnselect($event)"
     [totalRecords]="total"
     class="rounded-lg overflow-hidden"
 >
-    <ng-template pTemplate="header" let-columns>
+    <ng-template pTemplate="caption" *ngIf="caption">{{ caption }}</ng-template>
+    <ng-template pTemplate="header" let-columns><ng-container *ngIf="projected('header'); else defaultHeader"><ng-container *ngTemplateOutlet="projected('header');context:{$implicit:columns};injector:projectionInjector"></ng-container></ng-container><ng-template #defaultHeader>
         <tr>
-            <th *ngFor="let col of columns">
+            <th *ngFor="let col of columns" scope="col">
                 {{ col.title }}
             </th>
         </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-value let-columns="columns">
+    </ng-template></ng-template>
+    <ng-template pTemplate="body" let-value let-columns="columns" let-rowIndex="rowIndex"><ng-container *ngIf="projected('body');else defaultBody"><ng-container *ngTemplateOutlet="projected('body');context:{$implicit:value,columns:columns,rowIndex:rowIndex};injector:projectionInjector"></ng-container></ng-container><ng-template #defaultBody>
         <ng-container *ngIf="selectionMode; else elseTemplate">
             <tr (dblclick)="onDoubleClick(value)" [pSelectableRow]="value">
                 <ng-container *ngTemplateOutlet="tableDataLoop"></ng-container>
@@ -36,43 +39,55 @@
         </ng-template>
 
         <ng-template #tableDataLoop>
-            <ng-container *ngFor="let col of columns">
-                <ng-container *ngIf="col.render; else elseTemplate">
-                    <td>{{ col.render(getObjectValues(value, col.field)) }}</td>
-                </ng-container>
-                <ng-template #elseTemplate>
-                    <ng-container *ngIf="col.field; else noField">
-                        <td>{{ getObjectValues(value, col.field) }}</td>
+            <ng-container *ngIf="rowTemplate; else columnCells">
+                <ng-container
+                    *ngTemplateOutlet="
+                        rowTemplate;
+                        context: { $implicit: value }
+                    "
+                ></ng-container>
+            </ng-container>
+            <ng-template #columnCells>
+                <ng-container *ngFor="let col of columns">
+                    <ng-container *ngIf="col.render; else elseTemplate">
+                        <td>
+                            {{ col.render(getObjectValues(value, col.field)) }}
+                        </td>
                     </ng-container>
-                    <ng-template #noField>
-                        <ng-container
-                            *ngIf="col.templateName; else noTemplateName"
-                        >
-                            <ng-container
-                                *ngTemplateOutlet="
-                                    col.templateName;
-                                    context: { $implicit: value }
-                                "
-                            ></ng-container>
+                    <ng-template #elseTemplate>
+                        <ng-container *ngIf="col.field; else noField">
+                            <td>{{ getObjectValues(value, col.field) }}</td>
                         </ng-container>
-                        <ng-template #noTemplateName>
+                        <ng-template #noField>
                             <ng-container
-                                *ngTemplateOutlet="
-                                    customTemplate;
-                                    context: { $implicit: value }
-                                "
-                            ></ng-container>
+                                *ngIf="col.templateName; else noTemplateName"
+                            >
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        col.templateName;
+                                        context: { $implicit: value }
+                                    "
+                                ></ng-container>
+                            </ng-container>
+                            <ng-template #noTemplateName>
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        customTemplate;
+                                        context: { $implicit: value }
+                                    "
+                                ></ng-container>
+                            </ng-template>
                         </ng-template>
                     </ng-template>
-                </ng-template>
-            </ng-container>
+                </ng-container>
+            </ng-template>
         </ng-template>
-    </ng-template>
-    <ng-template pTemplate="emptymessage" let-columns>
+    </ng-template></ng-template>
+    <ng-template pTemplate="emptymessage" let-columns><ng-container *ngIf="projected('emptymessage');else defaultEmpty"><ng-container *ngTemplateOutlet="projected('emptymessage');context:{$implicit:columns};injector:projectionInjector"></ng-container></ng-container><ng-template #defaultEmpty>
         <tr class="h-56">
             <td [attr.colspan]="columns.length" class="text-center">
-                {{emptyMessage}}
+                {{ emptyMessage }}
             </td>
         </tr>
-    </ng-template>
+    </ng-template></ng-template>
 </p-table>

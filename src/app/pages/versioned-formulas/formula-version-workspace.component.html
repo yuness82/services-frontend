@@ -1,0 +1,232 @@
+<div class="admin-workspace formula-workspace">
+    <section class="formula-panel" aria-label="مدیریت نسخه و تاریخچه">
+        <h2>نسخه، تاریخچه و تغییرات</h2>
+        <nav aria-label="بخش‌های فرمول">
+            <button pButton type="button" (click)="w.goTo('formula-editor')">
+                ویرایش عبارت</button
+            ><button pButton type="button" (click)="w.goTo('formula-simulation')">
+                آزمایش نسخه
+            </button>
+        </nav>
+        <p *ngIf="!w.selected">
+            یک نسخه را از فهرست باز کنید. هویت‌های متفاوت با هدف یکسان، یک فرمول
+            محسوب نمی‌شوند.
+        </p>
+        <ng-container *ngIf="w.selected as s">
+            <h3>
+                {{ w.categoryLabel(s.definition.purpose) }} · نسخه
+                {{ s.version }}
+            </h3>
+            <p>
+                {{
+                    w.readOnly
+                        ? "نمای تاریخی / فقط‌خواندنی"
+                        : "پیش‌نویس قابل ویرایش"
+                }}؛ بازبینی دقیق {{ s.revision }} · تأیید بانکی و فعال‌سازی مالی
+                موجود نیست.
+            </p>
+            <p>وضعیت ذخیره: {{ w.saveState }}</p>
+            <p>وضعیت فنی: {{ w.technicalStatus }}</p>
+            <h4>مراجع ثابت استفاده‌شده در این نسخه</h4>
+            <ul>
+                <li *ngFor="let r of w.dependencies">
+                    {{ r.label }} · بازبینی {{ r.revision
+                    }}<button pButton
+                        type="button"
+                        (click)="w.inspectReference(r.id, r.revision)"
+                    >
+                        بررسی ثبت دقیق همین مرجع
+                    </button>
+                    <details>
+                        <summary>شناسه فنی مرجع</summary>
+                        <bdi>{{ r.id }}</bdi>
+                    </details>
+                </li>
+            </ul>
+            <p role="status">{{ w.referenceStatus }}</p>
+            <p *ngIf="!w.dependencies.length">
+                مرجعی در اطلاعات ثبت‌شدهٔ این نسخه گزارش نشده است؛ این وضعیت
+                گواه اثر مالی نیست.
+            </p>
+            <p>
+                زمان ثبت و تغییر فقط از رویدادهای سرور نمایش داده می‌شود؛ نبود
+                زمان در فهرست به معنی نبود تاریخچه نیست.
+            </p>
+            <p *ngIf="w.lastRecordedAt as recorded">
+                زمان ثبت همین بازبینی: {{ recorded | persianTimestamp }}
+            </p>
+            <button pButton
+                type="button"
+                (click)="w.history()"
+                [disabled]="w.busy || w.historyLoading"
+            >
+                دریافت تاریخچه نسخه
+            </button>
+            <button pButton
+                type="button"
+                (click)="w.closeEditor()"
+                [disabled]="w.busy || !!w.pending"
+            >
+                بستن ویرایشگر با حفظ کنترل تغییرات
+            </button>
+            <p *ngIf="w.historyError" role="alert">{{ w.historyError }}</p>
+            <p *ngIf="w.historyLoading" role="status">در حال دریافت تاریخچه…</p>
+            <ol aria-label="رویدادهای نسخه">
+                <li *ngFor="let e of w.events">
+                    <strong>{{ w.actionLabel(e.action) }}</strong> ·
+                    {{ e.recordedAt | persianTimestamp }}
+                    <p>
+                        ثبت نسخه: نسخه
+                        {{ (e.result?.formulaSnapshot || e.result)?.version }} ·
+                        {{
+                            e.result?.validationState === "STRUCTURALLY_VALID"
+                                ? "بررسی فنی همان ثبت نسخه؛ تصویب بانکی نیست"
+                                : "این رویداد گواه تصویب نیست"
+                        }}
+                    </p>
+                    <button pButton
+                        type="button"
+                        *ngIf="w.eventSnapshot(e) as snapshot"
+                        (click)="w.viewHistory(snapshot)"
+                        [disabled]="w.busy || !!w.pending"
+                    >
+                        دیدن ثبت تاریخی این رویداد، فقط‌خواندنی
+                    </button>
+                    <details>
+                        <summary>مسئول و شناسه پیگیری فنی</summary>
+                        <bdi>{{ e.actorRef }}</bdi> /
+                        <bdi>{{ e.operationId }}</bdi>
+                    </details>
+                </li>
+            </ol>
+            <p *ngIf="w.historyLoaded && !w.events.length">
+                رویدادی در پاسخ مجاز دریافت نشد.
+            </p>
+            <p *ngIf="w.readOnly">
+                بررسی یا ویرایش ثبت تاریخی در سرویس فعلی فعال نیست؛ برای ادامه،
+                نسخه جاری را صریحاً باز کنید.
+            </p>
+            <button pButton
+                *ngIf="w.readOnly"
+                type="button"
+                (click)="w.open(s)"
+                [disabled]="w.busy"
+            >
+                بازکردن نسخه جاری با کنترل دسترسی
+            </button>
+            <h3>مقایسه نسخه‌های ثبت‌شده</h3>
+            <label
+                >نسخه مبنای مقایسه<p-dropdown [(ngModel)]="w.comparisonKey" [options]="comparisonChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}"></p-dropdown></label
+            >
+            <p>
+                این انتخاب، مرجع فرمول را تغییر نمی‌دهد. حداکثر ۱۰۰ نسخه در
+                فهرست API؛ ثبت‌های تاریخی نسخه دریافت‌شده نیز قابل انتخاب‌اند.
+            </p>
+            <button pButton
+                type="button"
+                (click)="w.compareSnapshots()"
+                [disabled]="!w.comparisonKey || w.busy"
+            >
+                نمایش تفاوت نسخه‌ها
+            </button>
+            <section
+                *ngIf="w.comparisonBefore as before"
+                aria-label="مقایسه خوانای فرمول"
+            >
+                <h4>قبل: {{ w.versionLabel(before) }}</h4>
+                <p dir="ltr">{{ w.math(before) }}</p>
+                <h4>بعد: {{ w.versionLabel(s) }}</h4>
+                <p dir="ltr">{{ w.math(s) }}</p>
+                <p *ngIf="before.formulaId !== s.formulaId">
+                    این دو ثبت نسخه از هویت‌های جدا هستند؛ مقایسه فقط ساختاری
+                    است.
+                </p>
+                <p>بررسی فنی مبنا: {{ w.technicalStatusFor(before) }}</p>
+                <p>بررسی فنی مقصد: {{ w.technicalStatusFor(s) }}</p>
+                <button pButton type="button" (click)="w.compareEvidence()">
+                    دریافت شاهد بررسی نسخه مبنا
+                </button>
+                <p>
+                    ورودی ذخیره‌نشده در این مقایسه نیست. برابری ساختاری به معنی
+                    برابری مالی یا تصویب بانکی نیست.
+                </p>
+                <ng-container *ngIf="w.variableDelta as delta"
+                    ><p>
+                        متغیرهای افزوده:
+                        {{ delta.added.join("، ") || "هیچ‌کدام" }}
+                    </p>
+                    <p>
+                        متغیرهای کناررفته:
+                        {{ delta.removed.join("، ") || "هیچ‌کدام" }}
+                    </p></ng-container
+                >
+                <p *ngIf="!w.variableDelta">
+                    فهرست کامل متغیرها در اطلاعات هر دو نسخه ثبت‌شده موجود نیست؛
+                    از ساختار ناقص، نبود متغیر نتیجه‌گیری نمی‌شود.
+                </p>
+                <p *ngIf="!w.differences.length">
+                    تغییر ساختاری در تعریف‌های دریافت‌شده پیدا نشد.
+                </p>
+                <article *ngFor="let d of w.differences">
+                    <strong>{{ d.label }}</strong>
+                    <p *ngIf="d.unsupported">
+                        این ساختار قابل مقایسهٔ خوانا نیست؛ نمای فنی را بررسی
+                        کنید.
+                    </p>
+                    <ng-container *ngIf="!d.unsupported"
+                        ><p>
+                            قبل: <bdi>{{ w.diffText(d, d.before) }}</bdi>
+                        </p>
+                        <p>
+                            بعد: <bdi>{{ w.diffText(d, d.after) }}</bdi>
+                        </p></ng-container
+                    >
+                </article>
+                <p>
+                    وضعیت اعتبارسنجی قبلی/بعدی فقط با شاهد همان ثبت نسخه قابل
+                    بیان است؛ پاسخ مقایسه، تأیید بانکی یا نتیجه محاسبه نیست.
+                </p>
+                <button pButton type="button" (click)="w.comparisonBefore = null">
+                    بستن مقایسه؛ ورودی ویرایشگر محفوظ می‌ماند
+                </button>
+                <details>
+                    <summary>snapshotهای فنی مقایسه</summary>
+                    <pre dir="ltr">{{ before | json }}</pre>
+                    <pre dir="ltr">{{ s | json }}</pre>
+                </details>
+            </section>
+            <h3>ارجاع قوانین به این فرمول</h3>
+            <button pButton
+                type="button"
+                (click)="w.run('impact')"
+                [disabled]="w.busy || w.readOnly || !!w.pending"
+            >
+                بررسی ارجاع‌های تاریخی قوانین
+            </button>
+            <p>
+                تا پاسخ API دریافت نشود، نبود ارجاع ادعا نمی‌شود؛ هیچ قانون یا
+                سند قبلی بازمحاسبه نمی‌شود.
+            </p>
+            <ul *ngIf="w.result?.impact">
+                <li *ngFor="let p of w.result.impact.affectedPolicySnapshots">
+                    snapshot قانون <bdi>{{ p.policyVersionId }}</bdi> · بازبینی
+                    {{ p.policyRevision }}؛ جزئیات فنی در شواهد.
+                </li>
+            </ul>
+            <p
+                *ngIf="
+                    w.result?.impact &&
+                    !w.result.impact.affectedPolicySnapshots?.length
+                "
+            >
+                در پاسخ مجاز همین بررسی، ارجاعی یافت نشد؛ این نتیجه فهرست جهانی
+                نیست.
+            </p>
+            <details>
+                <summary>هویت و شواهد فنی</summary>
+                <bdi>{{ s.formulaId }}</bdi> / <bdi>{{ s.id }}</bdi>
+                <pre dir="ltr">{{ w.output | json }}</pre>
+            </details>
+        </ng-container>
+    </section>
+</div>

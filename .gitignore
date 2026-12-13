@@ -43,3 +43,11 @@ Thumbs.db
 # Compiled files
 layout.css
 src/assets/demo/styles/badges.css
+
+# Local TLS credentials must never be committed or published
+/.local/
+/src/assets/crt/
+/ssl/*.key
+/ssl/*.pem
+/ssl/*.p12
+/ssl/*.pfx

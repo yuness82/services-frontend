@@ -71,6 +71,7 @@ export class RuleRemainInstallmentSettlmentListComponent implements OnInit {
     }
 
     fetchData() {
+        if (this.loanRuleFormService.configurationRevision && Number(this.loanRuleFormService.loanRuleId) === Number(this.InstallmentSettlmentId)) return;
         this.ruleLoanTypeNeedDeductRemainService.getRuleLoanTypeNeedDeductRemainId(this.InstallmentSettlmentId).subscribe({
             next: (res) => {
                 this.ruleLoanTypeNeedDeductRemain.patchValue({ loanTypeId: res.data.map(s => s.loanTypeId) })

@@ -1,0 +1,214 @@
+<loan-page-frame
+    title="شروع درخواست وام"
+    description="انتخاب وام و ثبت پیش‌نویس؛ قابل ادامه در نشست بعدی"
+    [loading]="loading"
+    [error]="error"
+>
+    <div
+        dir="rtl"
+        class="application-workspace"
+        loanEditBoundary
+        #ed="loanEdits"
+        [pending]="pending || pendingJourney"
+    >
+        <nav class="journey-tabs" aria-label="آغاز درخواست">
+            <span aria-current="step">۱ • انتخاب و اطلاعات اولیه</span
+            ><span>۲ • تکمیل پرونده</span><span>۳ • بررسی پیش‌نیازها</span>
+        </nav>
+        <p class="workspace-hint" id="draft-help">
+            هویت و رابطه ذی‌نفع در سرور بررسی می‌شوند. ایجاد پیش‌نویس، تأیید
+            صلاحیت یا صدور شماره رسمی نیست.
+        </p>
+        <form
+            #form="ngForm"
+            (ngSubmit)="submit(form.valid === true)"
+            *ngIf="!created"
+            aria-describedby="draft-help"
+            data-edit-group="create"
+        >
+            <fieldset [disabled]="loading || !!pending">
+                <legend>انتخاب نوع وام</legend>
+                <button pButton type="button" (click)="loadLoanTypes()">
+                    دریافت انواع وام مجاز برای انتخاب
+                </button>
+                <label for="create-catalog-product"
+                    >نوع وام <span aria-hidden="true">*</span></label
+                ><p-dropdown
+                    inputId="create-catalog-product"
+                    name="catalogType"
+                    [(ngModel)]="input.loanTypeRef"
+                    required
+                 [options]="loanTypeChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown>
+                <small role="status" *ngIf="typesLoading">در حال دریافت انواع وام…</small>
+                <p role="alert" *ngIf="typesError">فهرست انواع وام قابل دریافت نیست. دریافت مجدد را انتخاب کنید.</p>
+                <small *ngIf="!typesError && !typesLoading && !loanTypes.length">نوع وامی در دامنه دسترسی شما ارائه نشده است.</small>
+                <small
+                    >نمایش در کاتالوگ به معنی تأیید دریافت وام یا انتخاب قانون
+                    مؤثر نیست.</small
+                >
+                <details class="advanced-panel" *ngIf="diagnosticsAllowed">
+                    <summary>مرجع نوع وام، برای پیگیری فنی</summary>
+                    <label for="create-product"
+                        >مرجع نوع وام<input pInputText
+                            id="create-product"
+                            name="product"
+                            [(ngModel)]="input.loanTypeRef"
+                            required
+                            maxlength="256"
+                            dir="ltr"
+                    /></label>
+                </details>
+            </fieldset>
+            <fieldset [disabled]="loading || !!pending">
+                <legend>کارمند و ذی‌نفع</legend>
+                <p>
+                    ذی‌نفع وابسته یا مستمری‌بگیر مستقل از کارمند نگهداری می‌شود؛
+                    اطلاعات واردشده جایگزین تأیید منابع انسانی نیست.
+                </p>
+                <loan-employee-profile
+                    [people]="people"
+                ></loan-employee-profile>
+                <p *ngIf="people" class="identity-summary"><i class="pi pi-user"></i>
+                    ذی‌نفع درخواست <strong>{{ people.beneficiary?.fullName || people.employee.fullName }}</strong>
+                    <span>{{ people.beneficiary ? 'وابسته ثبت‌شده' : 'خود کارمند' }}</span>
+                </p>
+                <p *ngIf="!people" role="status">
+                    مشخصات پرسنلی برای نمایش دریافت نشده است. نبود این اطلاعات
+                    به معنی رد درخواست نیست.
+                </p>
+                <div class="form-grid" *ngIf="diagnosticsAllowed">
+                    <label for="create-employee"
+                        >مرجع کارمند *<input pInputText
+                            id="create-employee"
+                            name="employee"
+                            [(ngModel)]="input.employeeRef"
+                            required
+                            maxlength="256"
+                            dir="ltr"
+                    /></label>
+                    <label for="create-kind"
+                        >ذی‌نفع *<p-dropdown
+                            inputId="create-kind"
+                            name="kind"
+                            [(ngModel)]="input.beneficiary.kind"
+                            required
+                         [options]="beneficiaryChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown></label
+                    >
+                    <label
+                        for="create-beneficiary"
+                        *ngIf="input.beneficiary.kind === 'dependent'"
+                        >مرجع مستقل وابسته / مستمری‌بگیر *<input pInputText
+                            id="create-beneficiary"
+                            name="beneficiary"
+                            [(ngModel)]="input.beneficiary.ref"
+                            required
+                            maxlength="256"
+                            dir="ltr"
+                    /></label>
+                </div>
+            </fieldset>
+            <fieldset [disabled]="loading || !!pending">
+                <legend>اطلاعات اولیه درخواست</legend>
+                <div class="form-grid">
+                    <div>
+                        <loan-jalali-date-input
+                            inputId="create-date"
+                            label="تاریخ مبنای محاسبه"
+                            [value]="input.calculationDate"
+                            (valueChange)="setCalculationDate($event)"
+                            [disabled]="loading || !!pending"
+                        ></loan-jalali-date-input
+                        ><input
+                            type="hidden"
+                            name="date"
+                            [(ngModel)]="input.calculationDate"
+                            required
+                        />
+                    </div>
+                    <label for="create-channel" *ngIf="diagnosticsAllowed"
+                        >کانال آغاز *<p-dropdown
+                            inputId="create-channel"
+                            name="channel"
+                            [(ngModel)]="input.initiationChannel"
+                            required
+                         [options]="initiationChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown><small
+                            >دسترسی هر کانال مستقل در سرور بررسی می‌شود.</small
+                        ></label
+                    >
+                </div>
+                <label for="create-notes"
+                    >توضیحات<textarea pInputTextarea
+                        id="create-notes"
+                        name="notes"
+                        [(ngModel)]="input.notes"
+                        maxlength="10000"
+                        rows="4"
+                    ></textarea>
+                </label>
+                <p *ngIf="form.invalid && form.touched" role="alert">
+                    موارد ستاره‌دار و تاریخ معتبر شمسی را تکمیل کنید.
+                </p>
+                <div class="workspace-actions">
+                    <button
+                        pButton
+                        type="submit"
+                        label="ایجاد پیش‌نویس"
+                        [disabled]="
+                            form.invalid || !input.calculationDate || !people
+                        "
+                    ></button
+                    ><a routerLink="/loan/applications/drafts"
+                        >پیش‌نویس‌های قبلی من</a
+                    >
+                </div>
+            </fieldset>
+        </form>
+        <p *ngIf="ed.dirty && !created" role="status">
+            اطلاعات محلی هنوز ذخیره نشده است.
+        </p>
+        <div *ngIf="pending" class="workspace-alert" role="status">
+            {{
+                loading
+                    ? "در حال ایجاد پیش‌نویس؛ منتظر نتیجه بمانید."
+                    : "نتیجه نامشخص است؛ همان عملیات را پیگیری کنید."
+            }}
+            <p>
+                شناسه پیگیری <bdi>{{ pending.operationId }}</bdi>
+            </p>
+            <button pButton *ngIf="!loading" type="button" (click)="sendPending()">
+                پیگیری همان عملیات
+            </button>
+        </div>
+        <section *ngIf="created" class="next-task">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <div>
+                <h2>پیش‌نویس ذخیره شد</h2>
+                <p>
+                    شماره رسمی درخواست صادر نشده است. از اینجا می‌توانید ادامه
+                    دهید.
+                </p>
+                <button pButton (click)="startJourney()" [disabled]="loading">
+                    {{
+                        pendingJourney
+                            ? "پیگیری همان عملیات شروع گردش"
+                            : "ادامه تکمیل پرونده"
+                    }}
+                </button>
+                <p *ngIf="pendingJourney">
+                    شناسه پیگیری <bdi>{{ pendingJourney.key }}</bdi
+                    >؛ نتیجه باید بازیابی شود.
+                </p>
+                <p>
+                    <a [routerLink]="['/loan/applications/drafts', created.id]"
+                        >ادامه ویرایش پیش‌نویس</a
+                    >
+                </p>
+                <a routerLink="/loan/applications">کارتابل درخواست‌های من</a>
+                <details>
+                    <summary>شناسه فنی</summary>
+                    <bdi>{{ created.id }}</bdi>
+                </details>
+            </div>
+        </section>
+    </div>
+</loan-page-frame>

@@ -2,13 +2,13 @@ import { AuthService } from "@/@services/auth-service/auth.service";
 import { NotificationService } from "@/@services/notification/notification.service";
 import { SecurityContextService } from "@/@services/security-context.service";
 import { ConfirmEntryComponent } from "@/components/confirm-entry/confirm-entry.component";
-import { AfterViewInit, Component, OnInit } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
 import { DialogService } from "primeng/dynamicdialog";
 
 
 @Component({ template: '' })
-export class SigningOidcComponent implements OnInit, AfterViewInit {
+export class SigningOidcComponent implements OnInit {
   constructor(
     private auth: AuthService, private router: Router,
     private securityContextService: SecurityContextService,
@@ -16,10 +16,8 @@ export class SigningOidcComponent implements OnInit, AfterViewInit {
     private notificationService: NotificationService) { }
 
   async ngOnInit(): Promise<void> {
-    await this.auth.completeLogin();
-
-  }
-  ngAfterViewInit(): void {
+    const destination = await this.auth.completeLogin();
+    if (!destination) return;
     const isLoginBefor = this.getSessionData('isLoginBefor', 1000 * 60 * 60)//one hours
     if (!isLoginBefor) {
       sessionStorage.setItem('login_status', 'true')
@@ -27,13 +25,14 @@ export class SigningOidcComponent implements OnInit, AfterViewInit {
       this.openConfirmDialog(this.securityContextService.userSecurityContext?.name, this.securityContextService.userSecurityContext?.clientId)
 
     }
+    await this.router.navigateByUrl(destination, { replaceUrl: true });
   }
   openConfirmDialog(userName: string, ClientId: number) {
     this.dialogService
       .open(ConfirmEntryComponent, {
         data: {
           userName,
-          ClientId,
+          clientId: ClientId,
         },
         width: "40%",
         contentStyle: {
@@ -46,6 +45,7 @@ export class SigningOidcComponent implements OnInit, AfterViewInit {
         showHeader: false,
       })
       .onClose.subscribe((res: any) => {
+        if (!res) return;
         this.setSessionData('isLoginBefor', true)
         this.notificationService.insertToSeenNotification(res.systemId, res.systemNotificationIds).subscribe(result => {
         })

@@ -1,0 +1,1231 @@
+{
+  "catalog_version": "Q10-design-1",
+  "status": "DESIGN_EXPORT_NOT_RUNTIME_VERIFIED",
+  "administration": "OWNER-MANAGED DURING DEPLOYMENT",
+  "identifier_scope": "LOCAL_PRODUCT_CATALOG_ONLY_NOT_CENTRAL_IAM_IDENTIFIERS",
+  "source": "corrected requirements sections 6.1–6.38; owner Q10 clarification",
+  "central_contract_status": "OPEN",
+  "entries": [
+    {
+      "stable_id": "loan.menu.applications",
+      "title_fa": "کارتابل و درخواست‌ها",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 1,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.17",
+        "6.18",
+        "6.35"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.menu.payments",
+      "title_fa": "پرداخت و تقسیط",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 2,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.19",
+        "6.3"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.menu.repayments",
+      "title_fa": "وصول و مانده‌ها",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 3,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.22",
+        "6.24",
+        "6.25",
+        "6.26",
+        "6.28"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.menu.collateral",
+      "title_fa": "ضمانت و وثایق",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 4,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.20",
+        "6.21",
+        "6.23"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.menu.accounting",
+      "title_fa": "حسابداری و تبادلات",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 5,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.10",
+        "6.29",
+        "6.30",
+        "6.31",
+        "6.32"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.menu.configuration",
+      "title_fa": "داده پایه و پیکربندی وام",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 6,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.1",
+        "6.2",
+        "6.3",
+        "6.4",
+        "6.5",
+        "6.6",
+        "6.7",
+        "6.8",
+        "6.9",
+        "6.11",
+        "6.12",
+        "6.13",
+        "6.14",
+        "6.15",
+        "6.16",
+        "6.27"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.menu.calculators",
+      "title_fa": "محاسبات و گزارش‌ها",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 7,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.33",
+        "6.34",
+        "6.36"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.menu.administration",
+      "title_fa": "تنظیمات و حسابرسی",
+      "angular_route": null,
+      "parent_menu_id": null,
+      "display_order": 8,
+      "classification": "MENU",
+      "requirement_sections": [
+        "6.37",
+        "6.38"
+      ],
+      "ui_group": null,
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.worklist",
+      "title_fa": "کارتابل",
+      "angular_route": "/loan/worklist",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17",
+        "6.18",
+        "6.19"
+      ],
+      "ui_group": "UI01",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.personnel",
+      "title_fa": "مشخصات کارمند و مستمری‌بگیر",
+      "angular_route": "/loan/personnel",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.35",
+        "6.17",
+        "6.18"
+      ],
+      "ui_group": "UI02",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.invitations",
+      "title_fa": "پیام‌های دریافت وام",
+      "angular_route": "/loan/invitations",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17"
+      ],
+      "ui_group": "UI03",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.invitation-detail",
+      "title_fa": "ثبت و بررسی پیام",
+      "angular_route": "/loan/invitations/:invitationId",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17"
+      ],
+      "ui_group": "UI03",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.applicant-requests",
+      "title_fa": "درخواست‌های من",
+      "angular_route": "/loan/my-applications",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 5,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17",
+        "6.18"
+      ],
+      "ui_group": "UI04",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.applicant-detail",
+      "title_fa": "تکمیل و ارسال درخواست",
+      "angular_route": "/loan/my-applications/:applicationId",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 6,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17",
+        "6.18"
+      ],
+      "ui_group": "UI04",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.guarantor-consents",
+      "title_fa": "اعلام نظر ضمانت",
+      "angular_route": "/loan/guarantor-consents",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 7,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17"
+      ],
+      "ui_group": "UI04",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.manager-reviews",
+      "title_fa": "اعلام نظر مسئول متقاضی",
+      "angular_route": "/loan/manager-reviews",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 8,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17"
+      ],
+      "ui_group": "UI04",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.applications",
+      "title_fa": "درخواست‌های وام",
+      "angular_route": "/loan/applications",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 9,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI05",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.application-detail",
+      "title_fa": "جزئیات درخواست وام",
+      "angular_route": "/loan/applications/:applicationId",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 10,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI05",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.application-review",
+      "title_fa": "بررسی و تایید درخواست",
+      "angular_route": "/loan/applications/:applicationId/review",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 11,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI06",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.application-documents",
+      "title_fa": "مدارک و قرارداد درخواست",
+      "angular_route": "/loan/applications/:applicationId/documents",
+      "parent_menu_id": "loan.menu.applications",
+      "display_order": 12,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI06",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.disbursements",
+      "title_fa": "پرداخت وام",
+      "angular_route": "/loan/disbursements",
+      "parent_menu_id": "loan.menu.payments",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.19"
+      ],
+      "ui_group": "UI07",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.disbursement-detail",
+      "title_fa": "مراحل و استثنائات پرداخت",
+      "angular_route": "/loan/disbursements/:paymentId",
+      "parent_menu_id": "loan.menu.payments",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.19"
+      ],
+      "ui_group": "UI07",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.schedules",
+      "title_fa": "کارت‌های اقساط",
+      "angular_route": "/loan/schedules",
+      "parent_menu_id": "loan.menu.payments",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.3",
+        "6.18",
+        "6.19"
+      ],
+      "ui_group": "UI08",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.schedule-detail",
+      "title_fa": "مشاهده کارت اقساط",
+      "angular_route": "/loan/schedules/:scheduleId",
+      "parent_menu_id": "loan.menu.payments",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.3",
+        "6.18",
+        "6.19"
+      ],
+      "ui_group": "UI08",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.multi-stage-schedule",
+      "title_fa": "تقسیط پرداخت‌های چندمرحله‌ای",
+      "angular_route": "/loan/multi-stage-scheduling",
+      "parent_menu_id": "loan.menu.payments",
+      "display_order": 5,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI08",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.receipts",
+      "title_fa": "وجوه دریافتی و بازپرداخت نقدی",
+      "angular_route": "/loan/receipts",
+      "parent_menu_id": "loan.menu.repayments",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.22"
+      ],
+      "ui_group": "UI09",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.receipt-detail",
+      "title_fa": "تخصیص و قطعی‌سازی وجه",
+      "angular_route": "/loan/receipts/:receiptId",
+      "parent_menu_id": "loan.menu.repayments",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.22"
+      ],
+      "ui_group": "UI09",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.balances",
+      "title_fa": "مانده و تسویه وام",
+      "angular_route": "/loan/balances",
+      "parent_menu_id": "loan.menu.repayments",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.3",
+        "6.22",
+        "6.28"
+      ],
+      "ui_group": "UI10",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.refunds",
+      "title_fa": "پرداخت وجه به کارمند",
+      "angular_route": "/loan/refunds",
+      "parent_menu_id": "loan.menu.repayments",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.26"
+      ],
+      "ui_group": "UI11",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.refund-detail",
+      "title_fa": "جزئیات پرداخت وجه",
+      "angular_route": "/loan/refunds/:refundId",
+      "parent_menu_id": "loan.menu.repayments",
+      "display_order": 5,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.26"
+      ],
+      "ui_group": "UI11",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.repayment-method",
+      "title_fa": "تغییر روش بازپرداخت",
+      "angular_route": "/loan/repayment-method-changes",
+      "parent_menu_id": "loan.menu.repayments",
+      "display_order": 6,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.24"
+      ],
+      "ui_group": "UI14",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.suspensions",
+      "title_fa": "توقف موردی اقساط",
+      "angular_route": "/loan/installment-suspensions",
+      "parent_menu_id": "loan.menu.repayments",
+      "display_order": 7,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.25"
+      ],
+      "ui_group": "UI14",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.guarantors",
+      "title_fa": "ضامنین و سوابق جایگزینی",
+      "angular_route": "/loan/guarantors",
+      "parent_menu_id": "loan.menu.collateral",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.17",
+        "6.18"
+      ],
+      "ui_group": "UI12",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.guarantor-deductions",
+      "title_fa": "کسر اقساط از ضامنین",
+      "angular_route": "/loan/guarantor-deductions",
+      "parent_menu_id": "loan.menu.collateral",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.23"
+      ],
+      "ui_group": "UI12",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.properties",
+      "title_fa": "املاک و ارزیابی",
+      "angular_route": "/loan/properties",
+      "parent_menu_id": "loan.menu.collateral",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI13",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.property-detail",
+      "title_fa": "مشخصات ملک و ارزیابی‌ها",
+      "angular_route": "/loan/properties/:propertyId",
+      "parent_menu_id": "loan.menu.collateral",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI13",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.pledges",
+      "title_fa": "ترهین وثیقه",
+      "angular_route": "/loan/pledges",
+      "parent_menu_id": "loan.menu.collateral",
+      "display_order": 5,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18",
+        "6.19"
+      ],
+      "ui_group": "UI13",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.collateral-replacements",
+      "title_fa": "تعویض وثیقه",
+      "angular_route": "/loan/collateral-replacements",
+      "parent_menu_id": "loan.menu.collateral",
+      "display_order": 6,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.20"
+      ],
+      "ui_group": "UI13",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.collateral-releases",
+      "title_fa": "فک رهن",
+      "angular_route": "/loan/collateral-releases",
+      "parent_menu_id": "loan.menu.collateral",
+      "display_order": 7,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.21"
+      ],
+      "ui_group": "UI13",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.headings",
+      "title_fa": "سرفصل‌های حسابداری",
+      "angular_route": "/loan/account-headings",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.10"
+      ],
+      "ui_group": "UI16",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.account-mappings",
+      "title_fa": "نگاشت سرفصل‌های وام",
+      "angular_route": "/loan/account-mappings",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.10",
+        "6.19"
+      ],
+      "ui_group": "UI16",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.journals",
+      "title_fa": "اسناد حسابداری و تطبیق",
+      "angular_route": "/loan/journals",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.19",
+        "6.20",
+        "6.22",
+        "6.24",
+        "6.25",
+        "6.29",
+        "6.31"
+      ],
+      "ui_group": "UI16",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.journal-detail",
+      "title_fa": "جزئیات و پیگیری سند",
+      "angular_route": "/loan/journals/:journalId",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.19",
+        "6.22",
+        "6.31"
+      ],
+      "ui_group": "UI16",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.transfers",
+      "title_fa": "انتقال پرونده وام",
+      "angular_route": "/loan/transfers",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 5,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.29"
+      ],
+      "ui_group": "UI15",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.transfer-detail",
+      "title_fa": "بررسی انتقال پرونده",
+      "angular_route": "/loan/transfers/:transferId",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 6,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.29"
+      ],
+      "ui_group": "UI15",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.payroll",
+      "title_fa": "ارسال اقساط و دریافت نتیجه حقوق",
+      "angular_route": "/loan/payroll-batches",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 7,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.30",
+        "6.31"
+      ],
+      "ui_group": "UI17",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.payroll-detail",
+      "title_fa": "نتیجه و تطبیق حقوق",
+      "angular_route": "/loan/payroll-batches/:batchId",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 8,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.30",
+        "6.31"
+      ],
+      "ui_group": "UI17",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.samat",
+      "title_fa": "ارسال اطلاعات سمات",
+      "angular_route": "/loan/samat-deliveries",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 9,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.32"
+      ],
+      "ui_group": "UI17",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.inquiries",
+      "title_fa": "پیگیری استعلام‌ها",
+      "angular_route": "/loan/inquiries",
+      "parent_menu_id": "loan.menu.accounting",
+      "display_order": 10,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18"
+      ],
+      "ui_group": "UI17",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.loan-groups",
+      "title_fa": "گروه‌های وام",
+      "angular_route": "/loan/configuration/loan-groups",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.1",
+        "6.8"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.loan-types",
+      "title_fa": "انواع وام و بخشنامه‌ها",
+      "angular_route": "/loan/configuration/loan-types",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.2"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.document-types",
+      "title_fa": "انواع اسناد و مدارک",
+      "angular_route": "/loan/configuration/document-types",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.6"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.deduction-codes",
+      "title_fa": "کدهای کسری و اضافی",
+      "angular_route": "/loan/configuration/deduction-codes",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.7"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.debt-branches",
+      "title_fa": "کد شعبه بدهی",
+      "angular_route": "/loan/configuration/debt-branches",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 5,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.9"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.notaries",
+      "title_fa": "دفاتر اسناد رسمی",
+      "angular_route": "/loan/configuration/notaries",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 6,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.11"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.appraiser-organizations",
+      "title_fa": "سازمان‌های معرفی‌کننده ارزیاب",
+      "angular_route": "/loan/configuration/appraiser-organizations",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 7,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.12"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.appraisers",
+      "title_fa": "ارزیاب‌ها",
+      "angular_route": "/loan/configuration/appraisers",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 8,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.13"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.appraisal-tariffs",
+      "title_fa": "تعرفه‌های ارزیابی",
+      "angular_route": "/loan/configuration/appraisal-tariffs",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 9,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.14"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.non-pledge-reasons",
+      "title_fa": "دلایل غیرقابل‌ترهین بودن ملک",
+      "angular_route": "/loan/configuration/non-pledge-reasons",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 10,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.15"
+      ],
+      "ui_group": "UI18",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.loan-rules",
+      "title_fa": "قوانین و نسخه‌های وام",
+      "angular_route": "/loan/configuration/loan-rules",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 11,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.3",
+        "6.4"
+      ],
+      "ui_group": "UI19",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.loan-rule-detail",
+      "title_fa": "تنظیم و کپی قانون وام",
+      "angular_route": "/loan/configuration/loan-rules/:ruleId",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 12,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.3",
+        "6.4"
+      ],
+      "ui_group": "UI19",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.formulas",
+      "title_fa": "فرمول‌ها و متغیرها",
+      "angular_route": "/loan/configuration/formulas",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 13,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.5"
+      ],
+      "ui_group": "UI19",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.formula-detail",
+      "title_fa": "تعریف و بررسی فرمول",
+      "angular_route": "/loan/configuration/formulas/:formulaId",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 14,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.5"
+      ],
+      "ui_group": "UI19",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.special-groups",
+      "title_fa": "گروه‌های ویژه و مخاطبان",
+      "angular_route": "/loan/configuration/special-groups",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 15,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.16"
+      ],
+      "ui_group": "UI20",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.business-authorizations",
+      "title_fa": "مجوزهای استثنای کسب‌وکار",
+      "angular_route": "/loan/business-authorizations",
+      "parent_menu_id": "loan.menu.configuration",
+      "display_order": 16,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.27"
+      ],
+      "ui_group": "UI20",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.loan-calculator",
+      "title_fa": "ماشین حساب تسهیلاتی",
+      "angular_route": "/loan/calculators/loan",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.33"
+      ],
+      "ui_group": "UI21",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.penalty-calculator",
+      "title_fa": "محاسبه جریمه دیرکرد",
+      "angular_route": "/loan/calculators/penalty",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.34"
+      ],
+      "ui_group": "UI21",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.reports",
+      "title_fa": "گزارش‌ها",
+      "angular_route": "/loan/reports",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.settings",
+      "title_fa": "تنظیمات سامانه وام",
+      "angular_route": "/loan/settings",
+      "parent_menu_id": "loan.menu.administration",
+      "display_order": 1,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.37"
+      ],
+      "ui_group": "UI23",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.audit",
+      "title_fa": "سوابق عملیات",
+      "angular_route": "/loan/audit",
+      "parent_menu_id": "loan.menu.administration",
+      "display_order": 2,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.18",
+        "6.19",
+        "6.21",
+        "6.27"
+      ],
+      "ui_group": "UI23",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.operation-status",
+      "title_fa": "پیگیری نتیجه عملیات",
+      "angular_route": "/loan/operations/:operationId",
+      "parent_menu_id": "loan.menu.administration",
+      "display_order": 3,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.19",
+        "6.22",
+        "6.30"
+      ],
+      "ui_group": "UI23",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.migration-review",
+      "title_fa": "بررسی و تطبیق مهاجرت",
+      "angular_route": "/loan/migration-review",
+      "parent_menu_id": "loan.menu.administration",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.38"
+      ],
+      "ui_group": "UI24",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-01",
+      "title_fa": "لیست کلیه اطلاعات پایه",
+      "angular_route": "/loan/reports/rpt01",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 4,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-02",
+      "title_fa": "وام‌های پرداختی به تفکیک منطقه و شعبه",
+      "angular_route": "/loan/reports/rpt02",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 5,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-03",
+      "title_fa": "وام‌های درخواستی به تفکیک منطقه و شعبه",
+      "angular_route": "/loan/reports/rpt03",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 6,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-04",
+      "title_fa": "وام‌های درخواستی کارمند",
+      "angular_route": "/loan/reports/rpt04",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 7,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-05",
+      "title_fa": "مانده وام‌ها",
+      "angular_route": "/loan/reports/rpt05",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 8,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-06",
+      "title_fa": "سود و کارمزد به تفکیک سال",
+      "angular_route": "/loan/reports/rpt06",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 9,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-07",
+      "title_fa": "اقساط معوقه به تفکیک منطقه و شعبه",
+      "angular_route": "/loan/reports/rpt07",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 10,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-08",
+      "title_fa": "اقساط معوقه کارمند",
+      "angular_route": "/loan/reports/rpt08",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 11,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-09",
+      "title_fa": "بستانکاران",
+      "angular_route": "/loan/reports/rpt09",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 12,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-10",
+      "title_fa": "اقساط به تفکیک کارمند",
+      "angular_route": "/loan/reports/rpt10",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 13,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-11",
+      "title_fa": "اقساط ماهیانه",
+      "angular_route": "/loan/reports/rpt11",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 14,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-12",
+      "title_fa": "اقساط ارسالی به حقوق و دستمزد",
+      "angular_route": "/loan/reports/rpt12",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 15,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-13",
+      "title_fa": "وام‌های قابل پرداخت",
+      "angular_route": "/loan/reports/rpt13",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 16,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-14",
+      "title_fa": "اقساط وصول‌شده در سررسید و معوق",
+      "angular_route": "/loan/reports/rpt14",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 17,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-15",
+      "title_fa": "ترهین مازاد ملک",
+      "angular_route": "/loan/reports/rpt15",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 18,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-16",
+      "title_fa": "اسناد فک‌رهن‌شده",
+      "angular_route": "/loan/reports/rpt16",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 19,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    },
+    {
+      "stable_id": "loan.page.report-17",
+      "title_fa": "همکاران دارای سند پشتوانه فک‌رهن‌شده",
+      "angular_route": "/loan/reports/rpt17",
+      "parent_menu_id": "loan.menu.calculators",
+      "display_order": 20,
+      "classification": "PAGE",
+      "requirement_sections": [
+        "6.36"
+      ],
+      "ui_group": "UI22",
+      "implementation_status": "NOT_IMPLEMENTED_BY_THIS_TASK"
+    }
+  ]
+}

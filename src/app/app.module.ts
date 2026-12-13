@@ -1,8 +1,9 @@
+import { FoundationHttpInterceptor } from './foundation/http/foundation-http.interceptor';
+import { RequestStatusComponent } from './foundation/ui/request-status.component';
 import { PhotoService } from '@/demo/service/photo.service';
-import { HashLocationStrategy, LocationStrategy } from '@angular/common';
+import { CommonModule, HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { NgHttpLoaderModule } from 'ng-http-loader';
 import { MessageService } from 'primeng/api';
 import { BlockUIModule } from 'primeng/blockui';
 import { CardModule } from 'primeng/card';
@@ -23,18 +24,21 @@ import { AppLayoutModule } from './layout/app.layout.module';
 import { SigningOidcComponent } from './oidc-components/signing-oidc.component';
 import { SignOutOidcComponent } from './oidc-components/signout-oidc.component';
 import { DialogService } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
 
 
 @NgModule({
     declarations: [AppComponent, NotfoundComponent,SigningOidcComponent,SignOutOidcComponent],
     imports: [
+        CommonModule,
         AppRoutingModule,
         AppLayoutModule,
         ToastModule,
         BlockUIModule,
         ProgressSpinnerModule,
-        NgHttpLoaderModule.forRoot(),
-        CardModule
+        RequestStatusComponent,
+        CardModule,
+        ButtonModule
     ],
     providers: [
         { provide: LocationStrategy, useClass: HashLocationStrategy },
@@ -48,6 +52,7 @@ import { DialogService } from 'primeng/dynamicdialog';
         MessageService,
         SystemResourceService,
         DialogService,
+        { provide: HTTP_INTERCEPTORS, useClass: FoundationHttpInterceptor, multi: true },
         {
             provide: HTTP_INTERCEPTORS,
             useClass: HttpInterceptorSerivce,

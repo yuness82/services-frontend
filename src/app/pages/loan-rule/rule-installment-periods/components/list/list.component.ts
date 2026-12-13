@@ -73,6 +73,7 @@ export class RuleInstallmentPeriodsListComponent implements OnInit {
     }
 
     fetchData() {
+        if (this.loanRuleFormService.configurationRevision && Number(this.loanRuleFormService.loanRuleId) === Number(this.ruleInstallmentPeriodsId)) return;
         this.ruleInstallmentPeriodsService.getRuleInstallmentPeriodsId(this.ruleInstallmentPeriodsId).subscribe({
             next: (res) => {
                 this.sorted = res.data.sort((a, b) => a.periodNo - b.periodNo);

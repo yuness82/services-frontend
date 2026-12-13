@@ -216,16 +216,16 @@
 
     <!-- نتیجه کسب‌وکار (فقط پاسخ 200 معتبر) -->
     <div *ngIf="!technicalError && hasResult">
-        <div class="border-round p-3 mb-3" [ngClass]="result.eligible ? 'bg-green-100' : 'bg-red-100'">
+        <div class="border-round p-3 mb-3" [ngClass]="!result.eligible ? 'bg-red-100' : hasDeferredChecks ? 'bg-orange-100' : 'bg-green-100'">
             <div class="flex align-items-center mb-1">
                 <i class="pi mr-2 text-xl"
-                    [ngClass]="result.eligible ? 'pi-check-circle text-green-500' : 'pi-times-circle text-red-600'"></i>
+                    [ngClass]="!result.eligible ? 'pi-times-circle text-red-600' : hasDeferredChecks ? 'pi-exclamation-triangle text-orange-600' : 'pi-check-circle text-green-500'"></i>
                 <span class="text-xl font-semibold"
-                    [ngClass]="result.eligible ? 'text-green-500' : 'text-red-600'">{{
-                    result.eligible ? 'واجد شرایط است' : 'واجد شرایط نیست' }}</span>
+                    [ngClass]="!result.eligible ? 'text-red-600' : hasDeferredChecks ? 'text-orange-600' : 'text-green-500'">{{
+                    !result.eligible ? 'شرایط بررسی‌شده احراز نشد' : hasDeferredChecks ? 'بررسی ناقص است' : 'شرایط بررسی‌شده احراز شد' }}</span>
             </div>
             <div class="text-color-secondary text-sm mb-0">
-                نتیجه واقعی دریافت‌شده از سرور با کد HTTP 200.
+                این نتیجه مربوط به بررسی‌های انجام‌شده است و مجوز نهایی پرداخت وام محسوب نمی‌شود.
             </div>
             <div *ngIf="result.ruleId !== null && result.ruleId !== undefined" class="mt-1">
                 قانون اعمال‌شده: شماره <span dir="ltr" class="font-medium">{{ result.ruleId }}</span>
@@ -234,7 +234,7 @@
 
         <div *ngIf="hasReasons" class="mb-3">
             <h6 class="m-0 mb-2">دلایل اعلام‌شده توسط سرور</h6>
-            <p-table [value]="result.reasons" styleClass="p-datatable-striped">
+            <aja-dynamic-table [tableData]="result.reasons" styleClass="p-datatable-striped" [lazy]="false" [paginator]="false" [restoreQueryParams]="false">
                 <ng-template pTemplate="header">
                     <tr>
                         <th style="width: 3rem">ردیف</th>
@@ -255,7 +255,7 @@
                         <td *ngIf="hasReasonDetails()"><span dir="ltr">{{ reasonActual(reason) }}</span></td>
                     </tr>
                 </ng-template>
-            </p-table>
+            </aja-dynamic-table>
         </div>
 
         <div *ngIf="!hasReasons" class="mb-3 text-color-secondary">

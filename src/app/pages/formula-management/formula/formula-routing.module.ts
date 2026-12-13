@@ -1,46 +1,11 @@
-import { RouterModule, Routes } from "@angular/router";
-import { NgModule } from "@angular/core";
-import { FormulaListComponent } from "./component/list/list.component";
-import { CreateUpdateComponent } from "./component/create-update/create-update.component";
-import { FormulaComponent } from "./formula.component";
-import { AuthGuard } from "@/@services/auth.guard";
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
 
+// Historic record identifiers belong to a different contract. Open the authorized list.
 const routes: Routes = [
-  {
-    path: "",
-    component: FormulaComponent,
-    children: [
-      {
-        path: "",
-        component: FormulaListComponent,
-        canActivate: [AuthGuard],
-
-
-      },
-      {
-        path: "create",
-        component: CreateUpdateComponent,
-        canActivate: [AuthGuard],
-
-
-      },
-      {
-        path: "edit/:id/:category",
-        component: CreateUpdateComponent,
-        canActivate: [AuthGuard],
-
-
-      },
-      {
-        path: '**',
-        redirectTo: ''
-      }
-    ]
-  },
+    { path: '', pathMatch: 'full', redirectTo: '/loan/configuration/formula-definitions' },
+    { path: '**', redirectTo: '/loan/configuration/formula-definitions' },
 ];
 
-@NgModule({
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
-})
-export class FormulaRoutingModule { }
+@NgModule({imports: [RouterModule.forChild(routes)], exports: [RouterModule]})
+export class FormulaRoutingModule {}

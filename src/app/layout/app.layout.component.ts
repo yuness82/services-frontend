@@ -1,4 +1,4 @@
-import { Component, OnDestroy, Renderer2, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, Renderer2, ViewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { LayoutService } from "./service/app.layout.service";
@@ -12,6 +12,9 @@ import { AppTopBarComponent } from './topbar/app.topbar.component';
 export class AppLayoutComponent implements OnDestroy {
 
     overlayMenuOpenSubscription: Subscription;
+    private routerNavigation: Subscription;
+    private menuCloseSubscription: Subscription;
+    private desktop: boolean;
 
     menuOutsideClickListener: any;
 
@@ -22,7 +25,9 @@ export class AppLayoutComponent implements OnDestroy {
     @ViewChild(AppTopBarComponent) appTopbar!: AppTopBarComponent;
 
     constructor(public layoutService: LayoutService, public renderer: Renderer2, public router: Router) {
+        this.desktop = layoutService.isDesktop();
         this.layoutService.changeDirection()
+        this.menuCloseSubscription = this.layoutService.menuClosed$.subscribe(() => this.hideMenu());
         this.overlayMenuOpenSubscription = this.layoutService.overlayOpen$.subscribe(() => {
             if (!this.menuOutsideClickListener) {
                 this.menuOutsideClickListener = this.renderer.listen('document', 'click', event => {
@@ -51,11 +56,35 @@ export class AppLayoutComponent implements OnDestroy {
             }
         });
 
-        this.router.events.pipe(filter(event => event instanceof NavigationEnd))
+        this.routerNavigation = this.router.events.pipe(filter(event => event instanceof NavigationEnd))
             .subscribe(() => {
                 this.hideMenu();
                 this.hideProfileMenu();
             });
+    }
+
+    focusMain(event: Event) {
+        event.preventDefault();
+        document.getElementById('main-content')?.focus();
+    }
+
+    @HostListener('window:resize')
+    onViewportChange(): void {
+        const desktop = this.layoutService.isDesktop();
+        if (desktop !== this.desktop) {
+            this.hideMenu();
+            this.hideProfileMenu();
+            this.desktop = desktop;
+        }
+    }
+
+    dismissMenus(): void {
+        const menuWasOpen = this.layoutService.state.staticMenuMobileActive || this.layoutService.state.overlayMenuActive;
+        const profileWasOpen = this.layoutService.state.profileSidebarVisible;
+        this.hideMenu();
+        this.hideProfileMenu();
+        if (menuWasOpen) this.appTopbar?.menuButton?.nativeElement.focus();
+        else if (profileWasOpen) this.appTopbar?.topbarMenuButton?.nativeElement.focus();
     }
 
     hideMenu() {
@@ -111,6 +140,11 @@ export class AppLayoutComponent implements OnDestroy {
     }
 
     ngOnDestroy() {
+        this.hideMenu();
+        this.hideProfileMenu();
+        this.menuCloseSubscription.unsubscribe();
+        this.routerNavigation?.unsubscribe();
+        this.profileMenuOutsideClickListener?.();
         if (this.overlayMenuOpenSubscription) {
             this.overlayMenuOpenSubscription.unsubscribe();
         }

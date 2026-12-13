@@ -1,1 +1,55 @@
-<div></div>
+<section class="desk" dir="rtl">
+    <header class="desk-head">
+        <div>
+            <span class="date"><i class="pi pi-calendar" aria-hidden="true"></i>{{ today }}</span>
+            <h1>میز کار وام</h1>
+        </div>
+        <button
+            pButton
+            type="button"
+            class="p-button-outlined"
+            icon="pi pi-refresh"
+            label="به‌روزرسانی آمار"
+            (click)="reload()"
+        ></button>
+    </header>
+    <ng-container *ngIf="view$ | async as view">
+        <section *ngIf="view.cards.length" class="metrics" aria-label="خلاصهٔ فعالیت">
+            <a class="metric" *ngFor="let card of view.cards" [routerLink]="card.path">
+                <span class="metric-icon"><i class="pi" [ngClass]="card.icon" aria-hidden="true"></i></span>
+                <span>{{ card.title }}</span
+                ><ng-container *ngIf="card.value$ | async as data">
+                    <strong *ngIf="data.value" dir="ltr">{{ data.value }}</strong
+                    ><small *ngIf="data.error" role="alert">{{ data.error }}</small>
+                    <small *ngFor="let state of data.states">{{ state.title }} · {{ state.count }}</small>
+                    <p-skeleton *ngIf="!data.value && !data.error" width="3rem" height="2rem"></p-skeleton>
+                </ng-container>
+            </a>
+        </section>
+        <section class="directory">
+            <header>
+                <h2>دسترسی سریع</h2>
+                <label class="search"
+                    ><i class="pi pi-search" aria-hidden="true"></i
+                    ><input
+                        pInputText
+                        [(ngModel)]="query"
+                        aria-label="جستجو در منوی من"
+                        placeholder="جستجو در منوی من"
+                /></label>
+            </header>
+            <div class="link-grid">
+                <a *ngFor="let item of matching(view.links)" [routerLink]="item.path"
+                    >{{ item.title }}<i class="pi pi-arrow-left" aria-hidden="true"></i
+                ></a>
+            </div>
+            <p *ngIf="!view.menuReady" role="status">
+                منوی حساب هنوز دریافت نشده است. وضعیت اتصال و گزینهٔ تلاش مجدد در منوی اصلی نمایش داده می‌شود.
+            </p>
+            <p *ngIf="view.menuReady && !view.links.length">
+                برای این حساب پیوندی در منوی الماس ثبت نشده است.
+            </p>
+            <p *ngIf="view.links.length && !matching(view.links).length">پیوندی با این نام پیدا نشد.</p>
+        </section>
+    </ng-container>
+</section>

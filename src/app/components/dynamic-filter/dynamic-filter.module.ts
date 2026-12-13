@@ -33,7 +33,7 @@ import { ApplicantFinderModule } from '../applicant-finder/applicant-finder.modu
     InputSwitchModule,
     MultiSelectModule,
     OrganFinderModule,
-    // PlaceFinderModule,
+    PlaceFinderModule,
     AutoCompleteModule,
     PersonalFinderModule,
     DutyPersonalFinderModule,

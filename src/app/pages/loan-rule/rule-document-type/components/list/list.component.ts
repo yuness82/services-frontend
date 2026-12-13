@@ -66,6 +66,7 @@ export class RuleDocumentTypeListComponent implements OnInit {
 
 
     fetchData() {
+        if (this.loanRuleFormService.configurationRevision && Number(this.loanRuleFormService.loanRuleId) === Number(this.ruleDocumentTypeId)) return;
         this.ruleStopInstallmentDeductMonth.getRuleStopInstallmentDeductMonthId(this.ruleDocumentTypeId).subscribe({
             next: (res) => {
                 this.loanRuleFormService.ruleStopInstallmentDeductMonth.patchValue({ monthId: res.data.map(s => s.monthId) })
