@@ -7,6 +7,7 @@ import { NonPaymentModifyCreateComponent } from "./non-payment/components/modify
 import { AuthGuard } from "@/@services/auth.guard";
 const routes: Routes = [
   {path:'configuration/workflow-templates',loadComponent:()=>import('../workflow-templates/workflow.component').then(m=>m.WorkflowComponent),canActivate:[AuthGuard],canDeactivate:[(component:{canLeave():boolean})=>component.canLeave()]},
+  {path:'configuration/workflow-posts',loadComponent:()=>import('../workflow-templates/organization-posts.component').then(m=>m.OrganizationPostsComponent),canActivate:[AuthGuard]},
   {path:'configuration/debt-codes',loadComponent:()=>import('../loan-catalog/debt-codes.component').then(m=>m.DebtCodesComponent),canActivate:[AuthGuard]},
   {path:'applications/guarantees',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'guarantor'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'applications/technical-review',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'administrator'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},

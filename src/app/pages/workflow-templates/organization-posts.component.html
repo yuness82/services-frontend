@@ -1,0 +1,40 @@
+<main dir="rtl" class="post-config" [attr.aria-busy]="busy||loadingTree||loadingPosts">
+  <loan-administration-nav></loan-administration-nav>
+  <header><div><p>مدیریت وام / تنظیمات سازمانی</p><h1>پست‌های سازمان</h1><p>عنوان‌های گردش‌کار را به پست‌های واقعی همان سازمان وصل و اولویت را تعیین کنید.</p></div></header>
+  <nav class="subnav"><a routerLink="/loan/configuration/workflow-templates">طراحی گردش‌کار</a><a routerLink="/loan/configuration/workflow-posts" aria-current="page">پست‌های سازمان</a></nav>
+  <section class="card">
+    <label>۱. سازمان</label>
+    <p class="hint">شاخه‌ها هنگام بازکردن از OAuth دریافت می‌شوند. فقط سازمان‌های مجاز نشست شما قابل انتخاب‌اند.</p>
+    <div *ngIf="loadingTree" role="status">در حال دریافت سازمان‌های ریشه از OAuth…</div>
+    <div *ngIf="treeError" class="error" role="alert">{{treeError}} <button type="button" (click)="retryChildren()" [disabled]="loadingTree">تلاش دوباره</button></div>
+    <div *ngIf="!loadingTree&&!treeError&&!organizationNodes.length" class="empty">سازمان ریشه‌ای از OAuth دریافت نشد.</div>
+    <p-tree
+      *ngIf="organizationNodes.length"
+      [value]="organizationNodes"
+      selectionMode="single"
+      [(selection)]="selectedNode"
+      [loading]="loadingTree"
+      (onNodeExpand)="loadChildren($event)"
+      (onNodeSelect)="chooseUnit($event)">
+      <ng-template let-node pTemplate="default">
+        <span>{{node.label}}</span>
+        <span *ngIf="node.data?.assignable" class="assignable-tag">قابل انتخاب</span>
+      </ng-template>
+    </p-tree>
+    <p *ngIf="selectedNode" class="selected-unit">سازمان انتخاب‌شده: <strong>{{selectedNode.label}}</strong></p>
+  </section>
+  <section class="card" *ngIf="selectedUnit">
+    <div class="section-title"><div><h2>۲. پست‌های قابل تخصیص</h2><p>اولویت ۱ بالاترین اولویت است. پست‌ها از فهرست مرکزی همان سازمان می‌آیند.</p></div><button type="button" (click)="refresh()" [disabled]="loadingPosts||busy">بازخوانی</button></div>
+    <div *ngIf="loadingPosts" role="status">در حال دریافت پست‌های سازمان از OAuth…</div>
+    <div *ngIf="error" class="error" role="alert">{{error}}</div>
+    <div *ngIf="notice" class="success" role="status">{{notice}}</div>
+    <div class="empty" *ngIf="!loadingPosts&&state?.posts?.length===0">برای این سازمان پستی از فهرست مرکزی دریافت نشد.</div>
+    <div class="table-wrap" *ngIf="state?.posts?.length">
+      <table><thead><tr><th>عنوان گردش‌کار</th><th>پست واقعی سازمان</th><th>اولویت</th><th>ترتیب</th><th></th></tr></thead>
+        <tbody><tr *ngFor="let row of assignments;let i=index"><td><select [(ngModel)]="row.role" (ngModelChange)="changed()"><option *ngFor="let role of roles" [ngValue]="role.code">{{role.title}}</option></select></td><td><select [(ngModel)]="row.postId" (ngModelChange)="changed()"><option [ngValue]="null">پست را انتخاب کنید</option><option *ngFor="let post of state?.posts" [ngValue]="post.id">{{post.title}}</option></select></td><td><input type="number" min="1" step="1" [(ngModel)]="row.priority" (ngModelChange)="changed()" [attr.aria-label]="'اولویت ردیف '+(i+1)"></td><td>{{row.priority===1?'بالاترین':''}}</td><td><button type="button" class="remove" (click)="remove(i)" [disabled]="busy">حذف</button></td></tr></tbody>
+      </table>
+      <p class="hint">هر پست و هر عدد اولویت در این سازمان فقط یک‌بار ثبت می‌شود. متصدی پست و مجوز دسترسی از این صفحه تعیین نمی‌شود.</p>
+      <div class="actions"><button type="button" (click)="add()" [disabled]="busy||loadingPosts">افزودن پست</button><button type="button" class="primary" (click)="save()" [disabled]="!valid()||busy||!dirty">{{busy?'در حال ذخیره…':'ذخیره تنظیمات'}}</button></div>
+    </div>
+  </section>
+</main>
