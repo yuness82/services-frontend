@@ -148,14 +148,13 @@ describe('Formula workspace revision safety', () => {
         expect((c.definition.expression as any).value).toBe('7');
         http.expectNone(match('/' + id));
     });
-    it('cancels a new-draft purpose switch while retaining its expression', async () => {
+    it('switches purpose on a new draft while retaining its expression', async () => {
         c.newDraft(true);
         (c.definition.expression as any).value = '7';
         c.changed();
         c.changePurpose('total-fee');
-        (document.querySelector('dialog button') as HTMLButtonElement).click();
         await f.whenStable();
-        expect(c.definition.purpose).toBe('total-loan');
+        expect(c.definition.purpose).toBe('total-fee');
         expect((c.definition.expression as any).value).toBe('7');
         http.expectNone((r) => r.method === 'POST');
     });

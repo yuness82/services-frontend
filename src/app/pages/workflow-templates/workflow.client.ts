@@ -20,7 +20,6 @@ export interface Definition {
     description: string;
     purpose: string;
     typeId: string | null;
-    policyVersionId: string | null;
     steps: Step[];
 }
 export interface Revision {
@@ -50,8 +49,10 @@ export interface Summary {
     description: string;
     purpose: string;
     typeId: string | null;
-    policyVersionId: string | null;
     startUnit: string | null;
+    startPost?: string | null;
+    unitTitles?: string | null;
+    postTitles?: string | null;
     version: number;
     revision: number;
     count: number;
@@ -70,7 +71,6 @@ export interface Post {
 export interface Options {
     units: Unit[];
     types: { id: string; title: string }[];
-    policies: { id: string; version: number; typeId: string }[];
 }
 export function ordered(steps: Step[]) {
     steps.forEach((s, i) => (s.next = steps[i + 1]?.id ?? null));
@@ -97,8 +97,17 @@ export class WorkflowClient {
     read(id: string) {
         return this.http.get<Snapshot>(this.url + '/' + id);
     }
-    create(id: string, definition: Definition) {
-        return this.http.post<Snapshot>(this.url, { id, definition });
+    create(
+        id: string,
+        definition: Definition,
+        startPostIds?: number[],
+        startPostTitles?: Record<string, string>,
+    ) {
+        return this.http.post<Snapshot & { createdCount?: number; createdIds?: string[] }>(this.url, {
+            id,
+            definition,
+            ...(startPostIds?.length ? { startPostIds, startPostTitles } : {}),
+        });
     }
     edit(id: string, base: Revision, definition: Definition) {
         return this.http.put<Snapshot>(this.url + '/' + id, {

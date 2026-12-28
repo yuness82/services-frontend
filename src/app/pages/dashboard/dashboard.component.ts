@@ -42,12 +42,6 @@ export class DashboardComponent {
     query = '';
     private readonly summaries: Summary[] = [
         {
-            path: '/loan/configuration/loan-groups',
-            title: 'گروه‌های وام',
-            icon: 'pi-sitemap',
-            read: () => this.catalog.list('groups', { limit: '100' }),
-        },
-        {
             path: '/loan/configuration/loan-types',
             title: 'انواع وام',
             icon: 'pi-th-large',

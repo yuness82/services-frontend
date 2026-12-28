@@ -37,3 +37,21 @@ html {
 @import "assets/layout/styles/enterprise";
 
 @import "app/layout/loan-shell";
+
+.scoring-dropdown-panel.p-dropdown-panel {
+    max-width: min(36rem, 92vw) !important;
+}
+
+.scoring-dropdown-panel.p-dropdown-panel .p-dropdown-items .p-dropdown-item {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+    padding: 0.55rem 0.75rem;
+}
+
+.scoring-dropdown-panel.p-dropdown-panel .p-dropdown-filter {
+    width: 100%;
+    direction: rtl;
+    text-align: right;
+}

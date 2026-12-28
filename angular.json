@@ -118,8 +118,8 @@
                     "options": {
                         "browserTarget": "sakai-ng:build",
                         "ssl": true,
-                        "sslKey": ".local/tls/ssl.key",
-                        "sslCert": ".local/tls/ssl.crt"
+                        "sslKey": "src/assets/crt/ssl.key",
+                        "sslCert": "src/assets/crt/ssl.crt"
                     },
                     "configurations": {
                         "production": {

@@ -1,4 +1,4 @@
-<aja-dynamic-filter [formOptions]="formOptions" pageTitle="انواع اطلاعات پایه" (onFilterForm)="onFilterData($event)"
+﻿<aja-dynamic-filter [formOptions]="formOptions" pageTitle="انواع اطلاعات پایه" (onFilterForm)="onFilterData($event)"
   (onFormReset)="onFormReset($event)"></aja-dynamic-filter>
 
 <p-panel class="w-full block mt-4" status="primary">
@@ -23,11 +23,11 @@
   </div>
   <aja-dynamic-table  [customSort]="true" selectionMode="single"
     [(selection)]="selectedBaseInfo" [loading]="isLoading" [loadingIcon]="'pi-circle-o-notch'" [tableData]="values?.data"
-    [total]="values?.total" (onLazyLoad)="tablePagination.onLazyLoad($event)" (onSort)="onSortChange()" [lazy]="true" [paginator]="true" [rows]="5" [rowsPerPageOptions]="[5,10,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false">
+    [total]="values?.total" (onLazyLoad)="tablePagination.onLazyLoad($event)" (onSort)="onSortChange()" [lazy]="true" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10,20,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false">
     <ng-template pTemplate="header">
       <tr>
-        <th>
-          <span>#</span>
+        <th class="row-index-col">
+          <span>ردیف</span>
         </th>
         <th pSortableColumn="table_name">نام اطلاعات پایه
           <p-sortIcon field="table_name">
@@ -47,13 +47,6 @@
           <i *ngIf="!value.isEditable" class="pi pi-times"></i><!--was close-->
         </td>
 
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage" let-columns>
-      <tr>
-        <td [attr.colspan]="3" class="text-center">
-          اطلاعاتی یافت نشد
-        </td>
       </tr>
     </ng-template>
   </aja-dynamic-table>

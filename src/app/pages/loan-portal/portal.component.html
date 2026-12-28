@@ -1,0 +1,540 @@
+<loan-page-frame
+    title="پرتال شخصی تسهیلات من"
+    description="نمای جامع مالی، نمودارهای تحلیلی، امتیازبندی، اقساط، تسهیلات قابل دریافت و ابزارهای هوشمند تصمیم‌گیری."
+    [loading]="loading"
+    [error]="error"
+>
+    <div dir="rtl" class="admin-workspace portal-shell">
+        <!-- Skeleton Loading State -->
+        <div *ngIf="loading && !data">
+            <div class="portal-kpi-grid">
+                <p-skeleton *ngFor="let i of [1,2,3,4,5,6]" height="5.5rem" borderRadius="0.9rem"></p-skeleton>
+            </div>
+            <div class="portal-grid-2">
+                <p-skeleton height="18rem" borderRadius="0.95rem"></p-skeleton>
+                <p-skeleton height="18rem" borderRadius="0.95rem"></p-skeleton>
+            </div>
+        </div>
+
+        <ng-container *ngIf="data">
+            <!-- Row 1: Welcome & User Header -->
+            <header class="portal-header-card">
+                <div>
+                    <h2>خوش آمدید، {{ data.actor?.actorId }}</h2>
+                    <p>آخرین به‌روزرسانی اطلاعات: {{ data.overview?.lastUpdatedAt | persianTimestamp }}</p>
+                </div>
+                <div class="workspace-actions">
+                    <button pButton type="button" icon="pi pi-plus" label="ثبت درخواست جدید" class="p-button-sm" style="background: #0d9488; border-color: #0d9488" (click)="navigate('/loan/applications/new-draft')"></button>
+                    <button pButton type="button" icon="pi pi-refresh" label="بروزرسانی" class="p-button-sm p-button-outlined" style="color: #fff; border-color: rgba(255,255,255,0.45)" (click)="loadDashboard()"></button>
+                </div>
+            </header>
+
+            <p *ngIf="success" role="status" class="workspace-alert" style="background: #ecfdf5; border-color: #6ee7b7; color: #065f46">
+                {{ success }}
+            </p>
+
+            <!-- Important Action-Oriented Alerts -->
+            <div class="portal-alerts" *ngIf="data.alerts?.length">
+                <div *ngFor="let a of data.alerts" class="portal-alert-row" [ngClass]="a.severity">
+                    <span><strong>{{ a.title }}</strong></span>
+                    <button pButton type="button" class="p-button-sm p-button-outlined" [label]="a.actionLabel" (click)="goSection(a.route)"></button>
+                </div>
+            </div>
+
+            <!-- Section Navigation Tabs -->
+            <nav class="portal-tabs" aria-label="بخش‌های داشبورد شخصی">
+                <button
+                    *ngFor="let s of sections"
+                    pButton
+                    type="button"
+                    [icon]="s.icon"
+                    [label]="s.id === 'notifications' && unreadNotificationCount ? s.label + ' (' + unreadNotificationCount + ')' : s.label"
+                    [class]="activeSection === s.id ? 'p-button-sm admin-primary' : 'p-button-sm p-button-outlined p-button-secondary'"
+                    (click)="goSection(s.id)"
+                ></button>
+            </nav>
+
+            <!-- OVERVIEW TAB (Rows 2 - 8 Visual Financial Dashboard) -->
+            <section *ngIf="activeSection === 'overview'" aria-label="نمای کلی مالی">
+                <!-- Row 2: 6 Summary KPI Cards -->
+                <div class="portal-kpi-grid" *ngIf="data.overview as o">
+                    <button type="button" class="portal-kpi-card" (click)="goSection('installments')">
+                        <div class="portal-kpi-top"><span class="portal-kpi-label">کل وام‌های دریافتی</span><span class="portal-kpi-icon"><i class="pi pi-briefcase"></i></span></div>
+                        <span class="portal-kpi-value">{{ o.totalLoansReceived }}</span>
+                    </button>
+                    <button type="button" class="portal-kpi-card accent-teal" (click)="goSection('installments')">
+                        <div class="portal-kpi-top"><span class="portal-kpi-label">وام‌های فعال / تسویه</span><span class="portal-kpi-icon"><i class="pi pi-check-circle"></i></span></div>
+                        <span class="portal-kpi-value">{{ o.activeLoans }} / {{ o.settledLoans }}</span>
+                    </button>
+                    <button type="button" class="portal-kpi-card accent-amber" (click)="goSection('installments')">
+                        <div class="portal-kpi-top"><span class="portal-kpi-label">مانده بدهی فعلی</span><span class="portal-kpi-icon"><i class="pi pi-wallet"></i></span></div>
+                        <span class="portal-kpi-value" style="font-size: 1.02rem">{{ money(o.remainingBalance) }}</span>
+                    </button>
+                    <button type="button" class="portal-kpi-card accent-green" (click)="goSection('installments')">
+                        <div class="portal-kpi-top"><span class="portal-kpi-label">مجموع بازپرداخت‌شده</span><span class="portal-kpi-icon"><i class="pi pi-chart-line"></i></span></div>
+                        <span class="portal-kpi-value" style="font-size: 1.02rem">{{ money(o.totalRepaid) }}</span>
+                    </button>
+                    <button type="button" class="portal-kpi-card accent-blue" (click)="goSection('applications')">
+                        <div class="portal-kpi-top"><span class="portal-kpi-label">درخواست‌های جاری</span><span class="portal-kpi-icon"><i class="pi pi-inbox"></i></span></div>
+                        <span class="portal-kpi-value">{{ o.pendingApplications }}</span>
+                    </button>
+                    <button type="button" class="portal-kpi-card" (click)="goSection('installments')">
+                        <div class="portal-kpi-top"><span class="portal-kpi-label">سررسید قسط بعدی</span><span class="portal-kpi-icon"><i class="pi pi-calendar"></i></span></div>
+                        <span class="portal-kpi-value" style="font-size: 1rem">{{ jalali(data.installments?.nextInstallment?.dueDate) }}</span>
+                    </button>
+                </div>
+
+                <!-- Row 3: Main Financial Charts (Donut Portfolio + Monthly Installment Trend) -->
+                <div class="portal-grid-2">
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>پرتفوی تسهیلات من</h3>
+                            <span class="portal-badge">داده‌های واقعی پرونده</span>
+                        </div>
+                        <div class="portal-donut-wrap" *ngIf="portfolioChartData; else emptyPortfolio">
+                            <p-chart type="doughnut" [data]="portfolioChartData" [options]="portfolioChartOptions" height="235px"></p-chart>
+                            <div class="portal-donut-center">
+                                <strong>{{ totalPortfolioItems }}</strong>
+                                <span>کل موارد</span>
+                            </div>
+                        </div>
+                        <ng-template #emptyPortfolio>
+                            <div class="portal-empty-chart">هنوز وام فعال، تسویه‌شده یا درخواست جاري ثبت نشده است.</div>
+                        </ng-template>
+                    </div>
+
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>روند ماهانه اقساط و تعهدات</h3>
+                            <div class="workspace-actions">
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="trendRange !== '6m'" label="۶ ماه" (click)="setTrendRange('6m')"></button>
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="trendRange !== '12m'" label="۱۲ ماه" (click)="setTrendRange('12m')"></button>
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="trendRange !== 'all'" label="همه" (click)="setTrendRange('all')"></button>
+                            </div>
+                        </div>
+                        <div class="portal-chart-wrap" *ngIf="trendChartData; else emptyTrend">
+                            <p-chart type="line" [data]="trendChartData" [options]="trendChartOptions" height="235px"></p-chart>
+                        </div>
+                        <ng-template #emptyTrend>
+                            <div class="portal-empty-chart">سابقه سررسید اقساطی برای رسم نمودار روند وجود ندارد.</div>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <!-- Row 4: Repayment Progress + Payment History Bar Chart -->
+                <div class="portal-grid-2">
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>پیشرفت بازپرداخت وام‌های فعال</h3>
+                            <button pButton type="button" class="p-button-sm p-button-text" label="جزئیات اقساط" (click)="goSection('installments')"></button>
+                        </div>
+                        <div *ngFor="let l of data.installments?.loans || []" class="portal-progress-item">
+                            <div class="portal-progress-meta">
+                                <strong>درخواست {{ l.requestNumber }}</strong>
+                                <span>{{ loanProgressPercent(l) }}% بازپرداخت‌شده</span>
+                            </div>
+                            <p-progressBar [value]="loanProgressPercent(l)" [showValue]="false" [style]="{ height: '0.6rem' }"></p-progressBar>
+                            <div class="portal-progress-meta" style="margin-top: 0.45rem; margin-bottom: 0; color: #64748b">
+                                <span>اصل: {{ money(l.loanAmount) }}</span>
+                                <span>مانده: {{ money(l.remainingBalance) }}</span>
+                            </div>
+                        </div>
+                        <div *ngIf="!(data.installments?.loans?.length)" class="portal-empty-chart">وام فعالی برای نمایش پیشرفت بازپرداخت وجود ندارد.</div>
+                    </div>
+
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>تاریخچه پرداخت‌های ماهانه</h3>
+                            <div class="workspace-actions">
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="paymentBarMetric !== 'count'" label="تعداد" (click)="setPaymentBarMetric('count')"></button>
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="paymentBarMetric !== 'amount'" label="مبلغ" (click)="setPaymentBarMetric('amount')"></button>
+                            </div>
+                        </div>
+                        <div class="portal-chart-wrap" *ngIf="paymentBarData; else emptyPayBar">
+                            <p-chart type="bar" [data]="paymentBarData" [options]="paymentBarOptions" height="235px"></p-chart>
+                        </div>
+                        <ng-template #emptyPayBar>
+                            <div class="portal-empty-chart">تراکنش قسطی برای نمایش نمودار ستونی ثبت نشده است.</div>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <!-- Row 5: Personal Scoring Gauge + Parameter Chart & Personal Financial Health -->
+                <div class="portal-grid-2">
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>عملکرد امتیازبندی و رتبه من</h3>
+                            <button pButton type="button" class="p-button-sm p-button-text" label="جزئیات امتیاز" (click)="goSection('scoring')"></button>
+                        </div>
+                        <ng-container *ngIf="data.scoring?.[0] as s; else emptyScoring">
+                            <div class="portal-gauge-box">
+                                <div style="position: relative; width: 7.5rem; height: 7.5rem">
+                                    <svg class="portal-gauge-svg" viewBox="0 0 112 112">
+                                        <circle class="portal-gauge-track" cx="56" cy="56" r="48"></circle>
+                                        <circle class="portal-gauge-fill" cx="56" cy="56" r="48" [attr.stroke-dasharray]="301.59" [attr.stroke-dashoffset]="gaugeOffset(s.effectiveScore)"></circle>
+                                    </svg>
+                                    <div class="portal-donut-center" style="top: 50%">
+                                        <strong>{{ s.effectiveScore }}</strong>
+                                        <span>از ۱۰۰</span>
+                                    </div>
+                                </div>
+                                <div style="flex: 1; min-width: 12rem">
+                                    <p style="margin: 0 0 0.35rem"><strong>{{ s.periodTitle }}</strong></p>
+                                    <p style="margin: 0 0 0.35rem">رتبه شخصی: <strong>{{ s.finalRank ?? '—' }}</strong> از {{ s.eligibleCount }} واجد شرایط (ظرفیت: {{ s.capacity }})</p>
+                                    <span class="portal-badge" [class.warn]="s.isPreliminary" [class.success]="!s.isPreliminary">
+                                        {{ s.isPreliminary ? 'نتیجه اولیه' : 'نهایی تأییدشده' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div *ngIf="scoringParamChartData" style="margin-top: 0.85rem; height: 11rem">
+                                <p-chart type="bar" [data]="scoringParamChartData" [options]="scoringParamChartOptions" height="170px"></p-chart>
+                            </div>
+                        </ng-container>
+                        <ng-template #emptyScoring>
+                            <div class="portal-empty-chart">هنوز نتیجه امتیازبندی منتشرشده‌ای برای شما ثبت نشده است.</div>
+                        </ng-template>
+                    </div>
+
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>سلامت مالی و نسبت تعهدات (برآورد)</h3>
+                            <span class="portal-badge warn">محاسبه برآوردی</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.65rem">
+                            <div class="portal-progress-meta"><span>کل مانده تعهدات:</span><strong>{{ money(data.overview?.remainingBalance) }}</strong></div>
+                            <div class="portal-progress-meta"><span>قسط ماهانه جاری:</span><strong>{{ money(data.installments?.totals?.monthlyInstallmentAmount) }}</strong></div>
+                            <div class="portal-progress-meta"><span>اقساط باقی‌مانده:</span><strong>{{ data.overview?.remainingInstallments }} قسط</strong></div>
+                            <label style="font-size: 0.84rem; display: flex; align-items: center; gap: 0.5rem">
+                                <span>حقوق مبنا برای برآورد نسبت قسط (ریال):</span>
+                                <input pInputText type="number" [(ngModel)]="capForm.monthlySalary" style="width: 10rem" />
+                            </label>
+                            <div *ngIf="estimatedInstallmentRatio !== null">
+                                <div class="portal-progress-meta">
+                                    <span>نسبت قسط به درآمد برآوردی</span>
+                                    <strong>{{ estimatedInstallmentRatio }}%</strong>
+                                </div>
+                                <p-progressBar [value]="estimatedInstallmentRatio" [showValue]="false" [style]="{ height: '0.6rem' }"></p-progressBar>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 6: Available Loan Facilities Comparison + Upcoming Obligations -->
+                <div class="portal-grid-2">
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>مقایسه تسهیلات قابل دریافت</h3>
+                            <div class="workspace-actions">
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="compareChartMetric !== 'amount'" label="سقف مبلغ" (click)="setCompareMetric('amount')"></button>
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="compareChartMetric !== 'duration'" label="مدت" (click)="setCompareMetric('duration')"></button>
+                                <button pButton type="button" class="p-button-sm" [class.p-button-outlined]="compareChartMetric !== 'rate'" label="نرخ سود" (click)="setCompareMetric('rate')"></button>
+                            </div>
+                        </div>
+                        <div class="portal-chart-wrap" *ngIf="loanCompareChartData; else emptyCompare">
+                            <p-chart type="bar" [data]="loanCompareChartData" [options]="loanCompareChartOptions" height="220px"></p-chart>
+                        </div>
+                        <ng-template #emptyCompare>
+                            <div class="portal-empty-chart">تسهیلات فعالی برای مقایسه وجود ندارد.</div>
+                        </ng-template>
+                    </div>
+
+                    <div class="portal-card">
+                        <div class="portal-card-header">
+                            <h3>رویدادها و تعهدات پیش‌رو</h3>
+                            <span class="portal-badge">{{ data.calendarEvents?.length || 0 }} رویداد</span>
+                        </div>
+                        <div *ngFor="let ev of (data.calendarEvents || []).slice(0, 6)" class="portal-timeline-item" [class.urgent]="ev.category === 'مهلت'">
+                            <div>
+                                <strong>{{ ev.title }}</strong>
+                                <div style="font-size: 0.76rem; color: #64748b">{{ ev.category }}</div>
+                            </div>
+                            <span>{{ jalali(ev.date) }}</span>
+                        </div>
+                        <div *ngIf="!(data.calendarEvents?.length)" class="portal-empty-chart">رویداد یا سررسید نزدیکی ثبت نشده است.</div>
+                    </div>
+                </div>
+
+                <!-- Row 8: Quick Actions -->
+                <div class="portal-card">
+                    <div class="portal-card-header"><h3>دسترسی سریع</h3></div>
+                    <div class="portal-quick-actions">
+                        <button type="button" class="portal-action-tile" (click)="navigate('/loan/applications/new-draft')"><i class="pi pi-plus"></i><span>ثبت درخواست جدید</span></button>
+                        <button type="button" class="portal-action-tile" (click)="goSection('installments')"><i class="pi pi-wallet"></i><span>برنامه اقساط</span></button>
+                        <button type="button" class="portal-action-tile" (click)="goSection('scoring')"><i class="pi pi-chart-bar"></i><span>جزئیات امتیازبندی</span></button>
+                        <button type="button" class="portal-action-tile" (click)="navigate('/loan/applications/evidence')"><i class="pi pi-folder"></i><span>مدارک من</span></button>
+                        <button type="button" class="portal-action-tile" (click)="requestCertificate('balance_certificate')"><i class="pi pi-file"></i><span>گواهی مانده بدهی</span></button>
+                        <button type="button" class="portal-action-tile" (click)="goSection('tools')"><i class="pi pi-calculator"></i><span>شبیه‌ساز بازپرداخت</span></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- APPLICATIONS TAB (with Workflow Funnel Visualization) -->
+            <section *ngIf="activeSection === 'applications'" aria-label="درخواست‌های من">
+                <div class="portal-card">
+                    <div class="portal-form-grid" style="margin-bottom: 0.85rem">
+                        <label>
+                            <span>جستجو در درخواست‌ها</span>
+                            <input pInputText [(ngModel)]="appSearch" placeholder="شماره درخواست یا نوع وام..." />
+                        </label>
+                        <label>
+                            <span>فیلتر وضعیت</span>
+                            <select pInputText [(ngModel)]="appStatusFilter">
+                                <option value="">همه وضعیت‌ها</option>
+                                <option value="draft">پیش‌نویس</option>
+                                <option value="waiting_review">در انتظار بررسی</option>
+                                <option value="correction_required">نیازمند اصلاح</option>
+                                <option value="approved">تأییدشده</option>
+                                <option value="paid">پرداخت‌شده</option>
+                                <option value="rejected">ردشده</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div *ngFor="let a of filteredApplications" class="portal-progress-item">
+                        <div class="portal-progress-meta">
+                            <div>
+                                <strong>{{ a.applicationNumber }} · {{ a.loanTypeTitle }}</strong>
+                                <span style="margin-inline-start: 0.5rem" class="portal-badge">{{ a.statusLabel }}</span>
+                            </div>
+                            <div class="workspace-actions">
+                                <span>تاریخ ثبت: {{ jalali(a.registeredAt) }}</span>
+                                <button pButton type="button" class="p-button-sm p-button-outlined" [label]="a.canContinue ? 'تکمیل درخواست' : 'جزئیات'" (click)="navigate(a.detailRoute)"></button>
+                            </div>
+                        </div>
+                        <div class="portal-funnel">
+                            <span
+                                *ngFor="let st of workflowStages; let idx = index"
+                                class="portal-stage-pill"
+                                [class.done]="idx < stageIndex(a.normalizedStatus)"
+                                [class.current]="idx === stageIndex(a.normalizedStatus)"
+                            >
+                                {{ st.label }}
+                            </span>
+                        </div>
+                        <div *ngIf="a.rejectionReason" style="font-size: 0.8rem; color: #dc2626; margin-top: 0.4rem">علت رد: {{ a.rejectionReason }}</div>
+                    </div>
+                    <div *ngIf="!filteredApplications.length" class="portal-empty-chart">درخواستی یافت نشد.</div>
+                </div>
+            </section>
+
+            <!-- SCORING TAB -->
+            <section *ngIf="activeSection === 'scoring'" aria-label="امتیاز و رتبه من">
+                <div class="portal-card" *ngFor="let s of data.scoring || []">
+                    <div class="portal-card-header">
+                        <div>
+                            <h3>{{ s.loanTypeTitle || 'تسهیلات' }} · {{ s.periodTitle }}</h3>
+                            <p style="margin: 0.25rem 0 0; font-size: 0.84rem; color: #64748b">
+                                تاریخ ارزیابی: {{ jalali(s.evaluationDate) }} ·
+                                <span class="portal-badge" [class.warn]="s.isPreliminary" [class.success]="!s.isPreliminary">
+                                    {{ s.isPreliminary ? 'نتیجه اولیه (در انتظار تأیید نهایی)' : 'نتیجه نهایی تأییدشده' }}
+                                </span>
+                            </p>
+                        </div>
+                        <div style="text-align: end">
+                            <div>امتیاز شما: <strong>{{ s.effectiveScore }}</strong></div>
+                            <div>رتبه: <strong>{{ s.finalRank ?? '—' }}</strong> از {{ s.eligibleCount }} واجد شرایط (ظرفیت: {{ s.capacity }})</div>
+                        </div>
+                    </div>
+                    <table class="portal-table" *ngIf="s.parameterDetails?.length">
+                        <thead><tr><th>شاخص</th><th>مقدار</th><th>امتیاز پایه</th><th>وزن</th><th>سهم امتیاز</th><th>توضیح</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let pd of s.parameterDetails">
+                                <td>{{ pd.variableTitle }}</td>
+                                <td>{{ pd.rawValue ?? '—' }}</td>
+                                <td>{{ pd.baseScore }}</td>
+                                <td>{{ pd.appliedWeight }}%</td>
+                                <td><strong>{{ pd.weightedScore }}</strong></td>
+                                <td>{{ pd.explanation }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="portal-card" *ngIf="!(data.scoring?.length)">هنوز نتیجه امتیازبندی منتشرشده‌ای برای شما ثبت نشده است.</div>
+            </section>
+
+            <!-- INSTALLMENTS TAB -->
+            <section *ngIf="activeSection === 'installments'" aria-label="اقساط و تعهدات">
+                <div class="portal-card">
+                    <h3>وام‌های فعال و تسویه‌شده</h3>
+                    <table class="portal-table">
+                        <thead><tr><th>شماره درخواست</th><th>مبلغ وام</th><th>مدت</th><th>پرداخت‌شده</th><th>مانده</th><th>پیشرفت</th><th>وضعیت</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let l of data.installments?.loans || []">
+                                <td>{{ l.requestNumber }}</td>
+                                <td>{{ money(l.loanAmount) }}</td>
+                                <td>{{ l.loanPeriod }} ماه</td>
+                                <td>{{ money(l.paidAmount) }}</td>
+                                <td>{{ money(l.remainingBalance) }}</td>
+                                <td style="min-width: 8rem"><p-progressBar [value]="loanProgressPercent(l)" [style]="{ height: '0.8rem' }"></p-progressBar></td>
+                                <td><span class="portal-badge" [class.success]="l.status === 'settled'">{{ l.settlementStatus }}</span></td>
+                            </tr>
+                            <tr *ngIf="!(data.installments?.loans?.length)"><td colspan="7">وام فعالی ثبت نشده است.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- AVAILABLE LOANS TAB -->
+            <section *ngIf="activeSection === 'available'" aria-label="تسهیلات قابل دریافت">
+                <div class="portal-card">
+                    <h3>تسهیلات موجود و وضعیت احراز شرایط (بر اساس قوانین مصوب وام)</h3>
+                    <table class="portal-table">
+                        <thead><tr><th>عنوان</th><th>سقف مبلغ</th><th>مدت</th><th>نرخ سود</th><th>مهلت</th><th>وضعیت و توضیح</th><th>اقدام</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let l of data.availableLoans || []">
+                                <td><strong>{{ l.title }}</strong></td>
+                                <td>{{ l.maximumAmount ? money(l.maximumAmount) : 'طبق فرمول' }}</td>
+                                <td>{{ l.repaymentDuration || '—' }} ماه</td>
+                                <td>{{ l.interestRate }}%</td>
+                                <td>{{ jalali(l.applicationDeadline) }}</td>
+                                <td style="min-width: 17rem">
+                                    <span
+                                        class="portal-badge"
+                                        [class.success]="l.availabilityStatus === 'eligible'"
+                                        [class.danger]="l.availabilityStatus === 'ineligible'"
+                                        [class.warn]="l.availabilityStatus === 'incomplete_info'"
+                                    >
+                                        {{ l.eligibility?.statusLabel || l.availabilityLabel }}
+                                    </span>
+
+                                    <!-- Passed explanation when eligible -->
+                                    <div *ngIf="l.availabilityStatus === 'eligible'" style="font-size: 0.78rem; color: #065f46; margin-top: 0.35rem">
+                                        {{ l.recommendationReason }}
+                                    </div>
+
+                                    <!-- Failed mandatory conditions -->
+                                    <ul
+                                        *ngIf="l.eligibility?.failedConditions?.length"
+                                        style="margin: 0.4rem 0 0; padding-inline-start: 1.1rem; font-size: 0.78rem; color: #991b1b; line-height: 1.55"
+                                    >
+                                        <li *ngFor="let fc of l.eligibility.failedConditions">
+                                            {{ fc.message }}
+                                            <span *ngIf="fc.requiredValue || fc.actualValue" style="display: block; color: #7f1d1d; font-size: 0.74rem">
+                                                <ng-container *ngIf="fc.requiredValue">حد مجاز: {{ fc.requiredValue }}</ng-container>
+                                                <ng-container *ngIf="fc.requiredValue && fc.actualValue"> | </ng-container>
+                                                <ng-container *ngIf="fc.actualValue">مقدار ثبت‌شده شما: {{ fc.actualValue }}</ng-container>
+                                            </span>
+                                        </li>
+                                    </ul>
+
+                                    <!-- Missing information -->
+                                    <ul
+                                        *ngIf="l.eligibility?.missingInfo?.length"
+                                        style="margin: 0.4rem 0 0; padding-inline-start: 1.1rem; font-size: 0.78rem; color: #92400e; line-height: 1.55"
+                                    >
+                                        <li *ngFor="let mi of l.eligibility.missingInfo">
+                                            {{ mi.message }}
+                                        </li>
+                                    </ul>
+                                    <div *ngIf="l.availabilityStatus === 'incomplete_info'" style="margin-top: 0.25rem">
+                                        <a routerLink="/loan/applications/evidence" style="font-size: 0.76rem; color: #0f2d4a; text-decoration: underline">تکمیل مدارک و اطلاعات پرونده</a>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button
+                                        pButton
+                                        type="button"
+                                        class="p-button-sm admin-primary"
+                                        label="ثبت درخواست"
+                                        [disabled]="!(l.canApply ?? l.recommended)"
+                                        (click)="navigate('/loan/applications/new-draft')"
+                                    ></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- NOTIFICATIONS TAB -->
+            <section *ngIf="activeSection === 'notifications'" aria-label="اعلان‌ها">
+                <div class="portal-card">
+                    <div class="portal-card-header">
+                        <h3>اعلان‌ها و اطلاعیه‌های من</h3>
+                        <button pButton type="button" class="p-button-sm p-button-outlined" label="علامت‌گذاری همه به‌عنوان خوانده‌شده" (click)="markAllRead()"></button>
+                    </div>
+                    <table class="portal-table">
+                        <thead><tr><th>عنوان</th><th>دسته</th><th>اولویت</th><th>تاریخ</th><th>وضعیت</th><th>اقدام</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let n of data.notifications || []">
+                                <td><strong>{{ n.title }}</strong></td>
+                                <td>{{ n.category }}</td>
+                                <td>{{ n.priority }}</td>
+                                <td>{{ jalali(n.date) }}</td>
+                                <td><span class="portal-badge" [class.warn]="!n.read">{{ n.read ? 'خوانده‌شده' : 'جدید' }}</span></td>
+                                <td><button *ngIf="!n.read" pButton type="button" class="p-button-sm p-button-outlined" label="خواندم" (click)="markRead(n)"></button></td>
+                            </tr>
+                            <tr *ngIf="!(data.notifications?.length)"><td colspan="6">اعلان جدیدی وجود ندارد.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- HISTORY & CERTIFICATES TAB -->
+            <section *ngIf="activeSection === 'history'" aria-label="سوابق، گواهی‌ها و بازخورد">
+                <div class="portal-grid-2">
+                    <div class="portal-card">
+                        <h3>درخواست گواهی و صورت‌حساب رسمی</h3>
+                        <div class="portal-form-grid">
+                            <label><span>نوع گواهی</span><p-dropdown [options]="certTypes" optionLabel="label" optionValue="value" [(ngModel)]="certForm.requestType" [style]="{ width: '100%' }"></p-dropdown></label>
+                            <label><span>توضیحات</span><input pInputText [(ngModel)]="certForm.notes" placeholder="توضیحات اختیاری..." /></label>
+                            <button pButton type="button" class="p-button-sm admin-primary" label="ثبت و صدور گواهی" (click)="requestCertificate()" [disabled]="busy"></button>
+                        </div>
+                        <table class="portal-table" style="margin-top: 0.75rem">
+                            <thead><tr><th>نوع</th><th>وضعیت</th><th>مانده بدهی</th><th>تاریخ</th></tr></thead>
+                            <tbody>
+                                <tr *ngFor="let c of data.certificateRequests || []">
+                                    <td>{{ c.requestType }}</td>
+                                    <td><span class="portal-badge success">{{ c.status }}</span></td>
+                                    <td>{{ money(c.resultSummary?.remainingBalance) }}</td>
+                                    <td>{{ c.createdAt | persianTimestamp }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="portal-card">
+                        <h3>ثبت بازخورد و نظرسنجی</h3>
+                        <div class="portal-form-grid">
+                            <label><span>موضوع</span><p-dropdown [options]="feedbackCategories" optionLabel="label" optionValue="value" [(ngModel)]="feedbackForm.category" [style]="{ width: '100%' }"></p-dropdown></label>
+                            <label><span>امتیاز (۱ تا ۵)</span><input pInputText type="number" min="1" max="5" [(ngModel)]="feedbackForm.rating" /></label>
+                            <label><span>متن بازخورد</span><input pInputText [(ngModel)]="feedbackForm.comment" placeholder="نظر خود را بنویسید..." /></label>
+                            <button pButton type="button" class="p-button-sm admin-primary" label="ارسال بازخورد" (click)="sendFeedback()" [disabled]="busy"></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TOOLS TAB -->
+            <section *ngIf="activeSection === 'tools'" aria-label="ابزارهای هوشمند">
+                <div class="portal-grid-2">
+                    <div class="portal-card">
+                        <h3>شبیه‌ساز بازپرداخت وام (محاسبه آزمایشی)</h3>
+                        <div class="portal-form-grid">
+                            <label><span>مبلغ وام (ریال)</span><input pInputText type="number" [(ngModel)]="simForm.principal" /></label>
+                            <label><span>نرخ سود سالانه (%)</span><input pInputText type="number" [(ngModel)]="simForm.annualRate" /></label>
+                            <label><span>مدت (ماه)</span><input pInputText type="number" [(ngModel)]="simForm.months" /></label>
+                            <button pButton type="button" class="p-button-sm admin-primary" label="محاسبه قسط" (click)="runSimulation()" [disabled]="busy"></button>
+                        </div>
+                        <div *ngIf="simResult" style="margin-top: 0.75rem">
+                            <p><span class="portal-badge warn">نتیجه آزمایشی (فاقد تعهد مالی)</span></p>
+                            <p>قسط ماهانه: <strong>{{ money(simResult.regularInstallment) }}</strong> · کل بازپرداخت: <strong>{{ money(simResult.totalDebt) }}</strong> · کل سود: <strong>{{ money(simResult.totalInterest) }}</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="portal-card">
+                        <h3>محاسبه‌گر توان دریافت تسهیلات (برآورد)</h3>
+                        <div class="portal-form-grid">
+                            <label><span>حقوق ماهانه (ریال)</span><input pInputText type="number" [(ngModel)]="capForm.monthlySalary" /></label>
+                            <label><span>مدت (ماه)</span><input pInputText type="number" [(ngModel)]="capForm.months" /></label>
+                            <label><span>نرخ سود (%)</span><input pInputText type="number" [(ngModel)]="capForm.annualRate" /></label>
+                            <button pButton type="button" class="p-button-sm admin-primary" label="محاسبه توان" (click)="runCapacity()" [disabled]="busy"></button>
+                        </div>
+                        <div *ngIf="capResult" style="margin-top: 0.75rem">
+                            <p>ظرفیت قسط ماهانه آزاد: <strong>{{ money(capResult.availableMonthlyCapacity) }}</strong> · سقف برآوردی وام: <strong>{{ money(capResult.estimatedMaxLoanAmount) }}</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </ng-container>
+    </div>
+</loan-page-frame>

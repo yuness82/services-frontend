@@ -62,9 +62,21 @@ export const literal = (): FormulaNode => ({ kind: 'literal', type: 'decimal', u
     ],
 })
 export class ExpressionEditorComponent {
-    readonly nodeKindChoices = [{value:'literal',label:'مقدار ثابت'},{value:'variable',label:'متغیر از فهرست مجاز'},
-        {value:'formula',label:'ارجاع به نسخه فرمول'},{value:'binary',label:'دو عبارت و یک عملگر'},
-        {value:'function',label:'تابع پشتیبانی‌شده'},{value:'if',label:'اگر / آنگاه / وگرنه'}];
+    readonly nodeKindChoices = [
+        { value: 'literal', label: 'عدد یا مقدار ثابت' },
+        { value: 'variable', label: 'انتخاب متغیر (حقوق، سابقه و...)' },
+        { value: 'binary', label: 'محاسبه دو بخش (+ − × ÷)' },
+        { value: 'function', label: 'تابع ریاضی (قدر مطلق، کمینه، بیشینه)' },
+        { value: 'if', label: 'شرط (اگر ... آنگاه ... وگرنه ...)' },
+        { value: 'formula', label: 'استفاده از فرمول دیگر' },
+    ];
+    readonly literalUnitChoices = [
+        { value: 'scalar', label: 'عدد بدون واحد' },
+        { value: 'count', label: 'تعداد' },
+        { value: 'money:unspecified', label: 'مبلغ' },
+        { value: 'rate:unspecified', label: 'نرخ' },
+        { value: 'duration:unspecified', label: 'مدت' },
+    ];
     readonly booleanChoices = [{value:true,label:'درست'},{value:false,label:'نادرست'}];
     readonly functionChoices = [{value:'abs',label:'قدر مطلق'},{value:'min',label:'کمینه'},{value:'max',label:'بیشینه'}];
     get operatorChoices() { return this.operators.map(value=>({value,label:this.labels[value]})); }
@@ -81,7 +93,7 @@ export class ExpressionEditorComponent {
     validDecimal = decimalInputValid;
     exploring = false;
     @Input() categories: { id: string; label: string }[] = [];
-    operators = ['+', '-', '*', '/', '<', '>', '=', '<=', '>='];
+    operators = ['+', '-', '*', '/', '^', '<', '>', '=', '<=', '>='];
     replace(next: FormulaNode) {
         if (this.disabled) return;
         Object.keys(this.node).forEach((k) => delete (this.node as any)[k]);
@@ -115,6 +127,10 @@ export class ExpressionEditorComponent {
     }
     wrap() {
         this.replace({ kind: 'binary', op: '+', left: JSON.parse(JSON.stringify(this.node)), right: literal() });
+    }
+    unwrap() {
+        if (this.node.kind !== 'binary') return;
+        this.replace(JSON.parse(JSON.stringify(this.node.left)));
     }
     variableName(id: string) {
         return this.variables.find((v) => v.id === id)?.label ?? 'متغیر انتخاب نشده';

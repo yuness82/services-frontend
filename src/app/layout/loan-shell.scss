@@ -1,20 +1,31 @@
 .loan-shell {
     .layout-topbar {
         border-block-end: 1px solid var(--surface-border);
-        box-shadow: none;
-        gap: 0.65rem;
+        box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.08);
+        backdrop-filter: blur(10px);
+        gap: 0.75rem;
+        padding-inline: 1.25rem;
     }
     .layout-topbar-logo {
-        gap: 0.65rem;
+        gap: 0.75rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+    .layout-topbar-button {
+        border-radius: 0.75rem;
+        transition: background-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+    }
+    .layout-topbar-button:hover {
+        transform: translateY(-1px);
     }
     .brand-emblem {
         display: grid;
         place-items: center;
         width: 2.65rem;
         height: 2.65rem;
-        background: #184e4e;
-        color: #fff;
-        border-radius: 0.85rem;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
         margin: 0;
     }
     .brand-emblem i {
@@ -22,11 +33,12 @@
     }
     .layout-sidebar {
         border: 1px solid var(--surface-border);
-        border-radius: 1rem;
-        box-shadow: none;
+        border-radius: 1.15rem;
+        box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.1);
+        padding-block: 0.5rem;
     }
     .sidebar-heading {
-        padding: 0.8rem 0.65rem 1rem;
+        padding: 0.85rem 0.85rem 1rem;
         border-bottom: 1px solid var(--surface-border);
         margin-bottom: 0.75rem;
     }
@@ -39,22 +51,198 @@
     loan-breadcrumb .p-breadcrumb {
         background: transparent;
         border: 0;
-        padding: 0.6rem 0.15rem 1.2rem;
+        padding: 0.5rem 0.15rem 1.15rem;
     }
     .page-heading .eyebrow {
         display: none;
     }
     .page-heading h1 {
         font-size: clamp(1.45rem, 2.5vw, 2rem);
+        font-weight: 700;
         margin: 0;
     }
     .enterprise-page > p-panel > .p-panel {
-        border-radius: 1rem;
+        border-radius: 1.15rem;
+        border: 1px solid var(--surface-border);
+        box-shadow: 0 8px 28px -10px rgba(15, 23, 42, 0.08);
         overflow: clip;
     }
     .enterprise-page > p-panel > .p-panel > .p-panel-header {
         border-inline-start: 4px solid #398776;
-        padding: 1.25rem;
+        padding: 1.35rem 1.5rem;
+    }
+    .p-card {
+        border-radius: 1rem;
+        border: 1px solid var(--surface-border);
+        box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.07);
+    }
+    .p-dialog {
+        border-radius: 1.15rem;
+        overflow: hidden;
+        box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.25);
+    }
+    .p-button {
+        border-radius: 0.65rem;
+        transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .p-button .p-button-icon,
+    .p-menuitem-icon {
+        font-size: 0.95rem;
+    }
+    .p-button-sm .p-button-icon {
+        font-size: 0.85rem;
+    }
+    .layout-topbar-button i {
+        font-size: 1.1rem;
+    }
+    .p-button:not(:disabled):hover {
+        transform: translateY(-1px);
+    }
+    .p-inputtext,
+    .p-dropdown,
+    .p-multiselect,
+    .p-calendar .p-inputtext {
+        border-radius: 0.65rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .p-inputtext:enabled:focus,
+    .p-dropdown:not(.p-disabled).p-focus {
+        box-shadow: 0 0 0 3px rgba(57, 135, 118, 0.16);
+    }
+    aja-dynamic-filter {
+        display: block;
+        margin-block: 0.65rem;
+    }
+    aja-dynamic-filter .p-panel {
+        border-radius: 0.85rem;
+        border: 1px solid var(--surface-border);
+        box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.05);
+    }
+    aja-dynamic-filter .p-panel .p-panel-header {
+        padding: 0.6rem 1rem;
+        font-size: 0.92rem;
+    }
+    aja-dynamic-filter .p-panel .p-panel-content {
+        padding: 0.75rem 1rem 0.5rem;
+    }
+    aja-dynamic-filter .field {
+        margin-bottom: 0.35rem;
+    }
+    aja-dynamic-filter .field > label {
+        font-size: 0.86rem;
+        margin-bottom: 0.3rem;
+        display: block;
+    }
+    aja-dynamic-filter .p-inputtext,
+    aja-dynamic-filter .p-dropdown .p-dropdown-label,
+    .admin-filter .p-dropdown .p-dropdown-label {
+        padding-block: 0.48rem;
+        font-size: 0.9rem;
+    }
+    .p-datatable {
+        border-radius: 0.85rem;
+        overflow: hidden;
+        border: 1px solid var(--surface-border);
+    }
+    .p-datatable .p-datatable-table {
+        width: 100%;
+    }
+    .p-datatable .p-datatable-thead > tr > th,
+    .p-datatable .p-datatable-tbody > tr > td {
+        text-align: start;
+        padding: 0.65rem 0.75rem;
+        font-size: 0.88rem;
+        vertical-align: middle;
+    }
+    .p-datatable .p-datatable-thead > tr > th {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .p-datatable .p-datatable-tbody > tr > td.group-col {
+        width: 16%;
+        min-width: 0;
+    }
+    .p-datatable .p-datatable-tbody > tr > td.title-col {
+        width: 22%;
+        min-width: 0;
+    }
+    .p-datatable .p-datatable-tbody > tr > td.debt-col {
+        width: 16%;
+        min-width: 0;
+    }
+    .p-datatable .p-datatable-tbody > tr > td.code-col,
+    .p-datatable .p-datatable-tbody > tr > td.status-col {
+        width: 9%;
+        white-space: nowrap;
+    }
+    .p-datatable .p-datatable-tbody > tr > td.actions-col,
+    .p-datatable .p-datatable-thead > tr > th:last-child:has(+ *) {
+        width: 1%;
+        white-space: nowrap;
+    }
+    .p-datatable td.actions-col .workspace-actions,
+    .p-datatable td .workspace-actions {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 0.35rem;
+    }
+    .p-datatable td.actions-col .p-button-sm {
+        padding: 0.38rem 0.6rem;
+        font-size: 0.8rem;
+        text-decoration: none;
+    }
+    .groups-table-wrap .p-datatable .p-datatable-tbody > tr > td.code-col,
+    .groups-table-wrap .p-datatable .p-datatable-tbody > tr > td.status-col {
+        width: 1%;
+        white-space: nowrap;
+    }
+    .groups-table-wrap .p-datatable .p-datatable-tbody > tr > td.title-col {
+        width: auto;
+        min-width: 14rem;
+    }
+    .p-datatable .p-datatable-tbody > tr {
+        transition: background-color 0.15s ease;
+    }
+    .p-datatable .p-datatable-header {
+        padding: 0.85rem 1rem;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .table-caption-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    .admin-workspace .table-caption-sort,
+    .table-caption-sort {
+        display: inline-flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.2rem;
+        margin: 0;
+        flex: 0 0 auto;
+    }
+    .table-caption-sort > span {
+        font-size: 0.86rem;
+        font-weight: 500;
+        white-space: nowrap;
+        margin: 0;
+    }
+    .table-caption-sort p-dropdown {
+        display: inline-flex;
+        width: auto;
+        flex: 0 0 auto;
+    }
+    .table-caption-sort .p-dropdown .p-dropdown-label {
+        padding-block: 0.4rem;
+        font-size: 0.86rem;
     }
     .admin-workspace {
         min-width: 0;
@@ -134,7 +322,7 @@
 .loan-shell .enterprise-page > p-panel > .p-panel > .p-panel-header {
     --primary-color: #153e42;
     --primary-color-text: #fff;
-    background: var(--primary-color);
+    background: linear-gradient(135deg, #153e42 0%, #1f575a 100%);
     color: var(--primary-color-text);
     border-color: #28595b;
     border-inline-start-color: #81c3ad;
@@ -155,4 +343,24 @@
     background: var(--highlight-bg);
 }
 .loan-shell .policy-workspace .policy-savebar, .loan-shell .admin-editor { scroll-margin-block-start: 5rem; }
+.loan-shell .policy-workspace aja-dynamic-filter .p-panel .p-panel-content {
+    padding: 0.75rem 1rem 0.5rem;
+}
+.loan-shell .policy-workspace aja-dynamic-filter .p-panel .p-panel-header {
+    padding: 0.65rem 1rem;
+    font-size: 0.92rem;
+}
+.loan-shell .policy-workspace .admin-toolbar {
+    margin-block: 0.25rem 0.75rem;
+}
+.loan-shell .policy-workspace .policy-date-grid {
+    max-width: 17rem;
+}
 .loan-shell .admin-workspace h2[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.loan-shell .field-label { display: inline-flex; align-items: center; gap: 0.25rem; }
+.loan-shell .required-star { color: #dc2626; font-weight: 700; }
+.loan-shell .status-pill.status-inactive {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}

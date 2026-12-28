@@ -42,7 +42,7 @@ export class AttributeDefinitionService {
                 this.messageService.add({
                     severity: "success",
                     summary: "موفق",
-                    detail: "اطلاعات مربوط به عدم پرداخت ویرایش گردید",
+                    detail: "اطلاعات ویژگی با موفقیت ویرایش گردید",
                 });
             }),
             catchError((error: HttpErrorResponse) =>

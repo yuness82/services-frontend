@@ -1,24 +1,29 @@
 <main dir="rtl" [attr.aria-busy]="busy">
     <loan-administration-nav></loan-administration-nav>
     <header class="mast">
-        <div>
-            <p class="crumb">مدیریت وام <span>/</span> تنظیمات سازمانی</p>
-            <h1>
-                {{
-                    screen === 'list'
-                        ? 'الگوهای گردش‌کار'
-                        : screen === 'preview'
-                          ? 'پیش‌نمایش مسیر تأیید'
-                          : 'طراح گردش‌کار'
-                }}
-            </h1>
-            <p>
-                {{
-                    screen === 'list'
-                        ? 'مسیرهای تأیید، پست‌های مسئول و نسخه‌های هر الگو'
-                        : d.name || 'پیش‌نویس جدید'
-                }}
-            </p>
+        <div class="mast-title-row">
+            <div class="mast-icon" aria-hidden="true">
+                <i [class]="'pi ' + (screen === 'list' ? 'pi-share-alt' : screen === 'preview' ? 'pi-eye' : 'pi-sitemap')"></i>
+            </div>
+            <div>
+                <p class="crumb">مدیریت وام <span>/</span> تنظیمات سازمانی</p>
+                <h1>
+                    {{
+                        screen === 'list'
+                            ? 'الگوهای گردش‌کار'
+                            : screen === 'preview'
+                              ? 'پیش‌نمایش مسیر تأیید'
+                              : 'طراح گردش‌کار'
+                    }}
+                </h1>
+                <p>
+                    {{
+                        screen === 'list'
+                            ? 'مسیرهای تأیید، پست‌های مسئول و نسخه‌های هر الگو'
+                            : d.name || 'پیش‌نویس جدید'
+                    }}
+                </p>
+            </div>
         </div>
         <button
             *ngIf="screen === 'list'"
@@ -62,20 +67,49 @@
     <p *ngIf="notice" class="message success" role="status">{{ notice }}</p>
 
     <section *ngIf="screen === 'list'" class="surface">
+        <div class="kpi-strip">
+            <div class="kpi-card">
+                <span class="kpi-icon kpi-primary"><i class="pi pi-sitemap"></i></span>
+                <div>
+                    <small>کل الگوهای ثبت‌شده</small>
+                    <strong>{{ rows.length }}</strong>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon kpi-teal"><i class="pi pi-filter"></i></span>
+                <div>
+                    <small>نتیجه فیلتر فعلی</small>
+                    <strong>{{ filtered.length }}</strong>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon kpi-amber"><i class="pi pi-wallet"></i></span>
+                <div>
+                    <small>انواع وام در دسترس</small>
+                    <strong>{{ options.types.length }}</strong>
+                </div>
+            </div>
+        </div>
         <aja-dynamic-filter
             pageTitle="جست‌وجوی الگو"
             [formOptions]="filters"
             [toggleable]="false"
-            (onFilterForm)="query = $event.search || ''"
-            (onFormReset)="query = ''"
+            (onFormValueChange)="applyFilter($event)"
+            (onFilterForm)="applyFilter($event)"
+            (onFormReset)="resetFilter()"
         ></aja-dynamic-filter>
-        <label class="sort"
-            >مرتب‌سازی
-            <select [(ngModel)]="sort">
-                <option value="date">آخرین تغییر</option>
-                <option value="name">نام الگو</option>
-            </select></label
-        >
+        <div class="list-toolbar">
+            <span class="list-count">
+                <i class="pi pi-list"></i> {{ filtered.length }} الگو نمایش داده می‌شود
+            </span>
+            <label class="sort"
+                >مرتب‌سازی
+                <select [(ngModel)]="sort" (ngModelChange)="updateFiltered()">
+                    <option value="date">آخرین تغییر</option>
+                    <option value="name">نام الگو</option>
+                </select></label
+            >
+        </div>
         <div class="table-wrap" *ngIf="!error">
             <aja-dynamic-table
                 [cols]="columns"
@@ -87,30 +121,54 @@
                 [loading]="busy"
                 emptyMessage="الگوی گردش‌کاری مطابق جست‌وجو یافت نشد."
             >
-                <ng-template pTemplate="body" let-row
+                <ng-template pTemplate="body" let-row let-rowIndex="rowIndex"
                     ><tr class="workflow-row">
+                        <td data-label="ردیف" class="row-index-cell">{{ rowIndex + 1 }}</td>
                         <td data-label="الگو">
-                            <strong>{{ row.name }}</strong
-                            ><small>{{ row.description || row.purpose }}</small>
+                            <div class="row-title-cell">
+                                <span class="row-avatar"><i class="pi pi-share-alt"></i></span>
+                                <div>
+                                    <strong>{{ row.name }}</strong>
+                                    <div class="row-submeta">
+                                        <span *ngIf="row.purpose" class="mini-pill">{{ row.purpose }}</span>
+                                        <small *ngIf="row.description">{{ row.description }}</small>
+                                    </div>
+                                </div>
+                            </div>
                         </td>
                         <td data-label="واحد آغاز / نوع وام">
-                            {{ row.startUnit || 'تعیین نشده'
-                            }}<small
-                                >{{ typeTitle(row.typeId)
-                                }}<ng-container *ngIf="row.policyVersionId">
-                                    · قانون {{ row.policyVersionId }}</ng-container
-                                ></small
-                            >
+                            <div class="row-org-cell">
+                                <span class="org-pill">
+                                    <i class="pi pi-building"></i>
+                                    {{ row.startUnit || 'واحد تعیین نشده' }}
+                                </span>
+                                <span *ngIf="row.startPost" class="org-pill is-post">
+                                    <i class="pi pi-id-card"></i>
+                                    {{ row.startPost }}
+                                </span>
+                                <span class="org-pill is-type">
+                                    <i class="pi pi-wallet"></i>
+                                    {{ typeTitle(row.typeId) }}
+                                </span>
+                            </div>
                         </td>
                         <td data-label="نسخه / مراحل">
-                            <span class="tag">پیش‌نویس {{ row.version }}</span
-                            ><small>{{ row.count }} مرحله</small>
+                            <div class="row-version-cell">
+                                <span class="tag">نسخه {{ row.version }}.{{ row.revision }}</span>
+                                <span class="steps-count-badge">{{ row.count }} مرحله</span>
+                            </div>
                         </td>
-                        <td data-label="آخرین تغییر">{{ formatDate(row.updatedAt) }}</td>
-                        <td>
+                        <td data-label="آخرین تغییر">
+                            <span class="date-cell">
+                                <i class="pi pi-clock"></i>
+                                {{ formatDate(row.updatedAt) }}
+                            </span>
+                        </td>
+                        <td data-label="عملیات" class="row-actions-cell">
                             <button
                                 pButton
-                                class="p-button-text"
+                                class="p-button-outlined p-button-sm"
+                                icon="pi pi-pencil"
                                 label="مشاهده و ویرایش"
                                 (click)="open(row.id)"
                             ></button>
@@ -122,56 +180,75 @@
 
     <fieldset *ngIf="screen !== 'list'" [disabled]="busy">
         <div class="bar">
-            <span class="tag"
-                >{{ historical ? 'نسخه تاریخی' : 'پیش‌نویس' }} · {{ base?.version || 1 }} /
-                {{ base?.revision || 0 }}</span
-            >
-            <button
-                *ngIf="!historical"
-                pButton
-                class="p-button-text"
-                [label]="screen === 'preview' ? 'بازگشت به طراح' : 'پیش‌نمایش مسیر'"
-                icon="pi pi-eye"
-                (click)="screen = screen === 'preview' ? 'editor' : 'preview'"
-            ></button>
-            <button
-                *ngIf="base"
-                pButton
-                class="p-button-text"
-                label="تاریخچه"
-                icon="pi pi-history"
-                (click)="versions()"
-            ></button>
-            <button
-                *ngIf="historical"
-                pButton
-                class="p-button-text"
-                label="آخرین نسخه"
-                (click)="open(id)"
-            ></button>
-            <button
-                *ngIf="!historical"
-                pButton
-                class="p-button-outlined"
-                label="اعتبارسنجی"
-                (click)="validate()"
-                [disabled]="!d.name.trim()"
-            ></button>
-            <button
-                *ngIf="!historical"
-                pButton
-                label="ذخیره پیش‌نویس"
-                icon="pi pi-save"
-                (click)="save()"
-                [disabled]="!d.name.trim() || (!dirty && !!base)"
-            ></button>
+            <div class="bar-status">
+                <span class="tag"
+                    ><i class="pi pi-tag"></i> {{ historical ? 'نسخه تاریخی' : 'پیش‌نویس' }} · {{ base?.version || 1 }} /
+                    {{ base?.revision || 0 }}</span
+                >
+                <span *ngIf="!historical" class="state-pill" [class.is-dirty]="dirty">
+                    <i class="pi" [ngClass]="dirty ? 'pi-exclamation-circle' : 'pi-check-circle'"></i>
+                    {{ dirty ? 'دارای تغییرات ذخیره‌نشده' : 'ذخیره‌شده' }}
+                </span>
+                <span class="state-pill">
+                    <i class="pi pi-wallet"></i>
+                    {{ typeTitle(d.typeId) }}
+                </span>
+                <span class="state-pill">
+                    <i class="pi pi-list"></i>
+                    {{ d.steps.length }} مرحله
+                </span>
+            </div>
+            <div class="bar-actions">
+                <button
+                    *ngIf="!historical"
+                    pButton
+                    class="p-button-text"
+                    [label]="screen === 'preview' ? 'بازگشت به طراح' : 'پیش‌نمایش مسیر'"
+                    icon="pi pi-eye"
+                    (click)="screen = screen === 'preview' ? 'editor' : 'preview'"
+                ></button>
+                <button
+                    *ngIf="base"
+                    pButton
+                    class="p-button-text"
+                    label="تاریخچه"
+                    icon="pi pi-history"
+                    (click)="versions()"
+                ></button>
+                <button
+                    *ngIf="historical"
+                    pButton
+                    class="p-button-text"
+                    label="آخرین نسخه"
+                    (click)="open(id)"
+                ></button>
+                <button
+                    *ngIf="!historical"
+                    pButton
+                    class="p-button-outlined"
+                    label="اعتبارسنجی"
+                    icon="pi pi-check-circle"
+                    (click)="validate()"
+                    [disabled]="!d.name.trim()"
+                ></button>
+                <button
+                    *ngIf="!historical"
+                    pButton
+                    label="ذخیره پیش‌نویس"
+                    icon="pi pi-save"
+                    (click)="save()"
+                    [disabled]="!d.name.trim() || (!dirty && !!base)"
+                ></button>
+            </div>
         </div>
         <section *ngIf="history" class="surface">
             <h2>تاریخچه نسخه‌ها</h2>
-            <button *ngFor="let r of history" class="revision" (click)="showRevision(r)">
-                نسخه {{ r.version }} · ویرایش {{ r.revision }}
-                <span>{{ formatDate(r.updatedAt) }} · {{ r.actorRef }}</span>
-            </button>
+            <div class="revision-list">
+                <button *ngFor="let r of history" class="revision" (click)="showRevision(r)">
+                    <strong>نسخه {{ r.version }} · ویرایش {{ r.revision }}</strong>
+                    <span>{{ formatDate(r.updatedAt) }} · {{ r.actorRef }}</span>
+                </button>
+            </div>
         </section>
         <div *ngIf="validation?.length" class="message warn" role="status">
             <strong>موارد نیازمند تکمیل</strong>
@@ -179,8 +256,11 @@
                 <li *ngFor="let m of validation">{{ m }}</li>
             </ul>
         </div>
-        <details *ngIf="screen === 'editor'" class="surface" [open]="!base">
-            <summary>مشخصات و دامنه الگو</summary>
+        <details *ngIf="screen === 'editor'" class="surface meta-details" [open]="!base">
+            <summary>
+                <span class="summary-title"><i class="pi pi-sliders-h"></i> مشخصات و دامنه الگو</span>
+                <small class="summary-hint">{{ d.name || 'عنوان ثبت نشده' }} · {{ typeTitle(d.typeId) }}</small>
+            </summary>
             <div class="fields" (input)="validation = null">
                 <label>نام الگو<input pInputText [(ngModel)]="d.name" required /></label>
                 <label>هدف گردش‌کار<input pInputText [(ngModel)]="d.purpose" /></label>
@@ -192,17 +272,6 @@
                         [showClear]="true"
                         placeholder="عمومی"
                         [(ngModel)]="d.typeId"
-                        (onChange)="d.policyVersionId = null; changed()"
-                    ></p-dropdown
-                ></label>
-                <label
-                    >نسخه قانون<p-dropdown
-                        [options]="policies"
-                        optionLabel="version"
-                        optionValue="id"
-                        [showClear]="true"
-                        placeholder="انتخاب نسخه"
-                        [(ngModel)]="d.policyVersionId"
                         (onChange)="changed()"
                     ></p-dropdown
                 ></label>
@@ -228,9 +297,18 @@
                         (click)="step()"
                     ></button>
                 </div>
-                <p *ngIf="!d.steps.length" class="empty">
-                    برای تعیین واحد آغاز و پست اقدام‌کننده، اولین مرحله را اضافه کنید.
-                </p>
+                <div *ngIf="!d.steps.length" class="empty-hero">
+                    <span class="empty-hero-icon"><i class="pi pi-sitemap"></i></span>
+                    <strong>هنوز مرحله‌ای برای این گردش‌کار تعریف نشده است</strong>
+                    <p>برای تعیین واحد آغاز و پست اقدام‌کننده، اولین مرحله را اضافه کنید.</p>
+                    <button
+                        *ngIf="screen === 'editor'"
+                        pButton
+                        label="افزودن اولین مرحله"
+                        icon="pi pi-plus"
+                        (click)="step()"
+                    ></button>
+                </div>
                 <ol class="timeline">
                     <li
                         *ngFor="let s of d.steps; index as i"
@@ -246,33 +324,38 @@
                                 <span class="kind">{{ actionLabel(s) }}</span
                                 ><strong>{{ s.title || 'مرحله بدون نام' }}</strong>
                             </button>
-                            <p>
-                                {{ binding(s).unit || 'واحد تعیین نشده' }} /
-                                {{ binding(s).post || 'پست تعیین نشده' }}
-                            </p>
-                            <small *ngIf="binding(s).priority != null"
-                                >اولویت پست {{ binding(s).priority }}</small
-                            >
-                            <small *ngIf="s.signature">نیازمند امضای نهایی</small>
-                            <small *ngIf="screen === 'preview'"
-                                >{{ s.next ? 'ادامه به مرحله ' + (i + 2) : 'پایان مسیر'
-                                }}{{ s.reject ? ' · رد درخواست' : ''
-                                }}{{ s.returnToStart ? ' · بازگشت به آغاز برای اصلاح' : '' }}</small
-                            >
+                            <div class="step-meta">
+                                <span class="step-chip">
+                                    <i class="pi pi-building"></i>
+                                    {{ binding(s).unit || 'واحد تعیین نشده' }} / {{ binding(s).post || 'پست تعیین نشده' }}
+                                </span>
+                                <span class="step-chip" *ngIf="binding(s).priority != null">
+                                    اولویت پست {{ binding(s).priority }}
+                                </span>
+                                <span class="step-chip is-accent" *ngIf="s.signature">
+                                    <i class="pi pi-verified"></i> نیازمند امضای نهایی
+                                </span>
+                                <span class="step-chip is-accent" *ngIf="screen === 'preview'">
+                                    {{ s.next ? 'ادامه به مرحله ' + (i + 2) : 'پایان مسیر'
+                                    }}{{ s.reject ? ' · رد درخواست' : ''
+                                    }}{{ s.returnToStart ? ' · بازگشت به آغاز برای اصلاح' : '' }}
+                                </span>
+                            </div>
                             <div *ngIf="screen === 'editor'" class="step-tools">
-                                <button aria-label="انتقال به بالا" (click)="move(i, i - 1)" [disabled]="!i">
+                                <button aria-label="انتقال به بالا" title="انتقال به بالا" (click)="move(i, i - 1)" [disabled]="!i">
                                     <i class="pi pi-arrow-up"></i></button
                                 ><button
                                     aria-label="انتقال به پایین"
+                                    title="انتقال به پایین"
                                     (click)="move(i, i + 1)"
                                     [disabled]="i === d.steps.length - 1"
                                 >
                                     <i class="pi pi-arrow-down"></i></button
-                                ><button aria-label="درج مرحله بعد" (click)="step(i + 1)">
+                                ><button aria-label="درج مرحله بعد" title="درج مرحله بعد" (click)="step(i + 1)">
                                     <i class="pi pi-plus"></i></button
-                                ><button aria-label="تکثیر مرحله" (click)="step(i + 1, s)">
+                                ><button aria-label="تکثیر مرحله" title="تکثیر مرحله" (click)="step(i + 1, s)">
                                     <i class="pi pi-copy"></i></button
-                                ><button aria-label="حذف مرحله" (click)="remove(i)">
+                                ><button class="danger-tool" aria-label="حذف مرحله" title="حذف مرحله" (click)="remove(i)">
                                     <i class="pi pi-trash"></i>
                                 </button>
                             </div>
@@ -282,7 +365,10 @@
             </section>
             <aside *ngIf="screen === 'editor'" class="surface properties">
                 <ng-container *ngIf="current as s; else choose">
-                    <h2>تنظیمات مرحله {{ d.steps.indexOf(s) + 1 }}</h2>
+                    <div class="panel-head">
+                        <h2>تنظیمات مرحله {{ d.steps.indexOf(s) + 1 }}</h2>
+                        <span class="tag">{{ actionLabel(s) }}</span>
+                    </div>
                     <div class="fields" (input)="validation = null">
                         <label>نام مرحله<input pInputText [(ngModel)]="s.title" /></label>
                         <label
@@ -303,24 +389,62 @@
                             ></p-dropdown
                         ></label>
                         <label class="wide"
-                            >واحد سازمانی<aja-organ-tree
-                                [directoryNodes]="tree"
-                                [directorySelection]="nodes.get(s.unitId!)"
-                                (onNodeSelect)="unit(s, $event)"
-                            ></aja-organ-tree
-                        ></label>
+                            >واحد سازمانی (درخت OAuth)
+                            <div class="tree-search-box">
+                                <i class="pi pi-search"></i>
+                                <input
+                                    pInputText
+                                    type="text"
+                                    [(ngModel)]="organSearch"
+                                    (ngModelChange)="applyOrganSearch()"
+                                    placeholder="جستجوی واحد سازمانی..."
+                                />
+                            </div>
+                            <div class="tree-scroll-box">
+                                <p-tree
+                                    [value]="tree"
+                                    selectionMode="single"
+                                    [selection]="nodes.get(s.unitId!)"
+                                    (onNodeSelect)="unit(s, $event.node)"
+                                    (onNodeExpand)="onOAuthNodeExpand($event)"
+                                    [loading]="organTreeLoading"
+                                    emptyMessage="واحدی در درخت OAuth یافت نشد"
+                                ></p-tree>
+                            </div>
+                        </label>
                         <label class="wide"
-                            >پست سازمانی<p-dropdown
-                                [options]="posts.get(s.unitId!) || []"
-                                optionLabel="title"
-                                optionValue="id"
-                                [(ngModel)]="s.postId"
-                                (onChange)="changed()"
-                                [disabled]="!s.unitId || loadingPosts.has(s.unitId)"
-                                placeholder="انتخاب پست واحد"
-                                emptyMessage="پستی برای واحد ثبت نشده است"
-                            ></p-dropdown
-                        ></label>
+                            >پست سازمانی
+                            <ng-container *ngIf="!base && d.steps.indexOf(s) === 0; else singlePostSelect">
+                                <p-multiSelect
+                                    [options]="posts.get(s.unitId!) || []"
+                                    optionLabel="title"
+                                    optionValue="id"
+                                    [(ngModel)]="startPostIds"
+                                    (onChange)="onStartPostsSelected(s)"
+                                    [filter]="true"
+                                    filterPlaceholder="جستجو..."
+                                    [disabled]="!s.unitId || loadingPosts.has(s.unitId)"
+                                    placeholder="انتخاب یک یا چند پست واحد"
+                                    selectedItemsLabel="{0} پست انتخاب شده"
+                                    emptyMessage="پستی برای واحد ثبت نشده است"
+                                    appendTo="body"
+                                ></p-multiSelect>
+                            </ng-container>
+                            <ng-template #singlePostSelect>
+                                <p-dropdown
+                                    [options]="posts.get(s.unitId!) || []"
+                                    optionLabel="title"
+                                    optionValue="id"
+                                    [(ngModel)]="s.postId"
+                                    (onChange)="onPostSelected(s)"
+                                    [filter]="true"
+                                    filterPlaceholder="جستجو..."
+                                    [disabled]="!s.unitId || loadingPosts.has(s.unitId)"
+                                    placeholder="انتخاب پست واحد"
+                                    emptyMessage="پستی برای واحد ثبت نشده است"
+                                ></p-dropdown>
+                            </ng-template>
+                        </label>
                         <small class="wide" *ngIf="s.postId && binding(s).priority == null">اولویت این پست در منبع سازمانی اعلام نشده است.</small>
                         <small class="wide" *ngIf="binding(s).priority != null"
                             >اولویت سازمانی پست {{ binding(s).priority }} · ترتیب اجرا
@@ -344,10 +468,13 @@
                             >یادداشت مرحله<textarea pInputTextarea rows="2" [(ngModel)]="s.notes"></textarea>
                         </label>
                     </div> </ng-container
-                ><ng-template #choose
-                    ><h2>تنظیمات مرحله</h2>
-                    <p>یک مرحله از مسیر انتخاب کنید.</p></ng-template
-                >
+                ><ng-template #choose>
+                    <div class="empty-panel">
+                        <i class="pi pi-sliders-h" aria-hidden="true"></i>
+                        <h2>تنظیمات مرحله</h2>
+                        <p>یک مرحله از مسیر تأیید را انتخاب کنید تا جزئیات آن نمایش داده شود.</p>
+                    </div>
+                </ng-template>
             </aside>
         </div>
         <details *ngIf="base && !historical" class="surface">
@@ -375,4 +502,44 @@
             امضا وابسته است.
         </p>
     </fieldset>
+
+    <p-dialog
+        [(visible)]="confirmVisible"
+        [modal]="true"
+        [closable]="true"
+        [dismissableMask]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [style]="{ width: 'min(420px, 92vw)' }"
+        [header]="confirmTitle"
+        (onHide)="cancelConfirm()"
+    >
+        <div class="confirm-dialog-body">
+            <i
+                class="pi"
+                [ngClass]="confirmSeverity === 'danger' ? 'pi-exclamation-triangle confirm-icon-danger' : 'pi-question-circle confirm-icon-primary'"
+            ></i>
+            <p class="confirm-dialog-message">{{ confirmMessage }}</p>
+        </div>
+        <ng-template pTemplate="footer">
+            <div class="confirm-dialog-actions">
+                <button
+                    pButton
+                    type="button"
+                    class="p-button-outlined p-button-secondary"
+                    label="انصراف"
+                    icon="pi pi-times"
+                    (click)="cancelConfirm()"
+                ></button>
+                <button
+                    pButton
+                    type="button"
+                    [class]="confirmSeverity === 'danger' ? 'p-button-danger' : ''"
+                    [label]="confirmAcceptLabel"
+                    icon="pi pi-check"
+                    (click)="acceptConfirm()"
+                ></button>
+            </div>
+        </ng-template>
+    </p-dialog>
 </main>

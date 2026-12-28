@@ -1,1 +1,43 @@
-.notification-panel{position:absolute;inset-inline-end:0;width:min(25rem,90vw);z-index:1100}.toolbar-title{display:flex;flex-direction:column;gap:.25rem;color:var(--text-color-secondary);font-size:.85rem}.toolbar-organ{max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host ::ng-deep .p-menu{min-width:12rem}
+.header-diamond-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: none;
+
+    &.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+.notification-panel {
+    position: absolute;
+    inset-inline-end: 0;
+    width: min(25rem, 90vw);
+    z-index: 1100;
+    border-radius: 1rem;
+}
+
+.toolbar-title {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    padding: .35rem .75rem;
+    border-radius: .75rem;
+    background: var(--surface-ground);
+    border: 1px solid var(--surface-border);
+    color: var(--text-color-secondary);
+    font-size: .82rem;
+}
+
+.toolbar-organ {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:host ::ng-deep .p-menu {
+    min-width: 12rem;
+    border-radius: .85rem;
+}

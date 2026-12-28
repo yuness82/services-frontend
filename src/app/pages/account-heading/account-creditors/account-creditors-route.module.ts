@@ -14,22 +14,6 @@ const routes: Routes = [
                 path: "",
                 component: AccountCreditorsListComponent,
                 canActivate: [AuthGuard],
-
-
-            },
-            {
-                path: "create",
-                component: AccountCreditorsModifyCreateComponent,
-                canActivate: [AuthGuard],
-
-
-            },
-            {
-                path: "edit/:id",
-                component: AccountCreditorsModifyCreateComponent,
-                canActivate: [AuthGuard],
-
-
             },
             {
                 path: '**',

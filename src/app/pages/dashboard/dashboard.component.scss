@@ -12,11 +12,12 @@
     flex-wrap: wrap;
 }
 .desk-head {
-    background: #153e42;
+    background: linear-gradient(135deg, #123539 0%, #1d575a 60%, #2a6f68 100%);
     color: white;
-    padding: clamp(1.4rem, 4vw, 3rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
     border-radius: 1.35rem;
     border-inline-start: 6px solid #81c3ad;
+    box-shadow: 0 14px 36px -14px rgba(21, 62, 66, 0.5);
 }
 .desk-head h1 {
     font-size: clamp(1.9rem, 4vw, 3.1rem);
@@ -48,13 +49,19 @@
 .directory {
     border: 1px solid var(--surface-border);
     background: var(--surface-card);
-    border-radius: 1rem;
+    border-radius: 1.1rem;
+    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .metric {
     display: grid;
     gap: 0.7rem;
     color: var(--text-color);
-    padding: 1.25rem;
+    padding: 1.35rem;
+}
+.metric:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.14);
 }
 .metric strong {
     font-size: 2rem;
@@ -82,18 +89,22 @@
 }
 .link-grid a {
     border: 1px solid var(--surface-border);
-    padding: 1rem;
+    padding: 1rem 1.15rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    border-radius: 0.7rem;
+    border-radius: 0.85rem;
     color: var(--text-color);
+    text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
-a:hover,
-a:focus-visible {
+.link-grid a:hover,
+.link-grid a:focus-visible {
     border-color: var(--primary-color);
     background: var(--surface-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.12);
 }
 .directory p {
     color: var(--text-color-secondary);

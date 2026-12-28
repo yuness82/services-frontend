@@ -62,21 +62,20 @@ import { RouterModule } from '@angular/router';
 })
 export class LoanAdministrationNavComponent {
     private readonly items = [
+        { title: 'انواع وام', path: '/loan/configuration/loan-types', icon: 'pi-th-large' },
+        { title: 'فرمول‌ها', path: '/loan/configuration/formula-definitions', icon: 'pi-calculator' },
+        { title: 'قانون وام', path: '/loan/configuration/loan-policies', icon: 'pi-book' },
+        { title: 'امتیازبندی', path: '/loan/configuration/scoring', icon: 'pi-chart-bar' },
         { title: 'گردش‌کار سازمانی', path: '/loan/configuration/workflow-templates', icon: 'pi-share-alt' },
         { title: 'پست‌های سازمان', path: '/loan/configuration/workflow-posts', icon: 'pi-sitemap' },
-        { title: 'گروه‌ها', path: '/loan/configuration/loan-groups', icon: 'pi-sitemap' },
-        { title: 'انواع وام', path: '/loan/configuration/loan-types', icon: 'pi-th-large' },
-        { title: 'کدهای بدهی', path: '/loan/configuration/debt-codes', icon: 'pi-bookmark' },
-        { title: 'سیاست‌ها', path: '/loan/configuration/loan-policies', icon: 'pi-book' },
-        { title: 'فرمول‌ها', path: '/loan/configuration/formula-definitions', icon: 'pi-calculator' },
         { title: 'بررسی فنی', path: '/loan/configuration/review-cases', icon: 'pi-check-square' },
     ];
 
     readonly visible$ = inject(MenuService).getCurrentMenu().pipe(
         map(menu => {
             const paths = new Set(centralLinks(menu).map(link => link.path));
-            return this.items.filter(item => paths.has(item.path) ||
-                (item.path === '/loan/configuration/debt-codes' && paths.has('/loan/configuration/loan-types')));
+            const hasConfigAccess = paths.has('/loan/configuration/loan-policies') || paths.has('/loan/configuration/loan-types');
+            return this.items.filter(item => paths.has(item.path) || (hasConfigAccess && item.path === '/loan/configuration/scoring'));
         }),
     );
 }

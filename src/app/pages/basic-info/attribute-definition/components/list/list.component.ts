@@ -33,20 +33,19 @@ export class AttributeDefinitionListComponent implements OnInit {
     }
 
 
-    perator
-    actionButtons: { add: boolean; edit: boolean; remove: boolean } = {
-        add: false,
-        edit: false,
-        remove: false,
-    };
-
     formOptions: IFormStructure[] = [
         {
             type: 'text',
-            name: 'dataType',
-            label: 'نوع دیتا',
+            name: 'code',
+            label: 'نام انگلیسی',
             column: '3',
-        }
+        },
+        {
+            type: 'text',
+            name: 'displayName',
+            label: 'نام نمایشی',
+            column: '4',
+        },
     ];
 
 
@@ -72,48 +71,30 @@ export class AttributeDefinitionListComponent implements OnInit {
     }
 
     onFormReset(formData) {
+        this.valueFilter = formData;
+        this.tablePagination.resetFirst();
+        this.tablePagination.setPage(1);
         this.fetchData(queryParamsBuilder(formData));
     }
     onFilterData(data) {
         this.valueFilter = data;
+        this.tablePagination.resetFirst();
+        this.tablePagination.setPage(1);
         this.fetchData(this.valueFilter);
     }
 
-    deleteEntity(data) {
-        this.confirmationService.confirm({
-            message: 'آیا از حذف این مورد مطمئن هستید؟',
-            key: 'deleteDialog',
-            accept: () => {
-                this.attributeDefinitionService.deleteAttributeDefinition(data.id).subscribe((res) => {
-                    this.messageService.add({
-                        severity: "success",
-                        detail: " اطلاعات با موفقیت حذف گردید",
-                    }), this.fetchData();
-                });
-                err =>
-                    this.messageService.add({
-                        severity: "error",
-                        detail: "خطا در حذف اطلاعات",
-                    })
-            },
-        });
+    isActive(row: any): boolean {
+        return row?.isActive !== false;
     }
-    handleEdit() {
-        this.handleClickAddEdit(this.selectedAttributeDefinition.id)
-        console.log("id : ", this.selectedAttributeDefinition.id);
 
+    toggleActive(row: any): void {
+        const nextActive = !this.isActive(row);
+        this.attributeDefinitionService.editAttributeDefinition(row.id, { isActive: nextActive }).subscribe(() => {
+            this.fetchData(this.valueFilter);
+        });
     }
 
     handleClickAddEdit(id: number): void {
         this.router.navigate(id == 0 ? ["basic-info", "attribute-definition", "create"] : [`basic-info/attribute-definition/edit/${id}`]);
-    }
-
-
-    onRowSelect() {
-        this.actionButtons = {
-            add: true,
-            edit: true,
-            remove: true,
-        };
     }
 }

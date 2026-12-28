@@ -1,0 +1,436 @@
+<loan-page-frame
+    title="بودجه و عملکرد مالی سرفصل‌های حسابداری"
+    description="مدیریت سال مالی، بودجه مصوب، اصلاحیه‌ها، دفتر تراکنش‌های مالی و پایش مانده سرفصل‌ها"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="ab-shell">
+        <nav class="ab-top-tabs no-print" aria-label="بخش‌های بودجه">
+            <button
+                *ngFor="let t of navTabs"
+                pButton
+                type="button"
+                [icon]="t.icon"
+                [label]="t.label"
+                [class]="t.group === 'accounting' && activeTab === t.tabIndex ? 'p-button-sm admin-primary' : 'p-button-sm p-button-outlined p-button-secondary'"
+                (click)="switchNavTab(t)"
+            ></button>
+        </nav>
+
+        <header class="ab-hero">
+            <div class="ab-hero-top">
+                <div>
+                    <span class="ab-eyebrow">کنترل بودجه و دفتر کل سرفصل‌ها</span>
+                    <h2>پایش بودجه مصوب، تعهدات، پرداخت‌ها و وصول مطالبات</h2>
+                </div>
+                <div class="ab-hero-actions">
+                    <button pButton type="button" icon="pi pi-building" label="مدیریت منابع تأمین مالی" class="p-button-sm p-button-success" (click)="goToFundingSources()"></button>
+                    <button pButton type="button" icon="pi pi-refresh" label="بروزرسانی" class="p-button-sm p-button-outlined p-button-secondary" (click)="refreshData()" [disabled]="loading || busy"></button>
+                </div>
+            </div>
+            <div class="ab-hero-filters">
+                <div class="ab-field">
+                    <label>سال مالی</label>
+                    <p-dropdown
+                        [options]="fiscalYears"
+                        optionLabel="title"
+                        optionValue="id"
+                        [(ngModel)]="selectedFiscalYearId"
+                        (onChange)="refreshData()"
+                        [showClear]="true"
+                        placeholder="همه سنوات"
+                    ></p-dropdown>
+                </div>
+                <div class="ab-field">
+                    <label>نوع سرفصل</label>
+                    <p-dropdown
+                        [options]="accountTypeOptions"
+                        optionLabel="label"
+                        optionValue="value"
+                        [(ngModel)]="selectedAccountTypeId"
+                        (onChange)="refreshData()"
+                    ></p-dropdown>
+                </div>
+            </div>
+        </header>
+
+        <div *ngIf="notice" class="ab-alert" role="status">{{ notice }}</div>
+        <div *ngIf="error" class="ab-alert is-error" role="alert">{{ error }}</div>
+
+        <!-- KPI Summary -->
+        <div class="ab-policy-banner" role="note">
+            <i class="pi pi-shield" aria-hidden="true"></i>
+            <span>سرفصل‌های حسابداری صرفاً مقصد ثبت رویدادهای مالی هستند و بودجه مستقل ندارند. سقف بودجه از «منابع تأمین مالی» کنترل می‌شود و بازپرداخت اقساط هرگز ظرفیت پرداخت تسهیلات را افزایش نمی‌دهد.</span>
+        </div>
+        <div class="ab-kpi-grid" *ngIf="balancesSummary">
+            <div class="ab-kpi-card">
+                <div class="ab-kpi-icon"><i class="pi pi-wallet"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">ظرفیت منابع تأمین مالی مصوب</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalApprovedBudget) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-teal">
+                <div class="ab-kpi-icon"><i class="pi pi-send"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">کل پرداختی تسهیلات</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalDisbursed) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-amber">
+                <div class="ab-kpi-icon"><i class="pi pi-lock"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">تعهدات باز منابع</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalCommitments) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-emerald">
+                <div class="ab-kpi-icon"><i class="pi pi-check-circle"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">مانده ظرفیت قابل پرداخت</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalAvailableBudget) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-blue">
+                <div class="ab-kpi-icon"><i class="pi pi-arrow-down-left"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">وصولی اصل وام</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalPrincipalCollected) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-blue">
+                <div class="ab-kpi-icon"><i class="pi pi-percentage"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">وصولی سود و کارمزد</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalInterestCollected) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-teal">
+                <div class="ab-kpi-icon"><i class="pi pi-verified"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">وصولی بیمه</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalInsuranceCollected) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-emerald">
+                <div class="ab-kpi-icon"><i class="pi pi-chart-line"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">کل وصولی بازپرداخت</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalRepaid) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-amber">
+                <div class="ab-kpi-icon"><i class="pi pi-briefcase"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">مطالبات باز</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.totalReceivables) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card">
+                <div class="ab-kpi-icon"><i class="pi pi-chart-pie"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">درصد مصرف بودجه</span><span class="ab-kpi-value">{{ formatNumber(balancesSummary.consumptionPercent) }}٪</span></div>
+            </div>
+        </div>
+
+        <p-tabView [(activeIndex)]="activeTab">
+            <!-- 1. Balances & Overview -->
+            <p-tabPanel header="مانده و عملکرد سرفصل‌ها">
+                <div class="ab-charts-grid mb-3" *ngIf="balanceHeads.length">
+                    <div class="ab-card">
+                        <h3 class="mt-0 mb-2 text-base">مقایسه پرداخت و وصولی سرفصل‌ها</h3>
+                        <p-chart type="bar" [data]="budgetChartData" height="240px"></p-chart>
+                    </div>
+                    <div class="ab-card">
+                        <h3 class="mt-0 mb-2 text-base">توزیع گردش مالی بر اساس نوع سرفصل</h3>
+                        <p-chart type="doughnut" [data]="categoryChartData" height="240px"></p-chart>
+                    </div>
+                </div>
+                <p-table
+                    [value]="balanceHeads"
+                    [lazy]="true"
+                    (onLazyLoad)="onHeadsLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="headsLimit"
+                    [totalRecords]="headsTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="headsSearch" (ngModelChange)="onHeadsSearchChange()" placeholder="جستجو در نوع سرفصل، کد، عنوان یا نوع وام..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نوع سرفصل</th>
+                            <th>کد / عنوان سرفصل</th>
+                            <th>نوع وام</th>
+                            <th>تعداد تراکنش</th>
+                            <th>پرداخت تسهیلات</th>
+                            <th>وصول اصل</th>
+                            <th>سود/کارمزد</th>
+                            <th>وصول بیمه</th>
+                            <th>مانده حسابداری</th>
+                            <th>مطالبات باز</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-h let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ h.accountTypeName }}</td>
+                            <td>{{ h.accountCode }} — {{ h.accountCodeName }}</td>
+                            <td>{{ h.loanTypeName || '-' }}</td>
+                            <td>{{ formatNumber(h.transactionCount) }}</td>
+                            <td>{{ formatNumber(h.totalDisbursed) }}</td>
+                            <td>{{ formatNumber(h.principalCollected) }}</td>
+                            <td>{{ formatNumber(h.interestCollected) }}</td>
+                            <td>{{ formatNumber(h.insuranceCollected) }}</td>
+                            <td>{{ formatNumber(h.actualBalance) }}</td>
+                            <td>{{ formatNumber(h.loanReceivables) }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+
+            <!-- 2. Financial Transaction Ledger -->
+            <p-tabPanel header="تراکنش‌های مالی سرفصل‌ها">
+                <div class="ab-toolbar mb-3">
+                    <div class="ab-field">
+                        <label>نوع تراکنش</label>
+                        <p-dropdown [options]="transactionTypeOptions" optionLabel="label" optionValue="value" [(ngModel)]="selectedTransactionType" (onChange)="loadLedger()"></p-dropdown>
+                    </div>
+                    <button pButton type="button" icon="pi pi-plus" label="ثبت مانده افتتاحیه / تعدیل" class="p-button-sm" (click)="manualLedgerDialogVisible = true"></button>
+                </div>
+                <p-table
+                    [value]="ledgerItems"
+                    [lazy]="true"
+                    (onLazyLoad)="onLedgerLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="ledgerLimit"
+                    [totalRecords]="ledgerTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="ledgerSearch" (ngModelChange)="onLedgerSearchChange()" placeholder="جستجو در سرفصل، منبع مالی، شماره پرسنلی یا شرح..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>تاریخ</th>
+                            <th>سرفصل</th>
+                            <th>منبع تأمین مالی</th>
+                            <th>نوع تراکنش</th>
+                            <th>جهت</th>
+                            <th>مبلغ (ریال)</th>
+                            <th>شماره پرسنلی</th>
+                            <th>شرح</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-l let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ formatDate(l.transactionDate) }}</td>
+                            <td>{{ l.accountTypeName }} — {{ l.accountCodeName }}</td>
+                            <td>{{ l.fundingSourceTitle || '-' }}</td>
+                            <td>{{ txTypeLabel(l.transactionType) }}</td>
+                            <td>{{ l.direction === 'DEBIT' ? 'بدهکار' : 'بستانکار' }}</td>
+                            <td>{{ formatNumber(l.amount) }}</td>
+                            <td>{{ l.personalNo ?? '-' }}</td>
+                            <td>{{ l.description }}</td>
+                            <td>
+                                <span class="ab-badge" [class.is-success]="l.postingStatus === 'posted'" [class.is-danger]="l.postingStatus === 'reversed'">
+                                    {{ statusLabel(l.postingStatus) }}
+                                </span>
+                            </td>
+                            <td>
+                                <button *ngIf="l.postingStatus === 'posted' && !l.isReversed && l.transactionType !== 'REVERSAL'" pButton type="button" label="برگشت سند" class="p-button-sm p-button-danger p-button-outlined" (click)="reverseEntry(l)"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+
+            <!-- 5. Fiscal Year Management -->
+            <p-tabPanel header="مدیریت سال مالی">
+                <div class="mb-3 flex justify-content-end">
+                    <button pButton type="button" icon="pi pi-calendar-plus" label="تعریف سال مالی جدید" class="p-button-sm" (click)="fiscalDialogVisible = true"></button>
+                </div>
+                <p-table
+                    [value]="fiscalPagedItems"
+                    [lazy]="true"
+                    (onLazyLoad)="onFiscalLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="fiscalLimit"
+                    [totalRecords]="fiscalTotal"
+                    [rowsPerPageOptions]="[10, 20, 50]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="fiscalSearch" (ngModelChange)="onFiscalSearchChange()" placeholder="جستجو در کد یا عنوان سال مالی..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>کد</th>
+                            <th>عنوان سال مالی</th>
+                            <th>تاریخ شروع</th>
+                            <th>تاریخ پایان</th>
+                            <th>وضعیت</th>
+                            <th>دوره‌های مالی</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-fy let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ fy.code }}</td>
+                            <td><strong>{{ fy.title }}</strong></td>
+                            <td>{{ formatDate(fy.startDate) }}</td>
+                            <td>{{ formatDate(fy.endDate) }}</td>
+                            <td>
+                                <span class="ab-badge" [class.is-success]="fy.status === 'open'" [class.is-warn]="fy.status === 'closed'" [class.is-danger]="fy.status === 'locked'">
+                                    {{ statusLabel(fy.status) }}
+                                </span>
+                            </td>
+                            <td>
+                                <div *ngFor="let p of fy.periods" class="flex align-items-center gap-2 mb-1">
+                                    <span>{{ p.title }} ({{ statusLabel(p.status) }})</span>
+                                    <button *ngIf="fy.status !== 'locked' && p.status === 'open'" pButton type="button" label="بستن دوره" class="p-button-xs p-button-text" (click)="setPeriodStatus(p.id, 'closed')"></button>
+                                    <button *ngIf="fy.status === 'open' && p.status === 'closed'" pButton type="button" label="بازگشایی" class="p-button-xs p-button-text" (click)="setPeriodStatus(p.id, 'open')"></button>
+                                </div>
+                            </td>
+                            <td class="ab-actions">
+                                <button *ngIf="fy.status === 'open'" pButton type="button" label="بستن سال مالی" class="p-button-sm p-button-warning" (click)="openCloseFiscalYear(fy)"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+
+            <!-- 6. Financial Reports -->
+            <p-tabPanel header="گزارش‌ها و تحلیل‌های مالی">
+                <div class="ab-toolbar mb-3">
+                    <div class="ab-field">
+                        <label>نوع گزارش</label>
+                        <p-dropdown [options]="reportTypeOptions" optionLabel="label" optionValue="value" [(ngModel)]="selectedReportType" (onChange)="loadReport()"></p-dropdown>
+                    </div>
+                    <button pButton type="button" icon="pi pi-download" label="خروجی CSV" class="p-button-sm p-button-outlined" (click)="exportReportCsv()" [disabled]="!reportRows.length"></button>
+                </div>
+                <p-table
+                    [value]="reportRows"
+                    [lazy]="true"
+                    (onLazyLoad)="onReportLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="reportLimit"
+                    [totalRecords]="reportTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="reportSearch" (ngModelChange)="onReportSearchChange()" placeholder="جستجو در نتایج گزارش..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr *ngIf="reportRows.length">
+                            <th>ردیف</th>
+                            <th *ngFor="let key of reportColumnKeys(reportRows)">{{ reportColumnLabel(key) }}</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-row let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td *ngFor="let key of reportColumnKeys(reportRows)">{{ formatReportCell(row[key]) }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+        </p-tabView>
+    </section>
+
+    <!-- Manual Ledger Dialog -->
+    <p-dialog header="ثبت مانده افتتاحیه یا تعدیل مالی" [(visible)]="manualLedgerDialogVisible" [modal]="true" [style]="{ width: '36rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid">
+            <div class="ab-field">
+                <label>سرفصل حسابداری</label>
+                <p-dropdown [options]="headingOptions" optionLabel="label" optionValue="value" [(ngModel)]="manualLedgerForm.accountHeadingId" [filter]="true" filterPlaceholder="جستجو..." placeholder="انتخاب سرفصل..." appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>نوع سند</label>
+                <p-dropdown [options]="manualDocTypeOptions" optionLabel="label" optionValue="value" [(ngModel)]="manualLedgerForm.transactionType" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>جهت</label>
+                <p-dropdown [options]="manualDirectionOptions" optionLabel="label" optionValue="value" [(ngModel)]="manualLedgerForm.direction" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>مبلغ (ریال)</label>
+                <p-inputNumber [(ngModel)]="manualLedgerForm.amount" [min]="1"></p-inputNumber>
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="ab-manual-date" label="تاریخ سند" [value]="manualLedgerForm.transactionDate" (valueChange)="manualLedgerForm.transactionDate = $event" />
+            </div>
+            <div class="ab-field">
+                <label>شرح</label>
+                <input pInputText [(ngModel)]="manualLedgerForm.description" />
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="manualLedgerDialogVisible = false"></button>
+            <button pButton type="button" label="ثبت در دفتر کل" (click)="saveManualLedger()" [disabled]="busy"></button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- New Fiscal Year Dialog -->
+    <p-dialog header="تعریف سال مالی جدید" [(visible)]="fiscalDialogVisible" [modal]="true" [style]="{ width: '36rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid">
+            <div class="ab-field">
+                <label>کد سال مالی (مثلاً ۱۴۰۶)</label>
+                <input pInputText [(ngModel)]="fiscalForm.code" />
+            </div>
+            <div class="ab-field">
+                <label>عنوان سال مالی</label>
+                <input pInputText [(ngModel)]="fiscalForm.title" />
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="ab-fy-start" label="تاریخ شروع" [value]="fiscalForm.startDate" (valueChange)="fiscalForm.startDate = $event" />
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="ab-fy-end" label="تاریخ پایان" [value]="fiscalForm.endDate" (valueChange)="fiscalForm.endDate = $event" />
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="fiscalDialogVisible = false"></button>
+            <button pButton type="button" label="ایجاد سال مالی" (click)="saveFiscalYear()" [disabled]="busy"></button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- Close Fiscal Year Dialog -->
+    <p-dialog header="بستن سال مالی و انتقال به سال بعد" [(visible)]="closeFiscalDialogVisible" [modal]="true" [style]="{ width: '36rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid">
+            <div class="ab-field">
+                <label>کد سال مالی جدید (اختیاری)</label>
+                <input pInputText [(ngModel)]="closeFiscalForm.nextCode" placeholder="مثلاً 1406" />
+            </div>
+            <div class="ab-field">
+                <label>عنوان سال مالی جدید</label>
+                <input pInputText [(ngModel)]="closeFiscalForm.nextTitle" placeholder="سال مالی ۱۴۰۶" />
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="ab-next-start" label="شروع سال مالی جدید" [value]="closeFiscalForm.nextStartDate" (valueChange)="closeFiscalForm.nextStartDate = $event" />
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="ab-next-end" label="پایان سال مالی جدید" [value]="closeFiscalForm.nextEndDate" (valueChange)="closeFiscalForm.nextEndDate = $event" />
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="closeFiscalDialogVisible = false"></button>
+            <button pButton type="button" label="تأیید و بستن سال مالی" class="p-button-warning" (click)="confirmCloseFiscalYear()" [disabled]="busy"></button>
+        </ng-template>
+    </p-dialog>
+</loan-page-frame>

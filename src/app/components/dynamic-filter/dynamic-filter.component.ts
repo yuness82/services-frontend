@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnInit, OnDestroy, OnChanges, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { BehaviorSubject, Subject, Subscription } from 'rxjs';
+import { EmptyResultModalService } from '@/@services/empty-result-modal.service';
 import { IFormStructure } from './form.type';
 import { PersonalTypeEnum } from '@/@enums/PersonalType.enum';
 
@@ -37,7 +38,10 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
 
     formValues: Subject<any> = new Subject();
 
-    constructor(private fb: FormBuilder) {}
+    constructor(
+        private fb: FormBuilder,
+        private emptyResultModal: EmptyResultModalService,
+    ) {}
 
     ngOnInit(): void {
         let formGroup: { [key: string]: any } = {};
@@ -98,6 +102,7 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
 
     onClickReset() {
         if (this.disabled || this.loading) return;
+        this.emptyResultModal.clearPendingFilter();
         this.form.reset(Object.fromEntries(this.formOptions.map(item => [item.name, item.defaultValue ?? null])));
         this.syncDisabled();
         this.onFormReset.emit(this.form.value);
@@ -106,6 +111,7 @@ export class DynamicFilterComponent implements OnInit, AfterViewInit, OnDestroy,
         if (this.disabled || this.loading) return;
         this.form.markAllAsTouched();
         if (this.form.invalid) return;
+        this.emptyResultModal.markFilterSubmitted();
         this.onFilterForm.emit(this.form.value);
     }
     isFormEmpty() {

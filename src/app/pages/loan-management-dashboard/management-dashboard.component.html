@@ -1,0 +1,349 @@
+<loan-page-frame
+    title="داشبورد مدیریتی تسهیلات"
+    description="نمای جامع مالی، عملیاتی، گردش‌کار، امتیازبندی و پایش ریسک بازپرداخت سازمان"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="mgmt-shell">
+        <!-- Header & Filters Toolbar -->
+        <div class="mgmt-hero">
+            <div class="mgmt-hero-top">
+                <div>
+                    <span class="mgmt-eyebrow">پنل تصمیم‌گیری مدیران</span>
+                    <h2>پایش یکپارچه عملیات تسهیلات کارکنان</h2>
+                </div>
+                <div class="mgmt-hero-meta">
+                    <span class="mgmt-chip" *ngIf="data?.scope">
+                        <i class="pi pi-shield"></i>
+                        {{ data.scope.isCentralAdmin ? 'دسترسی مرکزی (کل سازمان)' : 'محدوده واحد: ' + data.scope.scopedOrganId }}
+                    </span>
+                    <span class="mgmt-chip" *ngIf="data?.generatedAt">
+                        <i class="pi pi-clock"></i>
+                        به‌روزرسانی: {{ data.generatedAt | persianTimestamp }}
+                    </span>
+                    <button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-refresh" label="بروزرسانی" (click)="load()" [disabled]="loading"></button>
+                </div>
+            </div>
+
+            <div class="mgmt-filters">
+                <div class="mgmt-filter-item">
+                    <loan-jalali-date-input
+                        inputId="mgmt-date-from"
+                        label="از تاریخ"
+                        [value]="filter.dateFrom || ''"
+                        (valueChange)="onDateFilterChange('dateFrom', $event)"
+                        [disabled]="loading"
+                    />
+                </div>
+                <div class="mgmt-filter-item">
+                    <loan-jalali-date-input
+                        inputId="mgmt-date-to"
+                        label="تا تاریخ"
+                        [value]="filter.dateTo || ''"
+                        (valueChange)="onDateFilterChange('dateTo', $event)"
+                        [disabled]="loading"
+                    />
+                </div>
+                <div class="mgmt-filter-item">
+                    <label>نوع وام</label>
+                    <select class="mgmt-select" [(ngModel)]="filter.loanTypeId" (change)="load()">
+                        <option value="">همه انواع وام</option>
+                        <option *ngFor="let lt of data?.filtersMeta?.loanTypes || []" [value]="lt.id">{{ lt.title }}</option>
+                    </select>
+                </div>
+                <div class="mgmt-filter-item">
+                    <label>دوره امتیازبندی</label>
+                    <select class="mgmt-select" [(ngModel)]="filter.periodId" (change)="load()">
+                        <option value="">همه دوره‌ها</option>
+                        <option *ngFor="let p of data?.filtersMeta?.scoringPeriods || []" [value]="p.id">{{ p.title }}</option>
+                    </select>
+                </div>
+                <div class="mgmt-filter-item" *ngIf="data?.scope?.isCentralAdmin">
+                    <label>واحد / منطقه سازمانی</label>
+                    <select class="mgmt-select" [(ngModel)]="filter.organId" (change)="load()">
+                        <option value="">کل سازمان</option>
+                        <option *ngFor="let o of data?.filtersMeta?.organizations || []" [value]="o.id">{{ o.title }}</option>
+                    </select>
+                </div>
+                <div class="mgmt-filter-actions">
+                    <button pButton type="button" class="p-button-sm p-button-text" icon="pi pi-filter-slash" label="پاک‌سازی فیلترها" (click)="resetFilters()"></button>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="error" class="mgmt-alert is-error" role="alert">
+            <i class="pi pi-times-circle"></i>
+            <span>{{ error }}</span>
+        </div>
+
+        <!-- Skeleton Loading -->
+        <div *ngIf="loading" class="mgmt-kpi-grid">
+            <p-skeleton height="6.5rem" *ngFor="let s of [1,2,3,4,5,6,7,8]"></p-skeleton>
+        </div>
+
+        <ng-container *ngIf="!loading && data">
+            <!-- Section A: Executive Overview KPI Cards -->
+            <div class="mgmt-kpi-grid">
+                <button type="button" class="mgmt-kpi-card is-navy" (click)="go('/loan/applications')">
+                    <div class="kpi-icon"><i class="pi pi-folder-open"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">کل پرونده‌های درخواست</span>
+                        <strong class="kpi-value">{{ fmt(data.executiveOverview.totalApplications) }}</strong>
+                        <small>تأییدشده: {{ fmt(data.executiveOverview.approvedApplications) }}</small>
+                    </div>
+                </button>
+
+                <button type="button" class="mgmt-kpi-card is-amber" (click)="go('/loan/applications/technical-review')">
+                    <div class="kpi-icon"><i class="pi pi-clock"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">در انتظار بررسی و جریان</span>
+                        <strong class="kpi-value">{{ fmt(data.executiveOverview.awaitingReviewApplications + data.executiveOverview.inProgressApplications) }}</strong>
+                        <small>در صف بررسی: {{ fmt(data.executiveOverview.awaitingReviewApplications) }}</small>
+                    </div>
+                </button>
+
+                <button type="button" class="mgmt-kpi-card is-teal" (click)="go('/loan/applications')">
+                    <div class="kpi-icon"><i class="pi pi-wallet"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">کل تسهیلات پرداخت‌شده</span>
+                        <strong class="kpi-value">{{ fmt(data.executiveOverview.totalDisbursedAmount) }} <small>ریال</small></strong>
+                        <small>{{ fmt(data.executiveOverview.activeLoansCount) }} فعال · {{ fmt(data.executiveOverview.settledLoansCount) }} تسویه</small>
+                    </div>
+                </button>
+
+                <button type="button" class="mgmt-kpi-card is-green" (click)="go('/loan/applications')">
+                    <div class="kpi-icon"><i class="pi pi-check-circle"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">کل مبالغ بازپرداخت‌شده</span>
+                        <strong class="kpi-value">{{ fmt(data.executiveOverview.totalRepaidAmount) }} <small>ریال</small></strong>
+                        <small>نرخ وصول اقساط: {{ data.repaymentMonitoring.repaymentCompletionRate }}٪</small>
+                    </div>
+                </button>
+
+                <button type="button" class="mgmt-kpi-card is-blue" (click)="go('/loan/applications')">
+                    <div class="kpi-icon"><i class="pi pi-chart-line"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">مانده بدهی و تعهدات جاری</span>
+                        <strong class="kpi-value">{{ fmt(data.executiveOverview.totalOutstandingBalance) }} <small>ریال</small></strong>
+                        <small>{{ fmt(data.repaymentMonitoring.upcomingInstallments) }} قسط آتی</small>
+                    </div>
+                </button>
+
+                <button type="button" class="mgmt-kpi-card is-red" (click)="go('/loan/applications')">
+                    <div class="kpi-icon"><i class="pi pi-exclamation-triangle"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">اقساط و مبالغ معوق</span>
+                        <strong class="kpi-value">{{ fmt(data.repaymentMonitoring.overdueInstallments) }} قسط</strong>
+                        <small>{{ fmt(data.repaymentMonitoring.overdueAmount) }} ریال معوق</small>
+                    </div>
+                </button>
+
+                <button type="button" class="mgmt-kpi-card is-navy" (click)="go('/loan/configuration/scoring')">
+                    <div class="kpi-icon"><i class="pi pi-users"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">واجدین شرایط امتیازبندی</span>
+                        <strong class="kpi-value">{{ fmt(data.executiveOverview.eligibleApplicantsCount) }}</strong>
+                        <small>میانگین امتیاز: {{ data.scoringAnalytics.avgScore }}</small>
+                    </div>
+                </button>
+
+                <button type="button" class="mgmt-kpi-card is-amber" (click)="go('/loan/configuration/scoring')">
+                    <div class="kpi-icon"><i class="pi pi-verified"></i></div>
+                    <div class="kpi-body">
+                        <span class="kpi-label">دوره‌های در انتظار تأیید</span>
+                        <strong class="kpi-value">{{ fmt(data.executiveOverview.awaitingFinalApprovalPeriods) }}</strong>
+                        <small>از مجموع {{ fmt(data.scoringAnalytics.periodsCount) }} دوره</small>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Section I: Management Alerts -->
+            <div class="mgmt-alerts-row" *ngIf="data.alerts?.length">
+                <button
+                    type="button"
+                    class="mgmt-alert"
+                    *ngFor="let a of data.alerts"
+                    [ngClass]="'is-' + a.severity"
+                    (click)="go(a.route)"
+                >
+                    <i [class]="'pi ' + (a.severity === 'error' ? 'pi-exclamation-circle' : a.severity === 'warn' ? 'pi-exclamation-triangle' : 'pi-info-circle')"></i>
+                    <div class="mgmt-alert-text">
+                        <strong>{{ a.title }}</strong>
+                        <span>{{ a.detail }}</span>
+                    </div>
+                    <i class="pi pi-arrow-left mgmt-alert-arrow"></i>
+                </button>
+            </div>
+
+            <!-- Section B & C: Financial Trend + Application Status -->
+            <div class="mgmt-grid-2">
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>روند ماهانه پرداخت تسهیلات و وصول اقساط</h3>
+                        <span class="mgmt-badge">پایش مالی</span>
+                    </div>
+                    <div class="mgmt-chart-box" *ngIf="financialTrendData; else noData">
+                        <p-chart type="line" [data]="financialTrendData" [options]="financialTrendOptions" height="290px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>توزیع وضعیت درخواست‌های تسهیلات</h3>
+                        <span class="mgmt-badge">نرخ تأیید: {{ data.applicationAnalytics.approvalRate }}٪</span>
+                    </div>
+                    <div class="mgmt-chart-box" *ngIf="appStatusChartData; else noData">
+                        <p-chart type="doughnut" [data]="appStatusChartData" [options]="appStatusChartOptions" height="290px"></p-chart>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section C & B2: Workflow Funnel + Distribution by Loan Type -->
+            <div class="mgmt-grid-2">
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>قیف گردش‌کار و مراحل رسیدگی</h3>
+                        <span class="mgmt-badge">نقص مدرک: {{ fmt(data.applicationAnalytics.missingDocsCount) }}</span>
+                    </div>
+                    <div class="mgmt-chart-box" *ngIf="workflowFunnelData; else noData">
+                        <p-chart type="bar" [data]="workflowFunnelData" [options]="workflowFunnelOptions" height="270px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>توزیع تقاضا و مبالغ مصوب به تفکیک نوع وام</h3>
+                        <span class="mgmt-badge">تحلیل پرتفوی</span>
+                    </div>
+                    <div class="mgmt-chart-box" *ngIf="loanTypeChartData; else noData">
+                        <p-chart type="bar" [data]="loanTypeChartData" [options]="loanTypeChartOptions" height="270px"></p-chart>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section D: Scoring & Ranking Analytics -->
+            <div class="mgmt-grid-3">
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>توزیع امتیاز متقاضیان</h3>
+                        <span class="mgmt-badge">بازه ۰ تا ۱۰۰</span>
+                    </div>
+                    <div class="mgmt-chart-box" *ngIf="scoreHistogramData; else noData">
+                        <p-chart type="bar" [data]="scoreHistogramData" [options]="scoreHistogramOptions" height="240px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>میانگین امتیاز وزنی شاخص‌ها</h3>
+                        <span class="mgmt-badge">موتور امتیازبندی</span>
+                    </div>
+                    <div class="mgmt-chart-box" *ngIf="scoringParamData; else noData">
+                        <p-chart type="bar" [data]="scoringParamData" [options]="scoringParamOptions" height="240px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>احراز صلاحیت و شاخص‌های کلیدی</h3>
+                        <span class="mgmt-badge">{{ fmt(data.scoringAnalytics.evaluatedCount) }} ارزیابی</span>
+                    </div>
+                    <div class="mgmt-chart-box-sm" *ngIf="eligibilityDonutData; else noData">
+                        <p-chart type="doughnut" [data]="eligibilityDonutData" [options]="eligibilityDonutOptions" height="190px"></p-chart>
+                    </div>
+                    <div class="mgmt-stat-pills">
+                        <span>کمترین: <strong>{{ data.scoringAnalytics.minScore }}</strong></span>
+                        <span>میانگین: <strong>{{ data.scoringAnalytics.avgScore }}</strong></span>
+                        <span>بیشترین: <strong>{{ data.scoringAnalytics.maxScore }}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section F: Repayment & Risk Progress + Section E: Organizational Performance -->
+            <div class="mgmt-grid-2">
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>عملکرد واحدها / مناطق سازمانی</h3>
+                        <span class="mgmt-badge">{{ fmt(data.organizationalPerformance?.length || 0) }} واحد</span>
+                    </div>
+                    <div class="mgmt-table-wrap" *ngIf="data.organizationalPerformance?.length; else noData">
+                        <table class="mgmt-table">
+                            <thead>
+                                <tr>
+                                    <th>واحد / منطقه</th>
+                                    <th>تعداد درخواست</th>
+                                    <th>تأییدشده</th>
+                                    <th>مبلغ درخواستی (ریال)</th>
+                                    <th>مبلغ مصوب (ریال)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let u of data.organizationalPerformance">
+                                    <td><strong>{{ u.unitKey }}</strong></td>
+                                    <td>{{ fmt(u.applicationsCount) }}</td>
+                                    <td>{{ fmt(u.approvedCount) }}</td>
+                                    <td>{{ fmt(u.requestedAmount) }}</td>
+                                    <td>{{ fmt(u.approvedAmount) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mgmt-card">
+                    <div class="mgmt-card-head">
+                        <h3>مقایسه دوره‌های امتیازبندی</h3>
+                        <button pButton type="button" class="p-button-sm p-button-text" label="مدیریت امتیازبندی" (click)="go('/loan/configuration/scoring')"></button>
+                    </div>
+                    <div class="mgmt-table-wrap" *ngIf="data.scoringAnalytics?.periodComparisons?.length; else noData">
+                        <table class="mgmt-table">
+                            <thead>
+                                <tr>
+                                    <th>عنوان دوره</th>
+                                    <th>نوع وام</th>
+                                    <th>ظرفیت</th>
+                                    <th>واجد شرایط</th>
+                                    <th>میانگین امتیاز</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let p of data.scoringAnalytics.periodComparisons">
+                                    <td><strong>{{ p.periodTitle }}</strong></td>
+                                    <td>{{ p.loanTypeTitle }}</td>
+                                    <td>{{ fmt(p.capacity) }}</td>
+                                    <td>{{ fmt(p.eligibleCount) }} / {{ fmt(p.evaluatedCount) }}</td>
+                                    <td><span class="mgmt-score-pill">{{ p.avgScore }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section H: Recent Activities -->
+            <div class="mgmt-card">
+                <div class="mgmt-card-head">
+                    <h3>رویدادها و عملیات اخیر سامانه</h3>
+                    <span class="mgmt-badge">فید عملیاتی</span>
+                </div>
+                <div class="mgmt-feed" *ngIf="data.recentActivities?.length; else noData">
+                    <button type="button" class="mgmt-feed-item" *ngFor="let ev of data.recentActivities" (click)="go(ev.route)">
+                        <span class="mgmt-feed-dot" [ngClass]="ev.category === 'loan_payment' ? 'is-teal' : 'is-navy'"></span>
+                        <div class="mgmt-feed-body">
+                            <strong>{{ ev.title }}</strong>
+                            <small>{{ ev.occurredAt | persianTimestamp }}</small>
+                        </div>
+                        <i class="pi pi-chevron-left"></i>
+                    </button>
+                </div>
+            </div>
+        </ng-container>
+
+        <ng-template #noData>
+            <div class="mgmt-empty">
+                <i class="pi pi-chart-bar"></i>
+                <p>داده‌ای مطابق فیلترهای انتخاب‌شده برای نمایش وجود ندارد.</p>
+            </div>
+        </ng-template>
+    </section>
+</loan-page-frame>

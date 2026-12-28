@@ -1,4 +1,4 @@
-<p-panel class="w-full mb-2 block" status="primary">
+﻿<p-panel class="w-full mb-2 block" status="primary">
   <ng-template pTemplate="header"> عملیات </ng-template>
   <div>
     <div class="w-full flex justify-content-between align-items-end ">
@@ -32,25 +32,22 @@
   </div>
   <aja-dynamic-table  selectionMode="single" [(selection)]="selectedBaseInfoItem" (onRowSelect)="onRowSelect($event)"
     (onRowUnselect)="onRowSelect($event)" [loading]="isLoading" [loadingIcon]="'pi-circle-o-notch'"
-    [tableData]="values?.data" [total]="values?.total" (onLazyLoad)="tablePagination.onLazyLoad($event)" [lazy]="true" [paginator]="true" [rows]="5" [rowsPerPageOptions]="[5,10,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false">
+    [tableData]="values?.data" [total]="values?.total" (onLazyLoad)="tablePagination.onLazyLoad($event)" [lazy]="true" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10,20,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false">
     <ng-template pTemplate="header">
       <tr>
+        <th>کد</th>
         <th>نام</th>
         <th>وضعیت</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-value>
       <tr [pSelectableRow]="value">
+        <td>{{ value.code }}</td>
         <td>{{ value.name }}</td>
         <td>
           <p-badge *ngIf="value.isActive" [value]="'فعال'" severity="success"></p-badge>
           <p-badge *ngIf="!value.isActive" [value]="'غیرفعال'" severity="danger"></p-badge>
         </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage" let-columns>
-      <tr>
-        <td [attr.colspan]="2">اطلاعاتی یافت نشد</td>
       </tr>
     </ng-template>
   </aja-dynamic-table>

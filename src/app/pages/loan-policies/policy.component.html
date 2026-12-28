@@ -1,5 +1,5 @@
-<loan-page-frame
-    title="قوانین و شرایط وام"
+﻿<loan-page-frame
+    title="قانون وام"
     description="نسخه موردنظر را پیدا کنید، شرایط آن را در بخش‌های مشخص ویرایش کنید و پیش از بازبینی، موانع را بشناسید."
     [loading]="loading"
     [error]="error"
@@ -13,134 +13,125 @@
     >
         <loan-administration-nav></loan-administration-nav>
         <p class="workspace-alert">
-            پیش‌نویس را ذخیره کنید و برای بررسی فنی بفرستید. انتشار و اجرای مالی مسدود است و به تأیید قواعد مالی نیاز دارد.
+            قانون وام را ذخیره کنید و برای بررسی فنی بفرستید. انتشار و اجرای مالی مسدود است و به تأیید قواعد مالی نیاز دارد.
         </p>
         <p *ngIf="metadataError" role="alert">{{ metadataError }}</p>
         <p *ngIf="success" role="status" aria-live="polite">{{ success }}</p>
-        <section *ngIf="!editing" aria-label="نسخه‌های قانون">
-            <form class="type-lookup" (ngSubmit)="loadTypes()">
-                <label for="policy-type-search">جستجوی نوع وام با کد یا عنوان</label>
-                <div class="p-inputgroup">
-                    <input pInputText id="policy-type-search" name="typeSearch" [(ngModel)]="typeSearch" [disabled]="busy" />
-                    <button pButton type="submit" icon="pi pi-search" label="جستجو" [disabled]="busy || typeLookupBusy"></button>
-                </div>
-                <p *ngIf="typeLookupBusy" role="status">در حال دریافت انواع وام…</p>
-                <p *ngIf="typeLookupError" role="alert">{{typeLookupError}}</p>
-            </form>
-<aja-dynamic-filter pageTitle="نسخه‌های قانون وام" [toggleable]="false" [formOptions]="versionFilters" [disabled]="busy" (onFilterForm)="filterPolicyVersions($event)" (onFormReset)="filterPolicyVersions($event)"></aja-dynamic-filter>
-            <p class="workspace-hint">
-                جست‌وجوی نوع در سرور؛ حداکثر ۱۰۰ نوع نمایش داده می‌شود. برای
-                محدودکردن، جست‌وجو کنید. فهرست نسخه‌ها ۲۰ مورد در هر صفحه است.
-            </p>
-            <p *ngIf="group">گروه وام: {{ group.title }}</p>
-            <button
-                pButton
-                type="button"
-                (click)="newDraft()"
-                [disabled]="
-                    busy || !loanTypeId || !fields.length || !!metadataError
-                "
-            >
-                پیش‌نویس جدید
-            </button>
-            <p *ngIf="!loanTypeId">
-                برای ایجاد پیش‌نویس، ابتدا نوع وام را انتخاب کنید.
-            </p>
-            <p
-                *ngIf="loaded && !items.length && !error"
-                role="status"
-                class="workspace-empty"
-            >
-                نسخه‌ای یافت نشد. نوع وام را بررسی کنید یا پیش‌نویس جدید بسازید.
-            </p>
-            <div class="admin-table-wrap" *ngIf="items.length">
+        <section *ngIf="!editing" aria-label="قانون وام">
+            <p *ngIf="typeLookupError" role="alert">{{typeLookupError}}</p>
+            <div class="admin-toolbar">
+                <p *ngIf="group">گروه وام: <strong>{{ group.title }}</strong></p>
+                <p *ngIf="!group && !loanTypeId">برای ایجاد قانون وام جدید، ابتدا نوع وام را انتخاب کنید.</p>
+                <p *ngIf="!group && loanTypeId"></p>
+                <button
+                    pButton
+                    class="admin-primary"
+                    icon="pi pi-plus"
+                    type="button"
+                    (click)="newDraft()"
+                    [disabled]="
+                        busy || !loanTypeId || !fields.length || !!metadataError
+                    "
+                >
+                    قانون وام جدید
+                </button>
+            </div>
+            <aja-dynamic-filter pageTitle="قانون وام" [toggleable]="false" [formOptions]="versionFilters" [disabled]="busy" (onFormValueChange)="onFilterValueChange($event)" (onFilterForm)="filterPolicyVersions($event)" (onFormReset)="filterPolicyVersions($event)"></aja-dynamic-filter>
+            <div class="admin-table-wrap">
                 <aja-dynamic-table
                     [tableData]="items"
                     [cols]="[
-                        { title: 'نوع و نسخه' },
+                        { title: 'نوع وام' },
+                        { title: 'نسخه' },
                         { title: 'وضعیت' },
-                        { title: 'اعتبار پیشنهادی' },
-                        { title: 'اقدام' },
+                        { title: 'تاریخ ایجاد' },
+                        { title: 'عملیات' },
                     ]"
-                    [total]="items.length"
+                    [total]="total"
                     [loading]="loading"
-                    [paginator]="false"
-                    [lazy]="false"
+                    [paginator]="true"
+                    [rows]="limit"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [lazy]="true"
+                    [lazyLoadOnInit]="false"
                     [restoreQueryParams]="false"
                     [rowTemplate]="listRow"
-                    caption="نسخه‌های محفوظ؛ بدون مجوز فعال‌سازی"
-                ></aja-dynamic-table>
+                    (onLazyLoad)="onPage($event)"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="table-caption-bar">
+                            <span>فهرست نسخه‌های قانون وام</span>
+                        </div>
+                    </ng-template>
+                </aja-dynamic-table>
                 <ng-template #listRow let-v>
-                    <td data-label="نوع و نسخه">
-                        <strong>نسخه {{ v.version }}</strong
-                        ><span>{{ typeTitle(v.loanTypeId) }}</span>
+                    <td data-label="نوع وام" class="title-col">
+                        <strong>{{ typeTitle(v.loanTypeId) }}</strong>
                     </td>
-                    <td data-label="وضعیت">
+                    <td data-label="نسخه" class="code-col">
+                        <bdi>{{ v.version }}</bdi>
+                    </td>
+                    <td data-label="وضعیت" class="status-col">
                         <span class="status-pill">{{
                             v.lifecycle === "draft"
-                                ? "پیش‌نویس؛ مصوب نیست"
-                                : "نسخه تاریخی؛ فقط خواندنی"
+                                ? "پیش‌نویس"
+                                : "نسخه تاریخی"
                         }}</span>
                     </td>
-                    <td data-label="اعتبار پیشنهادی">
-                        {{ date(v.effectiveFrom) }} تا
-                        {{ date(v.effectiveTo) }}
+                    <td data-label="تاریخ ایجاد" class="debt-col">
+                        <bdi>{{ date(v.effectiveFrom) }}</bdi>
                     </td>
-                    <td data-label="اقدام">
-                        <button
-                            pButton
-                            type="button"
-                            (click)="open(v)"
-                            [disabled]="busy"
-                        >
-                            {{
-                                v.lifecycle === "draft"
-                                    ? "بازکردن پیش‌نویس"
-                                    : "مشاهده نسخه تاریخی"
-                            }}</button
-                        ><button
-                            pButton
-                            type="button"
-                            (click)="open(v, true)"
-                            [disabled]="busy"
-                        >
-                            کپی در پیش‌نویس جدید</button
-                        ><button
-                            pButton
-                            type="button"
-                            (click)="showHistory(v)"
-                            [disabled]="busy"
-                        >
-                            تاریخچه تغییرات</button
-                        ><a
-                            [routerLink]="[
-                                '/loan/configuration/loan-policies',
-                                v.id,
-                                'review',
-                            ]"
-                            >بررسی فنی و شبیه‌سازی</a
-                        >
+                    <td data-label="عملیات" class="actions-col">
+                        <div class="workspace-actions">
+                            <button
+                                pButton
+                                type="button"
+                                [icon]="v.lifecycle === 'draft' ? 'pi pi-pencil' : 'pi pi-eye'"
+                                class="p-button-sm"
+                                (click)="open(v)"
+                                [disabled]="busy"
+                            >
+                                {{
+                                    v.lifecycle === "draft"
+                                        ? "ویرایش پیش‌نویس"
+                                        : "مشاهده"
+                                }}
+                            </button>
+                            <button
+                                pButton
+                                type="button"
+                                icon="pi pi-copy"
+                                class="p-button-sm p-button-outlined"
+                                (click)="open(v, true)"
+                                [disabled]="busy"
+                            >
+                                کپی
+                            </button>
+                            <button
+                                pButton
+                                type="button"
+                                icon="pi pi-history"
+                                class="p-button-sm p-button-outlined"
+                                (click)="showHistory(v)"
+                                [disabled]="busy"
+                            >
+                                تاریخچه
+                            </button>
+                            <a
+                                pButton
+                                icon="pi pi-check-square"
+                                class="p-button-sm p-button-outlined p-button-secondary"
+                                [routerLink]="[
+                                    '/loan/configuration/loan-policies',
+                                    v.id,
+                                    'review',
+                                ]"
+                                >بررسی فنی</a
+                            >
+                        </div>
                     </td>
                 </ng-template>
             </div>
-            <nav aria-label="صفحه‌بندی نسخه‌ها">
-                <button
-                    pButton
-                    type="button"
-                    (click)="load(offset - 20)"
-                    [disabled]="busy || !offset"
-                >
-                    قبلی</button
-                ><span>صفحه {{ offset / 20 + 1 }}</span
-                ><button
-                    pButton
-                    type="button"
-                    (click)="load(offset + 20)"
-                    [disabled]="busy || !hasMore"
-                >
-                    بعدی
-                </button>
-            </nav>
         </section>
         <section *ngIf="editing" aria-label="ویرایشگر قانون وام">
             <header class="policy-savebar">
@@ -247,8 +238,7 @@
                         </li>
                     </ul>
                     <p>
-                        تاریخ اعتبار سرور: {{ date(remote.effectiveFrom) }} تا
-                        {{ date(remote.effectiveTo) }}
+                        تاریخ ایجاد سرور: {{ date(remote.effectiveFrom) }}
                     </p>
                     <button pButton type="button" (click)="reloadRemote()">
                         بازخوانی آگاهانه نسخه سرور
@@ -262,8 +252,7 @@
                     تغییرات سرور، هر مورد را جداگانه انتخاب کنید.
                 </p>
                 <p>
-                    تاریخ پیشنهادی قبلی شما: {{ reconciliationRange?.from }} تا
-                    {{ reconciliationRange?.to }}؛ تغییر تاریخ باید آگاهانه در
+                    تاریخ ایجاد قبلی شما: {{ reconciliationRange?.from }}؛ تغییر تاریخ باید آگاهانه در
                     بخش مشخصات انجام شود.
                 </p>
                 <article *ngFor="let c of reconciliation">
@@ -337,31 +326,15 @@
                             *ngIf="section === 'general'"
                             class="policy-general"
                         >
-                            <p>
-                                تاریخ‌های این فرم پیشنهاد اعتبار نسخه‌اند؛ روش
-                                انتخاب قانون مؤثر و اثر آن بر پرونده‌های قبلی
-                                هنوز نیازمند تصمیم مرجع بانکی است.
-                            </p>
-                            <div class="admin-form-grid">
+                            <div class="admin-form-grid policy-date-grid">
                                 <loan-jalali-date-input
                                     inputId="policy-from"
-                                    label="شروع اعتبار پیشنهادی"
+                                    label="تاریخ ایجاد"
                                     [value]="effectiveFrom"
                                     (valueChange)="effectiveFrom = $event"
                                     [disabled]="busy || readonly"
-                                /><loan-jalali-date-input
-                                    inputId="policy-to"
-                                    label="پایان اعتبار پیشنهادی"
-                                    [value]="effectiveTo"
-                                    (valueChange)="effectiveTo = $event"
-                                    [disabled]="busy || readonly"
                                 />
                             </div>
-                            <p>
-                                تقویم شمسی فقط برای ورود و نمایش است؛ قرارداد
-                                API تاریخ میلادی بدون ساعت می‌ماند. سیاست تقویم
-                                بانکی تغییر نمی‌کند.
-                            </p>
                             <p *ngIf="copying">
                                 تنظیمات منبع عیناً کپی می‌شوند. برای تغییر
                                 آن‌ها، ابتدا کپی را ذخیره و سپس همان پیش‌نویس
@@ -374,60 +347,551 @@
                                 <bdi>{{ selected?.id }}</bdi>
                                 <p>
                                     بازنگری {{ selected?.revision }} · ISO:
-                                    <bdi
-                                        >{{ effectiveFrom }} —
-                                        {{ effectiveTo }}</bdi
-                                    >
+                                    <bdi>{{ effectiveFrom }}</bdi>
                                 </p>
                             </details>
                         </section>
+                        <div *ngIf="sectionFields.length" class="policy-fields-grid">
                         <article
                             *ngFor="let f of sectionFields"
                             class="policy-field"
+                            [class.policy-field-defined]="(!!editor(f.key) && !isDirectChoice(f) && !isDirectScalar(f) && f.shape !== 'refs') || (f.key === 'amountMode' && directDropdownValue(f) === 'formula') || (f.key === 'durationMode' && directDropdownValue(f) === 'formula') || (f.key === 'insuranceMode' && directDropdownValue(f) === 'formula') || (f.key === 'partialAllocation' && directDropdownValue(f) === 'priority') || f.key === 'installmentCardHeader' || f.shape === 'refs'"
                             [id]="'policy-field-' + f.key"
                             tabindex="-1"
                             [attr.data-policy-key]="f.key"
                         >
-                            <header>
-                                <h3>{{ f.label }}</h3>
-                                <small *ngIf="f.shape === 'integer'">{{
-                                    meta(f)?.unit ===
-                                    "MONTH_COUNT_CALENDAR_Q05_UNRESOLVED"
-                                        ? "واحد: تعداد ماه؛ روش تقویم بانکی هنوز مصوب نیست."
-                                        : "واحد: تعداد"
-                                }}</small>
-                                <span class="status-pill">{{
-                                    editor(f.key)
-                                        ? "تعریف‌شده در پیش‌نویس"
-                                        : "تعریف نشده"
-                                }}</span>
-                            </header>
-                            <p class="workspace-hint">
-                                {{
-                                    meta(f)?.requirementStatus ===
-                                    "EXPLICIT_DEFINITION_FOR_REVIEW"
-                                        ? "برای بررسی کامل قانون لازم است؛ ذخیره پیش‌نویس ناقص مجاز است."
-                                        : meta(f)?.dependencies?.length
-                                          ? "کاربرد این پارامتر به سایر تنظیمات وابسته است؛ مقدار قبلی خودکار حذف نمی‌شود."
-                                          : "کاربرد و مرجع این پارامتر باید در بررسی قانون مشخص شود."
-                                }}
-                            </p>
-                            <ng-container
-                                *ngIf="editor(f.key) as e; else missingField"
-                                ><loan-policy-value
-                                    [node]="node(f.shape)"
-                                    [value]="value(e)"
-                                    [path]="'policy-value-' + f.key"
-                                    [label]="f.label"
+                            <header class="policy-field-header">
+                                <div class="policy-field-title">
+                                    <div class="policy-field-title-row">
+                                        <h3 class="field-label">
+                                            {{ fieldLabel(f) }}
+                                            <span
+                                                *ngIf="meta(f)?.requirementStatus === 'EXPLICIT_DEFINITION_FOR_REVIEW'"
+                                                class="required-star"
+                                                aria-hidden="true"
+                                                >*</span
+                                            >
+                                        </h3>
+                                        <button
+                                            pButton
+                                            type="button"
+                                            icon="pi pi-eye"
+                                            class="p-button-text p-button-rounded p-button-sm policy-info-eye"
+                                            (click)="openFieldInfo(f)"
+                                            [attr.aria-label]="'مشاهده توضیحات ' + fieldLabel(f)"
+                                            title="مشاهده توضیحات"
+                                        ></button>
+                                    </div>
+                                </div>
+                                <p-dropdown
+                                    *ngIf="isDirectChoice(f)"
+                                    class="policy-define-dropdown"
+                                    [ngModel]="directDropdownValue(f)"
+                                    (ngModelChange)="onDirectDropdownChange(f, $event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    [options]="directChoices(f)"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [autoDisplayFirst]="false"
+                                    [filter]="directChoices(f).length > 6"
                                     [disabled]="
                                         busy || readonly || copying || conflict
                                     "
-                                    (valueChange)="update(e, $event)"
+                                    [style]="{ width: '10.5rem', minWidth: '10.5rem' }"
+                                ></p-dropdown>
+                                <input
+                                    *ngIf="f.shape === 'integer'"
+                                    pInputText
+                                    class="policy-scalar-input"
+                                    inputmode="numeric"
+                                    dir="ltr"
+                                    [placeholder]="(meta(f)?.unit === 'MONTH_COUNT_CALENDAR_Q05_UNRESOLVED' || f.key === 'maximumStages') ? 'تعداد ماه وارد کنید' : 'عدد وارد کنید'"
+                                    [ngModel]="directScalarValue(f)"
+                                    (ngModelChange)="onDirectIntegerChange(f, $event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    [disabled]="busy || readonly || copying || conflict"
                                 />
+                                <input
+                                    *ngIf="f.shape === 'text' && f.key !== 'installmentCardHeader'"
+                                    pInputText
+                                    class="policy-scalar-input"
+                                    placeholder="مقدار وارد کنید"
+                                    [ngModel]="directScalarValue(f)"
+                                    (ngModelChange)="onDirectTextChange(f, $event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    [disabled]="busy || readonly || copying || conflict"
+                                />
+                                <input
+                                    #amountInput
+                                    *ngIf="f.shape === 'decimal'"
+                                    pInputText
+                                    class="policy-scalar-input"
+                                    inputmode="decimal"
+                                    dir="ltr"
+                                    [placeholder]="decimalMeta(f).placeholder"
+                                    [value]="formatDecimal(directScalarValue(f).value)"
+                                    (input)="onDirectDecimalInput(f, 'value', amountInput)"
+                                    [disabled]="busy || readonly || copying || conflict"
+                                />
+                                <p-dropdown
+                                    *ngIf="!isDirectChoice(f) && !isDirectScalar(f) && f.shape !== 'refs'"
+                                    class="policy-define-dropdown"
+                                    [ngModel]="!!editor(f.key)"
+                                    (ngModelChange)="setFieldDefined(f.key, $event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    [options]="definitionChoices"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [autoDisplayFirst]="false"
+                                    [disabled]="
+                                        busy || readonly || copying || conflict
+                                    "
+                                    [style]="{ width: '10.5rem', minWidth: '10.5rem' }"
+                                ></p-dropdown>
+                            </header>
+                            <small
+                                *ngIf="f.shape === 'decimal' && decimalMeta(f).words && amountInWords(directScalarValue(f).value) as words"
+                                class="policy-amount-words"
+                            >
+                                {{ words }} ریال
+                            </small>
+                            <small
+                                *ngIf="f.shape === 'decimal' && !decimalMeta(f).words && directScalarValue(f).value as val"
+                                class="policy-amount-words"
+                            >
+                                {{ val }} {{ decimalMeta(f).suffix }}
+                            </small>
+                            <div *ngIf="f.shape === 'refs'" class="policy-refs-editor">
+                                <ng-container *ngIf="f.key === 'organizationRefs'; else postOrStandardRefs">
+                                    <div class="policy-refs-add">
+                                        <input
+                                            pInputText
+                                            placeholder="جستجوی یگان در درخت OAuth..."
+                                            [(ngModel)]="organSearch"
+                                            [ngModelOptions]="{ standalone: true }"
+                                            (keydown.enter)="$event.preventDefault(); loadOrganTree(organSearch)"
+                                        />
+                                        <button
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-outlined"
+                                            icon="pi pi-search"
+                                            label="جستجو"
+                                            (click)="loadOrganTree(organSearch)"
+                                        ></button>
+                                        <button
+                                            *ngIf="organSearch"
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-text p-button-secondary"
+                                            icon="pi pi-times"
+                                            aria-label="پاک کردن جستجو"
+                                            (click)="organSearch = ''; loadOrganTree('')"
+                                        ></button>
+                                    </div>
+                                    <div *ngIf="organTreeError" class="policy-tree-error" role="alert">
+                                        <span>{{ organTreeError }}</span>
+                                        <button
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-text"
+                                            label="تلاش مجدد"
+                                            (click)="loadOrganTree()"
+                                        ></button>
+                                    </div>
+                                    <div *ngIf="refsValue(f).length" class="policy-chip-list">
+                                        <span class="policy-card-header-tokens-label">یگان‌های انتخاب‌شده ({{ refsValue(f).length }}):</span>
+                                        <span *ngFor="let item of refsValue(f)" class="policy-chip">
+                                            <span>{{ refItemLabel(f, item) }}</span>
+                                            <button
+                                                type="button"
+                                                class="policy-chip-remove"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                                (click)="removeRefToken(f, item)"
+                                                aria-label="حذف"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    </div>
+                                    <p-tree
+                                        [value]="organTreeNodes"
+                                        selectionMode="checkbox"
+                                        [selection]="selectedOrganNodes"
+                                        (onNodeSelect)="onOrganNodeSelect(f, $event.node)"
+                                        (onNodeUnselect)="onOrganNodeUnselect(f, $event.node)"
+                                        (onNodeExpand)="onOrganNodeExpand($event)"
+                                        [loading]="organTreeLoading"
+                                        [propagateSelectionUp]="false"
+                                        [propagateSelectionDown]="false"
+                                        emptyMessage="یگانی در درخت OAuth یافت نشد"
+                                        styleClass="policy-organ-tree"
+                                    ></p-tree>
+                                </ng-container>
+                                <ng-template #postOrStandardRefs>
+                                <ng-container *ngIf="f.key === 'postRefs'; else standardRefs">
+                                    <div class="policy-refs-add">
+                                        <input
+                                            pInputText
+                                            placeholder="جستجوی یگان در درخت OAuth برای انتخاب پست..."
+                                            [(ngModel)]="organSearch"
+                                            [ngModelOptions]="{ standalone: true }"
+                                            (keydown.enter)="$event.preventDefault(); loadOrganTree(organSearch)"
+                                        />
+                                        <button
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-outlined"
+                                            icon="pi pi-search"
+                                            label="جستجو"
+                                            (click)="loadOrganTree(organSearch)"
+                                        ></button>
+                                        <button
+                                            *ngIf="organSearch"
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-text p-button-secondary"
+                                            icon="pi pi-times"
+                                            aria-label="پاک کردن جستجو"
+                                            (click)="organSearch = ''; loadOrganTree('')"
+                                        ></button>
+                                    </div>
+                                    <div *ngIf="organTreeError" class="policy-tree-error" role="alert">
+                                        <span>{{ organTreeError }}</span>
+                                        <button
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-text"
+                                            label="تلاش مجدد"
+                                            (click)="loadOrganTree()"
+                                        ></button>
+                                    </div>
+                                    <div *ngIf="refsValue(f).length" class="policy-chip-list">
+                                        <span class="policy-card-header-tokens-label">پست‌های انتخاب‌شده ({{ refsValue(f).length }}):</span>
+                                        <span *ngFor="let item of refsValue(f)" class="policy-chip">
+                                            <span>{{ refItemLabel(f, item) }}</span>
+                                            <button
+                                                type="button"
+                                                class="policy-chip-remove"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                                (click)="removeRefToken(f, item)"
+                                                aria-label="حذف"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    </div>
+                                    <div class="policy-post-tree-grid">
+                                        <p-tree
+                                            [value]="organTreeNodes"
+                                            selectionMode="single"
+                                            [(selection)]="selectedPostOrganNode"
+                                            (onNodeSelect)="onPostOrganSelect($event.node)"
+                                            (onNodeExpand)="onOrganNodeExpand($event)"
+                                            [loading]="organTreeLoading"
+                                            emptyMessage="یگانی در درخت OAuth یافت نشد"
+                                            styleClass="policy-organ-tree"
+                                        ></p-tree>
+                                        <div class="policy-unit-posts-box">
+                                            <strong *ngIf="selectedPostOrganNode">پست‌های یگان {{ selectedPostOrganNode.label }}</strong>
+                                            <p *ngIf="!selectedPostOrganNode" class="workspace-hint">
+                                                برای مشاهده و انتخاب پست‌ها، یک یگان را از درخت OAuth انتخاب کنید.
+                                            </p>
+                                            <p *ngIf="postListLoading" class="workspace-hint">در حال دریافت پست‌های یگان از OAuth...</p>
+                                            <p *ngIf="postListError" class="policy-ref-hint" role="alert">{{ postListError }}</p>
+                                            <p *ngIf="selectedPostOrganNode && !postListLoading && !postListError && !unitPosts.length" class="workspace-hint">
+                                                پستی برای این یگان ثبت نشده است.
+                                            </p>
+                                            <div *ngIf="unitPosts.length" class="policy-post-options">
+                                                <button
+                                                    *ngFor="let post of unitPosts"
+                                                    type="button"
+                                                    class="policy-post-option"
+                                                    [class.is-selected]="isPostSelected(f, post.id)"
+                                                    [disabled]="busy || readonly || copying || conflict"
+                                                    (click)="togglePostRef(f, post)"
+                                                >
+                                                    <i [class]="isPostSelected(f, post.id) ? 'pi pi-check-square' : 'pi pi-stop'" aria-hidden="true"></i>
+                                                    <span>{{ post.title }}</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                                </ng-template>
+                                <ng-template #standardRefs>
+                                <p-multiSelect
+                                    *ngIf="dynamicFieldChoices[f.key]?.length; else freeformRefs"
+                                    [options]="dynamicFieldChoices[f.key]"
+                                    [ngModel]="refsValue(f)"
+                                    (ngModelChange)="setRefsValue(f, $event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [filter]="true"
+                                    display="chip"
+                                    placeholder="انتخاب کنید..."
+                                    emptyFilterMessage="موردی یافت نشد"
+                                    [disabled]="busy || readonly || copying || conflict"
+                                    [style]="{ width: '100%' }"
+                                ></p-multiSelect>
+                                <ng-template #freeformRefs>
+                                    <div class="policy-refs-add">
+                                        <input
+                                            #refTokenInput
+                                            pInputText
+                                            placeholder="عنوان یا کد مورد را وارد کنید و افزودن را بزنید"
+                                            [(ngModel)]="refDraft[f.key]"
+                                            (ngModelChange)="refDraftError[f.key] = ''"
+                                            [ngModelOptions]="{ standalone: true }"
+                                            (keydown.enter)="$event.preventDefault(); addRefToken(f, refTokenInput)"
+                                            [disabled]="busy || readonly || copying || conflict"
+                                        />
+                                        <button
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-outlined"
+                                            icon="pi pi-plus"
+                                            label="افزودن"
+                                            (click)="addRefToken(f, refTokenInput)"
+                                            [disabled]="busy || readonly || copying || conflict"
+                                        ></button>
+                                    </div>
+                                    <small *ngIf="refDraftError[f.key]" class="policy-ref-hint" role="alert">
+                                        {{ refDraftError[f.key] }}
+                                    </small>
+                                    <div *ngIf="refsValue(f).length" class="policy-chip-list">
+                                        <span *ngFor="let item of refsValue(f)" class="policy-chip">
+                                            <span>{{ refItemLabel(f, item) }}</span>
+                                            <button
+                                                type="button"
+                                                class="policy-chip-remove"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                                (click)="removeRefToken(f, item)"
+                                                aria-label="حذف"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    </div>
+                                </ng-template>
+                                </ng-template>
+                            </div>
+                            <div *ngIf="f.key === 'transactionTypeRef' && directDropdownValue(f) !== '__unset__'" class="policy-decimal-inline">
+                                <label *ngIf="fieldByKey('transactionMaximum') as tm">
+                                    <span class="field-label">ارزش مجاز مورد معامله <span class="required-star" aria-hidden="true">*</span></span>
+                                    <input
+                                        #txMaxInput
+                                        pInputText
+                                        inputmode="decimal"
+                                        dir="ltr"
+                                        placeholder="مثلاً 120 درصد"
+                                        [value]="formatDecimal(directScalarValue(tm).value)"
+                                        (input)="onDirectDecimalInput(tm, 'value', txMaxInput)"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                    />
+                                    <small
+                                        *ngIf="directScalarValue(tm).value as pct"
+                                        class="policy-amount-words"
+                                    >
+                                        {{ pct }} درصد
+                                    </small>
+                                </label>
+                            </div>
+                            <div *ngIf="f.key === 'amountMode' && directDropdownValue(f) === 'fixed'" class="policy-decimal-inline">
+                                <label *ngIf="fieldByKey('fixedAmount') as ff">
+                                    <span class="field-label">مبلغ ثابت <span class="required-star" aria-hidden="true">*</span></span>
+                                    <input
+                                        #fixedAmtInput
+                                        pInputText
+                                        inputmode="decimal"
+                                        dir="ltr"
+                                        placeholder="مثلاً 1,000,000"
+                                        [value]="formatDecimal(directScalarValue(ff).value)"
+                                        (input)="onDirectDecimalInput(ff, 'value', fixedAmtInput)"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                    />
+                                    <small
+                                        *ngIf="amountInWords(directScalarValue(ff).value) as words"
+                                        class="policy-amount-words"
+                                    >
+                                        {{ words }} ریال
+                                    </small>
+                                </label>
+                            </div>
+                            <div *ngIf="f.key === 'amountMode' && directDropdownValue(f) === 'formula'" class="policy-amount-formula">
+                                <ng-container *ngIf="editor('amountFormula') as af">
+                                    <loan-policy-formula-picker
+                                        field="amountFormula"
+                                        [id]="value(af)?.id || ''"
+                                        [revision]="value(af)?.revision || ''"
+                                        [disabled]="readonly || copying || busy || conflict"
+                                        (reference)="setFormula(af, $event)"
+                                    />
+                                </ng-container>
+                            </div>
+                            <div *ngIf="f.key === 'installmentCardHeader'" class="policy-card-header-editor">
+                                <div class="policy-card-header-tokens">
+                                    <span class="policy-card-header-tokens-label">افزودن اطلاعات به متن:</span>
+                                    <button
+                                        *ngFor="let item of cardHeaderTokens"
+                                        pButton
+                                        type="button"
+                                        class="p-button-sm p-button-outlined"
+                                        [label]="'+ ' + item.label"
+                                        (click)="insertCardHeaderToken(f, item.token, cardHeaderInput)"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                    ></button>
+                                </div>
+                                <textarea
+                                    #cardHeaderInput
+                                    pInputText
+                                    rows="5"
+                                    class="policy-card-header-textarea"
+                                    placeholder="متن بالای گزارش کارت وام را وارد کنید (می‌توانید از دکمه‌های بالا متغیرهای وام و کارمند را به متن اضافه کنید)..."
+                                    [ngModel]="directScalarValue(f)"
+                                    (ngModelChange)="onDirectTextChange(f, $event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    [disabled]="busy || readonly || copying || conflict"
+                                ></textarea>
+                            </div>
+                            <div *ngIf="f.key === 'durationMode' && directDropdownValue(f) === 'fixed'" class="policy-decimal-inline">
+                                <label *ngIf="fieldByKey('fixedMonths') as fm">
+                                    <span class="field-label">مدت ثابت بازپرداخت <span class="required-star" aria-hidden="true">*</span></span>
+                                    <input
+                                        pInputText
+                                        class="policy-scalar-input"
+                                        inputmode="numeric"
+                                        dir="ltr"
+                                        placeholder="تعداد ماه وارد کنید"
+                                        [ngModel]="directScalarValue(fm)"
+                                        (ngModelChange)="onDirectIntegerChange(fm, $event)"
+                                        [ngModelOptions]="{ standalone: true }"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                    />
+                                </label>
+                            </div>
+                            <div *ngIf="f.key === 'durationMode' && directDropdownValue(f) === 'formula'" class="policy-amount-formula">
+                                <ng-container *ngIf="editor('durationFormula') as df">
+                                    <loan-policy-formula-picker
+                                        field="durationFormula"
+                                        [id]="value(df)?.id || ''"
+                                        [revision]="value(df)?.revision || ''"
+                                        [disabled]="readonly || copying || busy || conflict"
+                                        (reference)="setFormula(df, $event)"
+                                    />
+                                </ng-container>
+                            </div>
+                            <div *ngIf="f.key === 'insuranceMode' && directDropdownValue(f) === 'fixed'" class="policy-decimal-inline">
+                                <label *ngIf="fieldByKey('insuranceAmount') as ia">
+                                    <span class="field-label">مبلغ بیمه <span class="required-star" aria-hidden="true">*</span></span>
+                                    <input
+                                        #insAmtInput
+                                        pInputText
+                                        inputmode="decimal"
+                                        dir="ltr"
+                                        placeholder="مثلاً 1,000,000"
+                                        [value]="formatDecimal(directScalarValue(ia).value)"
+                                        (input)="onDirectDecimalInput(ia, 'value', insAmtInput)"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                    />
+                                    <small
+                                        *ngIf="amountInWords(directScalarValue(ia).value) as words"
+                                        class="policy-amount-words"
+                                    >
+                                        {{ words }} ریال
+                                    </small>
+                                </label>
+                            </div>
+                            <div *ngIf="f.key === 'insuranceMode' && directDropdownValue(f) === 'percentage'" class="policy-decimal-inline">
+                                <label *ngIf="fieldByKey('insuranceRate') as ir">
+                                    <span class="field-label">نرخ بیمه <span class="required-star" aria-hidden="true">*</span></span>
+                                    <input
+                                        #insRateInput
+                                        pInputText
+                                        inputmode="decimal"
+                                        dir="ltr"
+                                        placeholder="مثلاً 1.5 درصد"
+                                        [value]="formatDecimal(directScalarValue(ir).value)"
+                                        (input)="onDirectDecimalInput(ir, 'value', insRateInput)"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                    />
+                                    <small
+                                        *ngIf="directScalarValue(ir).value as pct"
+                                        class="policy-amount-words"
+                                    >
+                                        {{ pct }} درصد
+                                    </small>
+                                </label>
+                            </div>
+                            <div *ngIf="f.key === 'insuranceMode' && directDropdownValue(f) === 'formula'" class="policy-amount-formula">
+                                <ng-container *ngIf="editor('insuranceFormula') as inf">
+                                    <loan-policy-formula-picker
+                                        field="insuranceFormula"
+                                        [id]="value(inf)?.id || ''"
+                                        [revision]="value(inf)?.revision || ''"
+                                        [disabled]="readonly || copying || busy || conflict"
+                                        (reference)="setFormula(inf, $event)"
+                                    />
+                                </ng-container>
+                            </div>
+                            <div *ngIf="f.key === 'insuranceCollection' && directDropdownValue(f) === 'installments'" class="policy-decimal-inline">
+                                <label *ngIf="fieldByKey('insuranceMonths') as imon">
+                                    <span class="field-label">مدت بازپرداخت بیمه <span class="required-star" aria-hidden="true">*</span></span>
+                                    <input
+                                        pInputText
+                                        class="policy-scalar-input"
+                                        inputmode="numeric"
+                                        dir="ltr"
+                                        placeholder="تعداد ماه وارد کنید"
+                                        [ngModel]="directScalarValue(imon)"
+                                        (ngModelChange)="onDirectIntegerChange(imon, $event)"
+                                        [ngModelOptions]="{ standalone: true }"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                    />
+                                </label>
+                            </div>
+                            <div *ngIf="f.key === 'partialAllocation' && directDropdownValue(f) === 'priority'" class="policy-amount-formula">
+                                <ng-container *ngIf="editor('allocationPriority') as ap">
+                                    <loan-policy-value
+                                        [node]="node('components')"
+                                        [value]="value(ap)"
+                                        path="policy-value-allocationPriority"
+                                        label="اولویت اجزای قسط"
+                                        [disabled]="busy || readonly || copying || conflict"
+                                        (valueChange)="update(ap, $event)"
+                                    />
+                                </ng-container>
+                            </div>
+                            <ng-container *ngIf="editor(f.key) as e">
+                                <ng-container *ngIf="!isDirectChoice(f) && !isDirectScalar(f) && f.shape !== 'refs'">
+                                    <p *ngIf="!(f.shape === 'reference' && meta(f)?.formulaPurpose)" class="workspace-hint">
+                                        {{
+                                            meta(f)?.requirementStatus ===
+                                            "EXPLICIT_DEFINITION_FOR_REVIEW"
+                                                ? "برای بررسی کامل قانون لازم است؛ ذخیره پیش‌نویس ناقص مجاز است."
+                                                : meta(f)?.dependencies?.length
+                                                  ? "کاربرد این پارامتر به سایر تنظیمات وابسته است؛ مقدار قبلی خودکار حذف نمی‌شود."
+                                                  : "کاربرد و مرجع این پارامتر باید در بررسی قانون مشخص شود."
+                                        }}
+                                    </p>
+                                    <loan-policy-value
+                                        *ngIf="!(f.shape === 'reference' && meta(f)?.formulaPurpose)"
+                                        [node]="node(f.shape)"
+                                        [value]="value(e)"
+                                        [path]="'policy-value-' + f.key"
+                                        [dynamicChoices]="dynamicFieldChoices"
+                                        [label]="f.label"
+                                        [disabled]="
+                                            busy || readonly || copying || conflict
+                                        "
+                                        (valueChange)="update(e, $event)"
+                                    />
+                                </ng-container>
                                 <p
                                     *ngIf="
-                                        nodeIssues(node(f.shape), value(e))
-                                            .length
+                                        !isDirectChoice(f) &&
+                                        nodeIssues(node(f.shape), value(e)).length
                                     "
                                     role="alert"
                                 >
@@ -435,181 +899,426 @@
                                     است. فیلدهای نشان‌داده‌شده را کامل کنید.
                                 </p>
                                 <loan-policy-formula-picker
-                                    *ngIf="
-                                        meta(f)?.formulaPurpose &&
-                                        !readonly &&
-                                        !copying &&
-                                        !busy &&
-                                        !conflict
-                                    "
+                                    *ngIf="meta(f)?.formulaPurpose"
                                     [field]="f.key"
+                                    [id]="value(e)?.id || ''"
+                                    [revision]="value(e)?.revision || ''"
+                                    [disabled]="readonly || copying || busy || conflict"
                                     (reference)="setFormula(e, $event)"
-                                /><button
-                                    pButton
-                                    type="button"
-                                    (click)="removeField(e)"
-                                    [disabled]="
-                                        busy || readonly || copying || conflict
-                                    "
-                                >
-                                    کنارگذاشتن پارامتر از پیش‌نویس
-                                </button></ng-container
-                            >
-                            <ng-template #missingField
-                                ><p>
-                                    نبود مقدار در این پیش‌نویس، مجوز اجرای بدون
-                                    شرط نیست.
-                                </p>
-                                <button
-                                    pButton
-                                    type="button"
-                                    (click)="addField(f.key)"
-                                    [disabled]="
-                                        busy || readonly || copying || conflict
-                                    "
-                                >
-                                    تعریف {{ f.label }}
-                                </button></ng-template
-                            >
-                            <details class="advanced-panel">
-                                <summary>
-                                    توضیح، منبع و وابستگی‌های {{ f.label }}
-                                </summary>
-                                <p>{{ help(f) }}</p>
-                                <p>
-                                    مرجع: {{ meta(f)?.requirement }} · خط
-                                    {{ f.line }}
-                                </p>
-                                <p>
-                                    واحد:
-                                    {{
-                                        meta(f)?.unit ===
-                                        "EXPLICIT_VALUE_UNIT_NO_DEFAULT"
-                                            ? "مقدار و واحد باید صریح ثبت شوند؛ تبدیل خودکار نداریم."
-                                            : meta(f)?.unit === "NOT_MONETARY"
-                                              ? "غیرپولی؛ مرجع و معنی طبق توضیح پارامتر"
-                                              : meta(f)?.unit
-                                    }}
-                                </p>
-                                <p *ngIf="meta(f)?.formulaPurpose">
-                                    کاربرد فرمول: {{ meta(f)?.formulaPurpose }}؛
-                                    ثبت مرجع، تصویب فرمول نیست.
-                                </p>
-                                <details>
-                                    <summary>اطلاعات فنی پشتیبانی</summary>
-                                    <bdi>{{ f.key }}</bdi>
-                                    <p>
-                                        {{ meta(f)?.dependencies?.join("؛ ") }}
-                                        · {{ meta(f)?.constraints?.join("؛ ") }}
-                                    </p>
-                                    <p>{{ meta(f)?.unresolvedSemantics }}</p>
-                                </details>
-                            </details>
+                                />
+                            </ng-container>
                         </article>
+                        </div>
                     </div>
                     <section
-                        *ngIf="section === 'validation'"
-                        aria-label="یافته‌های اعتبارسنجی"
+                        *ngIf="section === 'installment-periods'"
+                        class="policy-section policy-installment-periods"
+                        aria-label="تقسیط و دوره‌ها"
                     >
-                        <p>
-                            بررسی سرور به نسخه ذخیره‌شده تعلق دارد. پس از تغییر
-                            ورودی، آن را ذخیره و دوباره بررسی کنید. تصمیم بانکی
-                            یا اتصال بیرونی را نمی‌توان با اصلاح ظاهری فرم
-                            جایگزین کرد.
-                        </p>
-                        <loan-jalali-date-input
-                            inputId="policy-evaluation"
-                            label="تاریخ ارزیابی صریح"
-                            [value]="evaluationDate"
-                            (valueChange)="evaluationDate = $event"
-                            [disabled]="busy"
-                        /><button
-                            pButton
-                            type="button"
-                            (click)="validate()"
-                            [disabled]="busy || !selected || dirty"
+                        <article
+                            *ngIf="fieldByKey('installmentMode') as im"
+                            class="policy-field policy-field-defined"
+                            id="policy-field-installmentMode"
+                            tabindex="-1"
                         >
-                            اعتبارسنجی نسخه ذخیره‌شده
-                        </button>
-                        <p *ngIf="!selected">ابتدا پیش‌نویس را ذخیره کنید.</p>
-                        <p *ngIf="dirty">
-                            تغییرات ذخیره‌نشده‌اند؛ نتیجه قبلی به ورودی فعلی
-                            تعلق ندارد.
-                        </p>
-                        <h3>ورودی‌های نیازمند اصلاح</h3>
-                        <ul>
-                            <li *ngFor="let i of localIssues">
+                            <header class="policy-field-header">
+                                <div class="policy-field-title">
+                                    <div class="policy-field-title-row">
+                                        <h3 class="field-label">
+                                            روش تقسیط
+                                            <span class="required-star" aria-hidden="true">*</span>
+                                        </h3>
+                                        <button
+                                            *ngIf="meta(im)?.businessMeaning"
+                                            pButton
+                                            type="button"
+                                            class="p-button-text p-button-rounded p-button-sm policy-info-eye"
+                                            icon="pi pi-eye"
+                                            aria-label="توضیحات روش تقسیط"
+                                            (click)="openFieldInfo(im)"
+                                        ></button>
+                                    </div>
+                                </div>
+                                <p-dropdown
+                                    class="policy-define-dropdown"
+                                    [ngModel]="directDropdownValue(im)"
+                                    (ngModelChange)="onInstallmentModeChange(im, $event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    [options]="directChoices(im)"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [autoDisplayFirst]="false"
+                                    [disabled]="busy || readonly || copying || conflict"
+                                    [style]="{ width: '12rem', minWidth: '12rem' }"
+                                ></p-dropdown>
+                            </header>
+                        </article>
+
+                        <article
+                            *ngIf="fieldByKey('periods') as pf"
+                            class="policy-field policy-field-defined"
+                            id="policy-field-periods"
+                            tabindex="-1"
+                        >
+                            <header class="policy-field-header">
+                                <div class="policy-field-title">
+                                    <div class="policy-field-title-row">
+                                        <h3 class="field-label">
+                                            دوره‌ها، نرخ رشد و فرمول اجزای قسط و قسط اول
+                                            <span class="required-star" aria-hidden="true">*</span>
+                                        </h3>
+                                        <button
+                                            *ngIf="meta(pf)?.businessMeaning"
+                                            pButton
+                                            type="button"
+                                            class="p-button-text p-button-rounded p-button-sm policy-info-eye"
+                                            icon="pi pi-eye"
+                                            aria-label="توضیحات دوره‌ها"
+                                            (click)="openFieldInfo(pf)"
+                                        ></button>
+                                    </div>
+                                </div>
                                 <button
                                     pButton
                                     type="button"
-                                    (click)="gotoField(i.parameter)"
+                                    class="p-button-sm p-button-outlined"
+                                    icon="pi pi-plus"
+                                    label="افزودن دوره"
+                                    (click)="addPeriod()"
+                                    [disabled]="!canAddPeriod"
+                                ></button>
+                            </header>
+
+                            <p *ngIf="installmentModeValue === '__unset__'" class="workspace-hint" style="margin-top: 0.75rem">
+                                ابتدا روش تقسیط را انتخاب کنید.
+                            </p>
+                            <p *ngIf="installmentModeValue !== '__unset__' && !periodRows.length" class="workspace-hint" style="margin-top: 0.75rem">
+                                هنوز دوره‌ای تعریف نشده است؛ برای شروع روی «افزودن دوره» کلیک کنید.
+                            </p>
+
+                            <div class="policy-periods-list">
+                                <article
+                                    *ngFor="let p of periodRows; let i = index; trackBy: trackByIndex"
+                                    class="policy-period-card"
                                 >
-                                    {{
-                                        meta(i.parameter)?.label ||
-                                            "تاریخ اعتبار"
-                                    }}: {{ i.message }}
-                                </button>
-                            </li>
-                        </ul>
-                        <p *ngIf="!localIssues.length">
-                            ساختار اولیه ورودی محلی قابل بررسی است؛ این نتیجه،
-                            کامل‌بودن قانون نیست.
-                        </p>
-                        <h3>نتیجه بررسی سرور</h3>
-                        <p *ngIf="review">
-                            {{ findings.length }} یافته برای همین نسخه
-                            ذخیره‌شده؛ دسته موردنظر را انتخاب کنید.
-                        </p>
-                        <label for="policy-finding-filter"
-                            >دسته یافته‌ها<p-dropdown
-                                inputId="policy-finding-filter"
-                                [(ngModel)]="findingFilter"
-                             [options]="findingChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [style]="{width:'100%'}"></p-dropdown></label
-                        >
-                        <p *ngIf="review && !filteredFindings.length">
-                            در این دسته یافته‌ای نیست؛ دسته‌های دیگر و موانع
-                            فعال‌سازی را نیز بررسی کنید.
-                        </p>
-                        <p *ngIf="!review">
-                            هنوز بررسی این نسخه دریافت نشده است.
-                        </p>
-                        <article
-                            *ngFor="let f of filteredFindings"
-                            class="policy-finding"
-                        >
-                            <strong>{{ severity(f.severity) }}</strong>
-                            <p>{{ f.message }}</p>
-                            <button
-                                pButton
-                                type="button"
-                                *ngIf="meta(findingKey(f.parameter))"
-                                (click)="gotoField(f.parameter)"
-                            >
-                                رفتن به
-                                {{ meta(findingKey(f.parameter))?.label }}
-                            </button>
-                            <details>
-                                <summary>مرجع و منشأ تشخیص</summary>
-                                <bdi
-                                    >{{ f.code }} · {{ f.parameter }} ·
-                                    {{ f.requirement }}</bdi
-                                >
-                            </details>
+                                    <div class="policy-array-row-header">
+                                        <strong>دوره {{ i + 1 }}</strong>
+                                        <div class="policy-array-row-actions">
+                                            <button
+                                                *ngIf="installmentModeValue === 'multiple-periods'"
+                                                pButton
+                                                type="button"
+                                                icon="pi pi-arrow-up"
+                                                class="p-button-sm p-button-outlined p-button-secondary"
+                                                (click)="movePeriod(i, -1)"
+                                                [disabled]="busy || readonly || copying || conflict || i === 0"
+                                                [attr.aria-label]="'بالابردن دوره ' + (i + 1)"
+                                            ></button>
+                                            <button
+                                                *ngIf="installmentModeValue === 'multiple-periods'"
+                                                pButton
+                                                type="button"
+                                                icon="pi pi-arrow-down"
+                                                class="p-button-sm p-button-outlined p-button-secondary"
+                                                (click)="movePeriod(i, 1)"
+                                                [disabled]="busy || readonly || copying || conflict || i === periodRows.length - 1"
+                                                [attr.aria-label]="'پایین‌بردن دوره ' + (i + 1)"
+                                            ></button>
+                                            <button
+                                                pButton
+                                                type="button"
+                                                class="p-button-sm p-button-outlined p-button-danger"
+                                                icon="pi pi-trash"
+                                                label="حذف دوره"
+                                                (click)="removePeriod(i)"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                            ></button>
+                                        </div>
+                                    </div>
+
+                                    <div class="policy-period-grid">
+                                        <label>
+                                            <span class="field-label">نوع مدت دوره <span class="required-star" aria-hidden="true">*</span></span>
+                                            <p-dropdown
+                                                [ngModel]="periodDurationType(p)"
+                                                (ngModelChange)="setPeriodDurationType(i, $event)"
+                                                [ngModelOptions]="{ standalone: true }"
+                                                [options]="periodDurationModes"
+                                                optionLabel="label"
+                                                optionValue="value"
+                                                [autoDisplayFirst]="false"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                                [style]="{ width: '100%' }"
+                                            ></p-dropdown>
+                                        </label>
+
+                                        <label *ngIf="periodDurationType(p) === 'months'">
+                                            <span class="field-label">مدت دوره (ماه) <span class="required-star" aria-hidden="true">*</span></span>
+                                            <input
+                                                pInputText
+                                                inputmode="numeric"
+                                                dir="ltr"
+                                                placeholder="تعداد ماه وارد کنید"
+                                                [ngModel]="p.months"
+                                                (ngModelChange)="setPeriodMonths(i, $event)"
+                                                [ngModelOptions]="{ standalone: true }"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                            />
+                                        </label>
+
+                                        <label>
+                                            <span class="field-label">نرخ رشد دوره (درصد) <span class="required-star" aria-hidden="true">*</span></span>
+                                            <input
+                                                #growthInput
+                                                pInputText
+                                                inputmode="decimal"
+                                                dir="ltr"
+                                                placeholder="مثلاً 5 درصد"
+                                                [value]="formatDecimal(p.growthRate?.value)"
+                                                (input)="setPeriodGrowthRate(i, growthInput)"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                            />
+                                            <small *ngIf="p.growthRate?.value" class="policy-amount-words">
+                                                {{ p.growthRate.value }} درصد
+                                            </small>
+                                        </label>
+                                    </div>
+
+                                    <div *ngIf="periodDurationType(p) === 'formula'" class="policy-period-duration-formula">
+                                        <span class="field-label">فرمول مدت دوره <span class="required-star" aria-hidden="true">*</span></span>
+                                        <loan-policy-formula-picker
+                                            purpose="period-duration"
+                                            [id]="p.durationFormula?.id || ''"
+                                            [revision]="p.durationFormula?.revision || ''"
+                                            [disabled]="readonly || copying || busy || conflict"
+                                            (reference)="setPeriodDurationFormula(i, $event)"
+                                        />
+                                    </div>
+
+                                    <div class="policy-period-formulas">
+                                        <div class="policy-period-formulas-header">
+                                            <span class="field-label">
+                                                فرمول‌های اجزای قسط و قسط اول
+                                                <span class="required-star" aria-hidden="true">*</span>
+                                            </span>
+                                            <button
+                                                pButton
+                                                type="button"
+                                                class="p-button-sm p-button-outlined"
+                                                icon="pi pi-plus"
+                                                label="افزودن فرمول"
+                                                (click)="addPeriodFormula(i)"
+                                                [disabled]="busy || readonly || copying || conflict"
+                                            ></button>
+                                        </div>
+
+                                        <p *ngIf="!p.formulas?.length" class="workspace-hint">
+                                            حداقل یک فرمول برای اجزای قسط یا قسط اول اضافه کنید.
+                                        </p>
+
+                                        <div
+                                            *ngFor="let pfItem of p.formulas; let j = index; trackBy: trackByIndex"
+                                            class="policy-period-formula-row"
+                                        >
+                                            <div class="policy-period-formula-purpose">
+                                                <span class="field-label">کاربرد فرمول</span>
+                                                <p-dropdown
+                                                    [ngModel]="pfItem.purpose"
+                                                    (ngModelChange)="setPeriodFormulaPurpose(i, j, $event)"
+                                                    [ngModelOptions]="{ standalone: true }"
+                                                    [options]="periodFormulaPurposeOptions"
+                                                    optionLabel="label"
+                                                    optionValue="value"
+                                                    [filter]="true"
+                                                    [autoDisplayFirst]="false"
+                                                    [disabled]="busy || readonly || copying || conflict"
+                                                    [style]="{ width: '100%' }"
+                                                ></p-dropdown>
+                                            </div>
+                                            <div class="policy-period-formula-picker">
+                                                <span class="field-label">نسخه فرمول</span>
+                                                <loan-policy-formula-picker
+                                                    [purpose]="pfItem.purpose"
+                                                    [id]="pfItem.reference?.id || ''"
+                                                    [revision]="pfItem.reference?.revision || ''"
+                                                    [disabled]="readonly || copying || busy || conflict"
+                                                    (reference)="setPeriodFormulaRef(i, j, $event)"
+                                                />
+                                            </div>
+                                            <div class="policy-period-formula-remove">
+                                                <button
+                                                    pButton
+                                                    type="button"
+                                                    class="p-button-sm p-button-text p-button-danger policy-period-remove-btn"
+                                                    icon="pi pi-trash"
+                                                    title="حذف فرمول"
+                                                    aria-label="حذف فرمول"
+                                                    (click)="removePeriodFormula(i, j)"
+                                                    [disabled]="busy || readonly || copying || conflict"
+                                                ></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
                         </article>
-                        <p class="workspace-alert">
-                            فعال‌سازی مالی و انتشار در این محیط مجاز نیست. تاریخ
-                            اثر، تقویم، تخصیص، فرمول و گردکردن و اختیار سازمانی
-                            نیازمند تأیید معتبرند.
-                        </p>
-                        <a
-                            *ngIf="selected"
-                            [routerLink]="[
-                                '/loan/configuration/loan-policies',
-                                selected.id,
-                                'review',
-                            ]"
-                            >جزئیات بررسی و شبیه‌سازی صرفاً آزمایشی همین نسخه</a
-                        >
+                    </section>
+                    <section
+                        *ngIf="section === 'validation'"
+                        class="policy-validation-section"
+                        aria-label="بررسی فنی و اعتبارسنجی"
+                    >
+                        <div class="policy-validation-card">
+                            <div class="policy-validation-toolbar">
+                                <loan-jalali-date-input
+                                    inputId="policy-evaluation"
+                                    label="تاریخ ارزیابی"
+                                    [value]="evaluationDate"
+                                    (valueChange)="evaluationDate = $event"
+                                    [disabled]="busy"
+                                />
+                                <button
+                                    pButton
+                                    type="button"
+                                    icon="pi pi-check-circle"
+                                    label="بررسی فنی نسخه ذخیره‌شده"
+                                    (click)="validate()"
+                                    [disabled]="busy || !selected || dirty"
+                                ></button>
+                                <a
+                                    *ngIf="selected"
+                                    pButton
+                                    class="p-button-outlined p-button-sm"
+                                    icon="pi pi-external-link"
+                                    label="کارتابل بازبینی تخصصی"
+                                    [routerLink]="[
+                                        '/loan/configuration/loan-policies',
+                                        selected.id,
+                                        'review',
+                                    ]"
+                                ></a>
+                            </div>
+                            <p *ngIf="!selected" class="workspace-hint">
+                                ابتدا پیش‌نویس قانون وام را ذخیره کنید تا امکان بررسی فنی فعال شود.
+                            </p>
+                            <p *ngIf="dirty" class="policy-validation-warn">
+                                تغییرات جدید هنوز ذخیره نشده‌اند؛ ابتدا ذخیره کنید تا بررسی فنی روی آخرین نسخه انجام شود.
+                            </p>
+                        </div>
+
+                        <div class="policy-validation-card">
+                            <div class="policy-validation-card-header">
+                                <h3>بررسی ساختار فرم</h3>
+                                <span
+                                    class="status-pill"
+                                    [class.status-inactive]="localIssues.length > 0"
+                                >
+                                    {{ localIssues.length ? localIssues.length + ' مورد نیازمند اصلاح' : 'ساختار اولیه معتبر است' }}
+                                </span>
+                            </div>
+                            <div *ngIf="localIssues.length" class="policy-validation-issues">
+                                <button
+                                    *ngFor="let i of localIssues"
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-outlined p-button-danger"
+                                    icon="pi pi-arrow-left"
+                                    [label]="(meta(i.parameter)?.label || 'تاریخ اعتبار') + ': ' + i.message"
+                                    (click)="gotoField(i.parameter)"
+                                ></button>
+                            </div>
+                            <p *ngIf="!localIssues.length" class="workspace-hint">
+                                خطای ساختاری در ورودی‌های فرم مشاهده نشد.
+                            </p>
+                        </div>
+
+                        <div class="policy-validation-card">
+                            <div class="policy-validation-card-header">
+                                <h3>نتیجه بررسی فنی سرور</h3>
+                                <span *ngIf="review" class="workspace-hint">
+                                    {{ findings.length }} یافته ثبت شده
+                                </span>
+                            </div>
+
+                            <div *ngIf="review" class="policy-finding-tabs">
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm"
+                                    [class.p-button-outlined]="findingFilter !== ''"
+                                    [label]="'همه (' + findings.length + ')'"
+                                    (click)="findingFilter = ''"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-danger"
+                                    [class.p-button-outlined]="findingFilter !== 'ERROR'"
+                                    [label]="'خطا (' + findingCount('ERROR') + ')'"
+                                    (click)="findingFilter = 'ERROR'"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-info"
+                                    [class.p-button-outlined]="findingFilter !== 'APPROVAL_REQUIRED'"
+                                    [label]="'تأیید بانکی (' + findingCount('APPROVAL_REQUIRED') + ')'"
+                                    (click)="findingFilter = 'APPROVAL_REQUIRED'"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-warning"
+                                    [class.p-button-outlined]="findingFilter !== 'WARNING'"
+                                    [label]="'هشدار (' + findingCount('WARNING') + ')'"
+                                    (click)="findingFilter = 'WARNING'"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-secondary"
+                                    [class.p-button-outlined]="findingFilter !== 'EXTERNAL_DEPENDENCY'"
+                                    [label]="'اتصال بیرونی (' + findingCount('EXTERNAL_DEPENDENCY') + ')'"
+                                    (click)="findingFilter = 'EXTERNAL_DEPENDENCY'"
+                                ></button>
+                            </div>
+
+                            <p *ngIf="!review" class="workspace-hint">
+                                هنوز بررسی فنی برای این نسخه اجرا نشده است؛ روی «بررسی فنی نسخه ذخیره‌شده» کلیک کنید.
+                            </p>
+                            <p *ngIf="review && !filteredFindings.length" class="workspace-hint">
+                                در این دسته یافته‌ای وجود ندارد.
+                            </p>
+
+                            <div class="policy-findings-list">
+                                <article
+                                    *ngFor="let f of filteredFindings"
+                                    class="policy-finding"
+                                    [class.finding-error]="f.severity === 'ERROR'"
+                                    [class.finding-warning]="f.severity === 'WARNING'"
+                                    [class.finding-approval]="f.severity === 'APPROVAL_REQUIRED'"
+                                    [class.finding-external]="f.severity === 'EXTERNAL_DEPENDENCY'"
+                                >
+                                    <div class="policy-finding-top">
+                                        <strong>{{ severity(f.severity) }}</strong>
+                                        <button
+                                            pButton
+                                            type="button"
+                                            class="p-button-sm p-button-outlined"
+                                            icon="pi pi-arrow-left"
+                                            *ngIf="meta(findingKey(f.parameter))"
+                                            [label]="'رفتن به ' + meta(findingKey(f.parameter))?.label"
+                                            (click)="gotoField(f.parameter)"
+                                        ></button>
+                                    </div>
+                                    <p class="policy-finding-msg">{{ f.message }}</p>
+                                    <details class="policy-finding-meta">
+                                        <summary>کد و مرجع فنی</summary>
+                                        <bdi>{{ f.code }} · {{ f.parameter }} · {{ f.requirement }}</bdi>
+                                    </details>
+                                </article>
+                            </div>
+                        </div>
                     </section>
                     <section
                         *ngIf="section === 'comparison'"
@@ -660,11 +1369,9 @@
                                 {{ selected?.version }}
                             </p>
                             <p>
-                                اعتبار قبلی:
-                                {{ date(comparison.effectiveFrom) }} تا
-                                {{ date(comparison.effectiveTo) }}؛ اعتبار نسخه
-                                جاری: {{ date(selected!.effectiveFrom) }} تا
-                                {{ date(selected!.effectiveTo) }}
+                                تاریخ ایجاد قبلی:
+                                {{ date(comparison.effectiveFrom) }}؛ تاریخ ایجاد نسخه
+                                جاری: {{ date(selected!.effectiveFrom) }}
                             </p>
                             <article
                                 *ngFor="let c of comparisonChanges"
@@ -730,15 +1437,9 @@
                         <bdi>{{ displayParameter(c.key, c.after) }}</bdi>
                     </p>
                     <p>
-                        تاریخ قبل:
-                        <bdi
-                            >{{ h.before?.effectiveFrom || "ثبت نشده" }} —
-                            {{ h.before?.effectiveTo || "ثبت نشده" }}</bdi
-                        >؛ تاریخ بعد:
-                        <bdi
-                            >{{ h.after?.effectiveFrom }} —
-                            {{ h.after?.effectiveTo }}</bdi
-                        >
+                        تاریخ ایجاد قبل:
+                        <bdi>{{ h.before?.effectiveFrom || "ثبت نشده" }}</bdi>؛ تاریخ ایجاد بعد:
+                        <bdi>{{ h.after?.effectiveFrom }}</bdi>
                     </p>
                     <details>
                         <summary>جزئیات فنی و ثبت‌کننده مجاز</summary>
@@ -828,5 +1529,40 @@
                 <bdi>{{ reviewPending.key }}</bdi>
             </details>
         </section>
+        <p-dialog
+            [(visible)]="infoDialogVisible"
+            [modal]="true"
+            [dismissableMask]="true"
+            [draggable]="false"
+            [resizable]="false"
+            [style]="{ width: 'min(92vw, 34rem)' }"
+            [header]="infoField?.label || 'توضیحات پارامتر'"
+        >
+            <div *ngIf="infoField as f" class="policy-info-dialog-body" dir="rtl">
+                <p>{{ help(f) }}</p>
+                <p class="workspace-hint">
+                    {{
+                        meta(f)?.requirementStatus ===
+                        "EXPLICIT_DEFINITION_FOR_REVIEW"
+                            ? "برای بررسی کامل قانون لازم است؛ ذخیره پیش‌نویس ناقص مجاز است."
+                            : meta(f)?.dependencies?.length
+                              ? "کاربرد این پارامتر به سایر تنظیمات وابسته است؛ مقدار قبلی خودکار حذف نمی‌شود."
+                              : "کاربرد و مرجع این پارامتر باید در بررسی قانون مشخص شود."
+                    }}
+                </p>
+                <p *ngIf="meta(f)?.unit === 'MONTH_COUNT_CALENDAR_Q05_UNRESOLVED'">
+                    واحد: تعداد ماه؛ روش تقویم بانکی هنوز مصوب نیست.
+                </p>
+                <p *ngIf="meta(f)?.formulaPurpose">
+                    کاربرد فرمول مجاز: {{ meta(f)?.formulaPurpose }}
+                </p>
+                <p *ngIf="meta(f)?.reference || meta(f)?.line">
+                    مرجع: {{ meta(f)?.reference }} · ردیف {{ meta(f)?.line }}
+                </p>
+                <p *ngIf="meta(f)?.dependencies?.length">
+                    وابستگی‌ها: {{ meta(f)?.dependencies?.join('، ') }}
+                </p>
+            </div>
+        </p-dialog>
     </div>
 </loan-page-frame>

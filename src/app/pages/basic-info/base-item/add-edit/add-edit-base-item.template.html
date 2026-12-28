@@ -15,8 +15,8 @@
     <span class="p-5">
         <form (ngSubmit)="handleSubmit(f)" #f="ngForm">
             <div class="grid justify-content-center">
-                <div class="col-4 flex flex-column">
-                    <label for="baseInfoId" class="label">نام جدول پایه'</label>
+                <div class="col-3 flex flex-column">
+                    <label for="baseInfoId" class="label">نام جدول پایه</label>
                     <p-autoComplete name="tableData" id="baseInfoId" dropdown="true"
                         showEmptyMessage="results.length === 0 && dataSchema.baseInfo.id.length > 0"
                         emptyMessage="اطلاعات یافت نشد" [forceSelection]="true" [(ngModel)]="selectedBaseInfo"
@@ -24,13 +24,19 @@
                         disabled="true" autofocus="true"></p-autoComplete>
                 </div>
 
+                <div class="col-3 flex flex-column">
+                    <label for="code" class="label">کد <span class="text-red-500">*</span></label>
+                    <input pInputText name="code" id="code" type="number" required shape="semi-round"
+                        [(ngModel)]="dataSchema.code" />
+                </div>
+
                 <div class="col-4 flex flex-column">
-                    <label for="name" class="label">نام اطلاعات پایه</label>
-                    <input pInputText name="name" id="name" type="text" shape="semi-round"
+                    <label for="name" class="label">نام اطلاعات پایه <span class="text-red-500">*</span></label>
+                    <input pInputText name="name" id="name" type="text" required shape="semi-round"
                         [(ngModel)]="dataSchema.name" />
                 </div>
 
-                <div class="md:col-3">
+                <div class="md:col-2">
                     <label>فعال شود :</label>
                     <div class="flex justify-content-center">
                         <p-inputSwitch [(ngModel)]="dataSchema.isActive" name="isActive"></p-inputSwitch>

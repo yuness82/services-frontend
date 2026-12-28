@@ -1,4 +1,4 @@
-<aja-dynamic-filter [formOptions]="formOptions" (onFormReset)="onFormReset($event)" pageTitle="فیلتر"
+﻿<aja-dynamic-filter [formOptions]="formOptions" (onFormReset)="onFormReset($event)" pageTitle="فیلتر"
     (onFilterForm)="onFilterData($event)"></aja-dynamic-filter>
 <p-panel>
 
@@ -26,7 +26,7 @@
         </span>
     </ng-template>
     <ng-template pTemplate="body">
-        <aja-dynamic-table [rows]="5" [rowsPerPageOptions]="[5,10,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false" (onLazyLoad)="tablePagination.onLazyLoad($event)" [total]="tableData?.total ?? 0"
+        <aja-dynamic-table [rows]="10" [rowsPerPageOptions]="[10,20,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false" (onLazyLoad)="tablePagination.onLazyLoad($event)" [total]="tableData?.total ?? 0"
             [tableData]="tableData?.data" [customSort]="true" [loading]="loading" [loadingIcon]="'pi-circle-o-notch'"
             selectionMode="single" [(selection)]="selectedLoanPayments" (onRowSelect)="onRowSelect($event)"
             (onRowUnselect)="onRowSelect($event)" (onSort)="onSortChange()">

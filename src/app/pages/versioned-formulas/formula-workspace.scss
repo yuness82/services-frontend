@@ -3,6 +3,83 @@
     #formula-simulation {
         scroll-margin-top: 8rem;
     }
+    .formula-savebar {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 6.5rem;
+        z-index: 3;
+        background: var(--loan-surface);
+        border: 1px solid var(--loan-line);
+        border-radius: 0.75rem;
+        padding: 0.9rem 1.1rem;
+        margin-bottom: 1rem;
+    }
+    .formula-savebar h2 {
+        margin: 0.25rem 0;
+    }
+    .formula-divider {
+        border: 0;
+        border-top: 1px solid var(--loan-line);
+        margin-block: 1.25rem;
+    }
+    .formula-step-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+    .formula-step-header h3 {
+        margin: 0;
+    }
+    .formula-guide-tip {
+        padding: 0.65rem 0.9rem;
+        border-radius: 0.5rem;
+        background: rgba(21, 62, 66, 0.06);
+        border: 1px solid rgba(21, 62, 66, 0.14);
+        margin-bottom: 0.85rem;
+        font-size: 0.92rem;
+    }
+    .formula-issues {
+        color: #dc2626;
+        margin-top: 0.75rem;
+    }
+    .formula-secondary-actions {
+        margin-top: 0.75rem;
+    }
+    .operands {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        gap: 0.9rem;
+        margin-block: 0.75rem;
+    }
+    .expression-node-box {
+        border: 1px solid var(--loan-line);
+        border-radius: 0.65rem;
+        padding: 0.9rem 1rem;
+        background: var(--loan-surface-soft, #f8fafc);
+        margin-block: 0.5rem;
+    }
+    .expression-node-box legend {
+        font-weight: 600;
+        padding-inline: 0.4rem;
+    }
+    .expression-node-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+    .expression-node-top label {
+        flex: 1 1 14rem;
+    }
     .formula-panel {
         padding: 1.2rem;
         margin-block: 1rem;
@@ -73,7 +150,84 @@
         margin-block: 0.75rem;
     }
     @media (max-width: 760px) {
-        .formula-panel {
+        .formula-savebar {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 6.5rem;
+        z-index: 3;
+        background: var(--loan-surface);
+        border: 1px solid var(--loan-line);
+        border-radius: 0.75rem;
+        padding: 0.9rem 1.1rem;
+        margin-bottom: 1rem;
+    }
+    .formula-savebar h2 {
+        margin: 0.25rem 0;
+    }
+    .formula-divider {
+        border: 0;
+        border-top: 1px solid var(--loan-line);
+        margin-block: 1.25rem;
+    }
+    .formula-step-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+    .formula-step-header h3 {
+        margin: 0;
+    }
+    .formula-guide-tip {
+        padding: 0.65rem 0.9rem;
+        border-radius: 0.5rem;
+        background: rgba(21, 62, 66, 0.06);
+        border: 1px solid rgba(21, 62, 66, 0.14);
+        margin-bottom: 0.85rem;
+        font-size: 0.92rem;
+    }
+    .formula-issues {
+        color: #dc2626;
+        margin-top: 0.75rem;
+    }
+    .formula-secondary-actions {
+        margin-top: 0.75rem;
+    }
+    .operands {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        gap: 0.9rem;
+        margin-block: 0.75rem;
+    }
+    .expression-node-box {
+        border: 1px solid var(--loan-line);
+        border-radius: 0.65rem;
+        padding: 0.9rem 1rem;
+        background: var(--loan-surface-soft, #f8fafc);
+        margin-block: 0.5rem;
+    }
+    .expression-node-box legend {
+        font-weight: 600;
+        padding-inline: 0.4rem;
+    }
+    .expression-node-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+    .expression-node-top label {
+        flex: 1 1 14rem;
+    }
+    .formula-panel {
             padding: 0.75rem;
         }
         .formula-versions {

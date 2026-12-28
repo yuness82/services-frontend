@@ -1,7 +1,8 @@
 import getNestedObjValue from '@/@helpers/AccessNestedObjectValue';
 import isObjectValid from '@/@helpers/ObjectValid';
 import QueryParamHelper from '@/@helpers/URLQueryParamHelper';
-import { Component, EventEmitter, Input, Output, TemplateRef, ContentChild, ContentChildren, QueryList, ViewChild, Injector, inject, OnInit } from '@angular/core';
+import { EmptyResultModalService } from '@/@services/empty-result-modal.service';
+import { Component, EventEmitter, Input, Output, TemplateRef, ContentChild, ContentChildren, QueryList, ViewChild, Injector, inject, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { LazyLoadEvent, PrimeTemplate } from 'primeng/api';
 import { Table, TableService } from 'primeng/table';
 
@@ -10,7 +11,7 @@ import { Table, TableService } from 'primeng/table';
     templateUrl: './dynamic-table.component.html',
     styleUrls: ['./dynamic-table.component.scss'],
 })
-export class DynamicTableComponent implements OnInit {
+export class DynamicTableComponent implements OnInit, OnChanges {
     rowData: any;
     _rowsPerPage: number = 10;
     _page: number = 0;
@@ -19,7 +20,7 @@ export class DynamicTableComponent implements OnInit {
     @Input() cols: { [key: string]: any }[] = [];
     @Input() total: number = 0;
     @Input() rows: number;
-    @Input() rowsPerPageOptions = [10,20,30,50];
+    @Input() rowsPerPageOptions = [10, 20, 50, 100];
     @Input() lazyLoadOnInit = true;
     @Input() selection: any;
     @Input() customSort = false;
@@ -38,7 +39,7 @@ export class DynamicTableComponent implements OnInit {
     projected(type:string) { return this.projectedTemplates?.find(t=>t.getType()===type)?.template; }
 
     //OPTIONAL
-    @Input() emptyMessage?: string = 'اطلاعات یافت نشد';
+    @Input() emptyMessage?: string = '';
     @Input() loading?: boolean;
     @Input() emptyMessageColSpan?: number | string;
     @Input() selectionMode?: 'single' | 'multiple';
@@ -48,6 +49,7 @@ export class DynamicTableComponent implements OnInit {
     @Input() paginator = true;
     @Input() lazy = true;
     @Input() restoreQueryParams = true;
+    @Input() showRowNumber = true;
 
     @Output() onRowSelect = new EventEmitter<any>();
     @Output() onRowUnselect = new EventEmitter<any>();
@@ -56,7 +58,16 @@ export class DynamicTableComponent implements OnInit {
 
     @ContentChild(TemplateRef) private customTemplate;
 
-    constructor(private queryParamHelper: QueryParamHelper) {}
+    constructor(
+        private queryParamHelper: QueryParamHelper,
+        private emptyResultModal: EmptyResultModalService,
+    ) {}
+
+    ngOnChanges(changes: SimpleChanges): void {
+        if ((changes['tableData'] || changes['loading']) && this.loading !== true) {
+            this.emptyResultModal.notifyTableUpdate(this.tableData, this.loading);
+        }
+    }
 
     ngOnInit(): void {
         this.projectionInjector=Injector.create({providers:[{provide:Table,useValue:this.primeTable},{provide:TableService,useValue:this.primeTable.tableService}],parent:this.parentInjector});

@@ -1,5 +1,6 @@
 import { LoanAdministrationNavComponent } from '../../shared/loan-administration-nav.component';
 import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
 import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
@@ -8,8 +9,9 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
-import { FormulaClient, FormulaCommand, FormulaDefinition, FormulaVariable, FormulaVersion } from './formula.client';
+import { FormulaClient, FormulaCommand, FormulaDefinition, FormulaNode, FormulaVariable, FormulaVersion } from './formula.client';
 import { ExpressionEditorComponent, literal } from './expression-editor.component';
+import { FormulaBuilderComponent, astToTokens, inferAstUnit } from './formula-builder.component';
 import { EditBoundaryDirective, allowEditLeave } from '../../foundation/ui/unsaved-changes';
 import {
     expressionInputs,
@@ -26,6 +28,7 @@ import { FormulaVersionWorkspaceComponent } from './formula-version-workspace.co
         LoanAdministrationNavComponent,
         ReferenceUiModule,
         ButtonModule,
+        DialogModule,
         DynamicTableModule,
         CommonModule,
         FormsModule,
@@ -33,6 +36,7 @@ import { FormulaVersionWorkspaceComponent } from './formula-version-workspace.co
         RouterModule,
         PageFrameComponent,
         ExpressionEditorComponent,
+        FormulaBuilderComponent,
         EditBoundaryDirective,
         FormulaVersionWorkspaceComponent,
     ],
@@ -52,7 +56,62 @@ export class FormulaComponent implements OnInit, OnDestroy {
         el?.scrollIntoView({ block: 'start' });
     }
     historical = false;
-    closed = false;
+    closed = true;
+    advancedMode = false;
+    builderError = '';
+    previewDialogVisible = false;
+    previewVersion: FormulaVersion | null = null;
+    openFormulaPreview(v: FormulaVersion) {
+        this.previewVersion = v;
+        this.previewDialogVisible = true;
+    }
+    deleteDraftVersion(v: FormulaVersion) {
+        if (this.busy || this.pending || v.lifecycle !== 'draft') return;
+        const name = this.formulaTitle(v) !== '—' ? this.formulaTitle(v) : this.categoryLabel(v.definition.purpose);
+        if (!window.confirm(`پیش‌نویس «${name}» (نسخه ${v.version}) حذف شود؟`)) return;
+        this.busy = true;
+        this.error = '';
+        this.client.deleteDraft(v.id).subscribe({
+            next: () => {
+                this.busy = false;
+                this.items = this.items.filter((x) => x.id !== v.id);
+                if (this.selected?.id === v.id) {
+                    this.selected = null;
+                    this.closed = true;
+                }
+                this.message = 'پیش‌نویس فرمول حذف شد.';
+                this.load();
+            },
+            error: (e) => {
+                this.busy = false;
+                this.error = e?.error?.message || 'حذف پیش‌نویس انجام نشد.';
+            },
+        });
+    }
+    formulaTitle(v: FormulaVersion): string {
+        return v?.definition?.title?.trim() || '—';
+    }
+    formulaReadable(v: FormulaVersion): string {
+        return readableExpression(v.definition.expression, this.variables, this.referenceVersions);
+    }
+    refreshCatalog() {
+        this.client.catalog().subscribe({
+            next: (r) => {
+                this.variables = r.variables;
+                this.purposes = r.purposes;
+                this.categories = r.categories ?? [];
+            },
+        });
+    }
+    onBuilderNode(node: FormulaNode) {
+        const inferred = inferAstUnit(node, this.variables);
+        const nextResult =
+            inferred && inferred !== 'boolean'
+                ? { ...this.definition.result, unit: inferred }
+                : this.definition.result;
+        this.definition = { ...this.definition, result: nextResult, expression: node };
+        this.changed();
+    }
     conflict = false;
     remote: FormulaVersion | null = null;
     localRecovery: FormulaDefinition | null = null;
@@ -68,6 +127,23 @@ export class FormulaComponent implements OnInit, OnDestroy {
     key = versionKey;
     referenceStatus = '';
     comparisonEvidence: any[] = [];
+    get resultUnitChoices(): { label: string; value: string }[] {
+        const codes = new Set<string>([
+            'scalar',
+            'count',
+            'money:unspecified',
+            'rate:unspecified',
+            'duration:unspecified',
+            ...this.variables.map((v) => v.unit).filter(Boolean),
+        ]);
+        return [...codes].map((value) => ({ label: unitLabel(value), value }));
+    }
+    resetExpression() {
+        if (this.readOnly || this.busy || this.pending) return;
+        this.definition = { ...this.definition, expression: literal() };
+        this.advancedMode = false;
+        this.changed();
+    }
     get readOnly() {
         return this.historical || this.closed || (!!this.selected && this.selected.lifecycle !== 'draft');
     }
@@ -246,9 +322,8 @@ export class FormulaComponent implements OnInit, OnDestroy {
                 (this.historyError = 'شاهد نسخه مبنا قابل دریافت نیست؛ این وضعیت به معنی رد یا تأیید آن نیست.'),
         });
     }
-    changePurpose(purpose: string, confirmed = false) {
+    changePurpose(purpose: string) {
         if (this.selected || this.pending || this.busy) return;
-        if (!confirmed && !allowEditLeave(this.edits, () => this.changePurpose(purpose, true))) return;
         this.definition.purpose = purpose;
         this.changed();
     }
@@ -333,7 +408,8 @@ export class FormulaComponent implements OnInit, OnDestroy {
         return readableExpression(this.definition.expression, this.variables, this.referenceVersions);
     }
     get localIssues() {
-        return expressionInputs(this.definition.expression, this.variables, this.referenceVersions).issues;
+        const issues = expressionInputs(this.definition.expression, this.variables, this.referenceVersions).issues;
+        return !this.advancedMode && this.builderError ? [this.builderError, ...issues] : issues;
     }
     get savedDefinitionMatches() {
         return !!this.selected && JSON.stringify(this.selected.definition) === JSON.stringify(this.definition);
@@ -383,7 +459,7 @@ export class FormulaComponent implements OnInit, OnDestroy {
         const query = normalize(this.listQuery.trim());
         if (!query) return this.items;
         return this.items.filter(version =>
-            normalize([this.categoryLabel(version.definition.purpose), version.formulaId, version.id,
+            normalize([version.definition.title ?? '', this.categoryLabel(version.definition.purpose), version.formulaId, version.id,
                 version.version, version.revision].join(' ')).includes(query));
     }
     variables: FormulaVariable[] = [];
@@ -590,9 +666,15 @@ export class FormulaComponent implements OnInit, OnDestroy {
                     this.definition = JSON.parse(JSON.stringify(r.definition));
                     this.conflict = false;
                     this.edits?.saved();
+                    this.items = [r, ...this.items.filter((x) => x.id !== r.id)];
                 }
                 this.pending = null;
                 this.busy = false;
+                if (command.action === 'create' || command.action === 'edit') {
+                    this.message = 'فرمول با موفقیت ذخیره شد.';
+                    this.closed = true;
+                    this.setUrl(null);
+                }
                 this.load();
             },
             error: (e) => {

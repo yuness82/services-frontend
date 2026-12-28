@@ -84,8 +84,9 @@ export class AppMenuComponent implements OnInit, OnDestroy {
                 );
             }),
         ).subscribe(menus => {
-            this.model = menus ? this.mapDataToPrimeMenuItemModel(menus) : [];
-            this.permissionService.permissionsRoutes = menus ? flat({ children: menus }) : [];
+            const list = menus ?? [];
+            this.model = menus ? this.mapDataToPrimeMenuItemModel(list) : [];
+            this.permissionService.permissionsRoutes = menus ? flat({ children: list }) : [];
             this.systemResourceIdService.setSystemResources(this.model);
             this.updateVisibleMenu();
         }));

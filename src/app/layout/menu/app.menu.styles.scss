@@ -2,15 +2,29 @@
 .sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .sidebar-heading small { display: block; margin-top: .35rem; color: var(--text-color-secondary); font-size: .8rem; }
 .menu-search { padding: .5rem 1rem 1rem; }
-.menu-search label { display: block; font-size: .85rem; margin-bottom: .5rem; }
+.menu-search label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .5rem; color: var(--text-color-secondary); }
 .menu-search-field { display: flex; align-items: center; gap: .5rem; }
-.menu-search-field input { width: 100%; min-width: 0; }
-.menu-feedback { margin: 1rem; padding: 1rem; border: 1px solid var(--surface-border); border-radius: .75rem; line-height: 1.9; }
+.menu-search-field input { width: 100%; min-width: 0; border-radius: .65rem; }
+.menu-feedback { margin: 1rem; padding: 1rem; border: 1px solid var(--surface-border); border-radius: .85rem; line-height: 1.9; background: var(--surface-ground); }
 :host ::ng-deep {
-    .p-panelmenu .p-panelmenu-header .p-panelmenu-header-content { border-radius: .65rem; }
-    .p-panelmenu .p-menuitem-link, .p-panelmenu .p-panelmenu-header-action { gap: .5rem; min-height: 2.8rem; }
+    .p-panelmenu .p-panelmenu-header .p-panelmenu-header-content {
+        border-radius: .75rem;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .p-panelmenu .p-menuitem-link,
+    .p-panelmenu .p-panelmenu-header-action {
+        gap: .55rem;
+        min-height: 2.85rem;
+        border-radius: .65rem;
+        transition: background-color 0.18s ease, color 0.18s ease, padding-inline-start 0.18s ease;
+    }
     .p-menuitem-icon { margin: 0 .25rem; flex-shrink: 0; }
     .p-menuitem-text { line-height: 1.7; overflow-wrap: anywhere; }
     .p-panelmenu .p-submenu-list { padding-inline-start: .65rem; }
-    .p-menuitem-link-active { background: var(--highlight-bg); color: var(--highlight-text-color); border-inline-start: 3px solid var(--primary-color); }
+    .p-menuitem-link-active {
+        background: var(--highlight-bg);
+        color: var(--highlight-text-color);
+        font-weight: 600;
+        border-inline-start: 3px solid var(--primary-color);
+    }
 }

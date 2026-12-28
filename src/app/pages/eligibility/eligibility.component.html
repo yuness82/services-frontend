@@ -1,4 +1,4 @@
-<div class="card">
+﻿<div class="card">
     <p-toast></p-toast>
     <p-toast key="datepicker-toast"></p-toast>
 
@@ -234,7 +234,7 @@
 
         <div *ngIf="hasReasons" class="mb-3">
             <h6 class="m-0 mb-2">دلایل اعلام‌شده توسط سرور</h6>
-            <aja-dynamic-table [tableData]="result.reasons" styleClass="p-datatable-striped" [lazy]="false" [paginator]="false" [restoreQueryParams]="false">
+            <aja-dynamic-table [tableData]="result.reasons" styleClass="p-datatable-striped" [lazy]="false" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50, 100]" [restoreQueryParams]="false">
                 <ng-template pTemplate="header">
                     <tr>
                         <th style="width: 3rem">ردیف</th>

@@ -36,4 +36,9 @@ export class UserService {
             map((item: any) => item.data),
         )
     }
+    getOrganPosts(organId: number | string): Observable<any[]> {
+        return this.httpClient.get(this.endpointUrl + `/${organId}/posts`).pipe(
+            map((item: any) => Array.isArray(item) ? item : (item?.data ?? [])),
+        )
+    }
 }

@@ -86,10 +86,10 @@ export class AddEditBaseItemComponent implements OnInit {
 
     modifyData(): PostNewBaseItemDataModel {
         return {
-            name: this.dataSchema.name,
+            name: this.dataSchema.name?.trim(),
             isActive: this.dataSchema.isActive,
             baseInfoId: +this.params.baseInfoId,
-            code: +Math.random().toFixed(),
+            code: Number(this.dataSchema.code),
         }
     }
 
@@ -98,6 +98,7 @@ export class AddEditBaseItemComponent implements OnInit {
     }
 
     handleSubmit(form) {
+        if (!this.isInputValid()) return;
         if (this.isAddPage) {
             this.postBaseItemData('LEAVE')
         } else {
@@ -106,7 +107,30 @@ export class AddEditBaseItemComponent implements OnInit {
     }
 
     storeAndAddAgain() {
+        if (!this.isInputValid()) return;
         this.postBaseItemData('STAY')
+    }
+
+    private isInputValid(): boolean {
+        const code = Number(this.dataSchema.code);
+        const name = this.dataSchema.name?.trim();
+        if (this.dataSchema.code === null || this.dataSchema.code === undefined || this.dataSchema.code === '' as any || Number.isNaN(code)) {
+            this.messageService.add({
+                severity: 'warn',
+                summary: 'هشدار',
+                detail: 'لطفاً کد معتبر وارد کنید'
+            });
+            return false;
+        }
+        if (!name) {
+            this.messageService.add({
+                severity: 'warn',
+                summary: 'هشدار',
+                detail: 'لطفاً نام اطلاعات پایه را وارد کنید'
+            });
+            return false;
+        }
+        return true;
     }
 
     resetForm() {
@@ -135,7 +159,7 @@ export class AddEditBaseItemComponent implements OnInit {
                 this.messageService.add({
                     severity: 'error',
                     summary: 'خطا',
-                    detail: 'عملیات با خطا مواجه گردید'
+                    detail: err?.error?.message || 'عملیات با خطا مواجه گردید'
                 })
             })
     }
@@ -152,6 +176,12 @@ export class AddEditBaseItemComponent implements OnInit {
                     detail: 'با موفقیت ذخیره گردید'
                 })
                 this.handleBack()
+            }, err => {
+                this.messageService.add({
+                    severity: 'error',
+                    summary: 'خطا',
+                    detail: err?.error?.message || 'عملیات با خطا مواجه گردید'
+                })
             })
     }
 

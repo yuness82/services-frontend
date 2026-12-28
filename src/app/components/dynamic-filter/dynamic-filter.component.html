@@ -3,27 +3,44 @@
         <span>{{ pageTitle }}</span>
     </ng-template>
     <ng-template pTemplate="icons">
-        <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-search"
-            class="p-button-rounded p-button-success p-button-sm ml-2"
-            [loading]="loading"
-            [disabled]="disabled || loading || form.invalid"
-            aria-label="جستجو"
-            (click)="onSubmitForm()"
-        ></button>
-        <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-times"
-            class="p-button-rounded p-button-danger p-button-sm"
-            (click)="onClickReset()"
-            [disabled]="disabled || loading"
-            aria-label="پاک کردن فیلترها"
-        ></button>
+        <div class="filter-icon-actions">
+            <ng-content select="[filter-extra-actions]"></ng-content>
+            <button
+                pButton
+                pRipple
+                type="button"
+                class="p-button-rounded p-button-sm filter-btn-search"
+                [loading]="loading"
+                [disabled]="disabled || loading || form.invalid"
+                pTooltip="جستجو"
+                tooltipPosition="top"
+                aria-label="جستجو"
+                (click)="onSubmitForm()"
+            >
+                <svg *ngIf="!loading" class="filter-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-3.5-3.5"></path>
+                    <path d="M11 8a3 3 0 0 1 3 3" opacity="0.65"></path>
+                </svg>
+            </button>
+            <button
+                pButton
+                pRipple
+                type="button"
+                class="p-button-rounded p-button-sm filter-btn-clear"
+                (click)="onClickReset()"
+                [disabled]="disabled || loading"
+                pTooltip="پاک کردن فیلترها"
+                tooltipPosition="top"
+                aria-label="پاک کردن فیلترها"
+            >
+                <svg class="filter-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" opacity="0.35"></circle>
+                    <path d="m15 9-6 6"></path>
+                    <path d="m9 9 6 6"></path>
+                </svg>
+            </button>
+        </div>
     </ng-template>
 
     <form [formGroup]="form" class="grid" (ngSubmit)="onSubmitForm()">

@@ -226,7 +226,7 @@ describe('Loan catalog administrative RTL forms and typed HTTP', () => {
         http.expectOne(match('groups')).flush(page());
         const c = fixture.componentInstance;
         c.newRecord();
-        c.fields = { code: ' G ', title: 'عنوان', groupId: '', debtCodeRef: '' };
+        c.fields = { code: ' G ', title: 'عنوان', groupId: '', debtCodeRef: '', loanTypeRef: '' };
         c.save(true);
         const request = http.expectOne(match('groups')),
             key = request.request.headers.get('Idempotency-Key')!;

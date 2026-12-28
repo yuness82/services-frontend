@@ -1,0 +1,527 @@
+<loan-page-frame
+    title="منابع تأمین مالی و تسهیلات اعتباری بانکی"
+    description="مدیریت بودجه مصوب سالانه سازمان، تسهیلات بانکی معاونت‌ها، تخصیص‌ها و ردیابی پرداخت‌های وام"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="ab-shell">
+        <nav class="ab-top-tabs no-print" aria-label="بخش‌های بودجه">
+            <button
+                *ngFor="let t of navTabs"
+                pButton
+                type="button"
+                [icon]="t.icon"
+                [label]="t.label"
+                [class]="t.group === 'funding' && activeTab === t.tabIndex ? 'p-button-sm admin-primary' : 'p-button-sm p-button-outlined p-button-secondary'"
+                (click)="switchNavTab(t)"
+            ></button>
+        </nav>
+
+        <header class="ab-hero">
+            <div class="ab-hero-top">
+                <div>
+                    <span class="ab-eyebrow">تأمین مالی چندمنبعی و تسهیلات اعتباری بانکی</span>
+                    <h2>بودجه سالانه سازمان، تسهیلات بانکی معاونت‌ها و ردیابی پرداخت‌ها</h2>
+                </div>
+                <div class="ab-hero-actions">
+                    <button pButton type="button" icon="pi pi-plus" label="ثبت منبع مالی / تسهیلات بانکی" class="p-button-sm p-button-success" (click)="openCreateSource()"></button>
+                    <button pButton type="button" icon="pi pi-sliders-h" label="تخصیص منبع مالی" class="p-button-sm p-button-outlined p-button-secondary" (click)="openCreateAllocation()"></button>
+                    <button pButton type="button" icon="pi pi-refresh" label="بروزرسانی" class="p-button-sm p-button-text" (click)="refreshData()"></button>
+                </div>
+            </div>
+            <div class="ab-hero-filters">
+                <div class="ab-field">
+                    <label>سال مالی</label>
+                    <p-dropdown
+                        [options]="fiscalYears"
+                        optionLabel="title"
+                        optionValue="id"
+                        [(ngModel)]="selectedFiscalYearId"
+                        (onChange)="refreshData()"
+                        [showClear]="true"
+                        placeholder="همه سنوات"
+                    ></p-dropdown>
+                </div>
+            </div>
+        </header>
+
+        <div class="ab-policy-banner" role="note">
+            <i class="pi pi-shield" aria-hidden="true"></i>
+            <span>بازپرداخت اقساط وام صرفاً وصول مطالبات است و به هیچ عنوان سقف بودجه سالانه سازمان یا مانده تسهیلات اعتباری بانکی را افزایش نمی‌دهد.</span>
+        </div>
+        <div *ngIf="notice" class="ab-alert" role="status">{{ notice }}</div>
+        <div *ngIf="error" class="ab-alert is-error" role="alert">{{ error }}</div>
+
+        <div class="ab-kpi-grid" *ngIf="dashboard?.summary as s">
+            <div class="ab-kpi-card">
+                <div class="ab-kpi-icon"><i class="pi pi-wallet"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">بودجه مصوب سالانه سازمان</span><span class="ab-kpi-value">{{ formatNumber(s.totalAnnualOrgBudget) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-blue">
+                <div class="ab-kpi-icon"><i class="pi pi-building"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">تسهیلات بانکی اضافی معاونت‌ها</span><span class="ab-kpi-value">{{ formatNumber(s.totalAdditionalBankFacilities) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-amber">
+                <div class="ab-kpi-icon"><i class="pi pi-file"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">کل سقف قراردادی</span><span class="ab-kpi-value">{{ formatNumber(s.totalContractual) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-teal">
+                <div class="ab-kpi-icon"><i class="pi pi-download"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">وجوه دریافت‌شده واقعی</span><span class="ab-kpi-value">{{ formatNumber(s.totalReceived) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-blue">
+                <div class="ab-kpi-icon"><i class="pi pi-share-alt"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">جمع تخصیص‌داده‌شده</span><span class="ab-kpi-value">{{ formatNumber(s.totalAllocated) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-teal">
+                <div class="ab-kpi-icon"><i class="pi pi-send"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">کل پرداختی از منابع</span><span class="ab-kpi-value">{{ formatNumber(s.totalDisbursed) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card is-emerald">
+                <div class="ab-kpi-icon"><i class="pi pi-check-circle"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">مانده وجه قابل استفاده</span><span class="ab-kpi-value">{{ formatNumber(s.totalRemainingAvailable) }} ریال</span></div>
+            </div>
+            <div class="ab-kpi-card">
+                <div class="ab-kpi-icon"><i class="pi pi-chart-pie"></i></div>
+                <div class="ab-kpi-body"><span class="ab-kpi-label">درصد بهره‌برداری</span><span class="ab-kpi-value">{{ formatNumber(s.utilizationPercent) }}٪</span></div>
+            </div>
+        </div>
+
+        <p-tabView [(activeIndex)]="activeTab">
+            <!-- 1. Overview & Dashboard -->
+            <p-tabPanel header="نمای کلی منابع تأمین مالی">
+                <div class="ab-charts-grid mb-3" *ngIf="sources.length">
+                    <div class="ab-card">
+                        <h3 class="mt-0 mb-2 text-base">توزیع منابع بر اساس بانک</h3>
+                        <p-chart type="bar" [data]="bankChartData" height="240px"></p-chart>
+                    </div>
+                    <div class="ab-card">
+                        <h3 class="mt-0 mb-2 text-base">توزیع منابع بر اساس معاونت</h3>
+                        <p-chart type="doughnut" [data]="deputyChartData" height="240px"></p-chart>
+                    </div>
+                </div>
+                <p-table
+                    [value]="sourcesPaged"
+                    [lazy]="true"
+                    (onLazyLoad)="onSourcesLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="sourcesLimit"
+                    [totalRecords]="sourcesTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="sourcesSearch" (ngModelChange)="onSourcesSearchChange()" placeholder="جستجو در عنوان، کد، بانک یا معاونت..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>عنوان منبع</th>
+                            <th>دسته</th>
+                            <th>بانک</th>
+                            <th>معاونت</th>
+                            <th>سقف قرارداد</th>
+                            <th>دریافتی واقعی</th>
+                            <th>تخصیص‌یافته</th>
+                            <th>مصرف‌شده</th>
+                            <th>مانده قابل استفاده</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-src let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td><strong>{{ src.title }}</strong><small class="block">{{ src.code }}</small></td>
+                            <td>{{ categoryLabel(src.sourceCategory) }}</td>
+                            <td>{{ src.bankName || '-' }}</td>
+                            <td>{{ src.deputyOrganTitle || 'مرکزی' }}</td>
+                            <td>{{ formatNumber(src.agreedAmount) }}</td>
+                            <td>{{ formatNumber(src.receivedAmount) }}</td>
+                            <td>{{ formatNumber(src.allocatedAmount) }}</td>
+                            <td>{{ formatNumber(src.utilizedAmount) }}</td>
+                            <td>
+                                <span class="ab-badge" [class.is-success]="src.remainingAvailable > 0" [class.is-danger]="src.remainingAvailable <= 0">
+                                    {{ formatNumber(src.remainingAvailable) }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="ab-badge" [class.is-success]="src.approvalStatus === 'approved' && !src.isExpired" [class.is-warn]="src.approvalStatus !== 'approved'" [class.is-danger]="src.isExpired">
+                                    {{ src.isExpired ? 'منقضی' : src.approvalStatus === 'approved' ? 'مصوب و فعال' : 'پیش‌نویس' }}
+                                </span>
+                            </td>
+                            <td class="ab-actions">
+                                <button *ngIf="src.approvalStatus !== 'approved'" pButton type="button" label="تصویب" class="p-button-sm p-button-success" (click)="approveSource(src)"></button>
+                                <button pButton type="button" label="ثبت دریافتی" class="p-button-sm p-button-outlined" (click)="updateReceipt(src)"></button>
+                                <button pButton type="button" label="اصلاح اعتبار" class="p-button-sm p-button-outlined p-button-secondary" (click)="openRevisionDialog(src)"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+
+            <!-- 2. Contracts & Alerts -->
+            <p-tabPanel header="قراردادهای تسهیلات و هشدار انقضا">
+                <p-table
+                    [value]="contractsPaged"
+                    [lazy]="true"
+                    (onLazyLoad)="onContractsLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="contractsLimit"
+                    [totalRecords]="contractsTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="contractsSearch" (ngModelChange)="onContractsSearchChange()" placeholder="جستجو در شماره قرارداد، عنوان یا بانک..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>شماره قرارداد</th>
+                            <th>عنوان</th>
+                            <th>بانک</th>
+                            <th>نرخ سود</th>
+                            <th>تاریخ شروع</th>
+                            <th>تاریخ انقضا</th>
+                            <th>مانده تعهد قراردادی</th>
+                            <th>وضعیت اعتبار</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-src let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ src.contractNumber || '-' }}</td>
+                            <td>{{ src.title }}</td>
+                            <td>{{ src.bankName || '-' }}</td>
+                            <td>{{ src.interestRate ? src.interestRate + '٪' : '-' }}</td>
+                            <td>{{ formatDate(src.startDate) }}</td>
+                            <td>{{ formatDate(src.expirationDate) }}</td>
+                            <td>{{ formatNumber(src.remainingContractual) }}</td>
+                            <td>
+                                <span class="ab-badge" [class.is-danger]="src.isExpired" [class.is-success]="!src.isExpired">
+                                    {{ src.isExpired ? 'منقضی‌شده' : 'معتبر' }}
+                                </span>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+
+            <!-- 3. Deputy Performance -->
+            <p-tabPanel header="عملکرد مالی معاونت‌ها">
+                <loan-funding-performance-dashboard [fiscalYearId]="selectedFiscalYearId"></loan-funding-performance-dashboard>
+            </p-tabPanel>
+
+            <!-- 4. Allocations -->
+            <p-tabPanel header="مدیریت تخصیص منابع">
+                <p-table
+                    [value]="allocations"
+                    [lazy]="true"
+                    (onLazyLoad)="onAllocationsLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="allocationsLimit"
+                    [totalRecords]="allocationsTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="allocationsSearch" (ngModelChange)="onAllocationsSearchChange()" placeholder="جستجو در منبع مالی، بانک، معاونت، نوع وام یا واحد..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>منبع تأمین مالی</th>
+                            <th>بانک</th>
+                            <th>معاونت</th>
+                            <th>نوع وام</th>
+                            <th>واحد</th>
+                            <th>مبلغ تخصیص</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-a let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ a.fundingSourceTitle }}</td>
+                            <td>{{ a.bankName || '-' }}</td>
+                            <td>{{ a.deputyOrganTitle || 'مرکزی' }}</td>
+                            <td>{{ a.loanTypeName || 'همه انواع وام' }}</td>
+                            <td>{{ a.organTitle || '-' }}</td>
+                            <td>{{ formatNumber(a.allocatedAmount) }}</td>
+                            <td><span class="ab-badge is-success">{{ a.status === 'active' ? 'فعال' : a.status }}</span></td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+
+            <!-- 5. Loan-to-Funding-Source Tracking -->
+            <p-tabPanel header="ردیابی پرداخت وام به منبع مالی">
+                <p-table
+                    [value]="disbursementLinks"
+                    [lazy]="true"
+                    (onLazyLoad)="onLinksLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="linksLimit"
+                    [totalRecords]="linksTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="linksSearch" (ngModelChange)="onLinksSearchChange()" placeholder="جستجو در شماره درخواست، پرسنلی، نوع وام یا منبع مالی..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>تاریخ پرداخت</th>
+                            <th>شماره درخواست</th>
+                            <th>شماره پرداخت</th>
+                            <th>شماره پرسنلی</th>
+                            <th>نوع وام</th>
+                            <th>منبع تأمین مالی</th>
+                            <th>بانک / قرارداد</th>
+                            <th>مبلغ تأمین‌شده</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-l let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ formatDate(l.disbursementDate) }}</td>
+                            <td>{{ l.loanRequestId }}</td>
+                            <td>{{ l.loanPaymentId }}</td>
+                            <td>{{ l.personalNo ?? '-' }}</td>
+                            <td>{{ l.loanTypeName || '-' }}</td>
+                            <td>{{ l.fundingSourceTitle }}</td>
+                            <td>{{ l.bankName || '-' }} <small *ngIf="l.contractNumber">({{ l.contractNumber }})</small></td>
+                            <td>{{ formatNumber(l.amount) }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+
+            <!-- 6. Reports -->
+            <p-tabPanel header="گزارش‌های منابع مالی">
+                <div class="ab-toolbar mb-3">
+                    <div class="ab-field">
+                        <label>انتخاب گزارش</label>
+                        <p-dropdown [options]="reportOptions" optionLabel="label" optionValue="value" [(ngModel)]="selectedReportType" (onChange)="loadReport()"></p-dropdown>
+                    </div>
+                </div>
+                <p-table
+                    [value]="reportRows"
+                    [lazy]="true"
+                    (onLazyLoad)="onReportLazy($event)"
+                    [lazyLoadOnInit]="false"
+                    [paginator]="true"
+                    [rows]="reportLimit"
+                    [totalRecords]="reportTotal"
+                    [rowsPerPageOptions]="[10, 20, 50, 100]"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد"
+                    responsiveLayout="scroll"
+                >
+                    <ng-template pTemplate="caption">
+                        <div class="ab-table-search">
+                            <span class="ab-search-box">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" [(ngModel)]="reportSearch" (ngModelChange)="onReportSearchChange()" placeholder="جستجو در گزارش..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr *ngIf="reportRows.length">
+                            <th>ردیف</th>
+                            <th *ngFor="let key of reportColumnKeys(reportRows)">{{ reportColumnLabel(key) }}</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-row let-i="rowIndex">
+                        <tr>
+                            <td>{{ i + 1 }}</td>
+                            <td *ngFor="let key of reportColumnKeys(reportRows)">{{ formatReportCell(row[key]) }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-tabPanel>
+        </p-tabView>
+    </section>
+
+    <!-- Create Funding Source Dialog -->
+    <p-dialog header="ثبت منبع تأمین مالی / تسهیلات بانکی" [(visible)]="sourceDialogVisible" [modal]="true" [style]="{ width: '48rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid">
+            <div class="ab-field">
+                <label>کد یکتا</label>
+                <input pInputText [(ngModel)]="sourceForm.code" placeholder="مثلاً MELLAT-1406-A" />
+            </div>
+            <div class="ab-field">
+                <label>عنوان منبع مالی</label>
+                <input pInputText [(ngModel)]="sourceForm.title" placeholder="تسهیلات بانک ملت معاونت الف" />
+            </div>
+            <div class="ab-field">
+                <label>دسته‌بندی منبع</label>
+                <p-dropdown [options]="categoryOptions" optionLabel="label" optionValue="value" [(ngModel)]="sourceForm.sourceCategory" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>بانک تأمین‌کننده</label>
+                <p-dropdown [options]="banks" optionLabel="title" optionValue="id" [(ngModel)]="sourceForm.bankId" [filter]="true" [showClear]="true" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>معاونت جذب‌کننده</label>
+                <p-dropdown
+                    [options]="deputies"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="sourceForm.deputyOrganId"
+                    (onChange)="onDeputySelected()"
+                    [filter]="true"
+                    [showClear]="true"
+                    placeholder="انتخاب معاونت / بخش از اطلاعات پایه"
+                    appendTo="body"
+                ></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>مدیر مسئول</label>
+                <input pInputText [(ngModel)]="sourceForm.responsibleManager" />
+            </div>
+            <div class="ab-field">
+                <label>سال مالی</label>
+                <p-dropdown [options]="fiscalYears" optionLabel="title" optionValue="id" [(ngModel)]="sourceForm.fiscalYearId" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>انواع وام مجاز</label>
+                <p-multiSelect [options]="loanTypes" optionLabel="title" optionValue="id" [(ngModel)]="sourceForm.eligibleLoanTypeIds" placeholder="همه انواع وام" appendTo="body"></p-multiSelect>
+            </div>
+            <div class="ab-field">
+                <label>شماره قرارداد</label>
+                <input pInputText [(ngModel)]="sourceForm.contractNumber" />
+            </div>
+            <div class="ab-field">
+                <label>نرخ سود (درصد)</label>
+                <p-inputNumber [(ngModel)]="sourceForm.interestRate" [min]="0" [max]="100"></p-inputNumber>
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="fs-start" label="تاریخ شروع اعتبار" [value]="sourceForm.startDate" (valueChange)="sourceForm.startDate = $event" />
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="fs-expire" label="تاریخ انقضا" [value]="sourceForm.expirationDate" (valueChange)="sourceForm.expirationDate = $event" />
+            </div>
+            <div class="ab-field">
+                <label>مبلغ قراردادی (ریال)</label>
+                <p-inputNumber [(ngModel)]="sourceForm.agreedAmount" [min]="0"></p-inputNumber>
+            </div>
+            <div class="ab-field">
+                <label>مبلغ دریافت‌شده واقعی (ریال)</label>
+                <p-inputNumber [(ngModel)]="sourceForm.receivedAmount" [min]="0"></p-inputNumber>
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="sourceDialogVisible = false"></button>
+            <button pButton type="button" label="ثبت منبع مالی" (click)="saveSource()" [disabled]="busy"></button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- Create Allocation Dialog -->
+    <p-dialog header="تخصیص از منبع تأمین مالی" [(visible)]="allocDialogVisible" [modal]="true" [style]="{ width: '36rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid">
+            <div class="ab-field">
+                <label>منبع تأمین مالی</label>
+                <p-dropdown [options]="sources" optionLabel="title" optionValue="id" [(ngModel)]="allocForm.fundingSourceId" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>نوع وام</label>
+                <p-dropdown [options]="loanTypes" optionLabel="title" optionValue="id" [(ngModel)]="allocForm.loanTypeId" [showClear]="true" placeholder="همه" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>واحد سازمانی</label>
+                <input pInputText [(ngModel)]="allocForm.organTitle" />
+            </div>
+            <div class="ab-field">
+                <label>مبلغ تخصیص (ریال)</label>
+                <p-inputNumber [(ngModel)]="allocForm.allocatedAmount" [min]="1"></p-inputNumber>
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="allocDialogVisible = false"></button>
+            <button pButton type="button" label="ثبت تخصیص" (click)="saveAllocation()" [disabled]="busy"></button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- Funding Source Revision Dialog -->
+    <p-dialog header="اصلاحیه سقف اعتبار منبع تأمین مالی" [(visible)]="revisionDialogVisible" [modal]="true" [style]="{ width: '34rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid">
+            <div class="ab-field">
+                <label>نوع اصلاحیه</label>
+                <p-dropdown [options]="[{label:'افزایش اعتبار',value:'INCREASE'},{label:'کاهش اعتبار',value:'DECREASE'}]" optionLabel="label" optionValue="value" [(ngModel)]="revisionForm.modificationType" appendTo="body"></p-dropdown>
+            </div>
+            <div class="ab-field">
+                <label>مبلغ تغییر (ریال)</label>
+                <p-inputNumber [(ngModel)]="revisionForm.amount" [min]="1"></p-inputNumber>
+            </div>
+            <div class="ab-field">
+                <label>دلیل اصلاحیه</label>
+                <input pInputText [(ngModel)]="revisionForm.reason" />
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="revisionDialogVisible = false"></button>
+            <button pButton type="button" label="ثبت اصلاحیه" (click)="saveRevision()" [disabled]="busy"></button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- Update Received Amount Dialog -->
+    <p-dialog header="ثبت مبلغ دریافت‌شده واقعی" [(visible)]="receiptDialogVisible" [modal]="true" [style]="{ width: '36rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-shell" *ngIf="receiptTarget as rt" style="gap: 0.9rem">
+            <div class="ab-card" style="background: #f8fafc; padding: 0.85rem 1rem">
+                <div style="font-weight: 700; color: #0f2d4a; margin-bottom: 0.4rem">{{ rt.title }}</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem; font-size: 0.84rem; color: #475569">
+                    <div>بانک: <strong>{{ rt.bankName || '-' }}</strong></div>
+                    <div>سقف قرارداد: <strong>{{ formatNumber(rt.agreedAmount) }} ریال</strong></div>
+                    <div>دریافتی فعلی: <strong>{{ formatNumber(rt.receivedAmount) }} ریال</strong></div>
+                    <div>باقیمانده قرارداد: <strong>{{ formatNumber(rt.remainingContractual) }} ریال</strong></div>
+                </div>
+            </div>
+            <div class="ab-field">
+                <label>مبلغ دریافت‌شده واقعی تاکنون (ریال)</label>
+                <p-inputNumber [(ngModel)]="receiptAmount" [min]="0" [max]="rt.agreedAmount > 0 ? rt.agreedAmount : null"></p-inputNumber>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap" *ngIf="rt.agreedAmount > 0">
+                <button pButton type="button" class="p-button-sm p-button-outlined p-button-secondary" icon="pi pi-check-square" label="تکمیل دریافت کل سقف قرارداد" (click)="receiptAmount = rt.agreedAmount"></button>
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="receiptDialogVisible = false"></button>
+            <button pButton type="button" icon="pi pi-save" label="ثبت دریافتی" class="p-button-success" (click)="saveReceipt()" [disabled]="busy"></button>
+        </ng-template>
+    </p-dialog>
+</loan-page-frame>

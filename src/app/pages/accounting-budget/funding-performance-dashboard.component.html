@@ -1,0 +1,498 @@
+<section dir="rtl" class="fpd-root">
+    <!-- Executive Header & Global Filters -->
+    <div class="fpd-panel fpd-filters-panel no-print">
+        <div class="fpd-panel-head">
+            <div>
+                <span class="fpd-eyebrow"><i class="pi pi-trophy"></i> پایش رقابتی تأمین مالی</span>
+                <h2>داشبورد عملکرد جذب منابع و رقابت معاونت‌ها</h2>
+            </div>
+            <div class="fpd-export-actions">
+                <button pButton type="button" icon="pi pi-flag" label="تعریف هدف معاونت‌ها" class="p-button-sm" (click)="openTargetDialog()" [disabled]="!data"></button>
+                <button pButton type="button" icon="pi pi-file-excel" label="خروجی اکسل" class="p-button-sm p-button-outlined p-button-success" (click)="exportExcelCsv()" [disabled]="!data"></button>
+                <button pButton type="button" icon="pi pi-print" label="چاپ / PDF" class="p-button-sm p-button-outlined p-button-secondary" (click)="printPdf()" [disabled]="!data"></button>
+                <button pButton type="button" icon="pi pi-filter-slash" label="پاک کردن فیلترها" class="p-button-sm p-button-text" (click)="resetFilters()"></button>
+            </div>
+        </div>
+
+        <div class="fpd-filter-grid">
+            <div class="fpd-field">
+                <label>سال مالی</label>
+                <p-dropdown
+                    [options]="data?.filters?.fiscalYears || []"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="filters.fiscalYearId"
+                    (onChange)="load()"
+                    [showClear]="true"
+                    placeholder="همه سنوات"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <label>معاونت / بخش</label>
+                <p-dropdown
+                    [options]="data?.filters?.deputies || []"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="filters.deputyOrganId"
+                    (onChange)="load()"
+                    [filter]="true"
+                    [showClear]="true"
+                    placeholder="همه معاونت‌ها"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <label>بانک عامل</label>
+                <p-dropdown
+                    [options]="data?.filters?.banks || []"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="filters.bankId"
+                    (onChange)="load()"
+                    [filter]="true"
+                    [showClear]="true"
+                    placeholder="همه بانک‌ها"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <label>نوع وام</label>
+                <p-dropdown
+                    [options]="data?.filters?.loanTypes || []"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="filters.loanTypeId"
+                    (onChange)="load()"
+                    [filter]="true"
+                    [showClear]="true"
+                    placeholder="همه انواع وام"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <label>دسته منبع</label>
+                <p-dropdown
+                    [options]="categoryOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [(ngModel)]="filters.sourceCategory"
+                    (onChange)="load()"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <label>وضعیت منبع</label>
+                <p-dropdown
+                    [options]="statusOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [(ngModel)]="filters.status"
+                    (onChange)="load()"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <loan-jalali-date-input
+                    inputId="fpd-start"
+                    label="از تاریخ قرارداد"
+                    [value]="filters.startDate"
+                    (valueChange)="filters.startDate = $event; load()"
+                ></loan-jalali-date-input>
+            </div>
+            <div class="fpd-field">
+                <loan-jalali-date-input
+                    inputId="fpd-end"
+                    label="تا تاریخ قرارداد"
+                    [value]="filters.endDate"
+                    (valueChange)="filters.endDate = $event; load()"
+                ></loan-jalali-date-input>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="notice" class="fpd-alert is-success" role="status">
+        <i class="pi pi-check-circle"></i> {{ notice }}
+    </div>
+    <div *ngIf="error" class="fpd-alert is-error" role="alert">
+        <i class="pi pi-exclamation-triangle"></i> {{ error }}
+    </div>
+
+    <!-- 7 Executive KPI Cards -->
+    <div class="fpd-kpi-grid" *ngIf="data?.kpis as k">
+        <div class="fpd-kpi-card">
+            <span class="fpd-kpi-icon is-slate"><i class="pi pi-file"></i></span>
+            <div>
+                <small>منابع قراردادی</small>
+                <strong>{{ formatNumber(k.totalContractedFunding) }} ریال</strong>
+            </div>
+        </div>
+        <div class="fpd-kpi-card is-highlight">
+            <span class="fpd-kpi-icon is-teal"><i class="pi pi-download"></i></span>
+            <div>
+                <small>منابع دریافت‌شده واقعی</small>
+                <strong>{{ formatNumber(k.totalReceivedFunding) }} ریال</strong>
+                <span class="fpd-kpi-sub">{{ k.receivedToContractedPercent }}٪ از سقف قرارداد</span>
+            </div>
+        </div>
+        <div class="fpd-kpi-card">
+            <span class="fpd-kpi-icon is-blue"><i class="pi pi-share-alt"></i></span>
+            <div>
+                <small>منابع تخصیص‌یافته</small>
+                <strong>{{ formatNumber(k.totalAllocatedFunding) }} ریال</strong>
+            </div>
+        </div>
+        <div class="fpd-kpi-card">
+            <span class="fpd-kpi-icon is-indigo"><i class="pi pi-send"></i></span>
+            <div>
+                <small>تسهیلات پرداخت‌شده</small>
+                <strong>{{ formatNumber(k.totalDisbursedLoans) }} ریال</strong>
+            </div>
+        </div>
+        <div class="fpd-kpi-card">
+            <span class="fpd-kpi-icon is-emerald"><i class="pi pi-wallet"></i></span>
+            <div>
+                <small>مانده منابع قابل استفاده</small>
+                <strong>{{ formatNumber(k.remainingAvailableFunding) }} ریال</strong>
+            </div>
+        </div>
+        <div class="fpd-kpi-card">
+            <span class="fpd-kpi-icon is-amber"><i class="pi pi-check-circle"></i></span>
+            <div>
+                <small>منابع مالی فعال</small>
+                <strong>{{ formatNumber(k.activeFundingSourceCount) }} فقره</strong>
+            </div>
+        </div>
+        <div class="fpd-kpi-card">
+            <span class="fpd-kpi-icon is-gold"><i class="pi pi-sitemap"></i></span>
+            <div>
+                <small>معاونت‌های جذب‌کننده</small>
+                <strong>{{ formatNumber(k.attractingDepartmentCount) }} معاونت</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Competition Bar Chart -->
+    <div class="fpd-panel">
+        <div class="fpd-panel-head">
+            <div>
+                <h3>رقابت معاونت‌ها در تأمین منابع</h3>
+                <small>مرتب‌سازی خودکار از بیشترین به کمترین عملکرد · ملاک پیش‌فرض: منابع دریافت‌شده واقعی</small>
+            </div>
+            <div class="fpd-metric-controls no-print">
+                <button
+                    *ngFor="let opt of metricOptions"
+                    pButton
+                    type="button"
+                    [label]="opt.label"
+                    [class]="!comparisonMode && metric === opt.key ? 'p-button-sm' : 'p-button-sm p-button-outlined p-button-secondary'"
+                    (click)="comparisonMode = false; selectMetric(opt.key)"
+                ></button>
+                <button
+                    pButton
+                    type="button"
+                    icon="pi pi-sliders-h"
+                    label="مقایسه قراردادی و دریافتی"
+                    [class]="comparisonMode ? 'p-button-sm p-button-warning' : 'p-button-sm p-button-outlined p-button-warning'"
+                    (click)="toggleComparison()"
+                ></button>
+            </div>
+        </div>
+
+        <div class="fpd-chart-box" *ngIf="competitionChartData; else emptyChart">
+            <p-chart type="bar" [data]="competitionChartData" [options]="competitionChartOptions" height="340px"></p-chart>
+        </div>
+        <ng-template #emptyChart>
+            <div class="fpd-empty">داده‌ای برای نمایش نمودار رقابت معاونت‌ها با فیلترهای فعلی یافت نشد.</div>
+        </ng-template>
+    </div>
+
+    <!-- Departmental Ranking Table -->
+    <div class="fpd-panel">
+        <div class="fpd-panel-head">
+            <div>
+                <h3>رتبه‌بندی معاونت‌ها</h3>
+                <small>برای مشاهده جزئیات قراردادها، بانک‌ها و روند ماهانه روی ردیف هر معاونت کلیک کنید</small>
+            </div>
+            <div class="fpd-search-wrap no-print">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" [(ngModel)]="filters.search" (ngModelChange)="onSearchInput()" placeholder="جستجو در نام معاونت یا بانک..." />
+            </div>
+        </div>
+
+        <div class="fpd-table-wrap">
+            <table class="fpd-table" *ngIf="data">
+                <thead>
+                    <tr>
+                        <th (click)="sortByColumn('rank')" class="sortable">رتبه</th>
+                        <th (click)="sortByColumn('deputyOrganTitle')" class="sortable">معاونت</th>
+                        <th (click)="sortByColumn('contractedAmount')" class="sortable">منابع قراردادی</th>
+                        <th (click)="sortByColumn('receivedAmount')" class="sortable">منابع دریافت‌شده</th>
+                        <th (click)="sortByColumn('allocatedAmount')" class="sortable">منابع تخصیص‌یافته</th>
+                        <th (click)="sortByColumn('disbursedAmount')" class="sortable">تسهیلات پرداخت‌شده</th>
+                        <th (click)="sortByColumn('availableBalance')" class="sortable">مانده قابل استفاده</th>
+                        <th (click)="sortByColumn('achievementRate')" class="sortable">درصد تحقق هدف</th>
+                        <th>رشد نسبت به پارسال</th>
+                        <th (click)="sortByColumn('sourceCount')" class="sortable">تعداد منابع</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let d of data.departments"
+                        class="fpd-clickable-row"
+                        [class.is-top1]="d.rank === 1"
+                        [class.is-top2]="d.rank === 2"
+                        [class.is-top3]="d.rank === 3"
+                        (click)="openDepartmentDetails(d)"
+                    >
+                        <td class="text-center">
+                            <span class="fpd-rank-badge" [class.rank-1]="d.rank === 1" [class.rank-2]="d.rank === 2" [class.rank-3]="d.rank === 3">
+                                {{ d.rank }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="fpd-dept-cell">
+                                <strong>{{ d.deputyOrganTitle }}</strong>
+                                <small *ngIf="d.banks?.length">{{ d.banks.join('، ') }}</small>
+                            </div>
+                        </td>
+                        <td>{{ formatNumber(d.contractedAmount) }}</td>
+                        <td class="fpd-strong-teal">
+                            {{ formatNumber(d.receivedAmount) }}
+                            <small class="fpd-sub-rate">{{ d.receivedRate }}٪ از قرارداد</small>
+                        </td>
+                        <td>{{ formatNumber(d.allocatedAmount) }}</td>
+                        <td>{{ formatNumber(d.disbursedAmount) }}</td>
+                        <td class="fpd-strong-blue">{{ formatNumber(d.availableBalance) }}</td>
+                        <td>
+                            <span class="fpd-muted-pill" *ngIf="d.achievementRate == null">هدف تعریف نشده</span>
+                            <ng-container *ngIf="d.achievementRate != null">
+                                <span class="fpd-rate-pill">{{ d.achievementRate }}٪</span>
+                                <small class="fpd-sub-rate">هدف: {{ formatNumber(d.targetAmount) }} ریال</small>
+                            </ng-container>
+                        </td>
+                        <td>
+                            <span *ngIf="d.yoyGrowthPercent == null" class="fpd-muted-pill">داده پارسال ناموجود</span>
+                            <span *ngIf="d.yoyGrowthPercent != null" class="fpd-growth-pill" [class.is-negative]="d.yoyGrowthPercent < 0">
+                                {{ d.yoyGrowthPercent > 0 ? '+' : '' }}{{ d.yoyGrowthPercent }}٪
+                            </span>
+                        </td>
+                        <td class="text-center">{{ d.sourceCount }}</td>
+                    </tr>
+                    <tr *ngIf="!data.departments?.length">
+                        <td colspan="10" class="fpd-empty-cell">معاونتی با شرایط انتخاب‌شده یافت نشد.</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="fpd-central-row fpd-clickable-row" *ngIf="data.centralFunding?.sourceCount" (click)="openDepartmentDetails(data.centralFunding)">
+                        <td class="text-center"><i class="pi pi-building"></i></td>
+                        <td>
+                            <strong>{{ data.centralFunding.deputyOrganTitle }}</strong>
+                            <small>منابع عمومی سازمان (خارج از رقابت معاونت‌ها)</small>
+                        </td>
+                        <td>{{ formatNumber(data.centralFunding.contractedAmount) }}</td>
+                        <td>{{ formatNumber(data.centralFunding.receivedAmount) }}</td>
+                        <td>{{ formatNumber(data.centralFunding.allocatedAmount) }}</td>
+                        <td>{{ formatNumber(data.centralFunding.disbursedAmount) }}</td>
+                        <td>{{ formatNumber(data.centralFunding.availableBalance) }}</td>
+                        <td><span class="fpd-muted-pill">-</span></td>
+                        <td><span class="fpd-muted-pill">-</span></td>
+                        <td class="text-center">{{ data.centralFunding.sourceCount }}</td>
+                    </tr>
+                    <tr class="fpd-total-row" *ngIf="data.reconciliation?.organizationTotal as tot">
+                        <td class="text-center"><i class="pi pi-sigma"></i></td>
+                        <td><strong>جمع کل سازمانی (معاونت‌ها + منابع مرکزی)</strong></td>
+                        <td><strong>{{ formatNumber(tot.contractedAmount) }}</strong></td>
+                        <td><strong>{{ formatNumber(tot.receivedAmount) }}</strong></td>
+                        <td><strong>{{ formatNumber(tot.allocatedAmount) }}</strong></td>
+                        <td><strong>{{ formatNumber(tot.disbursedAmount) }}</strong></td>
+                        <td><strong>{{ formatNumber(tot.availableBalance) }}</strong></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td class="text-center"><strong>{{ tot.sourceCount }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Departmental Details Modal -->
+    <p-dialog
+        [(visible)]="detailVisible"
+        [modal]="true"
+        [dismissableMask]="true"
+        [draggable]="false"
+        [style]="{ width: 'min(960px, 95vw)' }"
+        [header]="detailData?.deputyOrganTitle || 'جزئیات عملکرد معاونت'"
+    >
+        <div *ngIf="detailLoading" class="fpd-empty">در حال بارگذاری جزئیات عملکرد معاونت...</div>
+        <div *ngIf="!detailLoading && detailData" class="fpd-detail-body">
+            <div class="fpd-detail-kpis">
+                <div class="fpd-mini-kpi">
+                    <small>کل منابع جذب‌شده واقعی</small>
+                    <strong>{{ formatNumber(detailData.summary.receivedAmount) }} ریال</strong>
+                </div>
+                <div class="fpd-mini-kpi">
+                    <small>درصد تحقق دریافت از قرارداد</small>
+                    <strong>{{ detailData.summary.receivedRate }}٪</strong>
+                </div>
+                <div class="fpd-mini-kpi">
+                    <small>رشد نسبت به سال گذشته</small>
+                    <strong>{{ detailData.summary.yoyGrowthPercent != null ? (detailData.summary.yoyGrowthPercent + '٪') : 'داده سال قبل ناموجود' }}</strong>
+                </div>
+                <div class="fpd-mini-kpi">
+                    <small>قراردادهای فعال / بانک‌های همکار</small>
+                    <strong>{{ detailData.summary.activeSourceCount }} قرارداد · {{ detailData.summary.bankCount }} بانک</strong>
+                </div>
+                <div class="fpd-mini-kpi">
+                    <small>درصد تحقق هدف مصوب</small>
+                    <strong>{{ detailData.summary.achievementRate != null ? (detailData.summary.achievementRate + '٪ (هدف: ' + formatNumber(detailData.summary.targetAmount) + ' ریال)') : 'هدف تعریف نشده' }}</strong>
+                </div>
+            </div>
+
+            <div class="fpd-detail-grid">
+                <div class="fpd-subcard">
+                    <h4>روند جذب منابع در طول سال</h4>
+                    <p-chart *ngIf="detailTrendChartData" type="line" [data]="detailTrendChartData" [options]="detailTrendChartOptions" height="220px"></p-chart>
+                    <p *ngIf="!detailTrendChartData" class="fpd-empty">روند ماهانه ثبت نشده است.</p>
+                </div>
+                <div class="fpd-subcard">
+                    <h4>عملکرد بر اساس سال مالی</h4>
+                    <table class="fpd-mini-table">
+                        <thead>
+                            <tr><th>سال مالی</th><th>قراردادی</th><th>دریافت‌شده</th><th>پرداخت‌شده</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let y of detailData.yearlyHistory">
+                                <td>{{ y.fiscalYearTitle }}</td>
+                                <td>{{ formatNumber(y.contractedAmount) }}</td>
+                                <td>{{ formatNumber(y.receivedAmount) }}</td>
+                                <td>{{ formatNumber(y.disbursedAmount) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="fpd-detail-grid">
+                <div class="fpd-subcard">
+                    <h4>بانک‌ها و مؤسسات مالی همکار</h4>
+                    <table class="fpd-mini-table">
+                        <thead>
+                            <tr><th>بانک</th><th>تعداد</th><th>قراردادی</th><th>دریافت‌شده</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let b of detailData.banks">
+                                <td>{{ b.bankName }}</td>
+                                <td>{{ b.sourceCount }}</td>
+                                <td>{{ formatNumber(b.contractedAmount) }}</td>
+                                <td>{{ formatNumber(b.receivedAmount) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="fpd-subcard">
+                    <h4>تخصیص به انواع وام</h4>
+                    <table class="fpd-mini-table" *ngIf="detailData.allocationsByLoanType?.length; else noAlloc">
+                        <thead>
+                            <tr><th>نوع وام</th><th>تعداد تخصیص</th><th>مبلغ تخصیص</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let a of detailData.allocationsByLoanType">
+                                <td>{{ a.loanTypeTitle }}</td>
+                                <td>{{ a.count }}</td>
+                                <td>{{ formatNumber(a.allocatedAmount) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <ng-template #noAlloc><p class="fpd-empty">تخصیص مستقیمی ثبت نشده است.</p></ng-template>
+                </div>
+            </div>
+
+            <div class="fpd-subcard">
+                <h4>فهرست قراردادها و منابع تأمین مالی</h4>
+                <table class="fpd-mini-table">
+                    <thead>
+                        <tr>
+                            <th>عنوان منبع</th>
+                            <th>بانک</th>
+                            <th>شماره قرارداد</th>
+                            <th>تاریخ جذب</th>
+                            <th>قراردادی</th>
+                            <th>دریافت‌شده</th>
+                            <th>پرداخت‌شده</th>
+                            <th>مانده</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let ag of detailData.agreements">
+                            <td>{{ ag.title }}</td>
+                            <td>{{ ag.bankName || '-' }}</td>
+                            <td>{{ ag.contractNumber || '-' }}</td>
+                            <td>{{ formatDate(ag.contractDate || ag.startDate) }}</td>
+                            <td>{{ formatNumber(ag.agreedAmount) }}</td>
+                            <td>{{ formatNumber(ag.receivedAmount) }}</td>
+                            <td>{{ formatNumber(ag.utilizedAmount) }}</td>
+                            <td>{{ formatNumber(ag.remainingAvailable) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </p-dialog>
+
+    <!-- Target Management Dialog -->
+    <p-dialog
+        [(visible)]="targetDialogVisible"
+        [modal]="true"
+        [dismissableMask]="true"
+        [draggable]="false"
+        [style]="{ width: 'min(480px, 95vw)' }"
+        header="تعریف هدف جذب منابع معاونت"
+    >
+        <div class="fpd-target-form">
+            <div class="fpd-field">
+                <label>سال مالی *</label>
+                <p-dropdown
+                    [options]="data?.filters?.fiscalYears || []"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="targetForm.fiscalYearId"
+                    placeholder="انتخاب سال مالی"
+                    appendTo="body"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <label>معاونت / بخش *</label>
+                <p-dropdown
+                    [options]="data?.filters?.deputies || []"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="targetForm.deputyOrganId"
+                    [filter]="true"
+                    placeholder="انتخاب معاونت از اطلاعات پایه"
+                    appendTo="body"
+                ></p-dropdown>
+            </div>
+            <div class="fpd-field">
+                <label>مبلغ هدف مصوب جذب منابع (ریال) *</label>
+                <p-inputNumber
+                    [(ngModel)]="targetForm.targetAmount"
+                    [min]="1"
+                    [useGrouping]="true"
+                    placeholder="مثال: 200,000,000,000"
+                ></p-inputNumber>
+            </div>
+            <div class="fpd-field">
+                <label>توضیحات (اختیاری)</label>
+                <input pInputText [(ngModel)]="targetForm.notes" placeholder="شرح یا مستند هدف مصوب" />
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" class="p-button-outlined p-button-secondary" label="انصراف" (click)="targetDialogVisible = false"></button>
+            <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                label="ثبت هدف مصوب"
+                [loading]="targetSaving"
+                [disabled]="targetSaving || !targetForm.fiscalYearId || !targetForm.deputyOrganId || !targetForm.targetAmount"
+                (click)="saveTarget()"
+            ></button>
+        </ng-template>
+    </p-dialog>
+</section>

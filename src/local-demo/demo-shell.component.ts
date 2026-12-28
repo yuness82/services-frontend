@@ -43,7 +43,7 @@ import { BreadcrumbComponent } from '../app/foundation/ui/breadcrumb.component';
                         <i class="pi pi-bars" aria-hidden="true"></i></button
                     ><a class="layout-topbar-logo" routerLink="/"
                         ><span class="brand-emblem"><i class="pi pi-building" aria-hidden="true"></i></span
-                        ><span class="demo-brand-title">سامانه وام کارکنان</span></a
+                        ><span class="demo-brand-title">سامانه جامع خدمات رفاهی</span></a
                     >
                     <label class="demo-persona"
                         >هویت مصنوعی دمو

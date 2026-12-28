@@ -4,8 +4,17 @@
     </button>
 
     <a class="layout-topbar-logo" routerLink="/dashboard">
-        <span class="brand-emblem"><i class="pi pi-building" aria-hidden="true"></i></span>
-        <span>سامانه وام کارکنان</span>
+        <span #brandTarget class="brand-emblem">
+            <app-diamond-logo
+                class="header-diamond-logo"
+                [class.is-hidden]="!headerLogoVisible"
+                [size]="36"
+                [continuous]="headerLogoVisible"
+                [decorative]="false"
+                ariaLabel="نشان الماس سامانه جامع خدمات رفاهی"
+            ></app-diamond-logo>
+        </span>
+        <span>سامانه جامع خدمات رفاهی</span>
     </a>
 
     <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button" aria-label="گزینه‌های حساب"
@@ -54,3 +63,7 @@
         </div>
     </div>
 </div>
+<app-brand-intro-overlay
+    [targetElement]="brandTarget.nativeElement"
+    (completed)="onBrandIntroCompleted()"
+></app-brand-intro-overlay>

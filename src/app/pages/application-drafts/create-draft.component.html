@@ -27,18 +27,21 @@
             data-edit-group="create"
         >
             <fieldset [disabled]="loading || !!pending">
-                <legend>انتخاب نوع وام</legend>
-                <button pButton type="button" (click)="loadLoanTypes()">
-                    دریافت انواع وام مجاز برای انتخاب
-                </button>
-                <label for="create-catalog-product"
-                    >نوع وام <span aria-hidden="true">*</span></label
-                ><p-dropdown
+                <legend><i class="pi pi-wallet"></i> انتخاب نوع وام</legend>
+                <div class="field-header-row">
+                    <label for="create-catalog-product"
+                        >نوع وام <span aria-hidden="true">*</span></label
+                    >
+                    <button pButton type="button" class="p-button-outlined p-button-sm" icon="pi pi-refresh" (click)="loadLoanTypes()">
+                        دریافت انواع وام مجاز برای انتخاب
+                    </button>
+                </div>
+                <p-dropdown
                     inputId="create-catalog-product"
                     name="catalogType"
                     [(ngModel)]="input.loanTypeRef"
                     required
-                 [options]="loanTypeChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown>
+                    [options]="loanTypeChoices" optionLabel="label" optionValue="value" [autoDisplayFirst]="false" [filter]="true" [style]="{width:'100%'}" [disabled]="(loading || !!pending)"></p-dropdown>
                 <small role="status" *ngIf="typesLoading">در حال دریافت انواع وام…</small>
                 <p role="alert" *ngIf="typesError">فهرست انواع وام قابل دریافت نیست. دریافت مجدد را انتخاب کنید.</p>
                 <small *ngIf="!typesError && !typesLoading && !loanTypes.length">نوع وامی در دامنه دسترسی شما ارائه نشده است.</small>
@@ -60,7 +63,7 @@
                 </details>
             </fieldset>
             <fieldset [disabled]="loading || !!pending">
-                <legend>کارمند و ذی‌نفع</legend>
+                <legend><i class="pi pi-id-card"></i> کارمند و ذی‌نفع</legend>
                 <p>
                     ذی‌نفع وابسته یا مستمری‌بگیر مستقل از کارمند نگهداری می‌شود؛
                     اطلاعات واردشده جایگزین تأیید منابع انسانی نیست.
@@ -108,7 +111,7 @@
                 </div>
             </fieldset>
             <fieldset [disabled]="loading || !!pending">
-                <legend>اطلاعات اولیه درخواست</legend>
+                <legend><i class="pi pi-file-edit"></i> اطلاعات اولیه درخواست</legend>
                 <div class="form-grid">
                     <div>
                         <loan-jalali-date-input
@@ -145,20 +148,21 @@
                         rows="4"
                     ></textarea>
                 </label>
-                <p *ngIf="form.invalid && form.touched" role="alert">
-                    موارد ستاره‌دار و تاریخ معتبر شمسی را تکمیل کنید.
+                <p *ngIf="form.invalid && form.touched" class="field-error-banner" role="alert">
+                    <i class="pi pi-exclamation-triangle"></i> موارد ستاره‌دار و تاریخ معتبر شمسی را تکمیل کنید.
                 </p>
                 <div class="workspace-actions">
                     <button
                         pButton
                         type="submit"
+                        icon="pi pi-check"
                         label="ایجاد پیش‌نویس"
                         [disabled]="
                             form.invalid || !input.calculationDate || !people
                         "
                     ></button
                     ><a routerLink="/loan/applications/drafts"
-                        >پیش‌نویس‌های قبلی من</a
+                        ><i class="pi pi-folder-open"></i> پیش‌نویس‌های قبلی من</a
                     >
                 </div>
             </fieldset>

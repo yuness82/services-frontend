@@ -1,4 +1,4 @@
-<section
+﻿<section
     class="application-workspace admin-workspace"
     aria-label="کارتابل دایره وام"
 >
@@ -37,7 +37,7 @@
             ]"
             [total]="visibleItems.length"
             [loading]="loading"
-            [paginator]="false"
+            [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50, 100]"
             [lazy]="false"
             [restoreQueryParams]="false"
             [rowTemplate]="officeRow"

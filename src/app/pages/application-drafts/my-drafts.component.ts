@@ -1,4 +1,4 @@
-import { ReferenceUiModule } from '../../shared/reference-ui.module';
+﻿import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { IFormStructure } from '../../components/dynamic-filter/form.type';
 import { DynamicTableModule } from '../../components/table/dynamic-table.module';
 import { CommonModule } from '@angular/common';
@@ -36,7 +36,7 @@ import { ApplicationDraftClient, DraftListItem, DraftOperation } from './applica
             ]"
             [total]="items.length"
             [loading]="loading"
-            [paginator]="false"
+            [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50, 100]"
             [lazy]="false"
             [restoreQueryParams]="false"
             [rowTemplate]="draftRow"

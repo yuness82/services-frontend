@@ -11,6 +11,7 @@ import { skip, Subject, takeUntil } from 'rxjs';
 import { SecurityContextService } from '@/@services/security-context.service';
 import { AuthService } from '@/@services/auth-service/auth.service';
 import { EnterpriseThemeService } from '../../foundation/ui/enterprise-theme.service';
+import { BrandIntroService } from '../../foundation/ui/diamond-logo/brand-intro.service';
 
 @Component({
     selector: 'app-topbar',
@@ -34,6 +35,8 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges, OnD
     @ViewChild('topbarmenu') menu!: ElementRef;
 
     @ViewChild('notifBoxHolderEl', { static: true }) notifBoxHolderEl: ElementRef;
+    @ViewChild('brandTarget', { static: true }) brandTarget!: ElementRef<HTMLElement>;
+    headerLogoVisible = true;
     userInfo: any;
 
     constructor(
@@ -44,8 +47,10 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges, OnD
         private systemResourceService: SystemResourceService,
         private securitySerivce:SecurityContextService,
         private authService: AuthService,
-        private sseService: SseService
+        private sseService: SseService,
+        private brandIntroService: BrandIntroService
     ) {
+        this.headerLogoVisible = !this.brandIntroService.shouldPlayIntro();
         securitySerivce.userSecurityContext$.pipe(takeUntil(this.destroyed)).subscribe(res=>{
             this.userInfo=res
         }) 
@@ -111,7 +116,12 @@ export class AppTopBarComponent implements AfterViewInit, OnInit, OnChanges, OnD
         }
     }
 
+    onBrandIntroCompleted(): void {
+        this.headerLogoVisible = true;
+    }
+
     logout(): void {
+        this.brandIntroService.reset();
         this.authService.logout()
     }
 

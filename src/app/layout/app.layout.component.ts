@@ -1,6 +1,7 @@
 import { Component, HostListener, OnDestroy, Renderer2, ViewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
+import { EmptyResultModalService } from '@/@services/empty-result-modal.service';
 import { LayoutService } from "./service/app.layout.service";
 import { AppSidebarComponent } from "./sidebar/app.sidebar.component";
 import { AppTopBarComponent } from './topbar/app.topbar.component';
@@ -24,7 +25,12 @@ export class AppLayoutComponent implements OnDestroy {
 
     @ViewChild(AppTopBarComponent) appTopbar!: AppTopBarComponent;
 
-    constructor(public layoutService: LayoutService, public renderer: Renderer2, public router: Router) {
+    constructor(
+        public layoutService: LayoutService,
+        public renderer: Renderer2,
+        public router: Router,
+        public emptyResultModal: EmptyResultModalService = new EmptyResultModalService(),
+    ) {
         this.desktop = layoutService.isDesktop();
         this.layoutService.changeDirection()
         this.menuCloseSubscription = this.layoutService.menuClosed$.subscribe(() => this.hideMenu());

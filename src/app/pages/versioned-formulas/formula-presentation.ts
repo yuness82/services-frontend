@@ -16,7 +16,7 @@ export function variableHelp(v: FormulaVariable) {
         : v.availability === 'SYNTHETIC_ONLY' ? 'فعلاً فقط ورودی مصنوعی برای آزمایش؛ داده رسمی نیست.' : 'وضعیت دسترسی نیازمند بررسی است.'}`;
 }
 export const operatorLabels: Record<string,string> = {
-    '+':'جمع (+)', '-':'تفریق (−)', '*':'ضرب (×)', '/':'تقسیم (÷)',
+    '+':'جمع (+)', '-':'تفریق (−)', '*':'ضرب (×)', '/':'تقسیم (÷)', '^':'توان (^)',
     '<':'کوچک‌تر (<)', '>':'بزرگ‌تر (>)', '=':'برابر (=)', '<=':'کوچک‌تر یا برابر (≤)', '>=':'بزرگ‌تر یا برابر (≥)',
 };
 export function readableExpression(node: FormulaNode, variables: FormulaVariable[], versions: FormulaVersion[] = [], depth = 0): string {

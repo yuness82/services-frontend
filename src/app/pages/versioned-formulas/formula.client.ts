@@ -15,6 +15,7 @@ export type FormulaNode =
 export interface FormulaDefinition {
     language: 'loan-ast-v1';
     purpose: string;
+    title?: string;
     result: FormulaType;
     expression: FormulaNode;
 }
@@ -58,6 +59,9 @@ export class FormulaClient {
     }
     read(id: string) {
         return this.http.get<FormulaVersion>(this.base + '/' + id);
+    }
+    deleteDraft(id: string) {
+        return this.http.post<{ deleted: boolean; id: string }>(this.base + '/' + id + '/delete', {});
     }
     history(id: string) {
         return this.http.get<unknown[]>(this.base + '/' + id + '/history');

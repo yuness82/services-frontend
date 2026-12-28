@@ -4,7 +4,7 @@ import { BehaviorSubject, pairwise } from 'rxjs';
 export class PaginationServiceHelper {
   private _first = 0;
   private _page = 1;
-  private _limit = 5;
+  private _limit = 10;
   private _sort: any = {};
   private tableBehavior: BehaviorSubject<LazyLoadEvent> = new BehaviorSubject(null);
 

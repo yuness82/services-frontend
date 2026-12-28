@@ -78,7 +78,6 @@ describe('isolated Persian workflow designer in the browser', () => {
                     http.expectOne((r) => r.url.endsWith('/options')).flush({
                         units,
                         types: [],
-                        policies: [],
                     });
                     await f.whenStable();
                     f.detectChanges();

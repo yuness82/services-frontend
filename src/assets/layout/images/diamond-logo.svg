@@ -1,0 +1,53 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tbl" x1="36" y1="18" x2="84" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="cl" x1="10" y1="22" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+    <linearGradient id="cr" x1="74" y1="22" x2="110" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#bfdbfe"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="p1" x1="8" y1="46" x2="52" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#dbeafe"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="p2" x1="32" y1="46" x2="60" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="42%" stop-color="#bfdbfe"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="p3" x1="60" y1="46" x2="88" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="48%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="p4" x1="78" y1="46" x2="112" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <polygon points="31,20 43,34 8,46" fill="url(#cl)"/>
+  <polygon points="31,20 60,20 43,34" fill="#ffffff"/>
+  <polygon points="43,34 77,34 89,20 31,20" fill="url(#tbl)"/>
+  <polygon points="60,20 89,20 77,34" fill="#e0f2fe"/>
+  <polygon points="89,20 112,46 77,34" fill="url(#cr)"/>
+  <polygon points="43,34 60,26 77,34 60,46" fill="#ffffff"/>
+  <polygon points="43,34 60,46 28,46" fill="#dbeafe"/>
+  <polygon points="77,34 92,46 60,46" fill="#93c5fd"/>
+  <polygon points="8,46 43,34 28,46" fill="#e0f2fe"/>
+  <polygon points="77,34 112,46 92,46" fill="#60a5fa"/>
+  <polygon points="8,46 28,46 60,106" fill="url(#p1)"/>
+  <polygon points="28,46 46,46 60,106" fill="#eff6ff"/>
+  <polygon points="46,46 60,46 60,106" fill="url(#p2)"/>
+  <polygon points="60,46 74,46 60,106" fill="url(#p3)"/>
+  <polygon points="74,46 92,46 60,106" fill="#60a5fa"/>
+  <polygon points="92,46 112,46 60,106" fill="url(#p4)"/>
+  <polygon points="31,20 89,20 112,46 60,106 8,46" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.6"/>
+</svg>

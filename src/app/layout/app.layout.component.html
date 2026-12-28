@@ -14,5 +14,24 @@
         </main>
     </div>
     <app-config [minimal]="true"></app-config>
+    <loan-assistant></loan-assistant>
+    <p-dialog
+        header="نتیجه جست‌وجو"
+        [visible]="(emptyResultModal.visible$ | async) === true"
+        (visibleChange)="!$event && emptyResultModal.close()"
+        [modal]="true"
+        [closable]="true"
+        [dismissableMask]="true"
+        [style]="{ width: '24rem', maxWidth: '92vw' }"
+        dir="rtl"
+    >
+        <div class="flex align-items-center gap-3 py-2">
+            <i class="pi pi-info-circle text-primary text-2xl" aria-hidden="true"></i>
+            <span>اطلاعاتی یافت نشد.</span>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="بستن" icon="pi pi-times" class="p-button-sm" (click)="emptyResultModal.close()"></button>
+        </ng-template>
+    </p-dialog>
     <div class="layout-mask" (click)="dismissMenus()" aria-hidden="true"></div>
 </div>

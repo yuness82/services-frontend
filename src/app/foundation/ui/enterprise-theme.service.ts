@@ -12,9 +12,14 @@ export class EnterpriseThemeService {
             this.dark = localStorage.getItem('loan-ui-theme') === 'dark';
             const saved=JSON.parse(localStorage.getItem('theme') || 'null');
             if(saved && AVAILABLE_THEMES.includes(saved.theme)) {
-                this.layout.config.theme=saved.theme;
+                const migratedTheme = saved.theme === 'lara-light-indigo'
+                    ? 'lara-light-teal'
+                    : saved.theme === 'lara-dark-indigo'
+                    ? 'lara-dark-teal'
+                    : saved.theme;
+                this.layout.config.theme=migratedTheme;
                 this.dark=saved.colorScheme === 'dark';
-            } else this.layout.config.theme=this.dark?'lara-dark-indigo':'lara-light-indigo';
+            } else this.layout.config.theme=this.dark?'lara-dark-teal':'lara-light-teal';
         } catch {
             /* Storage is optional. */
         }
@@ -23,7 +28,7 @@ export class EnterpriseThemeService {
     toggle() {
         this.dark = !this.dark;
         const candidate=this.layout.config.theme.replace(this.dark?'-light-':'-dark-',this.dark?'-dark-':'-light-');
-        this.layout.config.theme=AVAILABLE_THEMES.includes(candidate as any)?candidate:this.dark?'lara-dark-indigo':'lara-light-indigo';
+        this.layout.config.theme=AVAILABLE_THEMES.includes(candidate as any)?candidate:this.dark?'lara-dark-teal':'lara-light-teal';
         this.apply();
         try {
             localStorage.setItem('loan-ui-theme', this.dark ? 'dark' : 'light');

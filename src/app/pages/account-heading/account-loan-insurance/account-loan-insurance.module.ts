@@ -24,6 +24,7 @@ import { AccountLoanInsuranceListComponent } from './components/list/list.compon
 import { AccountLoanInsuranceRoutingModule } from './account-loan-insurance-route.module';
 import { OrganFinderModule } from '@/components/organ-finder/organ-finder.module'; 
 import { OrganSelectModule } from '@/components/organ-select/organ-select.module';
+import { AccountHeadingActivityComponent } from '../account-heading-activity.component';
 
 
 @NgModule({
@@ -34,6 +35,7 @@ import { OrganSelectModule } from '@/components/organ-select/organ-select.module
     ],
     imports: [
         CommonModule,
+        AccountHeadingActivityComponent,
         DynamicTableModule,
         ReactiveFormsModule,
         TableModule,

@@ -18,9 +18,15 @@
     [totalRecords]="total"
     class="rounded-lg overflow-hidden"
 >
-    <ng-template pTemplate="caption" *ngIf="caption">{{ caption }}</ng-template>
+    <ng-template pTemplate="caption" *ngIf="caption || projected('caption')">
+        <ng-container *ngIf="projected('caption'); else defaultCaption">
+            <ng-container *ngTemplateOutlet="projected('caption');injector:projectionInjector"></ng-container>
+        </ng-container>
+        <ng-template #defaultCaption>{{ caption }}</ng-template>
+    </ng-template>
     <ng-template pTemplate="header" let-columns><ng-container *ngIf="projected('header'); else defaultHeader"><ng-container *ngTemplateOutlet="projected('header');context:{$implicit:columns};injector:projectionInjector"></ng-container></ng-container><ng-template #defaultHeader>
         <tr>
+            <th *ngIf="showRowNumber" scope="col" class="row-index-col">ردیف</th>
             <th *ngFor="let col of columns" scope="col">
                 {{ col.title }}
             </th>
@@ -39,11 +45,14 @@
         </ng-template>
 
         <ng-template #tableDataLoop>
+            <td *ngIf="showRowNumber" data-label="ردیف" class="row-index-cell">
+                {{ rowIndex + 1 }}
+            </td>
             <ng-container *ngIf="rowTemplate; else columnCells">
                 <ng-container
                     *ngTemplateOutlet="
                         rowTemplate;
-                        context: { $implicit: value }
+                        context: { $implicit: value, rowIndex: rowIndex }
                     "
                 ></ng-container>
             </ng-container>
@@ -83,11 +92,5 @@
             </ng-template>
         </ng-template>
     </ng-template></ng-template>
-    <ng-template pTemplate="emptymessage" let-columns><ng-container *ngIf="projected('emptymessage');else defaultEmpty"><ng-container *ngTemplateOutlet="projected('emptymessage');context:{$implicit:columns};injector:projectionInjector"></ng-container></ng-container><ng-template #defaultEmpty>
-        <tr class="h-56">
-            <td [attr.colspan]="columns.length" class="text-center">
-                {{ emptyMessage }}
-            </td>
-        </tr>
-    </ng-template></ng-template>
+    <ng-template pTemplate="emptymessage" let-columns></ng-template>
 </p-table>

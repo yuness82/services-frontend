@@ -45,10 +45,6 @@
     {
       "id": "accounting",
       "label": "حسابداری و بازپرداخت جزئی"
-    },
-    {
-      "id": "formulas",
-      "label": "ارجاع‌های فرمول"
     }
   ],
   "fields": [
@@ -83,7 +79,7 @@
     {
       "key": "maximumStages",
       "label": "حداکثر مراحل",
-      "businessMeaning": "روش پرداخت :  اين مشخصه تعيين كننده نوع پرداخت وام مي‏باشد. روش پرداخت وامها بصورت تک مرحله ای یا چند مرحله می باشد. درصورتیکه وام تک مرحله ای باشد مبلغ وام یکجا به کارمند پرداخت میشود و باید در زمان پرداخت عملیات تقسیط هم انجام شود ولی اگر نوع پرداخت وام چند مرحله ای باشد وام در چندین مرحله به کارمند پرداخت می شود و پس از آخرین پرداخت کاربر باید عملیات تقسیط را انجام دهد لذا باید در قانون وام این موضوع قابل تعریف باشد و همچنین برای وامهای چند مرحله ای باید امکان تعریف حداکثر مراحل پرداخت وجود داشته باشد . ",
+      "businessMeaning": "حداکثر مراحل : برای وام‌هایی که روش پرداخت آن‌ها چندمرحله‌ای است، حداکثر تعداد مراحل پرداخت مبلغ وام به کارمند را مشخص می‌کند.",
       "line": 114,
       "requirement": "R6.3.02",
       "additionalRequirements": [],
@@ -223,7 +219,7 @@
     },
     {
       "key": "amountMode",
-      "label": "ماخذ مبلغ",
+      "label": "مبلغ کل وام",
       "businessMeaning": "ماخذ مبلغ وام :  اين مشخصه تعيين كننده مبلغ وام مي‏باشد كه در برخي موارد مانند وام وديعه مسكن، وام خريد خودرو و وام تلفن همراه ممكن است يك عدد ثابت می باشد و در برخي موارد ممكن است به كمك يك فرمول از روي پارامترهاي حقوقي كاركنان قابل محاسبه باشد مانند وام ضروري لذا سيستم بايد به گونه‏اي باشد كه همه حالتها را پوشش دهد. ضمنا در مواقعی که مبلغ وام فرمولی می باشد باید امکان تعریف حداقل و حداکثر آن نیز وجود داشته باشد. ضمنا لازم به توضیح می باشد مبلغ قابل پرداخت وام در برخی موارد باید از مبلغ مانده خالص بدهی برخی وامها کسر شود (به دو صورت با تسویه یا بدون تسویه ) شود لذا باید در زمان تعریف قانون وام قابلیتی وجود داشته باشد که به کمک آن بتوان انواع وام هایی که باید مبلغ مانده خالص بدهی  آنها کسر شود را تعریف نمود. ",
       "line": 128,
       "requirement": "R6.3.07",
@@ -1299,7 +1295,7 @@
     },
     {
       "key": "insuranceMonths",
-      "label": "مدت بیمه",
+      "label": "مدت بازپرداخت بیمه",
       "businessMeaning": "مبلغ بيمه وام :  اين مشخصه تعيين می نمایدکه وام نیاز به بیمه شدن دارد یا خیر. لذا درصورتیکه وامی نیاز به بیمه شدن داشته باشد باید مبلغ آن توسط سامانه محاسبه شود که این مبلغ یا بصورت ثابت یا درصدی از مبلغ وام می باشد ضمناً شایان ذكر است كه پرداخت مبلغ بيمه بر عهده كارمند می باشد و همچنين ممکن است اين مبلغ به صورت قسطي و در مدت مشخصی ( مدت بازپرداخت بیمه  نسبت به مدت بازپرداخت وام متفاوت می باشد ) یا یکجا از كارمند دريافت شود. ضمنا با توجه به اینکه ممکن است با گذشت زمان عامل های تاثیر گذار ( نرخ بیمه و سن پرسنل ) در محاسبه مبلغ بیمه تغییر یابد لذا باید در زمان محاسبه مبلغ بیمه ابتدا مبلغ بیمه براساس آخرین شرایط محاسبه شود سپس میزان حق بیمه پرداختی پرسنل از محل پرداخت وام قبلی ( درصورتیکه قبلا این وام به پرسنل پرداخت شده باشد ) کسر و مانده حق بیمه بصورت قسطی دریافت شود .",
       "line": 153,
       "requirement": "R6.3.20",
@@ -1647,7 +1643,7 @@
     },
     {
       "key": "organizationRefs",
-      "label": "واحدهای مجاز",
+      "label": "یگان‌های مجاز",
       "businessMeaning": "واحد سازمانی مجاز : در قانون وام باید مشخص شود که کدام مناطق می توانند مجاز به پرداخت این نوع وام می باشند.",
       "line": 164,
       "requirement": "R6.3.25",
@@ -1930,6 +1926,33 @@
       "unresolvedSemantics": "Authoritative applicability and verified external references"
     },
     {
+      "key": "maxConcurrentGuarantees",
+      "label": "تعداد دفعات مجاز جهت ضمانت وام در یک زمان",
+      "businessMeaning": "حداکثر تعداد وام‌هایی که یک ضامن می‌تواند به‌صورت هم‌زمان ضمانت کند.",
+      "line": 174,
+      "requirement": "R6.3.30",
+      "additionalRequirements": [],
+      "shape": "integer",
+      "configurable": true,
+      "requirementStatus": "APPLICABILITY_REQUIRES_REVIEW",
+      "dependencies": [],
+      "unit": "NOT_MONETARY",
+      "constraints": [
+        "safe integer count"
+      ],
+      "approvalRequired": true,
+      "approvalReason": "Authoritative applicability and verified external references",
+      "section": "guarantors",
+      "sectionLabel": "ضامنین",
+      "formulaPurpose": null,
+      "readWriteSupport": "STRUCTURED_DRAFT_CONTROLS",
+      "uiPath": "editor/guarantors/#policy-field-maxConcurrentGuarantees",
+      "nullable": false,
+      "nullSemantics": "NULL is rejected by existing server; omission is distinct and explicit",
+      "terminologyProvenance": "LABEL_FROM_EXISTING_REQUIREMENTS_TRACED_CATALOG; UX_GROUP_ENGINEERING",
+      "unresolvedSemantics": "Authoritative applicability and verified external references"
+    },
+    {
       "key": "inquiryRefs",
       "label": "استعلام‌ها",
       "businessMeaning": "استعلامات مجاز :  در قانون وام می بایست امکان انتخاب استعلامات مجاز مانند مانده بدهی ، چک برگشتی و رتبه اعتباری ایرانیان وجود داشته باشد.",
@@ -1958,36 +1981,8 @@
       "unresolvedSemantics": "Authoritative applicability and verified external references"
     },
     {
-      "key": "accountingMappings",
-      "label": "نگاشت سرفصل‌ها",
-      "businessMeaning": "اسناد حسابداري مورد نياز :  اين مشخصه تعيين كننده اسناد مورد نياز وام مي‏باشد. سيستم بايد به گونه‏اي باشد كه بتوان سرفصل های مورد نياز هر وام (سرفصل مبادله منطقه ، بدهکار ، بستانکار ،کارمزد/سود به تفکیک سال) را در آن تعريف نمود تا سيستم بتواند اسناد حسابداري مربوط به هر وام را به صورت اتوماتيك صادر نمايد و همچنين به صورت الكترونيكي براي سيستم حسابداري ارسال نمايد.",
-      "line": 177,
-      "requirement": "R6.3.31",
-      "additionalRequirements": [],
-      "shape": "accounting",
-      "configurable": true,
-      "requirementStatus": "APPLICABILITY_REQUIRES_REVIEW",
-      "dependencies": [],
-      "unit": "NOT_MONETARY",
-      "constraints": [
-        "strict named shape; no unknown keys",
-        "bounded list; no inferred external identity"
-      ],
-      "approvalRequired": true,
-      "approvalReason": "Authoritative applicability and verified external references",
-      "section": "accounting",
-      "sectionLabel": "حسابداری و بازپرداخت جزئی",
-      "formulaPurpose": null,
-      "readWriteSupport": "STRUCTURED_DRAFT_CONTROLS",
-      "uiPath": "editor/accounting/#policy-field-accountingMappings",
-      "nullable": false,
-      "nullSemantics": "NULL is rejected by existing server; omission is distinct and explicit",
-      "terminologyProvenance": "LABEL_FROM_EXISTING_REQUIREMENTS_TRACED_CATALOG; UX_GROUP_ENGINEERING",
-      "unresolvedSemantics": "Authoritative applicability and verified external references"
-    },
-    {
       "key": "installmentCardHeader",
-      "label": "عنوان کارت اقساط",
+      "label": "متن بالای گزارش کارت وام",
       "businessMeaning": "عنوان گزارش کارت اقساط :  در قانون وام باید امکان تعریف هدر گزارش کارت اقساط وام وجود داشته باشد ضمنا در این بخش باید امکان استفاده متغیر های همچون شماره پرسنلی ، نام و نام خانوادگی و مبلغ وام وجود داشته باشد ",
       "line": 179,
       "requirement": "R6.3.32",

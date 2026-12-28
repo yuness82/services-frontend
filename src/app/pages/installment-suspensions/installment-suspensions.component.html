@@ -1,4 +1,4 @@
-<section class="card" dir="rtl">
+﻿<section class="card" dir="rtl">
     <h1 class="text-2xl">توقف موردی اقساط</h1>
     <p class="text-600 line-height-3">توقف را برای سررسیدهای یک بازه و برای یک یا چند کارمند دارای پرونده در واحد خود ثبت کنید. این عملیات تاریخ اقساط یا سود آن‌ها را تغییر نمی‌دهد.</p>
     <p class="p-3 bg-blue-50 text-blue-900">توقف در گزارش اقساط نمایش داده می‌شود. تا راه‌اندازی اتصال حقوق، اعمال آن در کسر از حقوق باید از مسیر فعلی واحد حقوق پیگیری شود.</p>
@@ -15,14 +15,13 @@
 </section>
 <section class="card" dir="rtl">
     <h2>سوابق توقف در واحد شما</h2>
-    <aja-dynamic-table [tableData]="rows" [loading]="loading" [lazy]="false" [paginator]="false" [restoreQueryParams]="false" [tableStyle]="{'min-width':'55rem'}">
+    <aja-dynamic-table [tableData]="rows" [loading]="loading" [lazy]="false" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50, 100]" [restoreQueryParams]="false" [tableStyle]="{'min-width':'55rem'}">
         <ng-template pTemplate="header"><tr><th>کارمند</th><th>نوع وام</th><th>از تاریخ</th><th>تا تاریخ</th><th>دلیل</th><th>وضعیت / عملیات</th></tr></ng-template>
         <ng-template pTemplate="body" let-row><tr><td>{{row.personnelNo}}</td><td>{{row.loanTypeId || 'همه انواع'}}</td><td>{{row.fromDate | IsoStringToPersianDatePipe}}</td><td>{{row.toDate | IsoStringToPersianDatePipe}}</td><td>{{row.reason}}</td><td>
             <span *ngIf="row.revokedAt">لغوشده</span>
             <button *ngIf="!row.revokedAt && pendingRevoke !== row.id" pButton type="button" label="لغو توقف" class="p-button-outlined p-button-danger" [disabled]="saving || loading" (click)="pendingRevoke = row.id"></button>
             <span *ngIf="pendingRevoke === row.id && !row.revokedAt">توقف این کارمند لغو شود؟ <button pButton type="button" label="بله، لغو شود" [disabled]="saving || loading" (click)="revoke(row.id)"></button><button pButton type="button" label="انصراف" class="p-button-text" [disabled]="saving" (click)="pendingRevoke = null"></button></span>
         </td></tr></ng-template>
-        <ng-template pTemplate="emptymessage"><tr><td colspan="6">توقفی ثبت نشده است.</td></tr></ng-template>
     </aja-dynamic-table>
     <div class="flex align-items-center gap-3 mt-3"><button pButton label="قبلی" [disabled]="loading || saving || page === 1" (click)="load(page - 1)"></button><span>صفحه {{page}} · {{total}} مورد</span><button pButton label="بعدی" [disabled]="loading || saving || page * 25 >= total" (click)="load(page + 1)"></button></div>
 </section>

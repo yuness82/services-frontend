@@ -1,0 +1,1314 @@
+<loan-page-frame
+    title="امتیازبندی و اولویت‌بندی متقاضیان وام"
+    description="الگوهای امتیازبندی، شاخص‌های مبتنی بر متغیرهای وام، قواعد امتیاز و احراز صلاحیت، دوره‌ها، اجرا و اولویت‌بندی ظرفیت را مدیریت کنید."
+    [loading]="loading"
+    [error]="error"
+>
+    <div dir="rtl" class="admin-workspace">
+        <loan-administration-nav></loan-administration-nav>
+
+        <nav class="scoring-tabs no-print" aria-label="بخش‌های امتیازبندی">
+            <button
+                *ngFor="let t of tabs"
+                pButton
+                type="button"
+                [icon]="t.icon"
+                [label]="t.label"
+                [class]="activeTab === t.id ? 'p-button-sm admin-primary' : 'p-button-sm p-button-outlined p-button-secondary'"
+                (click)="switchTab(t.id)"
+            ></button>
+        </nav>
+
+        <p *ngIf="success" role="status" class="workspace-alert" style="background: #ecfdf5; border-color: #6ee7b7; color: #065f46">
+            {{ success }}
+        </p>
+
+        <!-- 1. Dashboard -->
+        <section *ngIf="activeTab === 'dashboard'" aria-label="داشبورد امتیازبندی">
+            <div class="scoring-kpi-grid" *ngIf="dashboardData?.summary as s">
+                <div class="scoring-kpi-card">
+                    <span class="scoring-kpi-label">تعداد الگوهای امتیازبندی</span>
+                    <span class="scoring-kpi-value">{{ s.templateCount }}</span>
+                </div>
+                <div class="scoring-kpi-card">
+                    <span class="scoring-kpi-label">دوره‌های فعال و زمان‌بندی‌شده</span>
+                    <span class="scoring-kpi-value">{{ s.activePeriodCount }}</span>
+                </div>
+                <div class="scoring-kpi-card">
+                    <span class="scoring-kpi-label">متقاضیان پردازش‌شده</span>
+                    <span class="scoring-kpi-value">{{ s.processedApplicantCount }}</span>
+                </div>
+                <div class="scoring-kpi-card">
+                    <span class="scoring-kpi-label">متقاضیان واجد شرایط</span>
+                    <span class="scoring-kpi-value">{{ s.eligibleApplicantCount }}</span>
+                </div>
+                <div class="scoring-kpi-card">
+                    <span class="scoring-kpi-label">موارد در انتظار تأیید</span>
+                    <span class="scoring-kpi-value">{{ s.pendingApprovalCount }}</span>
+                </div>
+                <div class="scoring-kpi-card">
+                    <span class="scoring-kpi-label">دوره‌های نهایی‌شده</span>
+                    <span class="scoring-kpi-value">{{ s.finalizedPeriodCount }}</span>
+                </div>
+            </div>
+
+            <div class="scoring-card" *ngIf="dashboardData?.summary?.latestExecution as le">
+                <h3>وضعیت آخرین اجرای امتیازبندی</h3>
+                <p>
+                    دوره: <strong>{{ le.periodTitle }}</strong> · اجرا شماره <strong>{{ le.executionNumber }}</strong> ·
+                    وضعیت: <span class="scoring-badge is-success">{{ executionStatusLabel(le.executionStatus) }}</span> ·
+                    واجد شرایط: <strong>{{ le.eligibleApplicants }}</strong> از <strong>{{ le.totalApplicants }}</strong>
+                </p>
+            </div>
+
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <h3>آخرین اجراهای ثبت‌شده ({{ dashboardPage.total }})</h3>
+                    <div class="scoring-tpl-search">
+                        <span class="p-input-icon-right" style="width: 100%">
+                            <i class="pi pi-search"></i>
+                            <input pInputText [(ngModel)]="dashboardSearch" (input)="scheduleSearch('dashboard')" placeholder="جست‌وجو در اجراهای داشبورد..." style="width: 100%" />
+                        </span>
+                    </div>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>دوره</th>
+                            <th>نوع وام</th>
+                            <th>شماره اجرا</th>
+                            <th>نوع اجرا</th>
+                            <th>وضعیت</th>
+                            <th>کل / واجد شرایط</th>
+                            <th>تاریخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let e of dashboardData?.recentExecutions || []; let i = index">
+                            <td>{{ (dashboardPage.page - 1) * dashboardPage.pageSize + i + 1 }}</td>
+                            <td>{{ e.periodTitle }}</td>
+                            <td>{{ e.loanTypeTitle || '—' }}</td>
+                            <td>{{ e.executionNumber }}</td>
+                            <td>{{ executionTypeLabel(e.executionType) }}</td>
+                            <td><span class="scoring-badge" [class.is-success]="e.executionStatus === 'completed'">{{ executionStatusLabel(e.executionStatus) }}</span></td>
+                            <td>{{ e.totalApplicants }} / {{ e.eligibleApplicants }}</td>
+                            <td>{{ e.startedAt | persianTimestamp }}</td>
+                        </tr>
+                        <tr *ngIf="!(dashboardData?.recentExecutions?.length)">
+                            <td colspan="8">هنوز اجرایی ثبت نشده است.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p-paginator
+                    *ngIf="dashboardPage.total > 0"
+                    [first]="(dashboardPage.page - 1) * dashboardPage.pageSize"
+                    [rows]="dashboardPage.pageSize"
+                    [totalRecords]="dashboardPage.total"
+                    [rowsPerPageOptions]="[5, 10, 20, 50]"
+                    (onPageChange)="onPaginatorChange('dashboard', $event)"
+                ></p-paginator>
+            </div>
+        </section>
+
+        <!-- 2. Templates & Versions -->
+        <section *ngIf="activeTab === 'templates'" aria-label="الگوهای امتیازبندی">
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <div>
+                        <h3>ایجاد الگوی امتیازبندی جدید</h3>
+                        <p class="workspace-hint" style="margin: 0.2rem 0 0">سیاست امتیازبندی هر نوع وام را تعریف کنید؛ برای ویرایش الگوهای تأییدشده نسخه جدید بسازید.</p>
+                    </div>
+                </div>
+                <div class="scoring-form-grid" style="margin-top: 0.85rem">
+                    <label>
+                        <span>نوع وام *</span>
+                        <p-dropdown
+                            [options]="loanTypes"
+                            optionLabel="title"
+                            optionValue="id"
+                            [(ngModel)]="newTemplate.loanTypeId"
+                            [filter]="true"
+                            filterPlaceholder="جستجو..."
+                            placeholder="انتخاب نوع وام"
+                            styleClass="scoring-dropdown"
+                            panelStyleClass="scoring-dropdown-panel"
+                            [style]="{ width: '100%' }"
+                        ></p-dropdown>
+                    </label>
+                    <label>
+                        <span>عنوان الگو *</span>
+                        <input pInputText [(ngModel)]="newTemplate.title" placeholder="مثلاً الگوی امتیازبندی وام مسکن" />
+                    </label>
+                    <label>
+                        <span>روش امتیازبندی</span>
+                        <p-dropdown
+                            [options]="scoringMethodOptions"
+                            optionLabel="label"
+                            optionValue="value"
+                            [(ngModel)]="newTemplate.scoringMethod"
+                            [filter]="true"
+                            filterPlaceholder="جستجو..."
+                            styleClass="scoring-dropdown"
+                            panelStyleClass="scoring-dropdown-panel"
+                            [style]="{ width: '100%' }"
+                        ></p-dropdown>
+                    </label>
+                    <label>
+                        <span>حداکثر امتیاز</span>
+                        <input pInputText type="number" [(ngModel)]="newTemplate.maximumScore" />
+                    </label>
+                    <label>
+                        <span>توضیحات</span>
+                        <input pInputText [(ngModel)]="newTemplate.description" placeholder="توضیحات اختیاری..." />
+                    </label>
+                    <div class="scoring-form-submit">
+                        <button pButton type="button" icon="pi pi-plus" label="ایجاد الگو" class="admin-primary scoring-create-btn" (click)="createTemplate()" [disabled]="busy"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <div>
+                        <h3>فهرست الگوها و نسخه‌ها</h3>
+                        <p class="workspace-hint" style="margin: 0.2rem 0 0">{{ pagedTemplates.length }} از {{ templatePage.total }} الگوی امتیازبندی</p>
+                    </div>
+                    <div class="scoring-tpl-search">
+                        <span class="p-input-icon-right" style="width: 100%">
+                            <i class="pi pi-search"></i>
+                            <input
+                                pInputText
+                                [(ngModel)]="templateSearch"
+                                (input)="scheduleSearch('templates')"
+                                placeholder="جست‌وجو در عنوان الگو یا نوع وام..."
+                                style="width: 100%"
+                            />
+                        </span>
+                    </div>
+                </div>
+
+                <div class="scoring-tpl-grid" *ngIf="pagedTemplates.length; else noTemplates">
+                    <article class="scoring-tpl-card" *ngFor="let t of pagedTemplates" [class.is-selected]="selectedVersion?.templateId === t.id">
+                        <div class="scoring-tpl-head">
+                            <div class="scoring-tpl-title">
+                                <strong>{{ t.title }}</strong>
+                                <div class="scoring-tpl-meta">
+                                    <span class="scoring-chip"><i class="pi pi-th-large"></i> {{ t.loanTypeTitle || 'عمومی' }}</span>
+                                    <span class="scoring-chip"><i class="pi pi-sliders-h"></i> {{ scoringMethodLabel(t.scoringMethod) }}</span>
+                                    <span class="scoring-chip"><i class="pi pi-history"></i> {{ t.versions?.length || 0 }} نسخه</span>
+                                </div>
+                            </div>
+                            <span class="scoring-badge" [class.is-success]="t.status === 'active'">
+                                {{ t.status === 'active' ? 'فعال' : 'غیرفعال' }}
+                            </span>
+                        </div>
+
+                        <div class="scoring-tpl-controls">
+                            <div class="scoring-tpl-version-pick">
+                                <label>انتخاب نسخه</label>
+                                <p-dropdown
+                                    [options]="versionOptions(t)"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [(ngModel)]="templateSelectedVersion[t.id]"
+                                    (onChange)="selectVersion($event.value)"
+                                    [filter]="true"
+                                    filterBy="label"
+                                    filterPlaceholder="جست‌وجوی نسخه..."
+                                    placeholder="انتخاب نسخه..."
+                                    appendTo="body"
+                                    styleClass="scoring-dropdown"
+                                    panelStyleClass="scoring-dropdown-panel"
+                                    [style]="{ width: '100%' }"
+                                ></p-dropdown>
+                            </div>
+
+                            <div class="scoring-tpl-actions">
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm scoring-btn-sm"
+                                    [class.p-button-outlined]="selectedVersionId !== (templateSelectedVersion[t.id] || t.versions?.[0]?.id)"
+                                    [class.p-button-success]="selectedVersionId === (templateSelectedVersion[t.id] || t.versions?.[0]?.id)"
+                                    [icon]="selectedVersionId === (templateSelectedVersion[t.id] || t.versions?.[0]?.id) ? 'pi pi-check' : 'pi pi-folder-open'"
+                                    [label]="selectedVersionId === (templateSelectedVersion[t.id] || t.versions?.[0]?.id) ? 'انتخاب شده' : 'مشاهده'"
+                                    (click)="selectVersion(templateSelectedVersion[t.id] || t.versions?.[0]?.id)"
+                                    [disabled]="!(t.versions?.length)"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-outlined scoring-btn-sm"
+                                    icon="pi pi-plus"
+                                    label="نسخه جدید"
+                                    (click)="createNewVersion(t.id)"
+                                    [disabled]="busy"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-outlined scoring-btn-sm"
+                                    icon="pi pi-copy"
+                                    label="کپی"
+                                    (click)="duplicateTemplate(t.id)"
+                                    [disabled]="busy"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm p-button-outlined p-button-secondary scoring-btn-sm"
+                                    [icon]="t.status === 'active' ? 'pi pi-pause' : 'pi pi-play'"
+                                    [label]="t.status === 'active' ? 'غیرفعال' : 'فعال'"
+                                    (click)="toggleTemplateStatus(t)"
+                                    [disabled]="busy"
+                                ></button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <ng-template #noTemplates>
+                    <p class="workspace-hint" style="text-align: center; padding: 1.5rem 0">هنوز الگوی امتیازبندی ثبت نشده است.</p>
+                </ng-template>
+
+                <p-paginator
+                    *ngIf="templatePage.total > templatePage.pageSize"
+                    [first]="(templatePage.page - 1) * templatePage.pageSize"
+                    [rows]="templatePage.pageSize"
+                    [totalRecords]="templatePage.total"
+                    [rowsPerPageOptions]="[6, 12, 24, 50]"
+                    (onPageChange)="onPaginatorChange('templates', $event)"
+                ></p-paginator>
+            </div>
+
+            <div class="scoring-card scoring-version-banner" *ngIf="selectedVersion">
+                <div class="admin-toolbar">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap">
+                            <h3 style="margin: 0">{{ selectedVersion.templateTitle }} · نسخه {{ selectedVersion.versionNumber }}</h3>
+                            <span class="scoring-badge" [class.is-success]="selectedVersion.isLocked" [class.is-warn]="!selectedVersion.isLocked">
+                                {{ versionStatusLabel(selectedVersion.versionStatus || selectedVersion.status) }}
+                            </span>
+                        </div>
+                        <p style="margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--loan-muted, #64748b)">
+                            <i [class]="'pi ' + (selectedVersion.isLocked ? 'pi-lock' : 'pi-pencil')"></i>
+                            {{ selectedVersion.isLocked ? 'قفل‌شده و غیرقابل ویرایش (برای تغییر باید نسخه جدید بسازید)' : 'پیش‌نویس قابل ویرایش' }}
+                        </p>
+                    </div>
+                    <div class="workspace-actions" style="gap: 0.4rem">
+                        <button pButton type="button" class="p-button-sm p-button-outlined scoring-btn-sm" icon="pi pi-sliders-h" label="شاخص‌ها و وزن‌دهی" (click)="switchTab('parameters')"></button>
+                        <ng-container *ngIf="!selectedVersion.isLocked">
+                            <button pButton type="button" class="p-button-sm p-button-outlined scoring-btn-sm" icon="pi pi-send" label="ارسال برای تأیید" (click)="transitionVersion('submit')" [disabled]="busy"></button>
+                            <button pButton type="button" class="p-button-sm admin-primary scoring-btn-sm" icon="pi pi-check" label="تأیید و قفل نسخه" (click)="transitionVersion('approve')" [disabled]="busy"></button>
+                            <button pButton type="button" class="p-button-sm p-button-outlined p-button-danger scoring-btn-sm" icon="pi pi-times" label="رد نسخه" (click)="transitionVersion('reject')" [disabled]="busy"></button>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Parameters -->
+        <section *ngIf="activeTab === 'parameters'" aria-label="شاخص‌ها و وزن‌دهی">
+            <div class="scoring-card" *ngIf="!selectedVersion">
+                <div class="admin-toolbar">
+                    <div>
+                        <h3>انتخاب نسخه الگوی امتیازبندی</h3>
+                        <p *ngIf="!allTemplateVersions.length">ابتدا در بخش «الگوهای امتیازبندی» یک الگو ایجاد کنید.</p>
+                        <p *ngIf="allTemplateVersions.length">نسخه الگوی موردنظر را برای پیکربندی شاخص‌ها انتخاب کنید.</p>
+                    </div>
+                    <div class="workspace-actions">
+                        <p-dropdown
+                            *ngIf="allTemplateVersions.length"
+                            [options]="allTemplateVersions"
+                            optionLabel="label"
+                            optionValue="id"
+                            [(ngModel)]="selectedVersionId"
+                            (ngModelChange)="selectVersion($event)"
+                            [filter]="true"
+                            filterPlaceholder="جستجو..."
+                            placeholder="انتخاب الگو و نسخه..."
+                            styleClass="scoring-dropdown"
+                            panelStyleClass="scoring-dropdown-panel"
+                            [style]="{ minWidth: '18rem', maxWidth: '100%' }"
+                        ></p-dropdown>
+                        <button *ngIf="!allTemplateVersions.length" pButton type="button" class="p-button-sm admin-primary" icon="pi pi-plus" label="ایجاد الگو" (click)="switchTab('templates')"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="scoring-card" *ngIf="selectedVersion">
+                <div class="admin-toolbar" style="margin-bottom: 1rem">
+                    <div style="flex: 1; min-width: 16rem">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap">
+                            <h3 style="margin: 0">{{ selectedVersion.templateTitle }} · نسخه {{ selectedVersion.versionNumber }}</h3>
+                            <span class="scoring-weight-pill" [class.valid]="selectedVersion.scoringMethod !== 'weighted' || totalActiveWeight === 100" [class.invalid]="selectedVersion.scoringMethod === 'weighted' && totalActiveWeight !== 100">
+                                مجموع وزن شاخص‌های فعال: {{ totalActiveWeight }}%
+                            </span>
+                            <span *ngIf="selectedVersion.isLocked" class="scoring-badge is-warn">قفل‌شده (برای تغییر نسخه جدید بسازید)</span>
+                        </div>
+                        <div style="margin-top: 0.55rem; max-width: 24rem">
+                            <div style="height: 0.45rem; border-radius: 999px; background: #e2e8f0; overflow: hidden">
+                                <div [style.width.%]="totalActiveWeight > 100 ? 100 : totalActiveWeight" [style.background]="totalActiveWeight === 100 ? '#16a34a' : totalActiveWeight > 100 ? '#dc2626' : '#0d9488'" style="height: 100%; transition: width 0.25s ease"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="workspace-actions">
+                        <p-dropdown
+                            [options]="allTemplateVersions"
+                            optionLabel="label"
+                            optionValue="id"
+                            [(ngModel)]="selectedVersionId"
+                            (ngModelChange)="selectVersion($event)"
+                            [filter]="true"
+                            filterPlaceholder="جستجو..."
+                            styleClass="scoring-dropdown"
+                            panelStyleClass="scoring-dropdown-panel"
+                            [style]="{ minWidth: '15rem', maxWidth: '100%' }"
+                        ></p-dropdown>
+                        <button pButton type="button" icon="pi pi-save" label="ذخیره شاخص‌ها" class="admin-primary" (click)="saveParameters()" [disabled]="busy || selectedVersion.isLocked"></button>
+                    </div>
+                </div>
+
+                <div class="scoring-param-layout">
+                    <!-- Available Variables Selector -->
+                    <aside class="scoring-var-picker" aria-label="انتخاب متغیرهای وام">
+                        <h4 style="margin: 0 0 0.65rem; color: #0f2d4a">متغیرهای موجود (مدیریت متغیرها)</h4>
+                        <div class="workspace-actions" style="margin-bottom: 0.75rem">
+                            <input pInputText [(ngModel)]="variableSearch" (keyup.enter)="loadVariables()" placeholder="جستجوی نام یا کد متغیر..." style="flex: 1" />
+                            <button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-search" (click)="loadVariables()"></button>
+                        </div>
+                        <div class="scoring-var-list">
+                            <div *ngFor="let v of variables" class="scoring-var-item" [class.is-added]="isVariableAdded(v.id)">
+                                <div class="scoring-var-meta" [title]="v.title">
+                                    <strong>{{ v.title }}</strong>
+                                    <small><bdi>{{ v.token }}</bdi> · {{ v.dataSource }}</small>
+                                </div>
+                                <button
+                                    pButton
+                                    type="button"
+                                    class="p-button-sm"
+                                    [class.p-button-outlined]="!isVariableAdded(v.id)"
+                                    [class.p-button-success]="isVariableAdded(v.id)"
+                                    [icon]="isVariableAdded(v.id) ? 'pi pi-check' : 'pi pi-plus'"
+                                    [label]="isVariableAdded(v.id) ? 'افزوده شد' : 'افزودن'"
+                                    (click)="addVariableParameter(v)"
+                                    [disabled]="selectedVersion.isLocked || !v.suitableForScoring || isVariableAdded(v.id)"
+                                ></button>
+                            </div>
+                            <p *ngIf="!variables.length" class="workspace-hint">متغیری یافت نشد.</p>
+                        </div>
+                    </aside>
+
+                    <!-- Selected Parameters Cards -->
+                    <div class="scoring-param-cards">
+                        <div *ngFor="let p of editingParameters; let i = index" class="scoring-param-card" [class.is-inactive]="p.isActive === false">
+                            <div class="scoring-param-card-head">
+                                <div class="scoring-param-title">
+                                    <span class="scoring-order-badge">{{ i + 1 }}</span>
+                                    <strong>{{ p.variableTitle }}</strong>
+                                    <span class="scoring-badge"><bdi>{{ p.variableToken }}</bdi></span>
+                                </div>
+                                <div class="workspace-actions">
+                                    <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.84rem">
+                                        <span>وزن (%)</span>
+                                        <input pInputText type="number" [(ngModel)]="p.weight" style="width: 4.5rem; text-align: center; font-weight: 700" [disabled]="selectedVersion.isLocked" />
+                                    </label>
+                                    <label style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.84rem; cursor: pointer">
+                                        <input type="checkbox" [(ngModel)]="p.isActive" [disabled]="selectedVersion.isLocked" />
+                                        <span>فعال</span>
+                                    </label>
+                                    <button pButton type="button" class="p-button-sm p-button-outlined p-button-danger" icon="pi pi-trash" title="حذف شاخص" (click)="removeParameter(i)" [disabled]="selectedVersion.isLocked"></button>
+                                </div>
+                            </div>
+
+                            <div class="scoring-param-grid">
+                                <label>
+                                    <span>حداقل امتیاز</span>
+                                    <input pInputText type="number" [(ngModel)]="p.minimumScore" [disabled]="selectedVersion.isLocked" />
+                                </label>
+                                <label>
+                                    <span>حداکثر امتیاز</span>
+                                    <input pInputText type="number" [(ngModel)]="p.maximumScore" [disabled]="selectedVersion.isLocked" />
+                                </label>
+                                <label>
+                                    <span>نرمال‌سازی</span>
+                                    <p-dropdown [options]="normalizationOptions" optionLabel="label" optionValue="value" [(ngModel)]="p.normalizationMode" [filter]="true" filterPlaceholder="جستجو..." appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                                </label>
+                                <label>
+                                    <span>سیاست داده مفقود</span>
+                                    <p-dropdown [options]="missingPolicyOptions" optionLabel="label" optionValue="value" [(ngModel)]="p.missingValuePolicy" [filter]="true" filterPlaceholder="جستجو..." appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                                </label>
+                                <label>
+                                    <span>فرمول اختیاری</span>
+                                    <p-dropdown [options]="formulas" optionLabel="definition.title" optionValue="id" [(ngModel)]="p.formulaVersionId" [filter]="true" filterPlaceholder="جستجو..." [showClear]="true" placeholder="بدون فرمول" appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div *ngIf="!editingParameters.length" class="workspace-empty">
+                            هنوز شاخصی برای این نسخه انتخاب نشده است؛ از پنل «متغیرهای موجود» روی دکمه «افزودن» کلیک کنید.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Rules & Eligibility & Rank -->
+        <section *ngIf="activeTab === 'rules'" aria-label="قواعد امتیازبندی و احراز صلاحیت">
+            <div class="scoring-card" *ngIf="!selectedVersion">
+                <div class="admin-toolbar">
+                    <div>
+                        <h3>انتخاب نسخه الگوی امتیازبندی</h3>
+                        <p *ngIf="!allTemplateVersions.length">ابتدا در بخش «الگوهای امتیازبندی» یک الگو ایجاد کنید.</p>
+                        <p *ngIf="allTemplateVersions.length">نسخه الگوی موردنظر را برای تعریف قواعد انتخاب کنید.</p>
+                    </div>
+                    <div class="workspace-actions">
+                        <p-dropdown
+                            *ngIf="allTemplateVersions.length"
+                            [options]="allTemplateVersions"
+                            optionLabel="label"
+                            optionValue="id"
+                            [(ngModel)]="selectedVersionId"
+                            (ngModelChange)="selectVersion($event)"
+                            [filter]="true"
+                            filterPlaceholder="جستجو..."
+                            placeholder="انتخاب الگو و نسخه..."
+                            styleClass="scoring-dropdown"
+                            panelStyleClass="scoring-dropdown-panel"
+                            [style]="{ minWidth: '18rem', maxWidth: '100%' }"
+                        ></p-dropdown>
+                        <button *ngIf="!allTemplateVersions.length" pButton type="button" class="p-button-sm admin-primary" icon="pi pi-plus" label="ایجاد الگو" (click)="switchTab('templates')"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="scoring-card" *ngIf="selectedVersion">
+                <div class="admin-toolbar">
+                    <div>
+                        <h3>قواعد تبدیل مقدار متغیر به امتیاز</h3>
+                        <p class="workspace-hint" style="margin: 0.25rem 0 0">
+                            در این بخش مشخص می‌کنید مقدار خام هر شاخص (مثلاً سنوات خدمت یا مبلغ سپرده) چگونه به امتیاز پایه تبدیل شود.
+                        </p>
+                    </div>
+                    <div class="workspace-actions">
+                        <p-dropdown
+                            [options]="selectedVersion.details || []"
+                            optionLabel="variableTitle"
+                            optionValue="id"
+                            [(ngModel)]="selectedDetailId"
+                            (ngModelChange)="selectDetailForRules($event)"
+                            [filter]="true"
+                            filterPlaceholder="جستجو..."
+                            placeholder="انتخاب شاخص"
+                            styleClass="scoring-dropdown"
+                            panelStyleClass="scoring-dropdown-panel"
+                            [style]="{ minWidth: '15rem', maxWidth: '100%' }"
+                        ></p-dropdown>
+                        <button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-plus" label="افزودن قاعده" (click)="addRule()" [disabled]="!selectedDetailId || selectedVersion.isLocked"></button>
+                        <button pButton type="button" class="p-button-sm admin-primary" icon="pi pi-save" label="ذخیره قواعد" (click)="saveRules()" [disabled]="busy || !selectedDetailId || selectedVersion.isLocked"></button>
+                    </div>
+                </div>
+
+                <div class="scoring-empty-state" *ngIf="!selectedDetailId" style="padding: 1.5rem 1rem; text-align: center; opacity: 0.75">
+                    برای تعریف یا مشاهده قواعد امتیازدهی، ابتدا یک شاخص را از لیست بالا انتخاب کنید.
+                </div>
+
+                <div class="scoring-empty-state" *ngIf="selectedDetailId && !editingRules.length" style="padding: 1.5rem 1rem; text-align: center; opacity: 0.75">
+                    هنوز قاعده‌ای برای این شاخص ثبت نشده است. روی «افزودن قاعده» کلیک کنید.
+                </div>
+
+                <div class="scoring-param-cards" *ngIf="selectedDetailId && editingRules.length">
+                    <div class="scoring-param-card" *ngFor="let r of editingRules; let i = index">
+                        <div class="scoring-param-card-head">
+                            <div class="scoring-param-title">
+                                <span class="scoring-order-badge">{{ i + 1 }}</span>
+                                <span style="font-weight: 600">قاعده امتیازدهی</span>
+                            </div>
+                            <button
+                                pButton
+                                type="button"
+                                class="p-button-sm p-button-outlined p-button-danger"
+                                icon="pi pi-trash"
+                                label="حذف"
+                                (click)="removeRule(i)"
+                                [disabled]="selectedVersion.isLocked"
+                            ></button>
+                        </div>
+
+                        <div class="scoring-param-grid">
+                            <div class="scoring-field">
+                                <label>نوع قاعده</label>
+                                <p-dropdown
+                                    [options]="ruleTypeOptions"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [(ngModel)]="r.ruleType"
+                                    [filter]="true"
+                                    filterPlaceholder="جستجو..."
+                                    appendTo="body"
+                                    styleClass="scoring-dropdown"
+                                    panelStyleClass="scoring-dropdown-panel"
+                                    [style]="{ width: '100%' }"
+                                    [disabled]="selectedVersion.isLocked"
+                                ></p-dropdown>
+                            </div>
+
+                            <ng-container *ngIf="r.ruleType === 'range' || r.ruleType === 'inverse'">
+                                <div class="scoring-field">
+                                    <label>از مقدار</label>
+                                    <input pInputText type="number" [(ngModel)]="r.minValue" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                                <div class="scoring-field">
+                                    <label>تا مقدار</label>
+                                    <input pInputText type="number" [(ngModel)]="r.maxValue" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                                <div class="scoring-field">
+                                    <label>امتیاز</label>
+                                    <input pInputText type="number" [(ngModel)]="r.score" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="r.ruleType === 'step'">
+                                <div class="scoring-field">
+                                    <label>مقدار شروع</label>
+                                    <input pInputText type="number" [(ngModel)]="r.minValue" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                                <div class="scoring-field">
+                                    <label>اندازه گام</label>
+                                    <input pInputText type="number" [(ngModel)]="r.stepSize" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                                <div class="scoring-field">
+                                    <label>امتیاز هر گام</label>
+                                    <input pInputText type="number" [(ngModel)]="r.score" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="r.ruleType === 'fixed'">
+                                <div class="scoring-field">
+                                    <label>امتیاز ثابت</label>
+                                    <input pInputText type="number" [(ngModel)]="r.score" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="r.ruleType === 'formula'">
+                                <div class="scoring-field">
+                                    <label>فرمول نسخه‌دار</label>
+                                    <p-dropdown
+                                        [options]="formulas"
+                                        optionLabel="definition.title"
+                                        optionValue="id"
+                                        [(ngModel)]="r.formulaVersionId"
+                                        [filter]="true"
+                                        filterPlaceholder="جستجو..."
+                                        [showClear]="true"
+                                        placeholder="انتخاب فرمول"
+                                        appendTo="body"
+                                        styleClass="scoring-dropdown"
+                                        panelStyleClass="scoring-dropdown-panel"
+                                        [style]="{ width: '100%' }"
+                                        [disabled]="selectedVersion.isLocked"
+                                    ></p-dropdown>
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="r.ruleType === 'conditional'">
+                                <div class="scoring-field">
+                                    <label>عملگر</label>
+                                    <p-dropdown
+                                        [options]="conditionOps"
+                                        optionLabel="label"
+                                        optionValue="value"
+                                        [(ngModel)]="r.conditionExpression.op"
+                                        [filter]="true"
+                                        filterPlaceholder="جستجو..."
+                                        appendTo="body"
+                                        styleClass="scoring-dropdown"
+                                        panelStyleClass="scoring-dropdown-panel"
+                                        [style]="{ width: '100%' }"
+                                        [disabled]="selectedVersion.isLocked"
+                                    ></p-dropdown>
+                                </div>
+                                <div class="scoring-field">
+                                    <label>مقدار مرجع</label>
+                                    <input pInputText [(ngModel)]="r.conditionExpression.value" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                                <div class="scoring-field">
+                                    <label>امتیاز</label>
+                                    <input pInputText type="number" [(ngModel)]="r.score" [disabled]="selectedVersion.isLocked" />
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="r.ruleType === 'relative'">
+                                <div class="scoring-field" style="grid-column: span 2">
+                                    <label>نحوه محاسبه</label>
+                                    <div class="workspace-hint" style="margin: 0; padding: 0.45rem 0.65rem; border-radius: 6px; background: rgba(0, 0, 0, 0.03)">
+                                        امتیاز به‌صورت نسبی بر اساس جایگاه و رتبه متقاضی در مقایسه با سایر متقاضیان محاسبه می‌شود.
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <div class="scoring-field">
+                                <label>اولویت</label>
+                                <input pInputText type="number" [(ngModel)]="r.priority" [disabled]="selectedVersion.isLocked" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="workspace-actions"
+                    style="margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 8px; background: rgba(0, 0, 0, 0.025); align-items: center; flex-wrap: wrap"
+                    *ngIf="selectedDetailId"
+                >
+                    <span style="font-weight: 600; font-size: 0.9rem">آزمایش قاعده:</span>
+                    <input pInputText [(ngModel)]="previewTestValue" placeholder="مقدار آزمایشی را وارد کنید..." style="width: 12rem" />
+                    <button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-eye" label="پیش‌نمایش خروجی قاعده" (click)="previewRules()" [disabled]="busy"></button>
+                    <span *ngIf="previewResult" class="scoring-badge is-success">
+                        امتیاز پایه: {{ previewResult.baseScore }} — {{ previewResult.explanation }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="scoring-card" *ngIf="selectedVersion">
+                <div class="admin-toolbar">
+                    <div>
+                        <h3>قواعد احراز صلاحیت (جدا از امتیاز)</h3>
+                        <p class="workspace-hint" style="margin: 0.25rem 0 0">
+                            شروط حداقلی دریافت وام است؛ اگر متقاضی شرطی را نداشته باشد، حتی با امتیاز بالا در رتبه‌بندی پذیرفته نمی‌شود.
+                        </p>
+                    </div>
+                    <div class="workspace-actions">
+                        <button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-plus" label="افزودن شرط صلاحیت" (click)="addEligibilityRule()" [disabled]="selectedVersion.isLocked"></button>
+                        <button pButton type="button" class="p-button-sm admin-primary" icon="pi pi-save" label="ذخیره شروط صلاحیت" (click)="saveEligibilityRules()" [disabled]="busy || selectedVersion.isLocked"></button>
+                    </div>
+                </div>
+
+                <div class="scoring-empty-state" *ngIf="!editingEligibility.length" style="padding: 1.5rem 1rem; text-align: center; opacity: 0.75">
+                    هنوز شرط احراز صلاحیتی تعریف نشده است. روی «افزودن شرط صلاحیت» کلیک کنید.
+                </div>
+
+                <div class="scoring-param-cards" *ngIf="editingEligibility.length">
+                    <div class="scoring-param-card" *ngFor="let e of editingEligibility; let i = index">
+                        <div class="scoring-param-card-head">
+                            <div class="scoring-param-title">
+                                <span class="scoring-order-badge">{{ i + 1 }}</span>
+                                <span style="font-weight: 600">{{ e.ruleTitle || 'شرط احراز صلاحیت' }}</span>
+                            </div>
+                            <button
+                                pButton
+                                type="button"
+                                class="p-button-sm p-button-outlined p-button-danger"
+                                icon="pi pi-trash"
+                                label="حذف"
+                                (click)="editingEligibility.splice(i, 1)"
+                                [disabled]="selectedVersion.isLocked"
+                            ></button>
+                        </div>
+
+                        <div class="scoring-param-grid">
+                            <div class="scoring-field">
+                                <label>عنوان شرط</label>
+                                <input pInputText [(ngModel)]="e.ruleTitle" placeholder="مثلاً حداقل سابقه خدمت" [disabled]="selectedVersion.isLocked" />
+                            </div>
+                            <div class="scoring-field">
+                                <label>متغیر</label>
+                                <p-dropdown [options]="variables" optionLabel="title" optionValue="id" [(ngModel)]="e.loanVariableId" [filter]="true" filterPlaceholder="جستجو..." appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                            </div>
+                            <div class="scoring-field">
+                                <label>عملگر</label>
+                                <p-dropdown [options]="conditionOps" optionLabel="label" optionValue="value" [(ngModel)]="e.conditionExpression.op" [filter]="true" filterPlaceholder="جستجو..." appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                            </div>
+                            <div class="scoring-field">
+                                <label>مقدار مرجع</label>
+                                <input pInputText [(ngModel)]="e.conditionExpression.value" [disabled]="selectedVersion.isLocked" />
+                            </div>
+                            <div class="scoring-field">
+                                <label>نتیجه عدم احراز</label>
+                                <p-dropdown [options]="failureActionOptions" optionLabel="label" optionValue="value" [(ngModel)]="e.failureAction" [filter]="true" filterPlaceholder="جستجو..." appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scoring-card" *ngIf="selectedVersion">
+                <div class="admin-toolbar">
+                    <div>
+                        <h3>قواعد رتبه‌بندی و شکستن تساوی (Tie-Breaking)</h3>
+                        <p class="workspace-hint" style="margin: 0.25rem 0 0">
+                            هنگامی که امتیاز نهایی دو یا چند متقاضی برابر باشد، سیستم بر اساس اولویت‌های این بخش رتبه بالاتر را تعیین می‌کند.
+                        </p>
+                    </div>
+                    <div class="workspace-actions">
+                        <button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-plus" label="افزودن اولویت تساوی" (click)="addRankRule()" [disabled]="selectedVersion.isLocked"></button>
+                        <button pButton type="button" class="p-button-sm admin-primary" icon="pi pi-save" label="ذخیره قواعد تساوی" (click)="saveRankRules()" [disabled]="busy || selectedVersion.isLocked"></button>
+                    </div>
+                </div>
+
+                <div class="scoring-empty-state" *ngIf="!editingRankRules.length" style="padding: 1.5rem 1rem; text-align: center; opacity: 0.75">
+                    هنوز اولویت شکستن تساوی تعریف نشده است. روی «افزودن اولویت تساوی» کلیک کنید.
+                </div>
+
+                <div class="scoring-param-cards" *ngIf="editingRankRules.length">
+                    <div class="scoring-param-card" *ngFor="let rk of editingRankRules; let i = index">
+                        <div class="scoring-param-card-head">
+                            <div class="scoring-param-title">
+                                <span class="scoring-order-badge">{{ i + 1 }}</span>
+                                <span style="font-weight: 600">اولویت شکستن تساوی</span>
+                            </div>
+                            <button
+                                pButton
+                                type="button"
+                                class="p-button-sm p-button-outlined p-button-danger"
+                                icon="pi pi-trash"
+                                label="حذف"
+                                (click)="editingRankRules.splice(i, 1)"
+                                [disabled]="selectedVersion.isLocked"
+                            ></button>
+                        </div>
+
+                        <div class="scoring-param-grid">
+                            <div class="scoring-field">
+                                <label>معیار</label>
+                                <p-dropdown [options]="rankCriteriaOptions" optionLabel="label" optionValue="value" [(ngModel)]="rk.criteriaKey" [filter]="true" filterPlaceholder="جستجو..." appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                            </div>
+                            <div class="scoring-field">
+                                <label>جهت مرتب‌سازی</label>
+                                <p-dropdown [options]="directionOptions" optionLabel="label" optionValue="value" [(ngModel)]="rk.direction" [filter]="true" filterPlaceholder="جستجو..." appendTo="body" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }" [disabled]="selectedVersion.isLocked"></p-dropdown>
+                            </div>
+                            <div class="scoring-field">
+                                <label>اولویت</label>
+                                <input pInputText type="number" [(ngModel)]="rk.priority" [disabled]="selectedVersion.isLocked" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Periods -->
+        <section *ngIf="activeTab === 'periods'" aria-label="دوره‌های امتیازبندی">
+            <div class="scoring-card">
+                <h3>تعریف دوره امتیازبندی جدید</h3>
+                <div class="scoring-form-grid">
+                    <label>
+                        <span>نوع وام *</span>
+                        <p-dropdown [options]="loanTypes" optionLabel="title" optionValue="id" [(ngModel)]="newPeriod.loanTypeId" [filter]="true" filterPlaceholder="جستجو..." placeholder="انتخاب نوع وام" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>نسخه الگوی امتیازبندی *</span>
+                        <p-dropdown [options]="allTemplateVersions" optionLabel="label" optionValue="id" [(ngModel)]="newPeriod.templateVersionId" [filter]="true" filterPlaceholder="جستجو..." placeholder="انتخاب نسخه الگو" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>عنوان دوره *</span>
+                        <input pInputText [(ngModel)]="newPeriod.periodTitle" placeholder="مثلاً دوره اول ۱۴۰۵" />
+                    </label>
+                    <label>
+                        <span>ظرفیت تخصیص (نفر)</span>
+                        <input pInputText type="number" [(ngModel)]="newPeriod.capacity" />
+                    </label>
+                    <loan-jalali-date-input inputId="sp-start" label="تاریخ شروع" [value]="newPeriod.startDate" (valueChange)="newPeriod.startDate = $event" />
+                    <loan-jalali-date-input inputId="sp-end" label="تاریخ پایان" [value]="newPeriod.endDate" (valueChange)="newPeriod.endDate = $event" />
+                    <loan-jalali-date-input inputId="sp-eval" label="تاریخ مبنای ارزیابی" [value]="newPeriod.evaluationDate" (valueChange)="newPeriod.evaluationDate = $event" />
+                    <loan-jalali-date-input inputId="sp-deadline" label="مهلت ثبت درخواست" [value]="newPeriod.applicationDeadline" (valueChange)="newPeriod.applicationDeadline = $event" />
+                    <div>
+                        <button pButton type="button" icon="pi pi-plus" label="ایجاد دوره" class="admin-primary" (click)="createPeriod()" [disabled]="busy"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <h3>فهرست دوره‌های امتیازبندی ({{ periodPage.total }})</h3>
+                    <div class="scoring-tpl-search">
+                        <span class="p-input-icon-right" style="width: 100%">
+                            <i class="pi pi-search"></i>
+                            <input pInputText [(ngModel)]="periodSearch" (input)="scheduleSearch('periods')" placeholder="جست‌وجو در تمام فیلدهای دوره..." style="width: 100%" />
+                        </span>
+                    </div>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>عنوان دوره</th>
+                            <th>نوع وام</th>
+                            <th>الگو / نسخه</th>
+                            <th>بازه دوره</th>
+                            <th>ظرفیت</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let p of pagedPeriods; let i = index">
+                            <td>{{ (periodPage.page - 1) * periodPage.pageSize + i + 1 }}</td>
+                            <td><strong>{{ p.periodTitle }}</strong></td>
+                            <td>{{ p.loanTypeTitle || '—' }}</td>
+                            <td>{{ p.templateTitle }} · نسخه {{ p.templateVersionNumber }}</td>
+                            <td>{{ dateLabel(p.startDate) }} تا {{ dateLabel(p.endDate) }}</td>
+                            <td>{{ p.capacity }} نفر</td>
+                            <td>
+                                <span
+                                    class="scoring-badge"
+                                    [class.is-success]="p.status === 'active' || p.status === 'completed' || p.status === 'finalized'"
+                                    [class.is-warn]="p.status === 'pending_approval' || p.status === 'processing'"
+                                    [class.is-danger]="p.status === 'cancelled'"
+                                >
+                                    {{ periodStatusLabel(p.status) }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!pagedPeriods.length">
+                            <td colspan="7">دوره‌ای مطابق جست‌وجو یافت نشد.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p-paginator
+                    *ngIf="periodPage.total > 0"
+                    [first]="(periodPage.page - 1) * periodPage.pageSize"
+                    [rows]="periodPage.pageSize"
+                    [totalRecords]="periodPage.total"
+                    [rowsPerPageOptions]="[5, 10, 20, 50]"
+                    (onPageChange)="onPaginatorChange('periods', $event)"
+                ></p-paginator>
+            </div>
+        </section>
+
+        <!-- 6. Executions -->
+        <section *ngIf="activeTab === 'executions'" aria-label="اجرای امتیازبندی">
+            <div class="scoring-card">
+                <h3>اجرا و بازمحاسبه پس‌زمینه امتیازبندی</h3>
+                <div class="scoring-form-grid">
+                    <label>
+                        <span>دوره امتیازبندی *</span>
+                        <p-dropdown [options]="periods" optionLabel="periodTitle" optionValue="id" [(ngModel)]="execPeriodId" (ngModelChange)="loadExecutions()" [filter]="true" filterPlaceholder="جستجو..." styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>دلیل بازمحاسبه (در صورت اجرای مجدد)</span>
+                        <input pInputText [(ngModel)]="recalcReason" placeholder="مثلاً به‌روزرسانی اطلاعات پرسنلی متقاضیان" />
+                    </label>
+                    <div class="workspace-actions">
+                        <button pButton type="button" icon="pi pi-play" label="اجرای اولیه" class="admin-primary" (click)="triggerExecution('initial')" [disabled]="busy || !execPeriodId"></button>
+                        <button pButton type="button" icon="pi pi-refresh" label="بازمحاسبه مجدد" class="p-button-outlined" (click)="triggerExecution('recalculation')" [disabled]="busy || !execPeriodId"></button>
+                        <button pButton type="button" icon="pi pi-sync" label="بروزرسانی وضعیت" class="p-button-outlined p-button-secondary" (click)="loadExecutions()"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <h3>تاریخچه اجراها و پیشرفت ({{ executionPage.total }})</h3>
+                    <div class="scoring-tpl-search">
+                        <span class="p-input-icon-right" style="width: 100%">
+                            <i class="pi pi-search"></i>
+                            <input pInputText [(ngModel)]="executionSearch" (input)="scheduleSearch('executions')" placeholder="جست‌وجو در تمام فیلدهای اجرا..." style="width: 100%" />
+                        </span>
+                    </div>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>شماره اجرا</th>
+                            <th>نوع</th>
+                            <th>دلیل</th>
+                            <th>وضعیت</th>
+                            <th>کل / پردازش / واجد شرایط / خطا</th>
+                            <th>نسخه فعال</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let e of pagedExecutions; let i = index">
+                            <td>{{ (executionPage.page - 1) * executionPage.pageSize + i + 1 }}</td>
+                            <td>{{ e.executionNumber }}</td>
+                            <td>{{ executionTypeLabel(e.executionType) }}</td>
+                            <td>{{ e.recalculationReason || '—' }}</td>
+                            <td><span class="scoring-badge" [class.is-success]="e.executionStatus === 'completed'">{{ executionStatusLabel(e.executionStatus) }}</span></td>
+                            <td>{{ e.totalApplicants }} / {{ e.processedApplicants }} / {{ e.eligibleApplicants }} / {{ e.failedApplicants }}</td>
+                            <td>{{ e.isCurrent ? 'بله' : 'خیر' }}</td>
+                            <td>
+                                <button *ngIf="e.executionStatus === 'running' || e.executionStatus === 'queued'" pButton type="button" class="p-button-sm p-button-outlined p-button-danger" label="لغو" (click)="cancelExecution(e.id)"></button>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!pagedExecutions.length">
+                            <td colspan="8">اجرایی مطابق جست‌وجو یافت نشد.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p-paginator
+                    *ngIf="executionPage.total > 0"
+                    [first]="(executionPage.page - 1) * executionPage.pageSize"
+                    [rows]="executionPage.pageSize"
+                    [totalRecords]="executionPage.total"
+                    [rowsPerPageOptions]="[5, 10, 20, 50]"
+                    (onPageChange)="onPaginatorChange('executions', $event)"
+                ></p-paginator>
+            </div>
+        </section>
+
+        <!-- 7. Results -->
+        <section *ngIf="activeTab === 'results'" aria-label="نتایج امتیازبندی متقاضیان">
+            <div class="scoring-card no-print">
+                <div class="scoring-form-grid">
+                    <label>
+                        <span>دوره</span>
+                        <p-dropdown [options]="periods" optionLabel="periodTitle" optionValue="id" [(ngModel)]="resultFilters['periodId']" [filter]="true" filterPlaceholder="جستجو..." [showClear]="true" placeholder="همه دوره‌ها" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>وضعیت صلاحیت</span>
+                        <p-dropdown [options]="eligibilityStatusOptions" optionLabel="label" optionValue="value" [(ngModel)]="resultFilters['eligibilityStatus']" [filter]="true" filterPlaceholder="جستجو..." styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>شماره پرسنلی</span>
+                        <input pInputText [(ngModel)]="resultFilters['personnelNumber']" placeholder="جستجو..." />
+                    </label>
+                    <label>
+                        <span>شماره درخواست</span>
+                        <input pInputText [(ngModel)]="resultFilters['applicationNumber']" placeholder="جستجو..." />
+                    </label>
+                    <div class="workspace-actions">
+                        <button pButton type="button" icon="pi pi-search" label="جستجو" class="admin-primary" (click)="loadResults()"></button>
+                        <button pButton type="button" icon="pi pi-download" label="خروجی اکسل (CSV)" class="p-button-outlined" (click)="exportResultsCsv()"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <h3>فهرست نتایج و رتبه‌بندی ({{ resultsTotal }})</h3>
+                    <div class="scoring-tpl-search">
+                        <span class="p-input-icon-right" style="width: 100%">
+                            <i class="pi pi-search"></i>
+                            <input pInputText [(ngModel)]="resultSearch" (input)="scheduleSearch('results')" placeholder="جست‌وجو در تمام فیلدهای جدول..." style="width: 100%" />
+                        </span>
+                    </div>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>رتبه</th>
+                            <th>شماره پرسنلی</th>
+                            <th>نام متقاضی</th>
+                            <th>شماره درخواست</th>
+                            <th>امتیاز کل</th>
+                            <th>امتیاز نهایی</th>
+                            <th>صلاحیت</th>
+                            <th>ظرفیت</th>
+                            <th>وضعیت تأیید</th>
+                            <th>جزئیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let r of results; let i = index">
+                            <td>{{ (resultPage.page - 1) * resultPage.pageSize + i + 1 }}</td>
+                            <td>
+                                <strong>{{ r.finalRank ?? '—' }}</strong>
+                                <span *ngIf="r.isTieFlagged" class="scoring-badge is-warn" title="تساوی در تمام معیارها">تساوی</span>
+                            </td>
+                            <td>{{ r.personnelNumber }}</td>
+                            <td>{{ r.applicantName }}</td>
+                            <td>{{ r.applicationNumber }}</td>
+                            <td>{{ r.totalScore }}</td>
+                            <td><strong>{{ r.effectiveScore }}</strong></td>
+                            <td><span class="scoring-badge" [class.is-success]="r.eligibilityStatus === 'eligible'" [class.is-danger]="r.eligibilityStatus === 'ineligible'">{{ eligibilityLabel(r.eligibilityStatus) }}</span></td>
+                            <td><span class="scoring-badge" [class.is-success]="r.capacityStatus === 'within_capacity'">{{ capacityLabel(r.capacityStatus) }}</span></td>
+                            <td>{{ approvalLabel(r.approvalStatus) }}</td>
+                            <td><button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-eye" label="شرح امتیاز" (click)="openResultDetail(r)"></button></td>
+                        </tr>
+                        <tr *ngIf="!results.length">
+                            <td colspan="11">نتیجه‌ای یافت نشد.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p-paginator
+                    *ngIf="resultPage.total > 0"
+                    [first]="(resultPage.page - 1) * resultPage.pageSize"
+                    [rows]="resultPage.pageSize"
+                    [totalRecords]="resultPage.total"
+                    [rowsPerPageOptions]="[10, 15, 25, 50, 100]"
+                    (onPageChange)="onPaginatorChange('results', $event)"
+                ></p-paginator>
+            </div>
+        </section>
+
+        <!-- 8. Approvals & Overrides -->
+        <section *ngIf="activeTab === 'approvals'" aria-label="تأیید و اصلاحات">
+            <div class="scoring-card">
+                <h3>ثبت تصمیم گردش کار تأیید دوره / اجرا</h3>
+                <div class="scoring-form-grid">
+                    <label>
+                        <span>دوره امتیازبندی</span>
+                        <p-dropdown [options]="periods" optionLabel="periodTitle" optionValue="id" [(ngModel)]="approvalForm.targetId" [filter]="true" filterPlaceholder="جستجو..." placeholder="انتخاب دوره" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>مرحله گردش کار</span>
+                        <p-dropdown [options]="approvalStages" optionLabel="label" optionValue="value" [(ngModel)]="approvalForm.stage" [filter]="true" filterPlaceholder="جستجو..." styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>توضیحات / نظر</span>
+                        <input pInputText [(ngModel)]="approvalForm.comment" placeholder="توضیحات..." />
+                    </label>
+                    <div class="workspace-actions">
+                        <button pButton type="button" class="p-button-sm admin-primary" label="تأیید مرحله" (click)="approvalForm.action = 'approve'; submitApprovalAction()" [disabled]="busy || !approvalForm.targetId"></button>
+                        <button pButton type="button" class="p-button-sm p-button-outlined p-button-warning" label="عودت برای اصلاح" (click)="approvalForm.action = 'return_for_correction'; submitApprovalAction()" [disabled]="busy || !approvalForm.targetId"></button>
+                        <button pButton type="button" class="p-button-sm p-button-outlined p-button-danger" label="رد" (click)="approvalForm.action = 'reject'; submitApprovalAction()" [disabled]="busy || !approvalForm.targetId"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <h3>اصلاحات دستی پیشنهادی امتیاز و اولویت ({{ overridePage.total }})</h3>
+                    <div class="scoring-tpl-search">
+                        <span class="p-input-icon-right" style="width: 100%">
+                            <i class="pi pi-search"></i>
+                            <input pInputText [(ngModel)]="overrideSearch" (input)="scheduleSearch('overrides')" placeholder="جست‌وجو در تمام فیلدهای اصلاحات..." style="width: 100%" />
+                        </span>
+                    </div>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>متقاضی</th>
+                            <th>نوع اصلاح</th>
+                            <th>مقدار قبلی</th>
+                            <th>مقدار جدید</th>
+                            <th>دلیل</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let o of pagedOverrides; let i = index">
+                            <td>{{ (overridePage.page - 1) * overridePage.pageSize + i + 1 }}</td>
+                            <td>{{ o.applicantName }} ({{ o.personnelNumber }})</td>
+                            <td>{{ o.override_type }}</td>
+                            <td>{{ o.original_value }}</td>
+                            <td><strong>{{ o.new_value }}</strong></td>
+                            <td>{{ o.reason }}</td>
+                            <td>
+                                <span
+                                    class="scoring-badge"
+                                    [class.is-success]="o.approval_status === 'approved'"
+                                    [class.is-warn]="o.approval_status === 'pending'"
+                                    [class.is-danger]="o.approval_status === 'rejected'"
+                                >
+                                    {{ approvalLabel(o.approval_status) }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="workspace-actions" *ngIf="o.approval_status === 'pending'">
+                                    <button pButton type="button" class="p-button-sm admin-primary" label="تأیید" (click)="decideOverride(o.id, true)" [disabled]="busy"></button>
+                                    <button pButton type="button" class="p-button-sm p-button-outlined p-button-danger" label="رد" (click)="decideOverride(o.id, false)" [disabled]="busy"></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!pagedOverrides.length">
+                            <td colspan="8">درخواست اصلاح دستی ثبت نشده است.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p-paginator
+                    *ngIf="overridePage.total > 0"
+                    [first]="(overridePage.page - 1) * overridePage.pageSize"
+                    [rows]="overridePage.pageSize"
+                    [totalRecords]="overridePage.total"
+                    [rowsPerPageOptions]="[5, 10, 20, 50]"
+                    (onPageChange)="onPaginatorChange('overrides', $event)"
+                ></p-paginator>
+            </div>
+        </section>
+
+        <!-- 9. Reports -->
+        <section *ngIf="activeTab === 'reports'" aria-label="گزارش‌ها و تحلیل امتیازبندی">
+            <div class="scoring-card no-print">
+                <div class="scoring-form-grid">
+                    <label>
+                        <span>دوره اصلی گزارش</span>
+                        <p-dropdown [options]="periods" optionLabel="periodTitle" optionValue="id" [(ngModel)]="reportPeriodId" [filter]="true" filterPlaceholder="جستجو..." [showClear]="true" placeholder="انتخاب دوره" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <label>
+                        <span>دوره مقایسه (اختیاری)</span>
+                        <p-dropdown [options]="periods" optionLabel="periodTitle" optionValue="id" [(ngModel)]="comparePeriodId" [filter]="true" filterPlaceholder="جستجو..." [showClear]="true" placeholder="انتخاب دوره مقایسه" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
+                    </label>
+                    <div class="workspace-actions">
+                        <button pButton type="button" icon="pi pi-chart-bar" label="تولید گزارش" class="admin-primary" (click)="loadReports()"></button>
+                        <button pButton type="button" icon="pi pi-print" label="چاپ گزارش" class="p-button-outlined" (click)="printReport()"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scoring-card" *ngIf="reportData">
+                <div class="scoring-section-head">
+                    <h3>خلاصه دوره‌ها و وضعیت ظرفیت ({{ reportPage.total }})</h3>
+                    <div class="scoring-tpl-search no-print">
+                        <span class="p-input-icon-right" style="width: 100%">
+                            <i class="pi pi-search"></i>
+                            <input pInputText [(ngModel)]="reportSearch" (input)="scheduleSearch('reports')" placeholder="جست‌وجو در گزارش دوره‌ها..." style="width: 100%" />
+                        </span>
+                    </div>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>دوره</th>
+                            <th>نوع وام</th>
+                            <th>کل متقاضیان</th>
+                            <th>واجد شرایط</th>
+                            <th>منتخب ظرفیت</th>
+                            <th>خارج از ظرفیت</th>
+                            <th>میانگین امتیاز</th>
+                            <th>بیشترین امتیاز</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let p of reportData.periodsSummary; let i = index">
+                            <td>{{ (reportPage.page - 1) * reportPage.pageSize + i + 1 }}</td>
+                            <td>{{ p.periodTitle }}</td>
+                            <td>{{ p.loanTypeTitle || '—' }}</td>
+                            <td>{{ p.totalApplicants }}</td>
+                            <td>{{ p.eligibleApplicants }}</td>
+                            <td>{{ p.withinCapacityCount }}</td>
+                            <td>{{ p.outsideCapacityCount }}</td>
+                            <td>{{ p.averageScore }}</td>
+                            <td>{{ p.maxScore }}</td>
+                        </tr>
+                        <tr *ngIf="!reportData.periodsSummary?.length">
+                            <td colspan="9">گزارشی مطابق جست‌وجو یافت نشد.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p-paginator
+                    class="no-print"
+                    *ngIf="reportPage.total > 0"
+                    [first]="(reportPage.page - 1) * reportPage.pageSize"
+                    [rows]="reportPage.pageSize"
+                    [totalRecords]="reportPage.total"
+                    [rowsPerPageOptions]="[5, 10, 20, 50]"
+                    (onPageChange)="onPaginatorChange('reports', $event)"
+                ></p-paginator>
+            </div>
+
+            <div class="scoring-card" *ngIf="reportData?.parameterDistribution?.length">
+                <h3>توزیع امتیاز به تفکیک شاخص‌ها</h3>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>شاخص</th>
+                            <th>تعداد نمونه</th>
+                            <th>میانگین امتیاز پایه</th>
+                            <th>میانگین امتیاز وزنی</th>
+                            <th>تعداد داده مفقود</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let d of reportData.parameterDistribution; let i = index">
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ d.variableTitle }} (<bdi>{{ d.variableToken }}</bdi>)</td>
+                            <td>{{ d.samples }}</td>
+                            <td>{{ d.avgBaseScore }}</td>
+                            <td>{{ d.avgWeightedScore }}</td>
+                            <td>{{ d.missingCount }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Applicant Detail Dialog -->
+        <p-dialog
+            [(visible)]="detailDialogVisible"
+            [modal]="true"
+            [dismissableMask]="true"
+            [style]="{ width: 'min(96vw, 60rem)' }"
+            header="شرح کامل امتیاز و صلاحیت متقاضی"
+        >
+            <div *ngIf="resultDetail as d" dir="rtl" style="display: flex; flex-direction: column; gap: 1rem">
+                <div class="scoring-card" style="margin: 0">
+                    <p>
+                        <strong>متقاضی:</strong> {{ d.result.applicant_name }} ({{ d.result.personnel_number }}) ·
+                        <strong>شماره درخواست:</strong> {{ d.result.application_number }} ·
+                        <strong>امتیاز محاسبه‌شده:</strong> {{ d.result.total_score }} ·
+                        <strong>امتیاز نهایی:</strong> {{ d.result.adjusted_score ?? d.result.total_score }} ·
+                        <strong>رتبه:</strong> {{ d.result.final_rank ?? '—' }}
+                    </p>
+                </div>
+
+                <div class="scoring-card" style="margin: 0">
+                    <h4>جزئیات شاخص‌ها</h4>
+                    <table class="scoring-table">
+                        <thead>
+                            <tr>
+                                <th>شاخص</th>
+                                <th>مقدار ورودی</th>
+                                <th>امتیاز پایه</th>
+                                <th>وزن</th>
+                                <th>امتیاز وزنی</th>
+                                <th>توضیح محاسبه</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let pd of d.parameterDetails">
+                                <td>{{ pd.variable_title }}</td>
+                                <td>{{ pd.raw_value ?? 'ناموجود' }}</td>
+                                <td>{{ pd.base_score }}</td>
+                                <td>{{ pd.applied_weight }}%</td>
+                                <td><strong>{{ pd.weighted_score }}</strong></td>
+                                <td>{{ pd.explanation }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="scoring-card" style="margin: 0" *ngIf="d.eligibilityDetails?.length">
+                    <h4>ارزیابی شروط احراز صلاحیت</h4>
+                    <table class="scoring-table">
+                        <thead>
+                            <tr>
+                                <th>شرط</th>
+                                <th>وضعیت</th>
+                                <th>علت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let ed of d.eligibilityDetails">
+                                <td>{{ ed.rule_title }}</td>
+                                <td><span class="scoring-badge" [class.is-success]="ed.passed" [class.is-danger]="!ed.passed">{{ ed.passed ? 'تأیید' : 'عدم احراز' }}</span></td>
+                                <td>{{ ed.failure_reason || '—' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="scoring-card no-print" style="margin: 0">
+                    <h4>ثبت پیشنهاد اصلاح دستی</h4>
+                    <div class="scoring-form-grid">
+                        <label>
+                            <span>نوع اصلاح</span>
+                            <select pInputText [(ngModel)]="overrideForm.overrideType">
+                                <option value="total_score">امتیاز کل</option>
+                                <option value="eligibility">وضعیت صلاحیت</option>
+                                <option value="capacity_priority">اولویت ظرفیت</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>مقدار جدید</span>
+                            <input pInputText [(ngModel)]="overrideForm.newValue" />
+                        </label>
+                        <label>
+                            <span>دلیل اصلاح *</span>
+                            <input pInputText [(ngModel)]="overrideForm.reason" placeholder="دلیل مستند..." />
+                        </label>
+                        <div>
+                            <button pButton type="button" class="p-button-sm admin-primary" label="ارسال پیشنهاد اصلاح" (click)="submitOverride()" [disabled]="busy"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </p-dialog>
+    </div>
+</loan-page-frame>

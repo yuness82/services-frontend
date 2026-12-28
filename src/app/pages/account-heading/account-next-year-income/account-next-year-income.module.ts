@@ -24,6 +24,7 @@ import { AccountNextYearIncomeListComponent } from './components/list/list.compo
 import { AccountNextYearIncomeRoutingModule } from './account-next-year-income-route.module';
 import { OrganFinderModule } from '@/components/organ-finder/organ-finder.module'; 
 import { OrganSelectModule } from '@/components/organ-select/organ-select.module';
+import { AccountHeadingActivityComponent } from '../account-heading-activity.component';
 
 
 @NgModule({
@@ -34,6 +35,7 @@ import { OrganSelectModule } from '@/components/organ-select/organ-select.module
     ],
     imports: [
         CommonModule,
+        AccountHeadingActivityComponent,
         DynamicTableModule,
         ReactiveFormsModule,
         TableModule,

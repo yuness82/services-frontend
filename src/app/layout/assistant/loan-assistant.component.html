@@ -1,0 +1,87 @@
+<div class="la-launcher no-print">
+    <button
+        pButton
+        type="button"
+        class="la-fab"
+        [attr.aria-expanded]="open"
+        aria-label="دستیار هوشمند سازمانی"
+        (click)="toggle()"
+        pTooltip="دستیار هوشمند سازمانی"
+        tooltipPosition="right"
+    >
+        <i class="pi" [ngClass]="open ? 'pi-times' : 'pi-sparkles'"></i>
+        <span>دستیار هوشمند</span>
+    </button>
+</div>
+
+<section *ngIf="open" dir="rtl" class="la-drawer no-print" aria-label="پنجره دستیار هوشمند سازمانی">
+    <header class="la-header">
+        <div class="la-header-title">
+            <span class="la-badge-icon"><i class="pi pi-sparkles"></i></span>
+            <div>
+                <strong>دستیار هوشمند سازمانی</strong>
+                <small>پشتیبانی برخط · سامانه جامع خدمات رفاهی</small>
+            </div>
+        </div>
+        <div class="la-header-actions">
+            <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-plus" pTooltip="گفتگوی جدید" (click)="resetConversation()"></button>
+            <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-history" pTooltip="سابقه گفتگوها" (click)="historyOpen = !historyOpen"></button>
+            <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-question-circle" pTooltip="راهنمای سریع" (click)="toggleTour()"></button>
+            <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-times" (click)="toggle()"></button>
+        </div>
+    </header>
+
+    <div *ngIf="tourActive" class="la-tour-card">
+        <strong>{{ tourSteps[tourStep].title }}</strong>
+        <p>{{ tourSteps[tourStep].body }}</p>
+        <div class="la-tour-actions">
+            <span>{{ tourStep + 1 }} / {{ tourSteps.length }}</span>
+            <button pButton type="button" class="p-button-sm" [label]="tourStep === tourSteps.length - 1 ? 'پایان' : 'بعدی'" (click)="nextTourStep()"></button>
+        </div>
+    </div>
+
+    <div *ngIf="historyOpen" class="la-history-list">
+        <div *ngIf="!conversations.length" class="la-history-empty">گفتگوی ذخیره‌شده‌ای یافت نشد.</div>
+        <button *ngFor="let c of conversations" type="button" class="la-history-item" (click)="openConversation(c.id)">
+            <i class="pi pi-comments"></i>
+            <span>{{ c.title }}</span>
+        </button>
+    </div>
+
+    <div #messagesContainer class="la-messages">
+        <div *ngFor="let m of messages" class="la-msg" [class.is-user]="m.sender === 'user'" [class.is-assistant]="m.sender === 'assistant'">
+            <div class="la-bubble">
+                <div class="la-text" [class.is-typing]="m.streaming">{{ m.text || (m.streaming ? 'در حال پردازش...' : '') }}</div>
+                <div *ngIf="m.citations?.length" class="la-citations">
+                    <span class="la-cit-label"><i class="pi pi-book"></i> مستندات:</span>
+                    <span *ngFor="let c of m.citations" class="la-cit-pill">{{ c.title }}</span>
+                </div>
+                <div *ngIf="m.navs?.length" class="la-navs">
+                    <button *ngFor="let n of m.navs" type="button" class="la-nav-btn" (click)="navigate(n.route)">
+                        <i class="pi pi-arrow-up-left"></i>
+                        <span>{{ n.title }}</span>
+                    </button>
+                </div>
+                <span class="la-time">{{ m.timestamp }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="la-prompts">
+        <button *ngFor="let q of quickPrompts" type="button" class="la-prompt-chip" [disabled]="sending" (click)="send(q)">
+            {{ q }}
+        </button>
+    </div>
+
+    <form class="la-input-bar" (ngSubmit)="send()">
+        <input
+            pInputText
+            type="text"
+            [(ngModel)]="inputText"
+            name="assistantPrompt"
+            [disabled]="sending"
+            placeholder="پرسش خود را بنویسید..."
+        />
+        <button pButton type="submit" icon="pi pi-send" [loading]="sending" [disabled]="sending || !inputText.trim()"></button>
+    </form>
+</section>

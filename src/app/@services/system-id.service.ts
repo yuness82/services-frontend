@@ -15,6 +15,7 @@ interface ResourceMenuItem extends MenuItem {
 export class SystemResourceService {
     private systemResources: ResourceMenuItem[] = [];
     private selectedResourceDetails?: ResourceDetailType;
+    readonly resources$ = new BehaviorSubject<ResourceMenuItem[]>([]);
     resourceSame = new BehaviorSubject<boolean | null>(null);
 
     constructor(private readonly location: Location) {}
@@ -34,7 +35,37 @@ export class SystemResourceService {
     setSystemResources(resources: ResourceMenuItem[]): void {
         this.systemResources = resources;
         this.selectedResourceDetails = undefined;
+        this.resources$.next(resources);
         this.resourceSame.next(null);
+    }
+
+    getBreadcrumbTrail(url: string): MenuItem[] {
+        const path = (url || '/').split(/[?#]/)[0].replace(/\/$/, '') || '/';
+        let bestMatch: { length: number; trail: MenuItem[] } | null = null;
+
+        const walk = (items: ResourceMenuItem[], ancestors: MenuItem[]): void => {
+            for (const item of items) {
+                const label = item.label?.trim();
+                const link = typeof item.routerLink === 'string'
+                    ? item.routerLink.split(/[?#]/)[0].replace(/\/$/, '') || '/'
+                    : undefined;
+                const nextTrail = label
+                    ? [...ancestors, link ? { label, routerLink: link } : { label }]
+                    : ancestors;
+
+                if (link && (path === link || (link !== '/' && path.startsWith(link + '/')))) {
+                    if (!bestMatch || link.length > bestMatch.length) {
+                        bestMatch = { length: link.length, trail: nextTrail };
+                    }
+                }
+                if (item.items?.length) {
+                    walk(item.items, nextTrail);
+                }
+            }
+        };
+
+        walk(this.systemResources, []);
+        return bestMatch?.trail ?? [];
     }
 
     setSelectedResourceDetails(resource: ResourceDetailType): void {

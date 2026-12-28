@@ -2,7 +2,9 @@
 
 /****************** Rule_Fee_Rate_TYPES *******************/
 class AttributeDefinitionFilter {
-  dataType?: number;
+  dataType?: number | string;
+  code?: string;
+  displayName?: string;
 }
 
 class AttributeDefinitionDataValueModel {

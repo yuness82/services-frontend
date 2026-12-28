@@ -8,7 +8,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
     imports: [CommonModule, PanelModule, ProgressBarModule],
     template: `<section class="enterprise-page" dir="rtl" [attr.aria-busy]="loading">
         <p-panel><ng-template pTemplate="header"><header class="page-heading">
-            <span class="eyebrow">سامانه وام کارکنان</span>
+            <span class="eyebrow">سامانه جامع خدمات رفاهی</span>
             <h1>{{ title }}</h1>
             <p *ngIf="description">{{ description }}</p>
         </header></ng-template>

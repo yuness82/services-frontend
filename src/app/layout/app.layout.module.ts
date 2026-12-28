@@ -9,6 +9,7 @@ import { BadgeModule } from 'primeng/badge';
 import { BlockUIModule } from 'primeng/blockui';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { DialogModule } from 'primeng/dialog';
 import { DividerModule } from 'primeng/divider';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { InputTextModule } from 'primeng/inputtext';
@@ -27,6 +28,9 @@ import { AppSidebarComponent } from "./sidebar/app.sidebar.component";
 import { AppTopBarComponent } from './topbar/app.topbar.component';
 import { MenubarModule } from 'primeng/menubar';
 import { BreadcrumbComponent } from '../foundation/ui/breadcrumb.component';
+import { BrandIntroOverlayComponent } from '../foundation/ui/diamond-logo/brand-intro-overlay.component';
+import { DiamondLogoComponent } from '../foundation/ui/diamond-logo/diamond-logo.component';
+import { LoanAssistantComponent } from './assistant/loan-assistant.component';
 
 
 @NgModule({
@@ -40,6 +44,9 @@ import { BreadcrumbComponent } from '../foundation/ui/breadcrumb.component';
     ],
     imports: [
         BreadcrumbComponent,
+        DiamondLogoComponent,
+        BrandIntroOverlayComponent,
+        LoanAssistantComponent,
         PanelMenuModule,
         BrowserModule,
         FormsModule,
@@ -56,6 +63,7 @@ import { BreadcrumbComponent } from '../foundation/ui/breadcrumb.component';
         MenuModule,
         BadgeModule,
         CardModule,
+        DialogModule,
         DividerModule,
         ButtonModule,
         TooltipModule,

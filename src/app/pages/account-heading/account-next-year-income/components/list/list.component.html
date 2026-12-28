@@ -1,23 +1,10 @@
+﻿<aja-account-heading-activity [accountTypeId]="50108"></aja-account-heading-activity>
 <aja-dynamic-filter [formOptions]="formOptions" (onFormReset)="onFormReset($event)" pageTitle="فیلتر"
-    (onFilterForm)="onFilterData($event)"></aja-dynamic-filter>
+    (onFilterForm)="onFilterData($event)">
+    <button filter-extra-actions pButton type="button" icon="pi pi-plus" class="p-button-sm"
+        label="ایجاد" (click)="handleClickAddEdit(0)"></button>
+</aja-dynamic-filter>
 <p-panel>
-
-
-    <div class="w-full flex justify-content-center mb-2">
-
-        <button pButton class="p-button p-button-outlined ml-2" (click)='handleClickAddEdit(0)'>اطلاعات جدید
-            /F3</button>
-
-
-        <button pButton class="p-button p-button-warning p-button-outlined ml-2" (click)="handleEdit()"
-            [disabled]="!actionButtons.edit">ویرایش اطلاعات /
-            F4</button>
-
-        <button pButton class="p-button p-button-danger p-button-outlined ml-2"
-            (click)="deleteEntity(selectedAccountNextYearIncome)" [disabled]="!actionButtons.remove">
-            حذف اطلاعات / F6</button>
-
-    </div>
 
     <ng-template pTemplate="header">
         <span class="w-full flex justify-between">
@@ -29,11 +16,11 @@
         <aja-dynamic-table  (onLazyLoad)="tablePagination.onLazyLoad($event)" [total]="tableData?.total ?? 0"
             [tableData]="tableData?.data" [customSort]="true" [loading]="loading" [loadingIcon]="'pi-circle-o-notch'"
             selectionMode="single" [(selection)]="selectedAccountNextYearIncome" (onRowSelect)="onRowSelect($event)"
-            (onRowUnselect)="onRowSelect($event)" (onSort)="onSortChange()" [lazy]="true" [paginator]="true" [rows]="5" [rowsPerPageOptions]="[5,10,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false">
+            (onRowUnselect)="onRowSelect($event)" (onSort)="onSortChange()" [lazy]="true" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10,20,50,100]" [scrollable]="true" scrollHeight="600px" [restoreQueryParams]="false" [lazyLoadOnInit]="false">
             <ng-template pTemplate="header">
                 <tr>
                     <th>
-                        <span>#</span>
+                        <span>ردیف</span>
                     </th>
 
                     <th pSortableColumn="account_code_id">
@@ -51,7 +38,9 @@
                     <th pSortableColumn="account_year">
                         <span> سال<p-sortIcon field="account_year"></p-sortIcon></span>
                     </th>
-
+                    <th>
+                        <span>عملیات</span>
+                    </th>
 
                 </tr>
             </ng-template>
@@ -63,7 +52,14 @@
                     <td>{{ data.installmentDetailsName }}</td>
                     <td>{{ data.dbCodeName }}</td>
                     <td>{{ data.accountYear }}</td>
-
+                    <td>
+                        <div class="flex align-items-center gap-2">
+                            <button pButton type="button" icon="pi pi-pencil" class="p-button-sm" label="ویرایش"
+                                (click)="$event.stopPropagation(); handleClickAddEdit(data.id)"></button>
+                            <button pButton type="button" icon="pi pi-trash" class="p-button-sm p-button-outlined p-button-danger"
+                                label="حذف" (click)="$event.stopPropagation(); deleteEntity(data)"></button>
+                        </div>
+                    </td>
                 </tr>
             </ng-template>
         </aja-dynamic-table>

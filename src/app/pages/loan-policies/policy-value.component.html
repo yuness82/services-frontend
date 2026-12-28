@@ -1,21 +1,32 @@
 <ng-container [ngSwitch]="node.kind">
     <div *ngSwitchCase="'object'" class="policy-nested-grid">
         <ng-container *ngFor="let e of entries; trackBy: trackEntry">
-            <div class="policy-nested-field">
-                <label *ngIf="node.optional?.includes(e.key)"
-                    ><p-checkbox
-
+            <div
+                class="policy-nested-field"
+                [class.policy-nested-field-wide]="e.node.kind === 'array' || e.node.kind === 'object'"
+            >
+                <div *ngIf="node.optional?.includes(e.key)" class="policy-optional-select">
+                    <label [for]="path + '-opt-' + e.key">{{ e.node.label }}</label>
+                    <p-dropdown
+                        [inputId]="path + '-opt-' + e.key"
                         [ngModel]="has(e.key)"
                         [disabled]="disabled"
-                        (onChange)="optional(e.key, $event.checked)"
-                     [binary]="true" [ngModelOptions]="{standalone:true}"></p-checkbox>
-                    تعریف {{ e.node.label }}</label
-                >
+                        [options]="optionalChoices"
+                        optionLabel="label"
+                        optionValue="value"
+                        [autoDisplayFirst]="false"
+                        (ngModelChange)="optional(e.key, $event)"
+                        [ngModelOptions]="{ standalone: true }"
+                        [style]="{ width: '100%' }"
+                    ></p-dropdown>
+                </div>
                 <loan-policy-value
                     *ngIf="!node.optional?.includes(e.key) || has(e.key)"
                     [node]="e.node"
                     [value]="value?.[e.key]"
                     [path]="path + '-' + e.key"
+                    [fieldKey]="e.key"
+                    [dynamicChoices]="dynamicChoices"
                     [label]="e.node.label || e.key"
                     [disabled]="disabled"
                     (valueChange)="set(e.key, $event)"
@@ -32,36 +43,40 @@
             *ngFor="let item of rows(); let i = index; trackBy: track"
             class="policy-array-row"
         >
-            <div class="admin-result-tools">
+            <div class="policy-array-row-header">
                 <strong>{{ label }} · ردیف {{ i + 1 }}</strong>
-                <div>
+                <div class="policy-array-row-actions">
                     <button pButton
                         type="button"
+                        icon="pi pi-arrow-up"
+                        class="p-button-sm p-button-outlined p-button-secondary"
                         (click)="move(i, -1)"
                         [disabled]="disabled || i === 0"
                         [attr.aria-label]="'بالابردن ردیف ' + (i + 1)"
-                    >
-                        ↑</button
-                    ><button pButton
+                    ></button>
+                    <button pButton
                         type="button"
+                        icon="pi pi-arrow-down"
+                        class="p-button-sm p-button-outlined p-button-secondary"
                         (click)="move(i, 1)"
                         [disabled]="disabled || i === rows().length - 1"
                         [attr.aria-label]="'پایین‌بردن ردیف ' + (i + 1)"
-                    >
-                        ↓</button
-                    ><button pButton
+                    ></button>
+                    <button pButton
                         type="button"
+                        class="p-button-sm p-button-outlined p-button-danger"
+                        icon="pi pi-trash"
+                        label="حذف ردیف"
                         (click)="remove(i)"
                         [disabled]="disabled"
-                    >
-                        کنارگذاشتن ردیف
-                    </button>
+                    ></button>
                 </div>
             </div>
             <loan-policy-value
                 [node]="node.item!"
                 [value]="item"
                 [path]="path + '-' + i"
+                [dynamicChoices]="dynamicChoices"
                 [label]="label + '؛ ردیف ' + (i + 1)"
                 [disabled]="disabled"
                 (valueChange)="row(i, $event)"
@@ -69,15 +84,19 @@
         </article>
         <button pButton
             type="button"
+            class="p-button-sm p-button-outlined"
+            icon="pi pi-plus"
+            [label]="'افزودن ردیف ' + label"
             (click)="add()"
             [disabled]="disabled || rows().length >= 200"
-        >
-            افزودن ردیف {{ label }}
-        </button>
+        ></button>
     </section>
     <div *ngSwitchDefault>
         <label [for]="path"
-            >{{ label }} <span aria-hidden="true">*</span></label
+            ><span class="field-label"
+                >{{ label }}
+                <span class="required-star" aria-hidden="true">*</span></span
+            ></label
         >
         <p-dropdown
             *ngIf="node.kind === 'boolean'"
@@ -112,12 +131,39 @@
             [disabled]="disabled"
         />
         <input pInputText
-            *ngIf="node.kind === 'decimal' || node.kind === 'text'"
+            #decInput
+            *ngIf="node.kind === 'decimal'"
             [id]="path"
             [attr.aria-invalid]="invalid"
             [attr.aria-describedby]="path + '-error'"
-            [attr.inputmode]="node.kind === 'decimal' ? 'decimal' : null"
-            [dir]="node.kind === 'decimal' ? 'ltr' : 'auto'"
+            inputmode="decimal"
+            dir="ltr"
+            [value]="formatDecimal(value)"
+            (input)="emitDecimal(decInput)"
+            [disabled]="disabled"
+        />
+        <p-dropdown
+            *ngIf="node.kind === 'text' && textChoices as opts"
+            [inputId]="path"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="path + '-error'"
+            [ngModel]="value"
+            (ngModelChange)="valueChange.emit($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled"
+            [options]="opts"
+            optionLabel="label"
+            optionValue="value"
+            [autoDisplayFirst]="false"
+            [filter]="true"
+            [style]="{ width: '100%' }"
+        ></p-dropdown>
+        <input pInputText
+            *ngIf="node.kind === 'text' && !textChoices"
+            [id]="path"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="path + '-error'"
+            dir="auto"
             [ngModel]="value"
             (ngModelChange)="valueChange.emit($event)"
             [ngModelOptions]="{ standalone: true }"

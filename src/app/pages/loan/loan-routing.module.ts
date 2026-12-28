@@ -6,7 +6,7 @@ import { NonPaymentListComponent } from "./non-payment/components/list/list.comp
 import { NonPaymentModifyCreateComponent } from "./non-payment/components/modify-create/modify-create.component";
 import { AuthGuard } from "@/@services/auth.guard";
 const routes: Routes = [
-  {path:'configuration/workflow-templates',loadComponent:()=>import('../workflow-templates/workflow.component').then(m=>m.WorkflowComponent),canActivate:[AuthGuard],canDeactivate:[(component:{canLeave():boolean})=>component.canLeave()]},
+  {path:'configuration/workflow-templates',loadComponent:()=>import('../workflow-templates/workflow.component').then(m=>m.WorkflowComponent),canActivate:[AuthGuard],canDeactivate:[(component:{canLeave():boolean|Promise<boolean>})=>component.canLeave()]},
   {path:'configuration/workflow-posts',loadComponent:()=>import('../workflow-templates/organization-posts.component').then(m=>m.OrganizationPostsComponent),canActivate:[AuthGuard]},
   {path:'configuration/debt-codes',loadComponent:()=>import('../loan-catalog/debt-codes.component').then(m=>m.DebtCodesComponent),canActivate:[AuthGuard]},
   {path:'applications/guarantees',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),data:{audience:'guarantor'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
@@ -20,8 +20,17 @@ const routes: Routes = [
   {path:'applications/new-draft',loadComponent:()=>import('../application-drafts/create-draft.component').then(m=>m.CreateDraftComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'applications/drafts/:id',loadComponent:()=>import('../application-drafts/application-draft.component').then(m=>m.ApplicationDraftComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'applications',loadComponent:()=>import('../application-journey/journey.component').then(m=>m.JourneyComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'dashboard',loadComponent:()=>import('../loan-portal/portal.component').then(m=>m.PortalComponent),canActivate:[AuthGuard]},
+  {path:'management-dashboard',loadComponent:()=>import('../loan-management-dashboard/management-dashboard.component').then(m=>m.ManagementDashboardComponent),canActivate:[AuthGuard]},
+  {path:'accounting-budget',loadComponent:()=>import('../accounting-budget/funding-sources.component').then(m=>m.FundingSourcesComponent),canActivate:[AuthGuard]},
+  {path:'accounting-budget/funding',loadComponent:()=>import('../accounting-budget/funding-sources.component').then(m=>m.FundingSourcesComponent),canActivate:[AuthGuard]},
+  {path:'accounting-budget/funding/:tab',loadComponent:()=>import('../accounting-budget/funding-sources.component').then(m=>m.FundingSourcesComponent),canActivate:[AuthGuard]},
+  {path:'accounting-budget/:tab',loadComponent:()=>import('../accounting-budget/accounting-budget.component').then(m=>m.AccountingBudgetComponent),canActivate:[AuthGuard]},
   {path:'configuration/review-cases',loadComponent:()=>import('../review-workflow/review.component').then(m=>m.ReviewComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'configuration/formula-definitions',loadComponent:()=>import('../versioned-formulas/formula.component').then(m=>m.FormulaComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
+  {path:'configuration/formula-variables',loadComponent:()=>import('../versioned-formulas/formula-variables-page.component').then(m=>m.FormulaVariablesPageComponent),canActivate:[AuthGuard]},
+  {path:'configuration/scoring',loadComponent:()=>import('../loan-scoring/scoring.component').then(m=>m.ScoringComponent),canActivate:[AuthGuard]},
+  {path:'configuration/scoring/:tab',loadComponent:()=>import('../loan-scoring/scoring.component').then(m=>m.ScoringComponent),canActivate:[AuthGuard]},
   {path:'configuration/loan-policies/:id/review',loadComponent:()=>import('../loan-policies/policy-review.component').then(m=>m.PolicyReviewComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'configuration/loan-policies',loadComponent:()=>import('../loan-policies/policy.component').then(m=>m.PolicyComponent),canActivate:[AuthGuard],canDeactivate:[protectEdits]},
   {path:'configuration/loan-groups',loadComponent:()=>import('../loan-catalog/catalog.component').then(m=>m.CatalogComponent),data:{catalogKind:'groups'},canActivate:[AuthGuard],canDeactivate:[protectEdits]},
