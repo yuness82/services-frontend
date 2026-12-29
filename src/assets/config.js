@@ -1,4 +1,5 @@
-window['apiUrl'] = "https://192.168.70.3:3009/"
-window['fileUploaderUrl'] = "https://192.168.70.3:3006/"
-window['oauthApiUrl'] = "https://192.168.70.3:4000/api/"
-window['originOauthApiUrl'] = "https://192.168.70.3:4000/"
+window['apiUrl'] = "http://localhost:3009/";
+window['fileUploaderUrl'] = "http://localhost:3006/";
+window['oauthApiUrl'] = "http://localhost:4000/api/";
+window['originOauthApiUrl'] = "http://localhost:4000/";
+window['frontUrl'] = "http://localhost:4214";

@@ -133,7 +133,7 @@ export class LoanAssistantComponent implements OnInit, OnDestroy {
         this.messages = [
             {
                 sender: 'assistant',
-                text: 'سلام! من دستیار هوشمند سازمانی سامانه جامع خدمات رفاهی هستم. سوال خود را درباره وام‌ها، بودجه، عملکرد معاونت‌ها، امتیازبندی یا گردش‌کار بپرسید.',
+                text: 'سلام! من «همیار» دستیار هوشمند سازمانی سامانه جامع خدمات رفاهی هستم. سوال خود را درباره وام‌ها، بودجه، عملکرد معاونت‌ها، امتیازبندی یا گردش‌کار بپرسید.',
                 timestamp: this.nowTime(),
             },
         ];
@@ -287,6 +287,11 @@ export class LoanAssistantComponent implements OnInit, OnDestroy {
     navigate(route: string): void {
         this.open = false;
         void this.router.navigateByUrl(route);
+    }
+
+    openAdminPanel(): void {
+        this.open = false;
+        window.open('/ai-admin/', '_blank', 'noopener');
     }
 
     private nowTime(): string {

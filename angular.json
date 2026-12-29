@@ -117,9 +117,7 @@
                     "builder": "@angular-devkit/build-angular:dev-server",
                     "options": {
                         "browserTarget": "sakai-ng:build",
-                        "ssl": true,
-                        "sslKey": "src/assets/crt/ssl.key",
-                        "sslCert": "src/assets/crt/ssl.crt"
+                        "ssl": false
                     },
                     "configurations": {
                         "production": {

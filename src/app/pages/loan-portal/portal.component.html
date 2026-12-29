@@ -24,7 +24,6 @@
                     <p>آخرین به‌روزرسانی اطلاعات: {{ data.overview?.lastUpdatedAt | persianTimestamp }}</p>
                 </div>
                 <div class="workspace-actions">
-                    <button pButton type="button" icon="pi pi-plus" label="ثبت درخواست جدید" class="p-button-sm" style="background: #0d9488; border-color: #0d9488" (click)="navigate('/loan/applications/new-draft')"></button>
                     <button pButton type="button" icon="pi pi-refresh" label="بروزرسانی" class="p-button-sm p-button-outlined" style="color: #fff; border-color: rgba(255,255,255,0.45)" (click)="loadDashboard()"></button>
                 </div>
             </header>
@@ -37,7 +36,7 @@
             <div class="portal-alerts" *ngIf="data.alerts?.length">
                 <div *ngFor="let a of data.alerts" class="portal-alert-row" [ngClass]="a.severity">
                     <span><strong>{{ a.title }}</strong></span>
-                    <button pButton type="button" class="p-button-sm p-button-outlined" [label]="a.actionLabel" (click)="goSection(a.route)"></button>
+                    <button *ngIf="a.actionLabel" pButton type="button" class="p-button-sm p-button-outlined" [label]="a.actionLabel" (click)="goSection(a.route)"></button>
                 </div>
             </div>
 
@@ -258,7 +257,7 @@
                 <div class="portal-card">
                     <div class="portal-card-header"><h3>دسترسی سریع</h3></div>
                     <div class="portal-quick-actions">
-                        <button type="button" class="portal-action-tile" (click)="navigate('/loan/applications/new-draft')"><i class="pi pi-plus"></i><span>ثبت درخواست جدید</span></button>
+                        <button type="button" class="portal-action-tile" (click)="openNewRequestModal()"><i class="pi pi-plus"></i><span>ثبت درخواست جدید</span></button>
                         <button type="button" class="portal-action-tile" (click)="goSection('installments')"><i class="pi pi-wallet"></i><span>برنامه اقساط</span></button>
                         <button type="button" class="portal-action-tile" (click)="goSection('scoring')"><i class="pi pi-chart-bar"></i><span>جزئیات امتیازبندی</span></button>
                         <button type="button" class="portal-action-tile" (click)="navigate('/loan/applications/evidence')"><i class="pi pi-folder"></i><span>مدارک من</span></button>
@@ -437,7 +436,7 @@
                                         class="p-button-sm admin-primary"
                                         label="ثبت درخواست"
                                         [disabled]="!(l.canApply ?? l.recommended)"
-                                        (click)="navigate('/loan/applications/new-draft')"
+                                        (click)="openNewRequestModal(l)"
                                     ></button>
                                 </td>
                             </tr>
@@ -537,4 +536,130 @@
             </section>
         </ng-container>
     </div>
+
+    <!-- NEW LOAN REQUEST MODAL -->
+    <p-dialog
+        [(visible)]="requestModalOpen"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [dismissableMask]="!requestModalLoading"
+        [closable]="!requestModalLoading"
+        styleClass="portal-request-dialog"
+        [style]="{ width: 'min(94vw, 720px)' }"
+    >
+        <ng-template pTemplate="header">
+            <div class="portal-modal-header" dir="rtl">
+                <div class="portal-modal-icon"><i class="pi pi-file-edit"></i></div>
+                <div>
+                    <h3>ثبت درخواست تسهیلات جدید</h3>
+                    <p>تکمیل اطلاعات اولیه، ثبت پیش‌نویس و ارسال به گردش کار</p>
+                </div>
+            </div>
+        </ng-template>
+
+        <div class="portal-modal-body" dir="rtl">
+            <div *ngIf="selectedAvailableLoan" class="portal-modal-loan-banner">
+                <div>
+                    <span class="portal-modal-banner-tag">تسهیلات انتخاب‌شده</span>
+                    <strong>{{ selectedAvailableLoan.title }}</strong>
+                </div>
+                <div class="portal-modal-banner-stats">
+                    <span *ngIf="selectedAvailableLoan.maximumAmount">سقف: <strong>{{ money(selectedAvailableLoan.maximumAmount) }}</strong></span>
+                    <span *ngIf="selectedAvailableLoan.repaymentDuration">مدت: <strong>{{ selectedAvailableLoan.repaymentDuration }} ماه</strong></span>
+                    <span>نرخ سود: <strong>{{ selectedAvailableLoan.interestRate }}%</strong></span>
+                </div>
+            </div>
+
+            <div *ngIf="requestModalError" class="portal-alert-row error" role="alert">
+                <span><i class="pi pi-exclamation-triangle"></i> {{ requestModalError }}</span>
+            </div>
+
+            <form #reqForm="ngForm" (ngSubmit)="submitNewRequestModal(reqForm.valid === true)" *ngIf="!createdDraft">
+                <div class="portal-modal-section">
+                    <div class="portal-modal-section-title">
+                        <span><i class="pi pi-wallet"></i> نوع وام</span>
+                        <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-refresh" label="بروزرسانی" (click)="loadModalLoanTypes()" [disabled]="requestTypesLoading"></button>
+                    </div>
+                    <p-dropdown
+                        inputId="modal-loan-type"
+                        name="modalLoanType"
+                        [(ngModel)]="requestInput.loanTypeRef"
+                        required
+                        [options]="requestLoanTypeChoices"
+                        optionLabel="label"
+                        optionValue="value"
+                        [autoDisplayFirst]="false"
+                        [filter]="true"
+                        placeholder="انتخاب نوع وام..."
+                        [style]="{ width: '100%' }"
+                        appendTo="body"
+                        [disabled]="requestModalLoading || requestTypesLoading"
+                    ></p-dropdown>
+                    <small *ngIf="requestTypesLoading" class="portal-modal-hint">در حال دریافت انواع وام مجاز…</small>
+                </div>
+
+                <div class="portal-modal-section">
+                    <div class="portal-modal-section-title">
+                        <span><i class="pi pi-id-card"></i> مشخصات متقاضی و ذی‌نفع</span>
+                    </div>
+                    <loan-employee-profile [people]="requestPeople"></loan-employee-profile>
+                    <div class="portal-modal-grid" style="margin-top: 0.75rem">
+                        <label class="portal-modal-field">
+                            <span>ذی‌نفع تسهیلات</span>
+                            <p-dropdown
+                                name="modalBeneficiaryKind"
+                                [(ngModel)]="requestInput.beneficiary.kind"
+                                [options]="beneficiaryChoices"
+                                optionLabel="label"
+                                optionValue="value"
+                                [style]="{ width: '100%' }"
+                                appendTo="body"
+                                [disabled]="requestModalLoading"
+                            ></p-dropdown>
+                        </label>
+                        <div class="portal-modal-field">
+                            <loan-jalali-date-input
+                                label="تاریخ محاسبه"
+                                [value]="requestInput.calculationDate"
+                                [required]="true"
+                                [disabled]="requestModalLoading"
+                                (valueChange)="requestInput.calculationDate = $event"
+                            ></loan-jalali-date-input>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="portal-modal-section">
+                    <label class="portal-modal-field">
+                        <span>توضیحات درخواست (اختیاری)</span>
+                        <textarea
+                            pInputTextarea
+                            name="modalNotes"
+                            [(ngModel)]="requestInput.notes"
+                            rows="3"
+                            maxlength="1000"
+                            placeholder="در صورت نیاز توضیحات تکمیلی خود را وارد کنید..."
+                            [disabled]="requestModalLoading"
+                        ></textarea>
+                    </label>
+                </div>
+
+                <div class="portal-modal-footer">
+                    <button pButton type="button" class="p-button-outlined p-button-secondary p-button-sm" label="انصراف" (click)="closeNewRequestModal(false)" [disabled]="requestModalLoading"></button>
+                    <button pButton type="submit" class="p-button-sm admin-primary" icon="pi pi-check" label="ثبت پیش‌نویس درخواست" [loading]="requestModalLoading" [disabled]="reqForm.valid !== true || requestModalLoading"></button>
+                </div>
+            </form>
+
+            <div *ngIf="createdDraft" class="portal-modal-success">
+                <div class="portal-modal-success-icon"><i class="pi pi-check-circle"></i></div>
+                <h4>پیش‌نویس درخواست با موفقیت ثبت شد</h4>
+                <p>اکنون می‌توانید درخواست را به گردش کار ارسال کنید تا فرآیند بررسی و تأیید آغاز شود، یا پیش‌نویس را ذخیره و بعداً تکمیل نمایید.</p>
+                <div class="portal-modal-footer" style="justify-content: center">
+                    <button pButton type="button" class="p-button-outlined p-button-sm" label="ذخیره و بستن" (click)="closeNewRequestModal(true)" [disabled]="requestModalLoading"></button>
+                    <button pButton type="button" class="p-button-sm admin-primary" icon="pi pi-send" label="ارسال و شروع گردش درخواست" (click)="startModalJourney()" [loading]="requestModalLoading"></button>
+                </div>
+            </div>
+        </div>
+    </p-dialog>
 </loan-page-frame>

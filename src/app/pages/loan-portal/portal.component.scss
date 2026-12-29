@@ -381,3 +381,168 @@
     border: 1px dashed #cbd5e1;
     padding: 1rem;
 }
+
+.portal-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+
+    h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f2d4a;
+    }
+
+    p {
+        margin: 0.15rem 0 0;
+        font-size: 0.78rem;
+        color: #64748b;
+    }
+}
+
+.portal-modal-icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f2d4a, #0d9488);
+    color: #ffffff;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.portal-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-top: 0.35rem;
+}
+
+.portal-modal-loan-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0.85rem;
+    background: linear-gradient(135deg, #f0fdfa, #eff6ff);
+    border: 1px solid #99f6e4;
+
+    strong {
+        color: #0f2d4a;
+        font-size: 0.95rem;
+    }
+}
+
+.portal-modal-banner-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #0f766e;
+    background: #ccfbf1;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    margin-inline-end: 0.5rem;
+}
+
+.portal-modal-banner-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.portal-modal-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.portal-modal-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #0f2d4a;
+
+    i {
+        color: #0d9488;
+        margin-inline-end: 0.35rem;
+    }
+}
+
+.portal-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+}
+
+.portal-modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+
+    textarea {
+        width: 100%;
+    }
+}
+
+.portal-modal-hint {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.portal-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.portal-modal-success {
+    text-align: center;
+    padding: 1.25rem 0.75rem 0.5rem;
+
+    h4 {
+        margin: 0.6rem 0 0.4rem;
+        color: #065f46;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0 0 1.1rem;
+        color: #475569;
+        font-size: 0.86rem;
+        line-height: 1.7;
+    }
+}
+
+.portal-modal-success-icon {
+    width: 3.4rem;
+    height: 3.4rem;
+    margin: 0 auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 1.65rem;
+}

@@ -23,14 +23,13 @@ const routes: Routes = [
             {
                 path: '',
                 pathMatch: 'full',
-                component: DashboardComponent,
-                canActivate: [AuthGuard],
+                redirectTo: '/loan/dashboard',
             },
 
             {
                 path: 'dashboard',
-                component: DashboardComponent,
-                canActivate: [AuthGuard],
+                pathMatch: 'full',
+                redirectTo: '/loan/dashboard',
             },
 
             {

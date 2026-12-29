@@ -4,26 +4,48 @@
         type="button"
         class="la-fab"
         [attr.aria-expanded]="open"
-        aria-label="دستیار هوشمند سازمانی"
+        aria-label="همیار - دستیار هوشمند سازمانی"
         (click)="toggle()"
-        pTooltip="دستیار هوشمند سازمانی"
+        pTooltip="همیار · دستیار هوشمند سازمانی"
         tooltipPosition="right"
     >
-        <i class="pi" [ngClass]="open ? 'pi-times' : 'pi-sparkles'"></i>
-        <span>دستیار هوشمند</span>
+        <span class="la-fab-orb" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="hamyarGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#67e8f9"/>
+                        <stop offset="55%" stop-color="#ffffff"/>
+                        <stop offset="100%" stop-color="#a5f3fc"/>
+                    </linearGradient>
+                </defs>
+                <path d="M16 3.5L18.7 11.3L26.5 14L18.7 16.7L16 24.5L13.3 16.7L5.5 14L13.3 11.3L16 3.5Z" fill="url(#hamyarGrad)"/>
+                <circle cx="25" cy="7" r="2" fill="#67e8f9"/>
+                <circle cx="7.5" cy="24.5" r="1.6" fill="#a5f3fc"/>
+            </svg>
+        </span>
+        <span class="la-fab-text">
+            <strong>همیار</strong>
+            <small>دستیار هوشمند</small>
+        </span>
     </button>
 </div>
 
-<section *ngIf="open" dir="rtl" class="la-drawer no-print" aria-label="پنجره دستیار هوشمند سازمانی">
+<section *ngIf="open" dir="rtl" class="la-drawer no-print" aria-label="پنجره همیار - دستیار هوشمند سازمانی">
     <header class="la-header">
         <div class="la-header-title">
-            <span class="la-badge-icon"><i class="pi pi-sparkles"></i></span>
+            <span class="la-badge-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 4L18.5 11.5L26 14L18.5 16.5L16 24L13.5 16.5L6 14L13.5 11.5L16 4Z" fill="#67e8f9"/>
+                    <circle cx="24.5" cy="7.5" r="1.8" fill="#ffffff"/>
+                </svg>
+            </span>
             <div>
-                <strong>دستیار هوشمند سازمانی</strong>
-                <small>پشتیبانی برخط · سامانه جامع خدمات رفاهی</small>
+                <strong>همیار · دستیار هوشمند</strong>
+                <small>پاسخ‌گوی هوشمند سامانه جامع خدمات رفاهی</small>
             </div>
         </div>
         <div class="la-header-actions">
+            <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-cog" pTooltip="پنل مدیریت همیار" (click)="openAdminPanel()"></button>
             <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-plus" pTooltip="گفتگوی جدید" (click)="resetConversation()"></button>
             <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-history" pTooltip="سابقه گفتگوها" (click)="historyOpen = !historyOpen"></button>
             <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-question-circle" pTooltip="راهنمای سریع" (click)="toggleTour()"></button>

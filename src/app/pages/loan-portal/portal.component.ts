@@ -1,15 +1,23 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
+import { DialogModule } from 'primeng/dialog';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { SkeletonModule } from 'primeng/skeleton';
 import { apiErrorMessages } from '../../foundation/http/api-error';
+import { EmployeeProfileComponent } from '../../foundation/ui/employee-profile.component';
+import { JalaliDateInputComponent } from '../../foundation/ui/jalali-date-input.component';
 import { PageFrameComponent } from '../../foundation/ui/page-frame.component';
+import { ApplicationPeople, PERSONNEL_PRESENTATION } from '../../foundation/ui/personnel-presentation';
 import { PersianTimestampPipe, jalaliDateOnly } from '../../foundation/ui/persian-presentation';
 import { ReferenceUiModule } from '../../shared/reference-ui.module';
+import { ApplicationDraftClient, DraftView } from '../application-drafts/application-draft.component';
+import type { CreateDraftInput } from '../application-drafts/create-draft.component';
+import { JourneyClient, JourneyCommand } from '../application-journey/journey.client';
 import { PortalClient } from './portal.client';
 
 export type PortalSection =
@@ -30,10 +38,13 @@ export type PortalSection =
         RouterModule,
         ButtonModule,
         ChartModule,
+        DialogModule,
         ProgressBarModule,
         SkeletonModule,
         ReferenceUiModule,
         PageFrameComponent,
+        JalaliDateInputComponent,
+        EmployeeProfileComponent,
         PersianTimestampPipe,
     ],
     templateUrl: './portal.component.html',
@@ -124,6 +135,41 @@ export class PortalComponent implements OnInit {
     ];
 
     private readonly numFmt = new Intl.NumberFormat('fa-IR');
+    private readonly personnel = inject(PERSONNEL_PRESENTATION, { optional: true });
+    private readonly draftClient = inject(ApplicationDraftClient);
+    private readonly journeyClient = inject(JourneyClient);
+
+    // New Loan Request Modal state
+    requestModalOpen = false;
+    requestModalLoading = false;
+    requestTypesLoading = false;
+    requestModalError = '';
+    requestLoanTypes: { id: string; code: string; title: string }[] = [];
+    requestPeople: ApplicationPeople | null = null;
+    selectedAvailableLoan: any = null;
+    createdDraft: DraftView | null = null;
+    createdJourneyId: string | null = null;
+    pendingDraft: { operationId: string; body: CreateDraftInput } | null = null;
+    pendingJourney: JourneyCommand | null = null;
+    requestInput: CreateDraftInput = {
+        initiationChannel: 'employee',
+        employeeRef: '',
+        beneficiary: { kind: 'employee', ref: '' },
+        loanTypeRef: '',
+        calculationDate: '',
+        notes: '',
+    };
+    readonly beneficiaryChoices = [
+        { value: 'employee', label: 'خود کارمند' },
+        { value: 'dependent', label: 'وابسته / مستمری‌بگیر' },
+    ];
+
+    get requestLoanTypeChoices() {
+        return [
+            { value: '', label: 'انتخاب کنید' },
+            ...this.requestLoanTypes.map((t) => ({ value: t.id, label: t.title })),
+        ];
+    }
 
     constructor(
         private readonly client: PortalClient,
@@ -508,5 +554,155 @@ export class PortalComponent implements OnInit {
                 this.error = apiErrorMessages(e).join(' ');
             },
         });
+    }
+
+    openNewRequestModal(loan?: any) {
+        this.selectedAvailableLoan = loan ?? null;
+        this.requestModalOpen = true;
+        this.requestModalError = '';
+        this.requestModalLoading = false;
+        this.createdDraft = null;
+        this.createdJourneyId = null;
+        this.pendingDraft = null;
+        this.pendingJourney = null;
+        this.requestInput = {
+            initiationChannel: 'employee',
+            employeeRef: this.requestPeople?.employee.personRef ?? '',
+            beneficiary: this.requestPeople?.beneficiary
+                ? { kind: 'dependent', ref: this.requestPeople.beneficiary.personRef }
+                : { kind: 'employee', ref: this.requestPeople?.employee.personRef ?? '' },
+            loanTypeRef: '',
+            calculationDate: '',
+            notes: '',
+        };
+
+        if (this.personnel) {
+            this.personnel.own().subscribe({
+                next: (people) => {
+                    this.requestPeople = people;
+                    this.requestInput.employeeRef = people?.employee.personRef ?? '';
+                    this.requestInput.beneficiary = people?.beneficiary
+                        ? { kind: 'dependent', ref: people.beneficiary.personRef }
+                        : { kind: 'employee', ref: this.requestInput.employeeRef };
+                },
+                error: () => {
+                    this.requestPeople = null;
+                },
+            });
+        }
+
+        this.loadModalLoanTypes();
+    }
+
+    loadModalLoanTypes() {
+        this.requestTypesLoading = true;
+        this.journeyClient.loanTypes('applicant').subscribe({
+            next: (r) => {
+                this.requestLoanTypes = r?.items || [];
+                this.requestTypesLoading = false;
+                if (this.selectedAvailableLoan && !this.requestInput.loanTypeRef) {
+                    const match = this.requestLoanTypes.find(
+                        (t) =>
+                            t.id === this.selectedAvailableLoan.loanTypeId ||
+                            t.id === this.selectedAvailableLoan.id ||
+                            t.code === this.selectedAvailableLoan.code ||
+                            t.title === this.selectedAvailableLoan.title,
+                    );
+                    if (match) {
+                        this.requestInput.loanTypeRef = match.id;
+                    }
+                }
+            },
+            error: () => {
+                this.requestLoanTypes = [];
+                this.requestTypesLoading = false;
+                this.requestModalError = 'دریافت فهرست انواع وام با خطا مواجه شد.';
+            },
+        });
+    }
+
+    submitNewRequestModal(valid: boolean) {
+        if (!valid || this.requestModalLoading || this.pendingDraft || this.createdDraft) return;
+        const body: CreateDraftInput = {
+            ...this.requestInput,
+            beneficiary: {
+                ...this.requestInput.beneficiary,
+                ref:
+                    this.requestInput.beneficiary.kind === 'employee'
+                        ? this.requestInput.employeeRef
+                        : this.requestInput.beneficiary.ref,
+            },
+        };
+        this.pendingDraft = { operationId: crypto.randomUUID(), body };
+        this.sendPendingModalDraft();
+    }
+
+    sendPendingModalDraft() {
+        if (!this.pendingDraft || this.requestModalLoading) return;
+        this.requestModalLoading = true;
+        this.requestModalError = '';
+        this.draftClient.create(this.pendingDraft).subscribe({
+            next: (result) => {
+                this.createdDraft = result;
+                this.pendingDraft = null;
+                this.requestModalLoading = false;
+            },
+            error: (e: HttpErrorResponse) => {
+                this.requestModalLoading = false;
+                if (e.status === 400 || e.status === 409) {
+                    this.pendingDraft = null;
+                    this.requestModalError =
+                        e.status === 409
+                            ? 'عملیات یا پیش‌نویس متعارض است؛ پیش‌نویس موجود را از بخش پیش‌نویس‌ها پیگیری کنید.'
+                            : 'ورودی معتبر نیست؛ نوع وام، مشخصات و تاریخ محاسبه را بررسی کنید.';
+                } else {
+                    this.requestModalError =
+                        'ثبت درخواست تأیید نشد؛ لطفاً اتصال را بررسی کرده و دوباره تلاش کنید.';
+                }
+            },
+        });
+    }
+
+    startModalJourney() {
+        if (!this.createdDraft || this.requestModalLoading || this.pendingDraft) return;
+        this.pendingJourney ??= {
+            view: 'applicant',
+            id: null,
+            action: 'create',
+            key: crypto.randomUUID(),
+            body: { draftId: this.createdDraft.id, expectedDraftRevision: this.createdDraft.revision },
+        };
+        this.requestModalLoading = true;
+        this.requestModalError = '';
+        this.journeyClient.execute(this.pendingJourney).subscribe({
+            next: (result) => {
+                this.pendingJourney = null;
+                this.requestModalLoading = false;
+                this.createdJourneyId = result.id;
+                this.requestModalOpen = false;
+                this.success = 'درخواست وام با موفقیت ثبت و به گردش کار ارسال شد.';
+                this.loadDashboard();
+            },
+            error: (e: HttpErrorResponse) => {
+                this.requestModalLoading = false;
+                if (e.status >= 400 && e.status < 500) {
+                    this.pendingJourney = null;
+                    this.requestModalError =
+                        e.status === 409
+                            ? 'گردش این پیش‌نویس یا نسخه آن تغییر کرده است.'
+                            : 'اختیار یا ورودی شروع گردش تأیید نشد؛ پیش‌نویس ذخیره‌شده حفظ شده است.';
+                } else {
+                    this.requestModalError = 'نتیجه شروع گردش نامشخص است؛ دوباره تلاش کنید.';
+                }
+            },
+        });
+    }
+
+    closeNewRequestModal(refresh = false) {
+        this.requestModalOpen = false;
+        if (refresh) {
+            this.success = 'پیش‌نویس درخواست با موفقیت ذخیره شد.';
+            this.loadDashboard();
+        }
     }
 }

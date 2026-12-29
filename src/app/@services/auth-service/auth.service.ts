@@ -61,7 +61,7 @@ export class AuthService {
       const currentUrl = localStorage.getItem('currentUrl');
       localStorage.removeItem('currentUrl');
       return currentUrl?.startsWith('/') && !currentUrl.startsWith('//')
-        ? currentUrl : '/dashboard';
+        ? currentUrl : '/loan/dashboard';
     } catch {
       this.setUser(null);
       await this.userManager.removeUser();
