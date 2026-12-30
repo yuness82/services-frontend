@@ -136,6 +136,14 @@ export class WorkflowComponent implements OnInit {
             .toLocaleLowerCase('fa')
             .trim();
     }
+    trackById(index: number, item: any): string | number {
+        return item?.id ?? index;
+    }
+
+    trackByIndex(index: number): number {
+        return index;
+    }
+
     applyFilter(event: Record<string, any> | null) {
         this.searchCriteria = {
             name: String(event?.['name'] ?? '').trim(),

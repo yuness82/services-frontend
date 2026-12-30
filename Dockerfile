@@ -2,17 +2,16 @@ FROM node:18.12.0-alpine as builder
 
 WORKDIR /app
 
-COPY ./node_modules.zip /app
-
-RUN unzip node_modules.zip && rm node_modules.zip
-
 COPY ./ /app
 
-RUN npm run deploy 
+RUN npm install --force
+
+RUN npm run deploy
 
 FROM nginx:alpine
 
-COPY --from=builder /app/ssl/ssl.conf /etc/nginx/conf.d
+COPY --from=builder /app/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Supply ssl.crt and ssl.key via a read-only runtime mount at /run/secrets/loan-tls.
-COPY --from=builder /app/dist /usr/share/nginx/html 
+COPY --from=builder /app/dist /usr/share/nginx/html/front
+
+EXPOSE 80

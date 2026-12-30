@@ -212,7 +212,7 @@
     overflow: hidden;
     line-height: 1.45;
     font-size: 0.84rem;
-    color: #0f2d4a;
+    color: #153e42;
 }
 
 .scoring-var-meta small {
@@ -270,7 +270,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #0f2d4a;
+    background: #153e42;
     color: #ffffff;
     font-size: 0.78rem;
     font-weight: 700;
@@ -310,14 +310,14 @@
     font-size: 0.9rem !important;
     font-weight: 600;
     border-radius: 0.6rem;
-    background: linear-gradient(135deg, #0f2d4a 0%, #1d4ed8 100%);
-    border-color: #0f2d4a;
-    box-shadow: 0 4px 12px rgba(15, 45, 74, 0.2);
+    background: linear-gradient(135deg, #153e42 0%, #2d7a6e 100%);
+    border-color: #153e42;
+    box-shadow: 0 4px 12px rgba(21, 62, 66, 0.22);
 }
 
 :host ::ng-deep .scoring-create-btn.p-button:hover:not(:disabled) {
     filter: brightness(1.07);
-    box-shadow: 0 6px 16px rgba(15, 45, 74, 0.28);
+    box-shadow: 0 6px 16px rgba(21, 62, 66, 0.3);
 }
 
 .scoring-section-head h3 {
@@ -428,7 +428,7 @@
 }
 
 .scoring-version-banner {
-    border-inline-start: 4px solid #0f2d4a;
+    border-inline-start: 4px solid #153e42;
     background: #f8fafc;
 }
 

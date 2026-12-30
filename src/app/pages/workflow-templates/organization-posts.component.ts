@@ -53,6 +53,9 @@ export class OrganizationPostsComponent implements OnInit {
 
   ngOnInit(){this.loadRoots();}
 
+  trackByIndex(index:number){return index;}
+  trackById(index:number,item:any){return item?.id??item?.code??index;}
+
   private unitRequest(parentId?:number){
     const params=parentId===undefined?undefined:{parentId:String(parentId)};
     return this.http.get<Unit[]>(this.url+'/organization-posts/units',{params}).pipe(timeout(15000));

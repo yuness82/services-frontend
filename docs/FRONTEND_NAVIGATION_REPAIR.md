@@ -21,7 +21,7 @@ Initial findings: menu cache lacked an explicit refresh path; selected-resource 
 - 12 public-artifact guard tests PASS; final production artifact scan PASS, 343 files.
 - Final production build PASS; existing CommonJS/style warnings remain. `git diff --check` PASS.
 - Initial ChromeHeadless failed to launch in this host. Existing Microsoft Edge successfully ran the browser suite; no browser security setting changed.
-- Frontend development server started on configured HTTPS localhost:4214 and compiled successfully. Current loan API localhost:3009 and ALMAS localhost:4000 refused TCP connections. In-app browser also rejected the existing frontend certificate (ERR_CERT_AUTHORITY_INVALID); no bypass or certificate change was performed.
+- Frontend development server started on configured HTTPS localhost:4300 and compiled successfully. Current loan API localhost:3020 and ALMAS localhost:4000 refused TCP connections. In-app browser also rejected the existing frontend certificate (ERR_CERT_AUTHORITY_INVALID); no bypass or certificate change was performed.
 - Real account login, returned production menu, visual desktop/mobile acceptance and navigation against the live API remain NOT_VERIFIED. This is not completion of every business screen or the full frontend mission.
 - Existing backend changes and screenshot directories remain untouched. No central IAM configuration, DB connection, migration, financial write, remote push or deployment performed.
 

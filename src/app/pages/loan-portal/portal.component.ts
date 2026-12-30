@@ -180,6 +180,18 @@ export class PortalComponent implements OnInit {
         this.loadDashboard();
     }
 
+    trackBySection(_: number, item: { id: PortalSection }): string {
+        return item.id;
+    }
+
+    trackById(index: number, item: any): string | number {
+        return item?.id ?? index;
+    }
+
+    trackByIndex(index: number): number {
+        return index;
+    }
+
     loadDashboard() {
         this.loading = true;
         this.error = '';

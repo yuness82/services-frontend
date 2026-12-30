@@ -244,7 +244,7 @@
         <section *ngIf="history" class="surface">
             <h2>تاریخچه نسخه‌ها</h2>
             <div class="revision-list">
-                <button *ngFor="let r of history" class="revision" (click)="showRevision(r)">
+                <button *ngFor="let r of history; trackBy: trackById" class="revision" (click)="showRevision(r)">
                     <strong>نسخه {{ r.version }} · ویرایش {{ r.revision }}</strong>
                     <span>{{ formatDate(r.updatedAt) }} · {{ r.actorRef }}</span>
                 </button>
@@ -253,7 +253,7 @@
         <div *ngIf="validation?.length" class="message warn" role="status">
             <strong>موارد نیازمند تکمیل</strong>
             <ul>
-                <li *ngFor="let m of validation">{{ m }}</li>
+                <li *ngFor="let m of validation; trackBy: trackByIndex">{{ m }}</li>
             </ul>
         </div>
         <details *ngIf="screen === 'editor'" class="surface meta-details" [open]="!base">
@@ -311,7 +311,7 @@
                 </div>
                 <ol class="timeline">
                     <li
-                        *ngFor="let s of d.steps; index as i"
+                        *ngFor="let s of d.steps; index as i; trackBy: trackByIndex"
                         [class.focus]="screen === 'editor' && selected === s.id"
                         [attr.draggable]="screen === 'editor'"
                         (dragstart)="dragging = s.id"

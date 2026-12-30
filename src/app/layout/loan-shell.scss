@@ -1,4 +1,8 @@
 .loan-shell {
+    --primary-color: #153e42;
+    --primary-color-text: #ffffff;
+    --loan-primary: #153e42;
+    --loan-accent: #0d9488;
     .layout-topbar {
         border-block-end: 1px solid var(--surface-border);
         box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.08);
@@ -84,6 +88,28 @@
     .p-button {
         border-radius: 0.65rem;
         transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(.p-button-secondary):not(.p-button-success):not(.p-button-warning):not(.p-button-danger):not(.p-button-info):not(.p-button-help) {
+        background: #153e42;
+        border-color: #153e42;
+        color: #ffffff;
+    }
+    .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(.p-button-secondary):not(.p-button-success):not(.p-button-warning):not(.p-button-danger):not(.p-button-info):not(.p-button-help):not(:disabled):hover {
+        background: #1f575a;
+        border-color: #1f575a;
+    }
+    .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+        background: #153e42;
+        border-color: #153e42;
+        color: #ffffff;
+    }
+    .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+        border-color: #153e42;
+        color: #153e42;
+    }
+    .p-checkbox .p-checkbox-box.p-highlight {
+        background: #153e42;
+        border-color: #153e42;
     }
     .p-button .p-button-icon,
     .p-menuitem-icon {
@@ -363,4 +389,27 @@
     background: #fef2f2;
     color: #dc2626;
     border-color: #fecaca;
+}
+
+.loan-shell .p-datatable-wrapper {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(21, 62, 66, 0.28) transparent;
+}
+.loan-shell .p-datatable-wrapper::-webkit-scrollbar {
+    height: 7px;
+    width: 7px;
+}
+.loan-shell .p-datatable-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(21, 62, 66, 0.28);
+    border-radius: 999px;
+}
+.loan-shell .p-datatable .p-datatable-tbody > tr {
+    transition: background-color 0.15s ease;
+}
+.loan-shell .p-dialog {
+    max-width: 96vw;
+}
+.loan-shell :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #0d9488;
+    outline-offset: 2px;
 }

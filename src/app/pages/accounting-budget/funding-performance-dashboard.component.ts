@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
@@ -36,7 +36,7 @@ export type MetricKey = 'received' | 'contracted' | 'allocated' | 'disbursed' | 
     templateUrl: './funding-performance-dashboard.component.html',
     styleUrls: ['./funding-performance-dashboard.component.scss'],
 })
-export class FundingPerformanceDashboardComponent implements OnInit, OnChanges {
+export class FundingPerformanceDashboardComponent implements OnInit, OnChanges, OnDestroy {
     @Input() fiscalYearId = '';
 
     loading = false;
@@ -114,6 +114,22 @@ export class FundingPerformanceDashboardComponent implements OnInit, OnChanges {
             this.filters.fiscalYearId = this.fiscalYearId;
         }
         void this.load();
+    }
+
+    ngOnDestroy(): void {
+        if (this.searchTimer) clearTimeout(this.searchTimer);
+    }
+
+    trackByMetric(_: number, opt: { key: MetricKey }): string {
+        return opt.key;
+    }
+
+    trackByDept(_: number, d: any): string {
+        return d?.deputyOrganId ?? d?.deputyOrganTitle ?? String(_);
+    }
+
+    trackByIndex(index: number): number {
+        return index;
     }
 
     ngOnChanges(changes: SimpleChanges): void {

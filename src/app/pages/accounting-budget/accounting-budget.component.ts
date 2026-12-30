@@ -82,6 +82,7 @@ export class AccountingBudgetComponent implements OnInit, OnDestroy {
     fiscalSearch = '';
 
     reportRows: any[] = [];
+    reportColumns: string[] = [];
     reportTotal = 0;
     reportPage = 1;
     reportLimit = 10;
@@ -237,6 +238,20 @@ export class AccountingBudgetComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.subs.unsubscribe();
+        this.searchTimers.forEach((timer) => clearTimeout(timer));
+        this.searchTimers.clear();
+    }
+
+    trackByTab(_: number, item: BudgetNavTab): string {
+        return item.route;
+    }
+
+    trackById(_: number, item: any): string | number {
+        return item?.id ?? _;
+    }
+
+    trackByKey(_: number, key: string): string {
+        return key;
     }
 
     formatNumber(n: unknown): string {
@@ -455,6 +470,7 @@ export class AccountingBudgetComponent implements OnInit, OnDestroy {
         this.subs.add(
             this.client.getReport(this.selectedReportType, params).subscribe((res) => {
                 this.reportRows = res?.rows ?? [];
+                this.reportColumns = reportColumnKeys(this.reportRows);
                 this.reportTotal = res?.total ?? this.reportRows.length;
             }),
         );

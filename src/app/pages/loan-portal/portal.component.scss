@@ -1,8 +1,8 @@
 :host {
     display: block;
     min-width: 0;
-    --portal-navy: #0f2d4a;
-    --portal-blue: #1d4ed8;
+    --portal-navy: #153e42;
+    --portal-blue: #0d9488;
     --portal-teal: #0d9488;
     --portal-success: #16a34a;
     --portal-warn: #d97706;
@@ -25,9 +25,9 @@
     gap: 1rem;
     padding: 1.15rem 1.35rem;
     border-radius: 1rem;
-    background: linear-gradient(135deg, #0f2d4a 0%, #164e63 100%);
+    background: linear-gradient(135deg, #153e42 0%, #1f575a 100%);
     color: #ffffff;
-    box-shadow: 0 10px 25px -10px rgba(15, 45, 74, 0.35);
+    box-shadow: 0 10px 25px -10px rgba(21, 62, 66, 0.28);
     margin-bottom: 1rem;
 }
 
@@ -245,9 +245,9 @@
 }
 
 .portal-stage-pill.current {
-    background: #0f2d4a;
+    background: #153e42;
     color: #ffffff;
-    border-color: #0f2d4a;
+    border-color: #153e42;
     font-weight: 600;
 }
 
@@ -408,7 +408,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #0f2d4a, #0d9488);
+    background: linear-gradient(135deg, #153e42, #0d9488);
     color: #ffffff;
     font-size: 1.15rem;
     flex-shrink: 0;
@@ -429,11 +429,11 @@
     gap: 0.75rem;
     padding: 0.8rem 1rem;
     border-radius: 0.85rem;
-    background: linear-gradient(135deg, #f0fdfa, #eff6ff);
+    background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
     border: 1px solid #99f6e4;
 
     strong {
-        color: #0f2d4a;
+        color: #153e42;
         font-size: 0.95rem;
     }
 }

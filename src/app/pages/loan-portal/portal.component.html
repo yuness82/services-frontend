@@ -8,7 +8,7 @@
         <!-- Skeleton Loading State -->
         <div *ngIf="loading && !data">
             <div class="portal-kpi-grid">
-                <p-skeleton *ngFor="let i of [1,2,3,4,5,6]" height="5.5rem" borderRadius="0.9rem"></p-skeleton>
+                <p-skeleton *ngFor="let i of [1,2,3,4,5,6]; trackBy: trackByIndex" height="5.5rem" borderRadius="0.9rem"></p-skeleton>
             </div>
             <div class="portal-grid-2">
                 <p-skeleton height="18rem" borderRadius="0.95rem"></p-skeleton>
@@ -34,7 +34,7 @@
 
             <!-- Important Action-Oriented Alerts -->
             <div class="portal-alerts" *ngIf="data.alerts?.length">
-                <div *ngFor="let a of data.alerts" class="portal-alert-row" [ngClass]="a.severity">
+                <div *ngFor="let a of data.alerts; trackBy: trackByIndex" class="portal-alert-row" [ngClass]="a.severity">
                     <span><strong>{{ a.title }}</strong></span>
                     <button *ngIf="a.actionLabel" pButton type="button" class="p-button-sm p-button-outlined" [label]="a.actionLabel" (click)="goSection(a.route)"></button>
                 </div>
@@ -43,7 +43,7 @@
             <!-- Section Navigation Tabs -->
             <nav class="portal-tabs" aria-label="بخش‌های داشبورد شخصی">
                 <button
-                    *ngFor="let s of sections"
+                    *ngFor="let s of sections; trackBy: trackBySection"
                     pButton
                     type="button"
                     [icon]="s.icon"
@@ -127,7 +127,7 @@
                             <h3>پیشرفت بازپرداخت وام‌های فعال</h3>
                             <button pButton type="button" class="p-button-sm p-button-text" label="جزئیات اقساط" (click)="goSection('installments')"></button>
                         </div>
-                        <div *ngFor="let l of data.installments?.loans || []" class="portal-progress-item">
+                        <div *ngFor="let l of data.installments?.loans || []; trackBy: trackById" class="portal-progress-item">
                             <div class="portal-progress-meta">
                                 <strong>درخواست {{ l.requestNumber }}</strong>
                                 <span>{{ loanProgressPercent(l) }}% بازپرداخت‌شده</span>
@@ -242,7 +242,7 @@
                             <h3>رویدادها و تعهدات پیش‌رو</h3>
                             <span class="portal-badge">{{ data.calendarEvents?.length || 0 }} رویداد</span>
                         </div>
-                        <div *ngFor="let ev of (data.calendarEvents || []).slice(0, 6)" class="portal-timeline-item" [class.urgent]="ev.category === 'مهلت'">
+                        <div *ngFor="let ev of (data.calendarEvents || []).slice(0, 6); trackBy: trackByIndex" class="portal-timeline-item" [class.urgent]="ev.category === 'مهلت'">
                             <div>
                                 <strong>{{ ev.title }}</strong>
                                 <div style="font-size: 0.76rem; color: #64748b">{{ ev.category }}</div>
@@ -289,7 +289,7 @@
                         </label>
                     </div>
 
-                    <div *ngFor="let a of filteredApplications" class="portal-progress-item">
+                    <div *ngFor="let a of filteredApplications; trackBy: trackById" class="portal-progress-item">
                         <div class="portal-progress-meta">
                             <div>
                                 <strong>{{ a.applicationNumber }} · {{ a.loanTypeTitle }}</strong>
@@ -302,7 +302,7 @@
                         </div>
                         <div class="portal-funnel">
                             <span
-                                *ngFor="let st of workflowStages; let idx = index"
+                                *ngFor="let st of workflowStages; let idx = index; trackBy: trackByIndex"
                                 class="portal-stage-pill"
                                 [class.done]="idx < stageIndex(a.normalizedStatus)"
                                 [class.current]="idx === stageIndex(a.normalizedStatus)"
@@ -318,7 +318,7 @@
 
             <!-- SCORING TAB -->
             <section *ngIf="activeSection === 'scoring'" aria-label="امتیاز و رتبه من">
-                <div class="portal-card" *ngFor="let s of data.scoring || []">
+                <div class="portal-card" *ngFor="let s of data.scoring || []; trackBy: trackById">
                     <div class="portal-card-header">
                         <div>
                             <h3>{{ s.loanTypeTitle || 'تسهیلات' }} · {{ s.periodTitle }}</h3>
@@ -337,7 +337,7 @@
                     <table class="portal-table" *ngIf="s.parameterDetails?.length">
                         <thead><tr><th>شاخص</th><th>مقدار</th><th>امتیاز پایه</th><th>وزن</th><th>سهم امتیاز</th><th>توضیح</th></tr></thead>
                         <tbody>
-                            <tr *ngFor="let pd of s.parameterDetails">
+                            <tr *ngFor="let pd of s.parameterDetails; trackBy: trackByIndex">
                                 <td>{{ pd.variableTitle }}</td>
                                 <td>{{ pd.rawValue ?? '—' }}</td>
                                 <td>{{ pd.baseScore }}</td>
@@ -358,7 +358,7 @@
                     <table class="portal-table">
                         <thead><tr><th>شماره درخواست</th><th>مبلغ وام</th><th>مدت</th><th>پرداخت‌شده</th><th>مانده</th><th>پیشرفت</th><th>وضعیت</th></tr></thead>
                         <tbody>
-                            <tr *ngFor="let l of data.installments?.loans || []">
+                            <tr *ngFor="let l of data.installments?.loans || []; trackBy: trackById">
                                 <td>{{ l.requestNumber }}</td>
                                 <td>{{ money(l.loanAmount) }}</td>
                                 <td>{{ l.loanPeriod }} ماه</td>
@@ -380,7 +380,7 @@
                     <table class="portal-table">
                         <thead><tr><th>عنوان</th><th>سقف مبلغ</th><th>مدت</th><th>نرخ سود</th><th>مهلت</th><th>وضعیت و توضیح</th><th>اقدام</th></tr></thead>
                         <tbody>
-                            <tr *ngFor="let l of data.availableLoans || []">
+                            <tr *ngFor="let l of data.availableLoans || []; trackBy: trackById">
                                 <td><strong>{{ l.title }}</strong></td>
                                 <td>{{ l.maximumAmount ? money(l.maximumAmount) : 'طبق فرمول' }}</td>
                                 <td>{{ l.repaymentDuration || '—' }} ماه</td>
@@ -406,7 +406,7 @@
                                         *ngIf="l.eligibility?.failedConditions?.length"
                                         style="margin: 0.4rem 0 0; padding-inline-start: 1.1rem; font-size: 0.78rem; color: #991b1b; line-height: 1.55"
                                     >
-                                        <li *ngFor="let fc of l.eligibility.failedConditions">
+                                        <li *ngFor="let fc of l.eligibility.failedConditions; trackBy: trackByIndex">
                                             {{ fc.message }}
                                             <span *ngIf="fc.requiredValue || fc.actualValue" style="display: block; color: #7f1d1d; font-size: 0.74rem">
                                                 <ng-container *ngIf="fc.requiredValue">حد مجاز: {{ fc.requiredValue }}</ng-container>
@@ -421,7 +421,7 @@
                                         *ngIf="l.eligibility?.missingInfo?.length"
                                         style="margin: 0.4rem 0 0; padding-inline-start: 1.1rem; font-size: 0.78rem; color: #92400e; line-height: 1.55"
                                     >
-                                        <li *ngFor="let mi of l.eligibility.missingInfo">
+                                        <li *ngFor="let mi of l.eligibility.missingInfo; trackBy: trackByIndex">
                                             {{ mi.message }}
                                         </li>
                                     </ul>
@@ -455,7 +455,7 @@
                     <table class="portal-table">
                         <thead><tr><th>عنوان</th><th>دسته</th><th>اولویت</th><th>تاریخ</th><th>وضعیت</th><th>اقدام</th></tr></thead>
                         <tbody>
-                            <tr *ngFor="let n of data.notifications || []">
+                            <tr *ngFor="let n of data.notifications || []; trackBy: trackById">
                                 <td><strong>{{ n.title }}</strong></td>
                                 <td>{{ n.category }}</td>
                                 <td>{{ n.priority }}</td>
@@ -482,7 +482,7 @@
                         <table class="portal-table" style="margin-top: 0.75rem">
                             <thead><tr><th>نوع</th><th>وضعیت</th><th>مانده بدهی</th><th>تاریخ</th></tr></thead>
                             <tbody>
-                                <tr *ngFor="let c of data.certificateRequests || []">
+                                <tr *ngFor="let c of data.certificateRequests || []; trackBy: trackById">
                                     <td>{{ c.requestType }}</td>
                                     <td><span class="portal-badge success">{{ c.status }}</span></td>
                                     <td>{{ money(c.resultSummary?.remainingBalance) }}</td>

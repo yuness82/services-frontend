@@ -4,7 +4,7 @@
 
 ## علت دقیق
 
-AppMenu.ngOnInit در production=false منوی ثابت developmentNavigation را می‌ساخت و پیش از getRoutes برمی‌گشت. localhost:4214 محیط عادی development است؛ بنابراین GET اصلاً اجرا نمی‌شد. تست قبلی نیز همین عدم درخواست را الزام می‌کرد. در شاخه production هم درخواست منتظر loadUser غیرهمزمان نمی‌ماند و AuthGuard پیش از بازیابی نشست تصمیم می‌گرفت. اشتراک‌های تودرتو و خطای بدون حالت نمایشی نیز اصلاح شدند.
+AppMenu.ngOnInit در production=false منوی ثابت developmentNavigation را می‌ساخت و پیش از getRoutes برمی‌گشت. localhost:4300 محیط عادی development است؛ بنابراین GET اصلاً اجرا نمی‌شد. تست قبلی نیز همین عدم درخواست را الزام می‌کرد. در شاخه production هم درخواست منتظر loadUser غیرهمزمان نمی‌ماند و AuthGuard پیش از بازیابی نشست تصمیم می‌گرفت. اشتراک‌های تودرتو و خطای بدون حالت نمایشی نیز اصلاح شدند.
 
 ## مرجع، قرارداد و اصلاح
 
@@ -12,7 +12,7 @@ AppMenu.ngOnInit در production=false منوی ثابت developmentNavigation �
 
 اتصال فعلی Layout -> Sidebar -> AppMenu و PanelMenuModule سالم بود. مرجع OAuth مسیر system-menu/oauth-system را می‌خواند؛ وام پروکسی موجود خودش را دارد و مسیر حفظ شد:
 
-`GET https://localhost:3009/oauth/client/system/menu`
+`GET https://localhost:3020/oauth/client/system/menu`
 
 کنترلر موجود با JwtAuthGuard و currentUser.userSeq به `/system-menu/{userSeq}/21` متصل است. کد واقعی ALMAS فقط خوانده شد: SystemMenuController، SystemMenuService.getUserSystemMenu/createNgxMenu و ServiceResult. بدنه `ServiceResult.Success(ServiceResult.Success(tree))` است؛ ApiClientService بدنه HTTP را باز می‌کند و آرایه در body.data.data است. هر دو isSuccess و شکل داده بررسی می‌شوند. بک‌اند و ALMAS تغییر نکردند.
 
@@ -38,14 +38,14 @@ AppMenu.ngOnInit در production=false منوی ثابت developmentNavigation �
 
 ۲۹ تست هدفمند در ChromeHeadless موفق: auth دیرهنگام، هر دو محیط، هدر، GET واحد، cache/همزمانی، metadata/children خالی، خطا/retry، خروج/تعویض حساب/لغو و رندر واقعی p-panelMenu و کلیک Angular با داده تست. این‌ها پذیرش نشست واقعی نیستند. TypeScript موفق؛ ساخت production با hash `395db446f39d5947` موفق؛ بررسی امنیت ۳۴۴ فایل خروجی و diff-check موفق. هشدارهای موجود CommonJS/style باقی‌اند.
 
-Chrome واقعی باز مالک روی `https://localhost:4214/#/loan/configuration/loan-types` بررسی شد: ردیف Fetch/XHR با نام menu و status200، پاسخ شامل title/link/resourceId/resourceCode/children و سایدبار دارای منو دیده شدند. URL کامل بالا از environment/ApiClient/controller تأیید می‌شود؛ هدرهای حساس باز/ثبت نشدند. تصویر مستقل Network/URL ذخیره نشده است؛ شاهد Network مشاهده‌ای است.
+Chrome واقعی باز مالک روی `https://localhost:4300/#/loan/configuration/loan-types` بررسی شد: ردیف Fetch/XHR با نام menu و status200، پاسخ شامل title/link/resourceId/resourceCode/children و سایدبار دارای منو دیده شدند. URL کامل بالا از environment/ApiClient/controller تأیید می‌شود؛ هدرهای حساس باز/ثبت نشدند. تصویر مستقل Network/URL ذخیره نشده است؛ شاهد Network مشاهده‌ای است.
 
 تصویر واقعی سایدبار مشاهده‌شده بدون توکن، خارج Git: `D:/services/services/loan/.local/almas-menu-sidebar-observed.png`. در این اندازه پنجره فقط بخشی از سایدبار دیده می‌شود. هنگام ادامه برای refresh، Computer Use به علت عدم تشخیص مطمئن URL مرورگر متوقف شد؛ ورودی دیگری به مرورگر ارسال نشد. کلیک و refresh نشست واقعی و پذیرش کامل نسخه نهایی NOT_VERIFIED هستند. status403 صفحات مدیریت مستقل از menu200 است و دستکاری نشد. موفقیت کامل اعلام نمی‌شود.
 
 ## تکمیل دستی دقیق
 
-1. در Chrome وارد `https://localhost:4214` شوید؛ DevTools > Network > Fetch/XHR را باز و فهرست را پاک کنید. Authorization یا HAR حاوی توکن را ثبت/اشتراک نکنید.
-2. صفحه احرازشده را Refresh کنید. پس از بازیابی نشست، GET دقیق `https://localhost:3009/oauth/client/system/menu` یک بار و200 باشد؛ آرایه در response.data.data باشد. فقط URL/status بخش General را ثبت کنید، بدون نمایش هدر حساس.
+1. در Chrome وارد `https://localhost:4300` شوید؛ DevTools > Network > Fetch/XHR را باز و فهرست را پاک کنید. Authorization یا HAR حاوی توکن را ثبت/اشتراک نکنید.
+2. صفحه احرازشده را Refresh کنید. پس از بازیابی نشست، GET دقیق `https://localhost:3020/oauth/client/system/menu` یک بار و200 باشد؛ آرایه در response.data.data باشد. فقط URL/status بخش General را ثبت کنید، بدون نمایش هدر حساس.
 3. سایدبار را باز، عنوان‌ها/فرزندان را با پاسخ مقایسه و روی برگ ثبت‌شده کلیک کنید؛ URL Angular دقیقاً link همان برگ باشد. جابه‌جایی صفحات نباید GET تکراری بسازد.
 4. همان صفحه را Refresh کنید: یک GET جدید پس از آمادگی نشست و بازگشت منو لازم است. خروج باید منوی حساب قبلی را پاک کند. resource NULL مجوز ایجاد/ویرایش نمی‌دهد.
 5. از سایدبار باز تصویر بگیرید. شکست دریافت باید پیام و تلاش دوباره داشته باشد؛ تلاش دستی فقط یک GET ارسال کند.

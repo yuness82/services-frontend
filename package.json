@@ -4,9 +4,9 @@
     "license": "PrimeNG Commercial",
     "scripts": {
         "ng": "ng",
-        "start": "node --max-old-space-size=4048 ./node_modules/@angular/cli/bin/ng.js serve --configuration development --host localhost --port 4214",
-        "build": "node --max-old-space-size=4048 ./node_modules/@angular/cli/bin/ng.js build --configuration production --output-hashing=all --aot --base-href=/ && node scripts/check-public-artifacts.cjs dist",
-        "deploy": "node --max-old-space-size=4048 ./node_modules/@angular/cli/bin/ng.js build --configuration production --output-hashing=all --aot --base-href=/ && node scripts/check-public-artifacts.cjs dist",
+        "start": "node --max-old-space-size=4048 ./node_modules/@angular/cli/bin/ng.js serve --configuration development --host localhost --port 4300",
+        "build": "node --max-old-space-size=4048 ./node_modules/@angular/cli/bin/ng.js build --configuration production --output-hashing=all --aot --base-href=/front/ && node scripts/check-public-artifacts.cjs dist",
+        "deploy": "node --max-old-space-size=4048 ./node_modules/@angular/cli/bin/ng.js build --configuration production --output-hashing=all --aot --base-href=/front/ && node scripts/check-public-artifacts.cjs dist",
         "test": "ng test",
         "test:loan-operations": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.loan-operations-spec.json --include=src/app/pages/loan-*/**/*.spec.ts --include=src/app/pages/formula-evaluator/**/*.spec.ts --include=src/app/pages/installment-suspensions/**/*.spec.ts --include=src/app/components/persian-date-picker/**/*.spec.ts",
         "test:calculator": "ng test --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.calculator-spec.json --include=src/app/pages/loan-calculator/loan-calculator.component.spec.ts",

@@ -18,7 +18,7 @@
 
 ## پیاده‌سازی و مرز مسئولیت
 
-مسیر Angular برابر `/loan/configuration/workflow-templates` است. برنامه از HashLocationStrategy استفاده می‌کند. [باز کردن طراح روی ویندوز پروژه](https://localhost:4214/#/loan/configuration/workflow-templates)
+مسیر Angular برابر `/loan/configuration/workflow-templates` است. برنامه از HashLocationStrategy استفاده می‌کند. [باز کردن طراح روی ویندوز پروژه](https://localhost:4300/#/loan/configuration/workflow-templates)
 
 فهرست، فیلتر، ویرایش، پیش‌نمایش و تاریخچه در یک ماژول قرار دارند. جدول و فیلتر از `aja-dynamic-table` و `aja-dynamic-filter` استفاده می‌کنند. درخت واحدها از `aja-organ-tree` با ورودی فهرست مجاز و کنترل‌های PrimeNG استفاده می‌کند. در موبایل هر سطر فهرست به یک کارت با دکمهٔ ویرایش تبدیل می‌شود. جابه‌جایی با کشیدن یا دکمه‌های بالا و پایین، درج بین دو مرحله، تکثیر و حذف، تعیین آغاز و تأیید نهایی، تصمیم رد و بازگشت و ثبت الزام امضا در خود ویرایشگر انجام می‌شوند.
 

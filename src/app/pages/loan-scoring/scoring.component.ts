@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { PaginatorModule } from 'primeng/paginator';
@@ -48,7 +49,8 @@ export type ScoringTab =
         './scoring.component.scss',
     ],
 })
-export class ScoringComponent implements OnInit {
+export class ScoringComponent implements OnInit, OnDestroy {
+    private readonly subs = new Subscription();
     readonly tabs: { id: ScoringTab; label: string; icon: string }[] = [
         { id: 'dashboard', label: 'داشبورد', icon: 'pi pi-home' },
         { id: 'templates', label: 'الگوهای امتیازبندی', icon: 'pi pi-copy' },
@@ -228,13 +230,33 @@ export class ScoringComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        this.route.paramMap.subscribe((params) => {
-            const tab = params.get('tab') as ScoringTab | null;
-            if (tab && this.tabs.some((t) => t.id === tab)) {
-                this.activeTab = tab;
-            }
-        });
+        this.subs.add(
+            this.route.paramMap.subscribe((params) => {
+                const tab = params.get('tab') as ScoringTab | null;
+                if (tab && this.tabs.some((t) => t.id === tab)) {
+                    this.activeTab = tab;
+                }
+            }),
+        );
         this.loadInitial();
+    }
+
+    ngOnDestroy(): void {
+        this.subs.unsubscribe();
+        Object.values(this.searchTimers).forEach((timer) => clearTimeout(timer));
+        this.searchTimers = {};
+    }
+
+    trackByTab(_: number, item: { id: ScoringTab }): string {
+        return item.id;
+    }
+
+    trackById(index: number, item: any): string | number {
+        return item?.id ?? index;
+    }
+
+    trackByIndex(index: number): number {
+        return index;
     }
 
     switchTab(tab: ScoringTab) {

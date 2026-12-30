@@ -10,8 +10,8 @@ export const environment = {
   dockerizedProduct: 'http://localhost:6060',
   systemSecret: 'http://localhost:6070',
   apexLogicalPreceptionist: 'http://localhost:6080',
-  frontUrl: window['frontUrl'] || 'http://localhost:4214',
-  apiUrl: window['apiUrl'] || 'http://localhost:3009/',
+  frontUrl: window['frontUrl'] || 'http://localhost:4300',
+  apiUrl: window['apiUrl'] || 'http://localhost:3020/',
   oauthApiUrl: window['oauthApiUrl'] || 'http://localhost:4000/api/',
   originOauthApiUrl: window['originOauthApiUrl'] || 'http://localhost:4000/',
 

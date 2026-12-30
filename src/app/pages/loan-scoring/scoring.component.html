@@ -9,7 +9,7 @@
 
         <nav class="scoring-tabs no-print" aria-label="بخش‌های امتیازبندی">
             <button
-                *ngFor="let t of tabs"
+                *ngFor="let t of tabs; trackBy: trackByTab"
                 pButton
                 type="button"
                 [icon]="t.icon"
@@ -85,7 +85,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let e of dashboardData?.recentExecutions || []; let i = index">
+                        <tr *ngFor="let e of dashboardData?.recentExecutions || []; let i = index; trackBy: trackById">
                             <td>{{ (dashboardPage.page - 1) * dashboardPage.pageSize + i + 1 }}</td>
                             <td>{{ e.periodTitle }}</td>
                             <td>{{ e.loanTypeTitle || '—' }}</td>
@@ -189,7 +189,7 @@
                 </div>
 
                 <div class="scoring-tpl-grid" *ngIf="pagedTemplates.length; else noTemplates">
-                    <article class="scoring-tpl-card" *ngFor="let t of pagedTemplates" [class.is-selected]="selectedVersion?.templateId === t.id">
+                    <article class="scoring-tpl-card" *ngFor="let t of pagedTemplates; trackBy: trackById" [class.is-selected]="selectedVersion?.templateId === t.id">
                         <div class="scoring-tpl-head">
                             <div class="scoring-tpl-title">
                                 <strong>{{ t.title }}</strong>
@@ -378,7 +378,7 @@
                             <button pButton type="button" class="p-button-sm p-button-outlined" icon="pi pi-search" (click)="loadVariables()"></button>
                         </div>
                         <div class="scoring-var-list">
-                            <div *ngFor="let v of variables" class="scoring-var-item" [class.is-added]="isVariableAdded(v.id)">
+                            <div *ngFor="let v of variables; trackBy: trackById" class="scoring-var-item" [class.is-added]="isVariableAdded(v.id)">
                                 <div class="scoring-var-meta" [title]="v.title">
                                     <strong>{{ v.title }}</strong>
                                     <small><bdi>{{ v.token }}</bdi> · {{ v.dataSource }}</small>
@@ -401,7 +401,7 @@
 
                     <!-- Selected Parameters Cards -->
                     <div class="scoring-param-cards">
-                        <div *ngFor="let p of editingParameters; let i = index" class="scoring-param-card" [class.is-inactive]="p.isActive === false">
+                        <div *ngFor="let p of editingParameters; let i = index; trackBy: trackById" class="scoring-param-card" [class.is-inactive]="p.isActive === false">
                             <div class="scoring-param-card-head">
                                 <div class="scoring-param-title">
                                     <span class="scoring-order-badge">{{ i + 1 }}</span>
@@ -517,7 +517,7 @@
                 </div>
 
                 <div class="scoring-param-cards" *ngIf="selectedDetailId && editingRules.length">
-                    <div class="scoring-param-card" *ngFor="let r of editingRules; let i = index">
+                    <div class="scoring-param-card" *ngFor="let r of editingRules; let i = index; trackBy: trackByIndex">
                         <div class="scoring-param-card-head">
                             <div class="scoring-param-title">
                                 <span class="scoring-order-badge">{{ i + 1 }}</span>
@@ -687,7 +687,7 @@
                 </div>
 
                 <div class="scoring-param-cards" *ngIf="editingEligibility.length">
-                    <div class="scoring-param-card" *ngFor="let e of editingEligibility; let i = index">
+                    <div class="scoring-param-card" *ngFor="let e of editingEligibility; let i = index; trackBy: trackByIndex">
                         <div class="scoring-param-card-head">
                             <div class="scoring-param-title">
                                 <span class="scoring-order-badge">{{ i + 1 }}</span>
@@ -749,7 +749,7 @@
                 </div>
 
                 <div class="scoring-param-cards" *ngIf="editingRankRules.length">
-                    <div class="scoring-param-card" *ngFor="let rk of editingRankRules; let i = index">
+                    <div class="scoring-param-card" *ngFor="let rk of editingRankRules; let i = index; trackBy: trackByIndex">
                         <div class="scoring-param-card-head">
                             <div class="scoring-param-title">
                                 <span class="scoring-order-badge">{{ i + 1 }}</span>
@@ -839,7 +839,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let p of pagedPeriods; let i = index">
+                        <tr *ngFor="let p of pagedPeriods; let i = index; trackBy: trackById">
                             <td>{{ (periodPage.page - 1) * periodPage.pageSize + i + 1 }}</td>
                             <td><strong>{{ p.periodTitle }}</strong></td>
                             <td>{{ p.loanTypeTitle || '—' }}</td>
@@ -918,7 +918,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let e of pagedExecutions; let i = index">
+                        <tr *ngFor="let e of pagedExecutions; let i = index; trackBy: trackById">
                             <td>{{ (executionPage.page - 1) * executionPage.pageSize + i + 1 }}</td>
                             <td>{{ e.executionNumber }}</td>
                             <td>{{ executionTypeLabel(e.executionType) }}</td>
@@ -1000,7 +1000,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let r of results; let i = index">
+                        <tr *ngFor="let r of results; let i = index; trackBy: trackById">
                             <td>{{ (resultPage.page - 1) * resultPage.pageSize + i + 1 }}</td>
                             <td>
                                 <strong>{{ r.finalRank ?? '—' }}</strong>
@@ -1081,7 +1081,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let o of pagedOverrides; let i = index">
+                        <tr *ngFor="let o of pagedOverrides; let i = index; trackBy: trackById">
                             <td>{{ (overridePage.page - 1) * overridePage.pageSize + i + 1 }}</td>
                             <td>{{ o.applicantName }} ({{ o.personnelNumber }})</td>
                             <td>{{ o.override_type }}</td>
@@ -1165,7 +1165,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let p of reportData.periodsSummary; let i = index">
+                        <tr *ngFor="let p of reportData.periodsSummary; let i = index; trackBy: trackById">
                             <td>{{ (reportPage.page - 1) * reportPage.pageSize + i + 1 }}</td>
                             <td>{{ p.periodTitle }}</td>
                             <td>{{ p.loanTypeTitle || '—' }}</td>
@@ -1206,7 +1206,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let d of reportData.parameterDistribution; let i = index">
+                        <tr *ngFor="let d of reportData.parameterDistribution; let i = index; trackBy: trackByIndex">
                             <td>{{ i + 1 }}</td>
                             <td>{{ d.variableTitle }} (<bdi>{{ d.variableToken }}</bdi>)</td>
                             <td>{{ d.samples }}</td>
@@ -1252,7 +1252,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr *ngFor="let pd of d.parameterDetails">
+                            <tr *ngFor="let pd of d.parameterDetails; trackBy: trackByIndex">
                                 <td>{{ pd.variable_title }}</td>
                                 <td>{{ pd.raw_value ?? 'ناموجود' }}</td>
                                 <td>{{ pd.base_score }}</td>
@@ -1275,7 +1275,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr *ngFor="let ed of d.eligibilityDetails">
+                            <tr *ngFor="let ed of d.eligibilityDetails; trackBy: trackByIndex">
                                 <td>{{ ed.rule_title }}</td>
                                 <td><span class="scoring-badge" [class.is-success]="ed.passed" [class.is-danger]="!ed.passed">{{ ed.passed ? 'تأیید' : 'عدم احراز' }}</span></td>
                                 <td>{{ ed.failure_reason || '—' }}</td>

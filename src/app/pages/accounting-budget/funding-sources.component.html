@@ -7,7 +7,7 @@
     <section dir="rtl" class="ab-shell">
         <nav class="ab-top-tabs no-print" aria-label="بخش‌های بودجه">
             <button
-                *ngFor="let t of navTabs"
+                *ngFor="let t of navTabs; trackBy: trackByTab"
                 pButton
                 type="button"
                 [icon]="t.icon"
@@ -363,13 +363,13 @@
                     <ng-template pTemplate="header">
                         <tr *ngIf="reportRows.length">
                             <th>ردیف</th>
-                            <th *ngFor="let key of reportColumnKeys(reportRows)">{{ reportColumnLabel(key) }}</th>
+                            <th *ngFor="let key of reportColumns; trackBy: trackByKey">{{ reportColumnLabel(key) }}</th>
                         </tr>
                     </ng-template>
                     <ng-template pTemplate="body" let-row let-i="rowIndex">
                         <tr>
                             <td>{{ i + 1 }}</td>
-                            <td *ngFor="let key of reportColumnKeys(reportRows)">{{ formatReportCell(row[key]) }}</td>
+                            <td *ngFor="let key of reportColumns; trackBy: trackByKey">{{ formatReportCell(row[key]) }}</td>
                         </tr>
                     </ng-template>
                 </p-table>

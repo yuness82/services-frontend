@@ -175,7 +175,7 @@
             </div>
             <div class="fpd-metric-controls no-print">
                 <button
-                    *ngFor="let opt of metricOptions"
+                    *ngFor="let opt of metricOptions; trackBy: trackByMetric"
                     pButton
                     type="button"
                     [label]="opt.label"
@@ -232,7 +232,7 @@
                 </thead>
                 <tbody>
                     <tr
-                        *ngFor="let d of data.departments"
+                        *ngFor="let d of data.departments; trackBy: trackByDept"
                         class="fpd-clickable-row"
                         [class.is-top1]="d.rank === 1"
                         [class.is-top2]="d.rank === 2"
@@ -357,7 +357,7 @@
                             <tr><th>سال مالی</th><th>قراردادی</th><th>دریافت‌شده</th><th>پرداخت‌شده</th></tr>
                         </thead>
                         <tbody>
-                            <tr *ngFor="let y of detailData.yearlyHistory">
+                            <tr *ngFor="let y of detailData.yearlyHistory; trackBy: trackByIndex">
                                 <td>{{ y.fiscalYearTitle }}</td>
                                 <td>{{ formatNumber(y.contractedAmount) }}</td>
                                 <td>{{ formatNumber(y.receivedAmount) }}</td>
@@ -376,7 +376,7 @@
                             <tr><th>بانک</th><th>تعداد</th><th>قراردادی</th><th>دریافت‌شده</th></tr>
                         </thead>
                         <tbody>
-                            <tr *ngFor="let b of detailData.banks">
+                            <tr *ngFor="let b of detailData.banks; trackBy: trackByIndex">
                                 <td>{{ b.bankName }}</td>
                                 <td>{{ b.sourceCount }}</td>
                                 <td>{{ formatNumber(b.contractedAmount) }}</td>
@@ -392,7 +392,7 @@
                             <tr><th>نوع وام</th><th>تعداد تخصیص</th><th>مبلغ تخصیص</th></tr>
                         </thead>
                         <tbody>
-                            <tr *ngFor="let a of detailData.allocationsByLoanType">
+                            <tr *ngFor="let a of detailData.allocationsByLoanType; trackBy: trackByIndex">
                                 <td>{{ a.loanTypeTitle }}</td>
                                 <td>{{ a.count }}</td>
                                 <td>{{ formatNumber(a.allocatedAmount) }}</td>
@@ -419,7 +419,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let ag of detailData.agreements">
+                        <tr *ngFor="let ag of detailData.agreements; trackBy: trackByIndex">
                             <td>{{ ag.title }}</td>
                             <td>{{ ag.bankName || '-' }}</td>
                             <td>{{ ag.contractNumber || '-' }}</td>
