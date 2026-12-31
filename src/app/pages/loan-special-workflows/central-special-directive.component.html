@@ -1,0 +1,200 @@
+<loan-page-frame
+    title="دستور ویژه پرداخت تسهیلات"
+    description="مسیر اختصاصی خدمات مرکزی (SPECIAL_DIRECTIVE) — معاف از امتیازبندی و اولویت‌بندی عادی، ولی ملزم به رعایت کامل ضوابط قانونی، مالی و کفایت منبع"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="wf-shell">
+        <div class="wf-banner wf-banner--warn">
+            <div class="wf-banner__content">
+                <span class="wf-banner__icon"><i class="pi pi-shield"></i></span>
+                <span><strong>مسیر ویژه (SPECIAL_DIRECTIVE):</strong> این دستور فقط از <strong>امتیازبندی و اولویت‌بندی عادی</strong> معاف است و قوانین الزامی، سقف‌های قانونی، اعتبار منبع مالی و نیاز به تأیید رسمی را به‌صورت اخطار و بررسی استثنا نمایش می‌دهد.</span>
+            </div>
+        </div>
+
+        <div *ngIf="notice" class="wf-banner wf-banner--success">
+            <div class="wf-banner__content">
+                <span class="wf-banner__icon"><i class="pi pi-check-circle"></i></span>
+                <span>{{ notice }}</span>
+            </div>
+        </div>
+
+        <div class="wf-card">
+            <div class="wf-card__header">
+                <div>
+                    <h3 class="wf-card__title"><i class="pi pi-file-edit"></i>ثبت دستور ویژه خدمات مرکزی</h3>
+                    <div class="wf-card__subtitle">تمامی شرایط قانونی، مالی و سوابق قبلی پرسنل بررسی و ثبت می‌شود.</div>
+                </div>
+            </div>
+
+            <div class="wf-form-grid">
+                <div class="wf-field">
+                    <label>شماره پرسنلی ذی‌نفع *</label>
+                    <div class="wf-input-group">
+                        <input pInputText [(ngModel)]="form.beneficiaryEmployeeRef" placeholder="مثلاً 093004577" (keydown.enter)="lookupBeneficiary()" />
+                        <button pButton type="button" icon="pi pi-search" label="استعلام" class="p-button-sm p-button-outlined" (click)="lookupBeneficiary()"></button>
+                    </div>
+                </div>
+                <div class="wf-field">
+                    <label>نام ذی‌نفع</label>
+                    <input pInputText [(ngModel)]="form.beneficiaryName" placeholder="نام و نام خانوادگی..." />
+                </div>
+                <div class="wf-field">
+                    <label>نوع تسهیلات *</label>
+                    <p-dropdown [options]="loanTypes" optionLabel="title" optionValue="id" [(ngModel)]="form.loanTypeId" (onChange)="onLoanTypeChange()" placeholder="انتخاب نوع وام" [filter]="true"></p-dropdown>
+                </div>
+                <div class="wf-field">
+                    <label>مبلغ دستور ویژه (ریال) *</label>
+                    <p-inputNumber [(ngModel)]="form.requestedAmount" [min]="1"></p-inputNumber>
+                </div>
+                <div class="wf-field">
+                    <label>منبع تأمین مالی</label>
+                    <p-dropdown [options]="fundingSources" optionLabel="title" optionValue="id" [(ngModel)]="form.fundingSourceId" [showClear]="true" placeholder="انتخاب منبع تأمین مالی" [filter]="true"></p-dropdown>
+                </div>
+                <div class="wf-field">
+                    <label>شماره دستور / نامه مرجع *</label>
+                    <input pInputText [(ngModel)]="form.directiveNumber" placeholder="مثلاً DIR-1405-001" />
+                </div>
+                <div class="wf-field">
+                    <loan-jalali-date-input inputId="dir-date" label="تاریخ دستور *" [value]="form.directiveDate" (valueChange)="form.directiveDate = $event" />
+                </div>
+                <div class="wf-field">
+                    <label>مرجع صادرکننده *</label>
+                    <input pInputText [(ngModel)]="form.issuingAuthority" placeholder="مثلاً اداره کل خدمات مرکزی" />
+                </div>
+                <div class="wf-field">
+                    <label>مقام مجاز صادرکننده *</label>
+                    <input pInputText [(ngModel)]="form.issuingOfficial" placeholder="نام و سمت مقام صادرکننده" />
+                </div>
+                <div class="wf-field wf-field--full">
+                    <label>علت و توجیه دستور ویژه *</label>
+                    <textarea pInputTextarea rows="2" [(ngModel)]="form.reason" placeholder="دلیل قانونی و مستندات دستور ویژه..."></textarea>
+                </div>
+                <div class="wf-field wf-field--full">
+                    <label>مستندات / پیوست‌ها</label>
+                    <input pInputText [(ngModel)]="form.attachmentRef" placeholder="شناسه یا لینک نامه/مستندات..." />
+                </div>
+            </div>
+
+            <div class="wf-actions-bar">
+                <button pButton type="button" icon="pi pi-shield" label="ارزیابی قانونی و مالی" class="p-button-outlined" (click)="validateForm()" [disabled]="busy"></button>
+                <button pButton type="button" icon="pi pi-check-square" label="ثبت دستور ویژه" (click)="submit()" [disabled]="busy || !form.beneficiaryEmployeeRef || !form.loanTypeId || form.requestedAmount <= 0 || !form.directiveNumber || !form.issuingAuthority || !form.issuingOfficial || !form.reason"></button>
+            </div>
+        </div>
+
+        <div class="wf-card" *ngIf="validationResult as vr">
+            <div class="wf-card__header">
+                <div>
+                    <h3 class="wf-card__title"><i class="pi pi-verified"></i>نتیجه اعتبارسنجی قانونی، مالی و منابع</h3>
+                    <div class="wf-card__subtitle">مسیر تصمیم‌گیری: <strong>{{ vr.decisionPath }}</strong> | امتیازبندی عادی: <strong>{{ vr.scoringBypassed ? 'معاف' : 'الزامی' }}</strong></div>
+                </div>
+                <span class="wf-badge" [class.is-success]="vr.overallStatus === 'ELIGIBLE'" [class.is-warn]="vr.overallStatus === 'REQUIRES_AUTHORIZED_EXCEPTION' || vr.overallStatus === 'PENDING_REVIEW'" [class.is-danger]="vr.overallStatus === 'INELIGIBLE'">
+                    {{ statusLabel(vr.overallStatus) }}
+                </span>
+            </div>
+            <p-table [value]="vr.rules" responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>کد قانون</th>
+                        <th>دسته</th>
+                        <th>شرح</th>
+                        <th>وضعیت</th>
+                        <th>قابلیت استثنا</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-r>
+                    <tr>
+                        <td><bdi>{{ r.ruleId }}</bdi></td>
+                        <td>{{ r.category }}</td>
+                        <td>{{ r.description }}</td>
+                        <td><span class="wf-badge" [class.is-success]="r.status === 'ELIGIBLE'" [class.is-warn]="r.status === 'REQUIRES_AUTHORIZED_EXCEPTION' || r.status === 'PENDING_REVIEW'" [class.is-danger]="r.status === 'INELIGIBLE'">{{ statusLabel(r.status) }}</span></td>
+                        <td>{{ r.waivable ? 'قابل استثنا با مجوز' : 'غیرقابل‌اغماض' }}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+
+        <div class="wf-card">
+            <div class="wf-card__header">
+                <h3 class="wf-card__title"><i class="pi pi-briefcase"></i>فهرست دستورهای ویژه پرداخت تسهیلات</h3>
+                <span class="wf-search">
+                    <i class="pi pi-search"></i>
+                    <input pInputText [(ngModel)]="search" (keydown.enter)="loadDirectives()" placeholder="جستجو در شماره دستور، پرسنلی یا ذی‌نفع..." />
+                </span>
+            </div>
+            <p-table [value]="directives" responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>شماره دستور</th>
+                        <th>ذی‌نفع</th>
+                        <th>نوع وام</th>
+                        <th>مبلغ (ریال)</th>
+                        <th>مرجع صادرکننده</th>
+                        <th>اعتبارسنجی</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-d>
+                    <tr>
+                        <td><strong><bdi>{{ d.directiveNumber }}</bdi></strong></td>
+                        <td>
+                            <strong>{{ d.beneficiaryName || d.beneficiaryEmployeeRef }}</strong>
+                            <div class="text-xs text-500"><bdi>{{ d.beneficiaryEmployeeRef }}</bdi></div>
+                        </td>
+                        <td>{{ d.loanTypeTitle || d.loanTypeId }}</td>
+                        <td><strong>{{ formatNumber(d.requestedAmount) }}</strong></td>
+                        <td>{{ d.issuingAuthority }}</td>
+                        <td><span class="wf-badge" [class.is-success]="d.validationStatus === 'ELIGIBLE'" [class.is-warn]="d.validationStatus === 'REQUIRES_AUTHORIZED_EXCEPTION' || d.validationStatus === 'PENDING_REVIEW'" [class.is-danger]="d.validationStatus === 'INELIGIBLE'">{{ statusLabel(d.validationStatus) }}</span></td>
+                        <td>{{ statusLabel(d.status) }}</td>
+                        <td>
+                            <span class="wf-cell-actions">
+                                <button *ngIf="d.status === 'pending_review' && d.validationStatus === 'ELIGIBLE'" pButton type="button" icon="pi pi-check" label="تأیید" class="p-button-xs p-button-success" (click)="review(d, true)"></button>
+                                <button *ngIf="d.status === 'pending_review'" pButton type="button" icon="pi pi-times" label="رد" class="p-button-xs p-button-text p-button-danger" (click)="review(d, false)"></button>
+                                <button pButton type="button" icon="pi pi-history" class="p-button-xs p-button-text p-button-secondary" (click)="openAudit(d)"></button>
+                            </span>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr><td colspan="8" class="text-center text-600 p-4">دستور ویژه‌ای ثبت نشده است.</td></tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </section>
+
+    <p-dialog header="ثبت تأیید استثنای مجاز" [(visible)]="exceptionDialogVisible" [modal]="true" [style]="{ width: '38rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="wf-form-grid" *ngIf="exceptionRule">
+            <div class="wf-dialog-summary">
+                <div><strong><bdi>{{ exceptionRule.ruleId }}</bdi>:</strong> {{ exceptionRule.description }}</div>
+            </div>
+            <div class="wf-field wf-field--full">
+                <label>توجیه قانونی استثنا *</label>
+                <textarea pInputTextarea rows="3" [(ngModel)]="exceptionJustification"></textarea>
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="exceptionDialogVisible = false"></button>
+            <button pButton type="button" icon="pi pi-check" label="تأیید استثنا" (click)="submitException()" [disabled]="busy || !exceptionJustification.trim()"></button>
+        </ng-template>
+    </p-dialog>
+
+    <p-dialog header="تاریخچه ممیزی دستور ویژه" [(visible)]="auditDialogVisible" [modal]="true" [style]="{ width: '42rem', maxWidth: '95vw' }" dir="rtl">
+        <p-table [value]="auditItems" responsiveLayout="scroll">
+            <ng-template pTemplate="header">
+                <tr><th>عملیات</th><th>وضعیت جدید</th><th>کاربر</th><th>زمان</th></tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-au>
+                <tr>
+                    <td>{{ au.action }}</td>
+                    <td>{{ statusLabel(au.newStatus) }}</td>
+                    <td>{{ au.actor }}</td>
+                    <td>{{ formatDate(au.createdAt) }}</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr><td colspan="4" class="text-center text-600 p-3">رکورد ممیزی ثبت نشده است.</td></tr>
+            </ng-template>
+        </p-table>
+    </p-dialog>
+</loan-page-frame>

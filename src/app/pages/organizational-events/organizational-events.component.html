@@ -1,0 +1,671 @@
+<loan-page-frame
+    title="رویدادهای سازمانی، پویش‌های انگیزشی و قرعه‌کشی"
+    description="مدیریت کامل رویدادها، مخاطبان هدف انعطاف‌پذیر، ثبت‌نام داوطلبانه و خودکار، جوایز چندگانه، بودجه مستقل و قرعه‌کشی امن وزن‌دار"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="ev-shell">
+        <nav class="ev-nav no-print" aria-label="بخش‌های رویدادهای سازمانی">
+            <button
+                *ngFor="let item of navItems; trackBy: trackByKey"
+                type="button"
+                class="ev-nav__item"
+                [class.is-active]="activeTab === item.key"
+                (click)="switchTab(item.key)"
+            >
+                <span class="ev-nav__icon"><i [class]="item.icon"></i></span>
+                <span class="ev-nav__label">{{ item.label }}</span>
+            </button>
+        </nav>
+
+        <div *ngIf="notice" class="ev-banner ev-banner--success">
+            <i class="pi pi-check-circle"></i>
+            <span>{{ notice }}</span>
+        </div>
+
+        <div class="ev-card ev-toolbar" *ngIf="activeTab !== 'dashboard'">
+            <div class="ev-field" style="min-width: 18rem">
+                <label>رویداد فعال</label>
+                <p-dropdown
+                    [options]="events"
+                    optionLabel="title"
+                    optionValue="id"
+                    [(ngModel)]="selectedEventId"
+                    (onChange)="onEventSelect()"
+                    placeholder="انتخاب رویداد..."
+                    [filter]="true"
+                ></p-dropdown>
+            </div>
+            <div *ngIf="selectedEvent as ev" class="ev-meta">
+                <span class="ev-badge">{{ statusLabel(ev.status) }}</span>
+                <span class="ev-badge ev-badge--teal">{{ ev.scheduleState?.label || statusLabel(ev.participationMode) }}</span>
+                <span class="ev-meta__budget">مانده بودجه: <strong>{{ formatNumber(ev.budgetRemaining) }} {{ currencyUnit }}</strong></span>
+            </div>
+        </div>
+
+        <!-- 1. Dashboard -->
+        <section *ngIf="activeTab === 'dashboard'">
+            <div class="ev-kpi-grid">
+                <article class="ev-kpi" *ngFor="let c of kpiCards; trackBy: trackByKey" [class.ev-kpi--accent]="c.accent">
+                    <span class="ev-kpi__label">{{ c.label }}</span>
+                    <strong class="ev-kpi__value">{{ c.value }}</strong>
+                </article>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-list"></i>آخرین رویدادهای سازمانی</h3>
+                <p-table [value]="events" responsiveLayout="scroll">
+                    <ng-template pTemplate="header">
+                        <tr><th>کد</th><th>عنوان</th><th>روش مشارکت</th><th>شرکت‌کننده</th><th>جایزه</th><th>بودجه مصوب</th><th>مانده</th><th>وضعیت</th></tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-e>
+                        <tr>
+                            <td><bdi>{{ e.code }}</bdi></td>
+                            <td><strong>{{ e.title }}</strong></td>
+                            <td><span class="ev-badge ev-badge--teal">{{ statusLabel(e.participationMode) }}</span></td>
+                            <td>{{ formatNumber(e.participantCount) }}</td>
+                            <td>{{ formatNumber(e.prizeCount) }}</td>
+                            <td>{{ formatNumber(e.budgetApproved) }}</td>
+                            <td><strong>{{ formatNumber(e.budgetRemaining) }}</strong></td>
+                            <td><span class="ev-badge">{{ statusLabel(e.status) }}</span></td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage"><tr><td colspan="8" class="text-center p-4 text-600">رویدادی ثبت نشده است.</td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 2. Event Management -->
+        <section *ngIf="activeTab === 'events'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-calendar-plus"></i>ایجاد رویداد جدید</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field"><label>کد رویداد *</label><input pInputText [(ngModel)]="eventForm.code" placeholder="EV-1405-01" /></div>
+                    <div class="ev-field"><label>عنوان رویداد *</label><input pInputText [(ngModel)]="eventForm.title" placeholder="جشنواره تابستانه کارکنان" /></div>
+                    <div class="ev-field"><label>دسته‌بندی</label><p-dropdown [options]="eventCategories" optionLabel="title" optionValue="title" [filter]="true" filterPlaceholder="جستجو..." [(ngModel)]="eventForm.categoryTitle" placeholder="انتخاب دسته‌بندی"></p-dropdown></div>
+                    <div class="ev-field"><label>روش مشارکت (انحصاری) *</label><p-dropdown [options]="participationModes" optionLabel="label" optionValue="value" [filter]="true" filterPlaceholder="جستجو..." [(ngModel)]="eventForm.participationMode"></p-dropdown></div>
+                    <div class="ev-field"><label>امتیاز لازم به ازای هر شانس</label><p-inputNumber [(ngModel)]="eventForm.pointsPerChance" [min]="1"></p-inputNumber></div>
+                    <div class="ev-field"><label>حداکثر شانس هر فرد</label><p-inputNumber [(ngModel)]="eventForm.maxChances" [min]="1"></p-inputNumber></div>
+                    <div class="ev-field"><label>بودجه مستقل مصوب ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="eventForm.budgetApproved" [min]="0"></p-inputNumber></div>
+                    <div class="ev-field ev-field--full"><label>توضیحات</label><textarea pInputTextarea rows="2" [(ngModel)]="eventForm.description"></textarea></div>
+                </div>
+
+                <h4 class="ev-card__title mt-4"><i class="pi pi-clock"></i>زمان‌بندی و مهلت‌های رویداد</h4>
+                <div class="ev-form-grid">
+                    <div class="ev-field">
+                        <loan-jalali-date-input inputId="ev-start-at" label="تاریخ شروع رویداد" [value]="eventForm.startAt" (valueChange)="eventForm.startAt = $event"></loan-jalali-date-input>
+                    </div>
+                    <div class="ev-field" *ngIf="eventForm.participationMode === 'OPERATION_BASED_AUTO'">
+                        <loan-jalali-date-input inputId="ev-qual-start" label="شروع بازه احراز عملیات" [value]="eventForm.qualificationStartAt" (valueChange)="eventForm.qualificationStartAt = $event"></loan-jalali-date-input>
+                    </div>
+                    <div class="ev-field">
+                        <loan-jalali-date-input inputId="ev-qual-end" label="مهلت تکمیل عملیات واجد شرایط" [value]="eventForm.qualificationDeadlineAt" (valueChange)="eventForm.qualificationDeadlineAt = $event"></loan-jalali-date-input>
+                    </div>
+                    <ng-container *ngIf="eventForm.participationMode === 'OPT_IN'">
+                        <div class="ev-field">
+                            <loan-jalali-date-input inputId="ev-reg-start" label="تاریخ شروع ثبت‌نام داوطلبانه" [value]="eventForm.registrationStartAt" (valueChange)="eventForm.registrationStartAt = $event"></loan-jalali-date-input>
+                        </div>
+                        <div class="ev-field">
+                            <loan-jalali-date-input inputId="ev-reg-end" label="مهلت پایان ثبت‌نام داوطلبانه" [value]="eventForm.registrationEndAt" (valueChange)="eventForm.registrationEndAt = $event"></loan-jalali-date-input>
+                        </div>
+                    </ng-container>
+                    <div class="ev-field" *ngIf="eventForm.participationMode === 'OPERATION_BASED_AUTO'">
+                        <loan-jalali-date-input inputId="ev-auto-cutoff" label="مهلت ثبت‌نام خودکار (مبتنی بر عملیات)" [value]="eventForm.autoEnrollmentCutoffAt" (valueChange)="eventForm.autoEnrollmentCutoffAt = $event"></loan-jalali-date-input>
+                    </div>
+                    <div class="ev-field">
+                        <loan-jalali-date-input inputId="ev-freeze-at" label="تاریخ انجماد لیست شرکت‌کنندگان" [value]="eventForm.freezeDeadlineAt" (valueChange)="eventForm.freezeDeadlineAt = $event"></loan-jalali-date-input>
+                    </div>
+                    <div class="ev-field">
+                        <loan-jalali-date-input inputId="ev-draw-at" label="تاریخ اجرای قرعه‌کشی" [value]="eventForm.drawAt" (valueChange)="eventForm.drawAt = $event"></loan-jalali-date-input>
+                    </div>
+                    <div class="ev-field">
+                        <loan-jalali-date-input inputId="ev-publish-at" label="تاریخ انتشار نتایج" [value]="eventForm.publishAt" (valueChange)="eventForm.publishAt = $event"></loan-jalali-date-input>
+                    </div>
+                    <div class="ev-field"><label>دلیل تغییر زمان‌بندی (الزامی پس از انجماد)</label><input pInputText [(ngModel)]="eventForm.scheduleReason" placeholder="در صورت ویرایش زمان‌بندی رویداد فعال..." /></div>
+                </div>
+                <div class="ev-actions">
+                    <button pButton type="button" icon="pi pi-plus" label="ثبت رویداد" (click)="createEvent()" [disabled]="busy || !eventForm.code || !eventForm.title"></button>
+                    <button pButton type="button" icon="pi pi-save" label="ذخیره زمان‌بندی رویداد انتخاب‌شده" class="p-button-outlined" (click)="saveSelectedEventSchedule()" [disabled]="busy || !selectedEventId"></button>
+                </div>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-sitemap"></i>چرخه عمر رویدادها</h3>
+                <p-table [value]="events" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>کد</th><th>عنوان</th><th>وضعیت</th><th>تغییر وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-e>
+                        <tr>
+                            <td><bdi>{{ e.code }}</bdi></td>
+                            <td><strong>{{ e.title }}</strong></td>
+                            <td><span class="ev-badge">{{ statusLabel(e.status) }}</span></td>
+                            <td class="ev-row-actions">
+                                <button *ngIf="e.status === 'DRAFT'" pButton type="button" label="ارسال برای تأیید" class="p-button-xs p-button-outlined" (click)="changeStatus(e.id, 'PENDING_APPROVAL')"></button>
+                                <button *ngIf="e.status === 'PENDING_APPROVAL'" pButton type="button" label="تأیید" class="p-button-xs p-button-success" (click)="changeStatus(e.id, 'APPROVED')"></button>
+                                <button *ngIf="e.status === 'APPROVED'" pButton type="button" label="انتشار" class="p-button-xs p-button-outlined" (click)="changeStatus(e.id, 'PUBLISHED')"></button>
+                                <button *ngIf="e.status === 'PUBLISHED' && e.participationMode === 'OPT_IN'" pButton type="button" label="باز کردن ثبت‌نام" class="p-button-xs p-button-outlined" (click)="changeStatus(e.id, 'REGISTRATION_OPEN')"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 3. Audience -->
+        <section *ngIf="activeTab === 'audience'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-users"></i>تعریف مخاطبان هدف (انتخاب چندگانه از درخت سازمانی)</h3>
+                <div class="ev-field">
+                    <label>درخت سازمانی (امکان انتخاب چند واحد) *</label>
+                    <p-tree
+                        [value]="audienceOrganNodes"
+                        selectionMode="checkbox"
+                        [(selection)]="selectedAudienceOrgans"
+                        [propagateSelectionDown]="includeSubUnits"
+                        [propagateSelectionUp]="false"
+                        [filter]="true"
+                        filterPlaceholder="جستجو در نام واحد سازمانی..."
+                        [loading]="audienceTreeLoading"
+                        (onNodeExpand)="onAudienceOrganExpand($event)"
+                        [style]="{ width: '100%', 'max-height': '20rem', 'overflow': 'auto', 'border': '1px solid #e2e8f0', 'border-radius': '10px', 'padding': '0.5rem' }"
+                    ></p-tree>
+                </div>
+                <div class="flex align-items-center justify-content-between flex-wrap gap-2 mt-2 p-2 border-round" style="background: #f8fafc; border: 1px solid #e2e8f0">
+                    <div class="flex align-items-center gap-2">
+                        <p-checkbox
+                            [(ngModel)]="includeSubUnits"
+                            [binary]="true"
+                            inputId="includeSubUnitsCheck"
+                            (onChange)="onIncludeSubUnitsChange()"
+                        ></p-checkbox>
+                        <label for="includeSubUnitsCheck" class="cursor-pointer font-medium m-0">
+                            شامل زیرمجموعه‌های واحدهای انتخاب‌شده نیز باشد
+                        </label>
+                    </div>
+                    <span class="ev-badge" [class.ev-badge--teal]="includeSubUnits" [style.background]="includeSubUnits ? '' : '#e2e8f0'" [style.color]="includeSubUnits ? '' : '#334155'">
+                        {{ includeSubUnits ? 'واحد(ها) به همراه تمام زیرمجموعه‌ها' : 'فقط خود واحد(های) انتخاب‌شده' }}
+                    </span>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-2" *ngIf="selectedAudienceOrgans.length">
+                    <span class="ev-badge ev-badge--teal" *ngFor="let node of selectedAudienceOrgans">
+                        {{ node.label }}
+                    </span>
+                </div>
+                <div class="ev-form-grid mt-3">
+                    <div class="ev-field ev-field--full">
+                        <div class="flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+                            <label class="m-0">کد پرسنلی منتخب (اختیاری) <span *ngIf="selectedUserIds.length" class="ev-badge ev-badge--teal mr-1">{{ formatNumber(selectedUserIds.length) }} نفر</span></label>
+                            <div class="flex align-items-center flex-wrap gap-2">
+                                <button pButton type="button" icon="pi pi-download" label="دانلود قالب اکسل" class="p-button-sm p-button-outlined p-button-secondary" (click)="downloadPersonnelTemplate()"></button>
+                                <button pButton type="button" [icon]="excelImporting ? 'pi pi-spin pi-spinner' : 'pi pi-upload'" label="آپلود فایل اکسل" class="p-button-sm p-button-outlined" (click)="excelInput.click()" [disabled]="excelImporting"></button>
+                                <input #excelInput type="file" accept=".xlsx,.csv,.txt" style="display: none" (change)="onPersonnelExcelSelected($event)" />
+                                <button *ngIf="selectedUserIds.length" pButton type="button" icon="pi pi-trash" label="پاک کردن همه" class="p-button-sm p-button-text p-button-danger" (click)="clearSelectedUserIds()"></button>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input
+                                pInputText
+                                class="flex-1"
+                                [(ngModel)]="manualUserIdInput"
+                                (keydown.enter)="$event.preventDefault(); addManualUserIds()"
+                                (paste)="onUserIdsPaste($event)"
+                                [disabled]="manualResolving"
+                                placeholder="کد پرسنلی را وارد کنید و Enter بزنید (یا ستون اکسل را پیست کنید)"
+                            />
+                            <button pButton type="button" [icon]="manualResolving ? 'pi pi-spin pi-spinner' : 'pi pi-plus'" label="استعلام و افزودن" class="p-button-outlined" (click)="addManualUserIds()" [disabled]="manualResolving || !manualUserIdInput.trim()"></button>
+                        </div>
+                        <small class="text-600 mt-1 block">با وارد کردن هر کد پرسنلی، نام و نشان، واحد و سمت فرد از سامانه مرکزی پرسنل استعلام و نمایش داده می‌شود. امکان پیست چندخطی یا آپلود اکسل هم فعال است.</small>
+
+                        <div *ngIf="lastInvalidRows.length" class="flex align-items-center justify-content-between flex-wrap gap-2 mt-2 p-2 border-round" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b">
+                            <span><i class="pi pi-exclamation-triangle ml-1"></i>تعداد <strong>{{ formatNumber(lastInvalidRows.length) }}</strong> کد پرسنلی نامعتبر یا یافت‌نشده شناسایی شد.</span>
+                            <button pButton type="button" icon="pi pi-file-excel" label="خروجی اکسل اشتباهات" class="p-button-sm p-button-danger p-button-outlined" (click)="downloadInvalidExcel()"></button>
+                        </div>
+
+                        <div class="flex align-items-center justify-content-between flex-wrap gap-2 mt-2" *ngIf="selectedPersonnel.length">
+                            <span class="text-600 text-sm">
+                                <i class="pi pi-check-circle ml-1" style="color: #0f766e"></i>
+                                تعداد <strong>{{ formatNumber(selectedPersonnel.length) }}</strong> نفر در لیست پرسنل منتخب آماده ثبت هستند.
+                            </span>
+                            <button
+                                pButton
+                                type="button"
+                                icon="pi pi-users"
+                                [label]="'لیست پرسنل (' + formatNumber(selectedPersonnel.length) + ')'"
+                                class="p-button-sm p-button-outlined"
+                                (click)="showSelectedPersonnelDialog = true"
+                            ></button>
+                        </div>
+
+                        <p-dialog
+                            [(visible)]="showSelectedPersonnelDialog"
+                            [modal]="true"
+                            [closable]="true"
+                            [style]="{ width: 'min(95vw, 52rem)' }"
+                            [header]="'لیست پرسنل منتخب (' + formatNumber(selectedPersonnel.length) + ' نفر)'"
+                            dir="rtl"
+                        >
+                            <div class="flex align-items-center gap-2 mb-3">
+                                <span class="p-input-icon-right flex-1">
+                                    <i class="pi pi-search"></i>
+                                    <input
+                                        pInputText
+                                        class="w-full"
+                                        [(ngModel)]="selectedPersonnelSearch"
+                                        placeholder="جستجو بر اساس نام و نشان، کد پرسنلی، واحد یا سمت..."
+                                    />
+                                </span>
+                                <button
+                                    *ngIf="selectedPersonnelSearch"
+                                    pButton
+                                    type="button"
+                                    icon="pi pi-times"
+                                    class="p-button-sm p-button-text p-button-secondary"
+                                    (click)="selectedPersonnelSearch = ''"
+                                    title="پاک کردن جستجو"
+                                ></button>
+                            </div>
+
+                            <p-table
+                                [value]="filteredSelectedPersonnel"
+                                [paginator]="filteredSelectedPersonnel.length > 10"
+                                [rows]="10"
+                                [rowsPerPageOptions]="[10, 25, 50]"
+                                [scrollable]="true"
+                                scrollHeight="22rem"
+                                responsiveLayout="scroll"
+                            >
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th style="width: 3.5rem">#</th>
+                                        <th>نام و نشان</th>
+                                        <th>کد پرسنلی</th>
+                                        <th>واحد سازمانی</th>
+                                        <th>سمت</th>
+                                        <th style="width: 4.5rem">حذف</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-person let-i="rowIndex">
+                                    <tr>
+                                        <td>{{ formatNumber(i + 1) }}</td>
+                                        <td><strong>{{ person.userName }}</strong></td>
+                                        <td><bdi>{{ person.code }}</bdi></td>
+                                        <td>{{ person.organTitle || '-' }}</td>
+                                        <td>{{ person.postTitle || '-' }}</td>
+                                        <td>
+                                            <button
+                                                pButton
+                                                type="button"
+                                                icon="pi pi-trash"
+                                                class="p-button-xs p-button-text p-button-danger"
+                                                (click)="removeUserId(person.id)"
+                                                title="حذف از لیست"
+                                            ></button>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td colspan="6" class="text-center p-3 text-600">موردی مطابق جستجو یافت نشد.</td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+
+                            <div class="flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
+                                <button
+                                    pButton
+                                    type="button"
+                                    icon="pi pi-trash"
+                                    label="پاک کردن همه"
+                                    class="p-button-sm p-button-text p-button-danger"
+                                    (click)="clearSelectedUserIds()"
+                                    [disabled]="!selectedPersonnel.length"
+                                ></button>
+                                <button
+                                    pButton
+                                    type="button"
+                                    label="بستن"
+                                    class="p-button-sm p-button-outlined"
+                                    (click)="showSelectedPersonnelDialog = false"
+                                ></button>
+                            </div>
+                        </p-dialog>
+                    </div>
+                    <div class="ev-field"><label>کد عملیات (اختیاری)</label><input pInputText [(ngModel)]="audienceForm.operationCode" placeholder="در صورت نیاز به شرط عملیات" /></div>
+                </div>
+                <div class="ev-actions">
+                    <button pButton type="button" icon="pi pi-plus" label="افزودن قانون مخاطب" (click)="addAudienceRule()" [disabled]="busy || manualResolving || !selectedEventId || (!selectedAudienceOrgans.length && !selectedPersonnel.length)"></button>
+                    <button pButton type="button" icon="pi pi-eye" label="پیش‌نمایش جمعیت واجد شرایط" class="p-button-outlined" (click)="previewAudience()" [disabled]="!selectedEventId"></button>
+                </div>
+
+                <p-dialog
+                    [(visible)]="showExcelConfirmDialog"
+                    [modal]="true"
+                    [closable]="true"
+                    [style]="{ width: 'min(95vw, 44rem)' }"
+                    header="گزارش بررسی فایل اکسل کدهای پرسنلی"
+                    dir="rtl"
+                >
+                    <ng-container *ngIf="excelValidation as ev">
+                        <p class="mt-0 mb-3 text-700">
+                            فایل <strong>{{ ev.fileName }}</strong> دارای
+                            <strong style="color: #dc2626">{{ formatNumber(ev.invalidCount) }}</strong>
+                            کد اشتباه / یافت‌نشده است. آیا مایل هستید فقط افراد معتبر و جدید به لیست اضافه شوند؟
+                        </p>
+
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="ev-badge ev-badge--teal">درست (جدید): {{ formatNumber(ev.newValidCount) }} نفر</span>
+                            <span class="ev-badge" style="background: #fef3c7; color: #92400e">قبلاً در رویداد ثبت‌شده: {{ formatNumber(ev.alreadyRegisteredCount) }} نفر</span>
+                            <span *ngIf="ev.inListDuplicates" class="ev-badge" style="background: #e0f2fe; color: #075985">موجود در لیست فعلی: {{ formatNumber(ev.inListDuplicates) }} نفر</span>
+                            <span class="ev-badge" style="background: #fee2e2; color: #991b1b">اشتباه / یافت‌نشده: {{ formatNumber(ev.invalidCount) }} کد</span>
+                        </div>
+
+                        <div *ngIf="ev.alreadyRegistered.length" class="mb-3 p-2 border-round" style="background: #fffbeb; border: 1px solid #fde68a">
+                            <div class="font-semibold mb-1" style="color: #92400e">نفراتی که قبلاً در این رویداد ثبت شده‌اند ({{ formatNumber(ev.alreadyRegistered.length) }} نفر):</div>
+                            <div class="flex flex-wrap gap-1" style="max-height: 6rem; overflow-y: auto">
+                                <span *ngFor="let ar of ev.alreadyRegistered" class="text-xs px-2 py-1 border-round" style="background: #fef3c7; color: #78350f">
+                                    {{ ar.userName }} (<bdi>{{ ar.code }}</bdi>)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="flex align-items-center justify-content-between mb-2">
+                                <strong style="color: #991b1b">فهرست کدهای اشتباه / نامعتبر</strong>
+                                <button pButton type="button" icon="pi pi-file-excel" label="خروجی اکسل اشتباهات" class="p-button-sm p-button-danger p-button-outlined" (click)="downloadInvalidExcel()"></button>
+                            </div>
+                            <p-table [value]="ev.invalid" [scrollable]="true" scrollHeight="12rem" responsiveLayout="scroll">
+                                <ng-template pTemplate="header">
+                                    <tr><th>کد پرسنلی</th><th>دلیل خطا</th></tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-row>
+                                    <tr><td><bdi>{{ row.code }}</bdi></td><td>{{ row.reason }}</td></tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+
+                        <div class="flex justify-content-end flex-wrap gap-2 mt-3">
+                            <button pButton type="button" icon="pi pi-times" label="انصراف" class="p-button-text p-button-secondary" (click)="cancelExcelImport()"></button>
+                            <button pButton type="button" icon="pi pi-check" label="بله، فقط موارد معتبر ثبت شوند" [disabled]="!ev.newValidCount" (click)="confirmExcelImportValidOnly()"></button>
+                        </div>
+                    </ng-container>
+                </p-dialog>
+                <div *ngIf="audiencePreview as ap" class="ev-banner mt-3">
+                    تعداد کل پرسنل مطابق از سامانه مرکزی پرسنل: <strong>{{ formatNumber(ap.totalMatched) }}</strong> نفر
+                </div>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-list"></i>قوانین مخاطبان هدف ثبت‌شده ({{ audienceRules.length }})</h3>
+                <p-table [value]="audienceRules" responsiveLayout="scroll">
+                    <ng-template pTemplate="header">
+                        <tr><th>نوع محدوده</th><th>کد واحدها</th><th>پرسنل منتخب</th><th>کد عملیات</th><th>نسخه</th><th>تاریخ ثبت</th></tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-r>
+                        <tr>
+                            <td><strong>{{ scopeLabel(r.scopeType) }}</strong></td>
+                            <td>{{ (r.organIds || []).length ? r.organIds.join('، ') : '-' }}</td>
+                            <td>{{ (r.userIds || []).length ? r.userIds.join('، ') : '-' }}</td>
+                            <td>{{ r.operationCode || '-' }}</td>
+                            <td>{{ formatNumber(r.ruleVersion) }}</td>
+                            <td>{{ formatDate(r.createdAt) }}</td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr><td colspan="6" class="text-center p-3 text-600">قانون مخاطب هدفی برای این رویداد ثبت نشده است.</td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 4. Activities -->
+        <section *ngIf="activeTab === 'activities'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-sliders-h"></i>تعریف فعالیت و امتیاز اختصاصی رویداد</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field"><label>کد فعالیت *</label><input pInputText [(ngModel)]="activityForm.activityCode" placeholder="ACT-TRAIN-01" /></div>
+                    <div class="ev-field"><label>عنوان *</label><input pInputText [(ngModel)]="activityForm.title" placeholder="تکمیل دوره آموزشی" /></div>
+                    <div class="ev-field"><label>امتیاز</label><p-inputNumber [(ngModel)]="activityForm.pointValue" [min]="0"></p-inputNumber></div>
+                    <div class="ev-field"><label>حداکثر تکرار</label><p-inputNumber [(ngModel)]="activityForm.maxRepetitions" [min]="1"></p-inputNumber></div>
+                </div>
+                <div class="ev-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت فعالیت" (click)="addActivity()" [disabled]="busy || !selectedEventId"></button></div>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-list"></i>فهرست فعالیت‌های تعریف‌شده این رویداد ({{ activities.length }})</h3>
+                <p-table [value]="activities" responsiveLayout="scroll">
+                    <ng-template pTemplate="header">
+                        <tr><th>کد فعالیت</th><th>عنوان</th><th>سامانه مبدأ</th><th>امتیاز</th><th>تکرارپذیر</th><th>حداکثر تکرار</th></tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-a>
+                        <tr>
+                            <td><strong><bdi>{{ a.activityCode }}</bdi></strong></td>
+                            <td>{{ a.title }}</td>
+                            <td>{{ a.sourceSystemCode || 'همه / داخلی' }}</td>
+                            <td><strong>{{ formatNumber(a.pointValue) }}</strong></td>
+                            <td>{{ a.isRepeatable ? 'بله' : 'خیر' }}</td>
+                            <td>{{ formatNumber(a.maxRepetitions) }}</td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr><td colspan="6" class="text-center p-3 text-600">فعالیتی برای این رویداد ثبت نشده است.</td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-link"></i>اتصال به سامانه مبدأ (تولید کلید API)</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field"><label>کد سامانه مبدأ *</label><input pInputText [(ngModel)]="externalSourceForm.code" placeholder="مثلاً LMS-HR" /></div>
+                    <div class="ev-field"><label>نام سامانه مبدأ *</label><input pInputText [(ngModel)]="externalSourceForm.title" placeholder="سامانه آموزش کارکنان" /></div>
+                </div>
+                <div class="ev-actions">
+                    <button pButton type="button" icon="pi pi-key" label="ثبت سامانه و تولید API Key" class="p-button-outlined" (click)="createExternalSource()" [disabled]="busy || !externalSourceForm.code || !externalSourceForm.title"></button>
+                </div>
+                <div *ngIf="lastGeneratedApiKey as ak" class="ev-banner ev-banner--success mt-3" style="flex-direction: column; align-items: flex-start">
+                    <div><strong>کلید API سامانه {{ ak.code }} (فقط یک‌بار نمایش داده می‌شود):</strong></div>
+                    <code dir="ltr" style="word-break: break-all">{{ ak.apiKey }}</code>
+                </div>
+                <p-table [value]="externalSources" responsiveLayout="scroll" styleClass="mt-3">
+                    <ng-template pTemplate="header"><tr><th>کد سامانه</th><th>عنوان</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-s>
+                        <tr><td><strong><bdi>{{ s.code }}</bdi></strong></td><td>{{ s.title }}</td><td><span class="ev-badge ev-badge--teal">{{ s.isActive ? 'فعال' : 'غیرفعال' }}</span></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-send"></i>ثبت عملیات تکمیل‌شده (شبیه‌سازی / تست وب‌سرویس یکپارچه)</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field"><label>کد فعالیت / عملیات *</label><input pInputText [(ngModel)]="operationForm.operationCode" placeholder="ACT-TRAIN-01" /></div>
+                    <div class="ev-field"><label>شماره پرسنلی *</label><input pInputText [(ngModel)]="operationForm.userId" placeholder="093004577" /></div>
+                    <div class="ev-field"><label>شناسه یکتای عملیات</label><input pInputText [(ngModel)]="operationForm.externalEventId" placeholder="خودکار" /></div>
+                </div>
+                <div class="ev-actions"><button pButton type="button" icon="pi pi-bolt" label="ثبت عملیات و محاسبه امتیاز" (click)="recordOperation()" [disabled]="busy || !selectedEventId"></button></div>
+            </div>
+        </section>
+
+        <!-- 5. Points & Chances -->
+        <section *ngIf="activeTab === 'points'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-calculator"></i>گزارش عملیات‌های ثبت‌شده و برگشت‌ها</h3>
+                <p-table [value]="operationLogs" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>کد عملیات</th><th>پرسنل</th><th>وضعیت</th><th>امتیاز</th><th>برگشت‌خورده</th><th>عملیات</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-op>
+                        <tr>
+                            <td><bdi>{{ op.operationCode }}</bdi></td>
+                            <td><strong>{{ op.userName }}</strong> ({{ op.userId }})</td>
+                            <td>
+                                <span
+                                    class="ev-badge"
+                                    [class.ev-badge--success]="!op.isReversed && (op.operationStatus === 'COMPLETED' || op.operationStatus === 'VERIFIED')"
+                                    [class.ev-badge--danger]="op.isReversed || op.operationStatus === 'REVERSED' || op.operationStatus === 'REJECTED'"
+                                    [class.ev-badge--warn]="op.operationStatus === 'PENDING'"
+                                >
+                                    {{ statusLabel(op.isReversed ? 'REVERSED' : op.operationStatus) }}
+                                </span>
+                            </td>
+                            <td><strong>{{ formatNumber(op.pointsAwarded) }}</strong></td>
+                            <td>{{ op.isReversed ? 'بله' : 'خیر' }}</td>
+                            <td class="ev-row-actions">
+                                <button *ngIf="!op.isReversed && op.operationStatus !== 'REVERSED'" pButton type="button" icon="pi pi-replay" label="برگشت عملیات" class="p-button-xs p-button-outlined p-button-danger" (click)="reverseOperation(op.id)"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 6. Prizes & Budget -->
+        <section *ngIf="activeTab === 'prizes'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-gift"></i>تعریف جایزه جدید</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field"><label>دسته‌بندی جایزه *</label><p-dropdown [options]="prizeCategories" optionLabel="title" optionValue="title" [filter]="true" filterPlaceholder="جستجو..." [(ngModel)]="prizeForm.categoryTitle"></p-dropdown></div>
+                    <div class="ev-field"><label>عنوان جایزه *</label><input pInputText [(ngModel)]="prizeForm.title" placeholder="کارت هدیه ۱۰ میلیونی" /></div>
+                    <div class="ev-field"><label>تعداد *</label><p-inputNumber [(ngModel)]="prizeForm.quantity" [min]="1"></p-inputNumber></div>
+                    <div class="ev-field"><label>تعداد ذخیره</label><p-inputNumber [(ngModel)]="prizeForm.reserveCount" [min]="0"></p-inputNumber></div>
+                    <div class="ev-field"><label>ارزش برآوردی واحد ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="prizeForm.estimatedUnitValue" [min]="0"></p-inputNumber></div>
+                    <div class="ev-field"><label>روش تحویل</label><p-dropdown [options]="fulfillmentMethods" optionLabel="label" optionValue="value" [filter]="true" filterPlaceholder="جستجو..." [(ngModel)]="prizeForm.fulfillmentMethod"></p-dropdown></div>
+                </div>
+                <div class="ev-actions"><button pButton type="button" icon="pi pi-plus" label="افزودن جایزه" (click)="addPrize()" [disabled]="busy || !selectedEventId"></button></div>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-wallet"></i>تراکنش بودجه مستقل رویداد</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field"><label>نوع تراکنش</label><p-dropdown [options]="budgetTxTypes" optionLabel="label" optionValue="value" [filter]="true" filterPlaceholder="جستجو..." [(ngModel)]="budgetTxForm.txType"></p-dropdown></div>
+                    <div class="ev-field"><label>مبلغ ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="budgetTxForm.amount" [min]="1"></p-inputNumber></div>
+                    <div class="ev-field"><label>توضیحات</label><input pInputText [(ngModel)]="budgetTxForm.notes" /></div>
+                </div>
+                <div class="ev-actions"><button pButton type="button" icon="pi pi-check" label="ثبت تراکنش بودجه" (click)="addBudgetTx()" [disabled]="busy || !selectedEventId"></button></div>
+                <p-table [value]="prizes" responsiveLayout="scroll" styleClass="mt-3">
+                    <ng-template pTemplate="header"><tr><th>دسته</th><th>عنوان جایزه</th><th>تعداد</th><th>ذخیره</th><th>ارزش واحد</th><th>روش تحویل</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-pr>
+                        <tr><td>{{ pr.categoryTitle }}</td><td><strong>{{ pr.title }}</strong></td><td>{{ pr.quantity }}</td><td>{{ pr.reserveCount }}</td><td>{{ formatNumber(pr.estimatedUnitValue) }}</td><td>{{ fulfillmentMethodLabel(pr.fulfillmentMethod) }}</td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 7. Participants -->
+        <section *ngIf="activeTab === 'participants'">
+            <div class="ev-card" *ngIf="selectedEvent?.participationMode === 'OPT_IN'">
+                <h3 class="ev-card__title"><i class="pi pi-user-plus"></i>ثبت‌نام داوطلبانه در رویداد</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field"><label>شماره پرسنلی</label><input pInputText [(ngModel)]="optInUserId" placeholder="093004577" /></div>
+                </div>
+                <div class="ev-actions"><button pButton type="button" icon="pi pi-check" label="تأیید و ثبت‌نام" (click)="registerOptIn()" [disabled]="busy"></button></div>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-id-card"></i>فهرست شرکت‌کنندگان ({{ participants.length }})</h3>
+                <p-table [value]="participants" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>پرسنل</th><th>واحد</th><th>روش عضویت</th><th>امتیاز</th><th>شانس</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-p>
+                        <tr>
+                            <td><strong>{{ p.userName }}</strong> ({{ p.userId }})</td>
+                            <td>{{ p.organTitle || p.organId }}</td>
+                            <td><span class="ev-badge ev-badge--teal">{{ statusLabel(p.enrollmentType) }}</span></td>
+                            <td>{{ formatNumber(p.totalPoints) }}</td>
+                            <td><strong>{{ formatNumber(p.calculatedChances) }}</strong></td>
+                            <td><span class="ev-badge" [class.ev-badge--teal]="p.isFrozen" [class.ev-badge--success]="!p.isFrozen && p.status === 'ACTIVE'">{{ p.isFrozen ? statusLabel('PARTICIPANTS_FROZEN') : statusLabel(p.status) }}</span></td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 8. Draw Execution -->
+        <section *ngIf="activeTab === 'draw'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-refresh"></i>انجماد شرکت‌کنندگان و اجرای قرعه‌کشی امن</h3>
+                <div class="ev-form-grid">
+                    <div class="ev-field ev-field--full"><label>دلیل اجرای مجدد (اختیاری)</label><input pInputText [(ngModel)]="drawRerunReason" placeholder="اختیاری..." /></div>
+                </div>
+                <div class="ev-actions">
+                    <button pButton type="button" icon="pi pi-lock" label="۱. انجماد لیست و ثبت شناسه امن" class="p-button-outlined" (click)="freezeParticipants()" [disabled]="busy || !selectedEventId"></button>
+                    <button pButton type="button" icon="pi pi-play" label="۲. اجرای قرعه‌کشی وزن‌دار" (click)="executeDraw()" [disabled]="busy || !selectedEventId"></button>
+                </div>
+            </div>
+
+            <div class="ev-card mt-3">
+                <h3 class="ev-card__title"><i class="pi pi-shield"></i>سوابق ممیزی قرعه‌کشی‌ها</h3>
+                <p-table [value]="draws" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>تاریخ</th><th>الگوریتم</th><th>شرکت‌کننده</th><th>کل شانس</th><th>شناسه تصویر</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-d>
+                        <tr>
+                            <td>{{ formatDate(d.executedAt) }}</td>
+                            <td><bdi>{{ d.algorithmVersion }}</bdi></td>
+                            <td>{{ d.participantCount }}</td>
+                            <td>{{ d.totalChances }}</td>
+                            <td><bdi class="text-xs">{{ d.snapshotHash?.slice(0, 16) }}...</bdi></td>
+                            <td><span class="ev-badge" [class.ev-badge--success]="d.status === 'COMPLETED'">{{ statusLabel(d.status) }}</span></td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 9. Winners & Reserve -->
+        <section *ngIf="activeTab === 'winners'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-star"></i>برندگان اصلی و ذخیره</h3>
+                <p-table [value]="winners" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>جایزه</th><th>نوع</th><th>پرسنل</th><th>واحد</th><th>تأیید</th><th>عملیات</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-w>
+                        <tr>
+                            <td><strong>{{ w.prizeTitle }}</strong></td>
+                            <td><span class="ev-badge" [class.ev-badge--teal]="w.winnerType === 'MAIN'">{{ statusLabel(w.winnerType) }}</span></td>
+                            <td>{{ w.userName }} ({{ w.userId }})</td>
+                            <td>{{ w.organTitle || w.organId }}</td>
+                            <td><span class="ev-badge" [class.ev-badge--success]="w.approvalStatus === 'APPROVED'" [class.ev-badge--danger]="w.approvalStatus === 'DISQUALIFIED'" [class.ev-badge--warn]="w.approvalStatus === 'PENDING_APPROVAL'">{{ statusLabel(w.approvalStatus) }}</span></td>
+                            <td class="ev-row-actions">
+                                <button *ngIf="w.approvalStatus === 'PENDING_APPROVAL'" pButton type="button" icon="pi pi-check" label="تأیید" class="p-button-xs p-button-success" (click)="approveWinner(w.id, true)"></button>
+                                <button *ngIf="w.approvalStatus === 'PENDING_APPROVAL'" pButton type="button" icon="pi pi-times" label="رد صلاحیت" class="p-button-xs p-button-outlined p-button-danger" (click)="approveWinner(w.id, false)"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 10. Fulfillment -->
+        <section *ngIf="activeTab === 'fulfillment'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-check-square"></i>فرآیند تحویل و تأیید دریافت جوایز</h3>
+                <p-table [value]="winners" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>جایزه</th><th>روش تحویل</th><th>برنده</th><th>وضعیت تحویل</th><th>اقدام</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-w>
+                        <tr>
+                            <td><strong>{{ w.prizeTitle }}</strong></td>
+                            <td>{{ fulfillmentMethodLabel(w.fulfillmentMethod) }}</td>
+                            <td>{{ w.userName }}</td>
+                            <td><span class="ev-badge" [class.ev-badge--success]="w.fulfillmentStatus === 'CONFIRMED'" [class.ev-badge--teal]="w.fulfillmentStatus === 'DELIVERED'" [class.ev-badge--warn]="w.fulfillmentStatus === 'READY_FOR_DELIVERY'">{{ statusLabel(w.fulfillmentStatus) }}</span></td>
+                            <td class="ev-row-actions">
+                                <button *ngIf="w.approvalStatus === 'APPROVED' && w.fulfillmentStatus === 'READY_FOR_DELIVERY'" pButton type="button" icon="pi pi-box" label="ثبت تحویل" class="p-button-xs p-button-outlined" (click)="updateFulfillment(w.id, 'DELIVERED')"></button>
+                                <button *ngIf="w.fulfillmentStatus === 'DELIVERED'" pButton type="button" icon="pi pi-check" label="تأیید نهایی" class="p-button-xs p-button-success" (click)="updateFulfillment(w.id, 'CONFIRMED')"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 11. Reports & History -->
+        <section *ngIf="activeTab === 'reports'">
+            <div class="ev-card">
+                <h3 class="ev-card__title"><i class="pi pi-chart-bar"></i>گزارش ممیزی و تاریخچه رویدادها</h3>
+                <p-table [value]="auditLogs" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>تاریخ</th><th>عملیات</th><th>نوع موجودیت</th><th>عامل</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-a>
+                        <tr>
+                            <td>{{ formatDate(a.createdAt) }}</td>
+                            <td>{{ auditActionLabel(a.action) }}</td>
+                            <td>{{ auditEntityLabel(a.entityType) }}</td>
+                            <td>{{ a.actor }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+    </section>
+</loan-page-frame>

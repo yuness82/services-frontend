@@ -231,6 +231,13 @@
 
             <!-- 4. Allocations -->
             <p-tabPanel header="مدیریت تخصیص منابع">
+                <div class="ab-kpi-grid mb-3" *ngIf="unitDashboardKpiCards.length">
+                    <article class="ab-kpi-card" *ngFor="let card of unitDashboardKpiCards; trackBy: trackByKpiCard" [class.is-teal]="card.highlight">
+                        <span class="ab-kpi-label">{{ card.label }}</span>
+                        <strong class="ab-kpi-value">{{ card.value }} <small>{{ currencyUnit }}</small></strong>
+                    </article>
+                </div>
+
                 <p-table
                     [value]="allocations"
                     [lazy]="true"
@@ -255,28 +262,65 @@
                     <ng-template pTemplate="header">
                         <tr>
                             <th>ردیف</th>
+                            <th>واحد سازمانی مقصد</th>
+                            <th>سطح</th>
+                            <th>واحد مبدأ (والد)</th>
                             <th>منبع تأمین مالی</th>
-                            <th>بانک</th>
-                            <th>معاونت</th>
-                            <th>نوع وام</th>
-                            <th>واحد</th>
+                            <th>سال مالی</th>
                             <th>مبلغ تخصیص</th>
+                            <th>توزیع‌شده</th>
+                            <th>تعهدات معتبر</th>
+                            <th>مانده قابل تخصیع</th>
+                            <th>تاریخ</th>
                             <th>وضعیت</th>
+                            <th>عملیات</th>
                         </tr>
                     </ng-template>
                     <ng-template pTemplate="body" let-a let-i="rowIndex">
                         <tr>
                             <td>{{ i + 1 }}</td>
+                            <td><strong>{{ a.organTitle || '-' }}</strong></td>
+                            <td><span class="ab-badge">سطح {{ a.hierarchyLevel || 1 }}</span></td>
+                            <td>{{ a.parentOrganTitle || 'سازمان مرکزی' }}</td>
                             <td>{{ a.fundingSourceTitle }}</td>
-                            <td>{{ a.bankName || '-' }}</td>
-                            <td>{{ a.deputyOrganTitle || 'مرکزی' }}</td>
-                            <td>{{ a.loanTypeName || 'همه انواع وام' }}</td>
-                            <td>{{ a.organTitle || '-' }}</td>
+                            <td>{{ a.fiscalYearTitle || '-' }}</td>
                             <td>{{ formatNumber(a.allocatedAmount) }}</td>
-                            <td><span class="ab-badge is-success">{{ a.status === 'active' ? 'فعال' : a.status }}</span></td>
+                            <td>{{ formatNumber(a.distributedAmount || 0) }}</td>
+                            <td>{{ formatNumber(a.committedAmount || 0) }}</td>
+                            <td><strong>{{ formatNumber(a.remainingAmount ?? a.allocatedAmount) }}</strong></td>
+                            <td>{{ formatDate(a.allocationDate) }}</td>
+                            <td>
+                                <span class="ab-badge" [class.is-success]="a.status === 'active'" [class.is-danger]="a.status === 'cancelled'">
+                                    {{ a.status === 'active' ? 'فعال' : a.status === 'cancelled' ? 'لغوشده' : a.status }}
+                                </span>
+                            </td>
+                            <td class="ab-actions" style="white-space: nowrap">
+                                <button *ngIf="a.status === 'active' && (a.remainingAmount ?? 0) > 0" pButton type="button" icon="pi pi-sitemap" label="توزیع" class="p-button-xs p-button-outlined" (click)="openDistributeDialog(a)"></button>
+                                <button *ngIf="a.status === 'active'" pButton type="button" icon="pi pi-pencil" label="تعدیل" class="p-button-xs p-button-text" (click)="openEditAllocation(a)"></button>
+                                <button pButton type="button" icon="pi pi-history" label="ممیزی" class="p-button-xs p-button-text p-button-secondary" (click)="openAllocationAudit(a)"></button>
+                                <button *ngIf="a.status === 'active' && (a.distributedAmount || 0) === 0 && (a.committedAmount || 0) === 0 && (a.disbursedAmount || 0) === 0" pButton type="button" icon="pi pi-times" label="لغو" class="p-button-xs p-button-text p-button-danger" (click)="cancelAllocationRow(a)"></button>
+                            </td>
                         </tr>
                     </ng-template>
                 </p-table>
+
+                <div class="ab-card mt-3" *ngIf="hierarchyTreeNodes.length">
+                    <div class="ab-hero-top mb-2">
+                        <div>
+                            <h3 class="m-0">درخت سلسله‌مراتبی تخصیص بودجه</h3>
+                            <small class="text-600">با کلیک روی هر واحد سازمانی، داشبورد بودجه آن واحد نمایش داده می‌شود.</small>
+                        </div>
+                        <span class="ab-badge is-success" *ngIf="hierarchyData?.summary as hs">
+                            جمع تخصیص مرکزی: {{ formatNumber(hs.totalCentralAllocated) }} ریال | توزیع میانی: {{ formatNumber(hs.totalDistributedDownstream) }} ریال
+                        </span>
+                    </div>
+                    <p-tree
+                        [value]="hierarchyTreeNodes"
+                        selectionMode="single"
+                        (onNodeSelect)="onHierarchyNodeSelect($event)"
+                        styleClass="ab-organ-tree"
+                    ></p-tree>
+                </div>
             </p-tabPanel>
 
             <!-- 5. Loan-to-Funding-Source Tracking -->
@@ -374,6 +418,135 @@
                     </ng-template>
                 </p-table>
             </p-tabPanel>
+
+            <!-- 6. Unit Budget Dashboard & Distribution -->
+            <p-tabPanel header="توزیع و داشبورد واحد">
+                <div class="ab-kpi-grid mb-3" *ngIf="unitDashboardKpiCards.length">
+                    <article class="ab-kpi-card" *ngFor="let card of unitDashboardKpiCards; trackBy: trackByKpiCard" [class.is-teal]="card.highlight">
+                        <span class="ab-kpi-label">{{ card.label }}</span>
+                        <strong class="ab-kpi-value">{{ card.value }} <small>{{ currencyUnit }}</small></strong>
+                    </article>
+                </div>
+
+                <div class="ab-card mb-3">
+                    <h3 class="m-0 mb-2">تخصیص‌های دریافت‌شده واحد (آماده توزیع به زیرمجموعه‌ها)</h3>
+                    <p-table [value]="unitDashboard?.received || []" responsiveLayout="scroll">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>منبع مالی</th>
+                                <th>واحد مبدأ</th>
+                                <th>مبلغ تخصیص</th>
+                                <th>توزیع‌شده</th>
+                                <th>تعهدات</th>
+                                <th>مانده قابل توزیع</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-a>
+                            <tr>
+                                <td>{{ a.fundingSourceTitle }}</td>
+                                <td>{{ a.parentOrganTitle || 'سازمان مرکزی' }}</td>
+                                <td>{{ formatNumber(a.allocatedAmount) }}</td>
+                                <td>{{ formatNumber(a.distributedAmount || 0) }}</td>
+                                <td>{{ formatNumber(a.committedAmount || 0) }}</td>
+                                <td><strong>{{ formatNumber(a.remainingAmount ?? 0) }}</strong></td>
+                                <td class="ab-actions" style="white-space: nowrap">
+                                    <button *ngIf="a.status === 'active' && (a.remainingAmount ?? 0) > 0" pButton type="button" icon="pi pi-sitemap" label="توزیع به زیرمجموعه" class="p-button-xs p-button-outlined" (click)="openDistributeDialog(a)"></button>
+                                    <button pButton type="button" icon="pi pi-history" label="ممیزی" class="p-button-xs p-button-text p-button-secondary" (click)="openAllocationAudit(a)"></button>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr><td colspan="7" class="text-center text-600 p-3">تخصیصی برای این واحد در سال مالی انتخاب‌شده یافت نشد. می‌توانید از تب «درخت تخصیص‌ها» یک واحد را انتخاب کنید.</td></tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+
+                <div class="ab-card">
+                    <h3 class="m-0 mb-2">توزیع‌های انجام‌شده به واحدهای زیرمجموعه</h3>
+                    <p-table [value]="unitDashboard?.distributed || []" responsiveLayout="scroll">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>واحد زیرمجموعه مقصد</th>
+                                <th>منبع مالی</th>
+                                <th>مبلغ توزیع</th>
+                                <th>مانده واحد مقصد</th>
+                                <th>تاریخ</th>
+                                <th>وضعیت</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-d>
+                            <tr>
+                                <td><strong>{{ d.organTitle || '-' }}</strong></td>
+                                <td>{{ d.fundingSourceTitle }}</td>
+                                <td>{{ formatNumber(d.allocatedAmount) }}</td>
+                                <td>{{ formatNumber(d.remainingAmount ?? 0) }}</td>
+                                <td>{{ formatDate(d.allocationDate) }}</td>
+                                <td><span class="ab-badge" [class.is-success]="d.status === 'active'" [class.is-danger]="d.status === 'cancelled'">{{ d.status === 'active' ? 'فعال' : 'لغوشده' }}</span></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr><td colspan="6" class="text-center text-600 p-3">توزیعی به زیرمجموعه‌ها ثبت نشده است.</td></tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </p-tabPanel>
+
+            <!-- 7. Hierarchical Allocation Tree -->
+            <p-tabPanel header="درخت تخصیص‌ها">
+                <div class="ab-kpi-grid mb-3" *ngIf="hierarchyData?.summary as hs">
+                    <article class="ab-kpi-card">
+                        <span class="ab-kpi-label">جمع تخصیص مرکزی (سطح ۱)</span>
+                        <strong class="ab-kpi-value">{{ formatNumber(hs.totalCentralAllocated) }} <small>ریال</small></strong>
+                    </article>
+                    <article class="ab-kpi-card">
+                        <span class="ab-kpi-label">توزیع میانی به زیرمجموعه‌ها</span>
+                        <strong class="ab-kpi-value">{{ formatNumber(hs.totalDistributedDownstream) }} <small>ریال</small></strong>
+                    </article>
+                    <article class="ab-kpi-card">
+                        <span class="ab-kpi-label">تعداد گره‌های فعال</span>
+                        <strong class="ab-kpi-value">{{ formatNumber(hs.totalNodes) }}</strong>
+                    </article>
+                </div>
+
+                <div class="ab-card mb-3" *ngIf="hierarchyData?.byLevel?.length">
+                    <h3 class="m-0 mb-2">خلاصه توزیع به تفکیک سطح سلسله‌مراتب</h3>
+                    <p-table [value]="hierarchyData.byLevel" responsiveLayout="scroll">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>سطح</th>
+                                <th>تعداد تخصیص</th>
+                                <th>جمع تخصیص (ریال)</th>
+                                <th>جمع مانده (ریال)</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-lv>
+                            <tr>
+                                <td><span class="ab-badge">سطح {{ lv.level }}</span></td>
+                                <td>{{ formatNumber(lv.count) }}</td>
+                                <td>{{ formatNumber(lv.totalAllocated) }}</td>
+                                <td>{{ formatNumber(lv.totalRemaining) }}</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+
+                <div class="ab-card">
+                    <div class="ab-hero-top mb-2">
+                        <div>
+                            <h3 class="m-0">درخت سلسله‌مراتبی تخصیص بودجه</h3>
+                            <small class="text-600">با کلیک روی هر واحد، به تب «توزیع و داشبورد واحد» برای آن واحد منتقل می‌شوید.</small>
+                        </div>
+                    </div>
+                    <p-tree
+                        [value]="hierarchyTreeNodes"
+                        selectionMode="single"
+                        (onNodeSelect)="onHierarchyNodeSelect($event); activeTab = 6"
+                        emptyMessage="هنوز تخصیص فعالی در درخت ثبت نشده است."
+                        styleClass="ab-organ-tree"
+                    ></p-tree>
+                </div>
+            </p-tabPanel>
         </p-tabView>
     </section>
 
@@ -452,7 +625,7 @@
     </p-dialog>
 
     <!-- Create Allocation Dialog -->
-    <p-dialog header="تخصیص از منبع تأمین مالی" [(visible)]="allocDialogVisible" [modal]="true" [style]="{ width: '36rem', maxWidth: '95vw' }" dir="rtl">
+    <p-dialog header="تخصیص از منبع تأمین مالی" [(visible)]="allocDialogVisible" [modal]="true" [style]="{ width: '44rem', maxWidth: '95vw' }" dir="rtl">
         <div class="ab-form-grid">
             <div class="ab-field">
                 <label>منبع تأمین مالی</label>
@@ -463,18 +636,161 @@
                 <p-dropdown [options]="loanTypes" optionLabel="title" optionValue="id" [(ngModel)]="allocForm.loanTypeId" [showClear]="true" placeholder="همه" appendTo="body"></p-dropdown>
             </div>
             <div class="ab-field">
-                <label>واحد سازمانی</label>
-                <input pInputText [(ngModel)]="allocForm.organTitle" />
+                <label>مبلغ تخصیص (ریال) — مانده قابل تخصیص منبع: <strong>{{ formatNumber(selectedSourceRemaining) }} ریال</strong></label>
+                <p-inputNumber [(ngModel)]="allocForm.allocatedAmount" [min]="1"></p-inputNumber>
+                <small class="text-red-600" *ngIf="allocAmountExceedsRemaining">
+                    مبلغ واردشده از مانده قابل تخصیص منبع ({{ formatNumber(selectedSourceRemaining) }} ریال) بیشتر است.
+                </small>
             </div>
             <div class="ab-field">
-                <label>مبلغ تخصیص (ریال)</label>
-                <p-inputNumber [(ngModel)]="allocForm.allocatedAmount" [min]="1"></p-inputNumber>
+                <loan-jalali-date-input inputId="alloc-date" label="تاریخ تخصیص" [value]="allocForm.allocationDate" (valueChange)="allocForm.allocationDate = $event" />
+            </div>
+            <div class="ab-field">
+                <label>شرح / شماره مرجع</label>
+                <input pInputText [(ngModel)]="allocForm.notes" placeholder="توضیحات تخصیص..." />
+            </div>
+            <div class="ab-field" style="grid-column: 1 / -1">
+                <label>واحد سازمانی (انتخاب از درخت سازمانی)</label>
+                <div class="ab-organ-search">
+                    <input
+                        pInputText
+                        placeholder="جستجوی واحد سازمانی در درخت OAuth..."
+                        [(ngModel)]="organSearch"
+                        (keydown.enter)="$event.preventDefault(); loadOrganTree(organSearch)"
+                    />
+                    <button
+                        pButton
+                        type="button"
+                        class="p-button-sm p-button-outlined"
+                        icon="pi pi-search"
+                        label="جستجو"
+                        (click)="loadOrganTree(organSearch)"
+                    ></button>
+                    <button
+                        *ngIf="organSearch"
+                        pButton
+                        type="button"
+                        class="p-button-sm p-button-text"
+                        label="پاک"
+                        (click)="organSearch = ''; loadOrganTree('')"
+                    ></button>
+                </div>
+                <div *ngIf="allocForm.organTitle" class="ab-organ-selected">
+                    <span>واحد انتخاب‌شده: <strong>{{ allocForm.organTitle }}</strong></span>
+                    <button type="button" class="ab-organ-clear" (click)="onOrganNodeUnselect()" aria-label="حذف انتخاب">×</button>
+                </div>
+                <p *ngIf="organTreeError" class="text-red-600 text-sm m-0">{{ organTreeError }}</p>
+                <p-tree
+                    [value]="organTreeNodes"
+                    selectionMode="single"
+                    [(selection)]="selectedOrganNode"
+                    (onNodeSelect)="onOrganNodeSelect($event)"
+                    (onNodeUnselect)="onOrganNodeUnselect()"
+                    (onNodeExpand)="onOrganNodeExpand($event)"
+                    [loading]="organTreeLoading"
+                    emptyMessage="واحد سازمانی در درخت OAuth یافت نشد"
+                    styleClass="ab-organ-tree"
+                ></p-tree>
             </div>
         </div>
         <ng-template pTemplate="footer">
             <button pButton type="button" label="انصراف" class="p-button-text" (click)="allocDialogVisible = false"></button>
-            <button pButton type="button" label="ثبت تخصیص" (click)="saveAllocation()" [disabled]="busy"></button>
+            <button pButton type="button" label="ثبت تخصیص" (click)="saveAllocation()" [disabled]="busy || !allocForm.fundingSourceId || allocForm.allocatedAmount <= 0 || allocAmountExceedsRemaining"></button>
         </ng-template>
+    </p-dialog>
+
+    <!-- Distribute to Subordinate Unit Dialog -->
+    <p-dialog header="توزیع بودجه به واحد زیرمجموعه" [(visible)]="distributeDialogVisible" [modal]="true" [style]="{ width: '44rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid" *ngIf="distributeParent as dp">
+            <div class="ab-card" style="grid-column: 1 / -1; background: #f8fafc; padding: 0.75rem 1rem">
+                <div>واحد مبدأ: <strong>{{ dp.organTitle || dp.organId }}</strong> | منبع: <strong>{{ dp.fundingSourceTitle }}</strong></div>
+                <div class="mt-1">مانده قابل تخصیص این واحد: <strong style="color: #0d9488">{{ formatNumber(dp.remainingAmount) }} ریال</strong></div>
+            </div>
+            <div class="ab-field">
+                <label>مبلغ توزیع (ریال)</label>
+                <p-inputNumber [(ngModel)]="distributeForm.allocatedAmount" [min]="1"></p-inputNumber>
+                <small class="text-red-600" *ngIf="distributeAmountExceedsRemaining">
+                    مبلغ توزیع از مانده قابل تخصیص واحد ({{ formatNumber(dp.remainingAmount) }} ریال) بیشتر است.
+                </small>
+            </div>
+            <div class="ab-field">
+                <loan-jalali-date-input inputId="dist-date" label="تاریخ توزیع" [value]="distributeForm.allocationDate" (valueChange)="distributeForm.allocationDate = $event" />
+            </div>
+            <div class="ab-field" style="grid-column: 1 / -1">
+                <label>شرح / مرجع</label>
+                <input pInputText [(ngModel)]="distributeForm.notes" placeholder="توضیحات توزیع به واحد زیرمجموعه..." />
+            </div>
+            <div class="ab-field" style="grid-column: 1 / -1">
+                <label>واحد زیرمجموعه مستقیم (انتخاب از درخت سازمانی)</label>
+                <div *ngIf="distributeForm.organTitle" class="ab-organ-selected">
+                    <span>زیرمجموعه انتخاب‌شده: <strong>{{ distributeForm.organTitle }}</strong></span>
+                </div>
+                <p-tree
+                    [value]="distributeOrganNodes"
+                    selectionMode="single"
+                    [(selection)]="selectedDistributeOrganNode"
+                    (onNodeSelect)="onDistributeOrganSelect($event)"
+                    (onNodeExpand)="onOrganNodeExpand($event)"
+                    [loading]="distributeTreeLoading"
+                    emptyMessage="زیرمجموعه‌ای برای این واحد یافت نشد"
+                    styleClass="ab-organ-tree"
+                ></p-tree>
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="distributeDialogVisible = false"></button>
+            <button pButton type="button" label="ثبت توزیع" (click)="saveDistribute()" [disabled]="busy || !distributeForm.organId || distributeForm.allocatedAmount <= 0 || distributeAmountExceedsRemaining"></button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- Edit Allocation Amount Dialog -->
+    <p-dialog header="تعدیل مبلغ تخصیص" [(visible)]="editAllocDialogVisible" [modal]="true" [style]="{ width: '34rem', maxWidth: '95vw' }" dir="rtl">
+        <div class="ab-form-grid" *ngIf="editAllocTarget as et">
+            <div class="ab-field" style="grid-column: 1 / -1">
+                <small>حداقل مبلغ مجاز (جمع توزیع‌شده، تعهدات و پرداختی): <strong>{{ formatNumber(editAllocMinAllowed) }} ریال</strong></small>
+            </div>
+            <div class="ab-field">
+                <label>مبلغ جدید تخصیص (ریال)</label>
+                <p-inputNumber [(ngModel)]="editAllocForm.allocatedAmount" [min]="editAllocMinAllowed || 1"></p-inputNumber>
+                <small class="text-red-600" *ngIf="editAllocForm.allocatedAmount < editAllocMinAllowed">
+                    مبلغ نمی‌تواند کمتر از {{ formatNumber(editAllocMinAllowed) }} ریال باشد.
+                </small>
+            </div>
+            <div class="ab-field">
+                <label>دلیل تعدیل</label>
+                <input pInputText [(ngModel)]="editAllocForm.reason" />
+            </div>
+        </div>
+        <ng-template pTemplate="footer">
+            <button pButton type="button" label="انصراف" class="p-button-text" (click)="editAllocDialogVisible = false"></button>
+            <button pButton type="button" label="ذخیره تعدیل" (click)="saveEditAllocation()" [disabled]="busy || editAllocForm.allocatedAmount <= 0 || editAllocForm.allocatedAmount < editAllocMinAllowed"></button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- Allocation Audit History Dialog -->
+    <p-dialog header="تاریخچه ممیزی تخصیص" [(visible)]="auditDialogVisible" [modal]="true" [style]="{ width: '44rem', maxWidth: '95vw' }" dir="rtl">
+        <p-table [value]="auditItems" responsiveLayout="scroll">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>عملیات</th>
+                    <th>مبلغ قبلی</th>
+                    <th>مبلغ جدید</th>
+                    <th>شرح</th>
+                    <th>کاربر</th>
+                    <th>زمان</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-au>
+                <tr>
+                    <td><span class="ab-badge">{{ au.action }}</span></td>
+                    <td>{{ formatNumber(au.previousAmount || 0) }}</td>
+                    <td>{{ formatNumber(au.newAmount || 0) }}</td>
+                    <td>{{ au.reason || '-' }}</td>
+                    <td>{{ au.actor }}</td>
+                    <td>{{ formatDate(au.createdAt) }}</td>
+                </tr>
+            </ng-template>
+        </p-table>
     </p-dialog>
 
     <!-- Funding Source Revision Dialog -->
@@ -482,7 +798,7 @@
         <div class="ab-form-grid">
             <div class="ab-field">
                 <label>نوع اصلاحیه</label>
-                <p-dropdown [options]="[{label:'افزایش اعتبار',value:'INCREASE'},{label:'کاهش اعتبار',value:'DECREASE'}]" optionLabel="label" optionValue="value" [(ngModel)]="revisionForm.modificationType" appendTo="body"></p-dropdown>
+                <p-dropdown [options]="modificationTypeOptions" optionLabel="label" optionValue="value" [(ngModel)]="revisionForm.modificationType" appendTo="body"></p-dropdown>
             </div>
             <div class="ab-field">
                 <label>مبلغ تغییر (ریال)</label>

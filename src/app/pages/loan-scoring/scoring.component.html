@@ -7,17 +7,11 @@
     <div dir="rtl" class="admin-workspace">
         <loan-administration-nav></loan-administration-nav>
 
-        <nav class="scoring-tabs no-print" aria-label="بخش‌های امتیازبندی">
-            <button
-                *ngFor="let t of tabs; trackBy: trackByTab"
-                pButton
-                type="button"
-                [icon]="t.icon"
-                [label]="t.label"
-                [class]="activeTab === t.id ? 'p-button-sm admin-primary' : 'p-button-sm p-button-outlined p-button-secondary'"
-                (click)="switchTab(t.id)"
-            ></button>
-        </nav>
+        <loan-scoring-nav
+            [activeKey]="activeTab"
+            [handleLocalTabs]="true"
+            (tabSelected)="switchTab($any($event))"
+        ></loan-scoring-nav>
 
         <p *ngIf="success" role="status" class="workspace-alert" style="background: #ecfdf5; border-color: #6ee7b7; color: #065f46">
             {{ success }}
@@ -789,30 +783,38 @@
         <section *ngIf="activeTab === 'periods'" aria-label="دوره‌های امتیازبندی">
             <div class="scoring-card">
                 <h3>تعریف دوره امتیازبندی جدید</h3>
-                <div class="scoring-form-grid">
-                    <label>
+                <div class="scoring-periods-grid">
+                    <label class="scoring-period-field">
                         <span>نوع وام *</span>
                         <p-dropdown [options]="loanTypes" optionLabel="title" optionValue="id" [(ngModel)]="newPeriod.loanTypeId" [filter]="true" filterPlaceholder="جستجو..." placeholder="انتخاب نوع وام" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
                     </label>
-                    <label>
+                    <label class="scoring-period-field">
                         <span>نسخه الگوی امتیازبندی *</span>
                         <p-dropdown [options]="allTemplateVersions" optionLabel="label" optionValue="id" [(ngModel)]="newPeriod.templateVersionId" [filter]="true" filterPlaceholder="جستجو..." placeholder="انتخاب نسخه الگو" styleClass="scoring-dropdown" panelStyleClass="scoring-dropdown-panel" [style]="{ width: '100%' }"></p-dropdown>
                     </label>
-                    <label>
+                    <label class="scoring-period-field">
                         <span>عنوان دوره *</span>
                         <input pInputText [(ngModel)]="newPeriod.periodTitle" placeholder="مثلاً دوره اول ۱۴۰۵" />
                     </label>
-                    <label>
+                    <label class="scoring-period-field">
                         <span>ظرفیت تخصیص (نفر)</span>
                         <input pInputText type="number" [(ngModel)]="newPeriod.capacity" />
                     </label>
-                    <loan-jalali-date-input inputId="sp-start" label="تاریخ شروع" [value]="newPeriod.startDate" (valueChange)="newPeriod.startDate = $event" />
-                    <loan-jalali-date-input inputId="sp-end" label="تاریخ پایان" [value]="newPeriod.endDate" (valueChange)="newPeriod.endDate = $event" />
-                    <loan-jalali-date-input inputId="sp-eval" label="تاریخ مبنای ارزیابی" [value]="newPeriod.evaluationDate" (valueChange)="newPeriod.evaluationDate = $event" />
-                    <loan-jalali-date-input inputId="sp-deadline" label="مهلت ثبت درخواست" [value]="newPeriod.applicationDeadline" (valueChange)="newPeriod.applicationDeadline = $event" />
-                    <div>
-                        <button pButton type="button" icon="pi pi-plus" label="ایجاد دوره" class="admin-primary" (click)="createPeriod()" [disabled]="busy"></button>
+                    <div class="scoring-period-field">
+                        <loan-jalali-date-input inputId="sp-start" label="تاریخ شروع" [value]="newPeriod.startDate" (valueChange)="newPeriod.startDate = $event" />
                     </div>
+                    <div class="scoring-period-field">
+                        <loan-jalali-date-input inputId="sp-end" label="تاریخ پایان" [value]="newPeriod.endDate" (valueChange)="newPeriod.endDate = $event" />
+                    </div>
+                    <div class="scoring-period-field">
+                        <loan-jalali-date-input inputId="sp-eval" label="تاریخ مبنای ارزیابی" [value]="newPeriod.evaluationDate" (valueChange)="newPeriod.evaluationDate = $event" />
+                    </div>
+                    <div class="scoring-period-field">
+                        <loan-jalali-date-input inputId="sp-deadline" label="مهلت ثبت درخواست" [value]="newPeriod.applicationDeadline" (valueChange)="newPeriod.applicationDeadline = $event" />
+                    </div>
+                </div>
+                <div class="scoring-periods-actions">
+                    <button pButton type="button" icon="pi pi-plus" label="ایجاد دوره" class="admin-primary" (click)="createPeriod()" [disabled]="busy"></button>
                 </div>
             </div>
 
@@ -877,6 +879,7 @@
         <section *ngIf="activeTab === 'executions'" aria-label="اجرای امتیازبندی">
             <div class="scoring-card">
                 <h3>اجرا و بازمحاسبه پس‌زمینه امتیازبندی</h3>
+                <p class="workspace-hint" style="margin: 0 0 0.75rem">این صفحه فقط برای شروع، پایش پیشرفت و لغو محاسبه امتیاز و رتبه‌بندی است. انتخاب نهایی بر اساس بودجه ریالی در بخش انتخاب بودجه‌محور انجام می‌شود.</p>
                 <div class="scoring-form-grid">
                     <label>
                         <span>دوره امتیازبندی *</span>
@@ -968,7 +971,7 @@
                     </label>
                     <div class="workspace-actions">
                         <button pButton type="button" icon="pi pi-search" label="جستجو" class="admin-primary" (click)="loadResults()"></button>
-                        <button pButton type="button" icon="pi pi-download" label="خروجی اکسل (CSV)" class="p-button-outlined" (click)="exportResultsCsv()"></button>
+                        <button pButton type="button" icon="pi pi-download" label="خروجی اکسل" class="p-button-outlined" (click)="exportResultsCsv()"></button>
                     </div>
                 </div>
             </div>
@@ -976,6 +979,7 @@
             <div class="scoring-card">
                 <div class="scoring-section-head">
                     <h3>فهرست نتایج و رتبه‌بندی ({{ resultsTotal }})</h3>
+                    <p class="workspace-hint" style="margin: 0.15rem 0 0">نمایش فقط‌خواندنی نتایج مرجع امتیازبندی. ظرفیت نمایش‌داده‌شده تخمینی و بر اساس تعداد نفرات دوره است.</p>
                     <div class="scoring-tpl-search">
                         <span class="p-input-icon-right" style="width: 100%">
                             <i class="pi pi-search"></i>
@@ -994,7 +998,7 @@
                             <th>امتیاز کل</th>
                             <th>امتیاز نهایی</th>
                             <th>صلاحیت</th>
-                            <th>ظرفیت</th>
+                            <th>ظرفیت عددی دوره (تخمینی)</th>
                             <th>وضعیت تأیید</th>
                             <th>جزئیات</th>
                         </tr>
@@ -1118,6 +1122,48 @@
                     [rowsPerPageOptions]="[5, 10, 20, 50]"
                     (onPageChange)="onPaginatorChange('overrides', $event)"
                 ></p-paginator>
+            </div>
+
+            <div class="scoring-card">
+                <div class="scoring-section-head">
+                    <div>
+                        <h3>موارد در انتظار تأیید عبور (انتخاب بودجه‌محور) ({{ pendingSkipApprovals.length }})</h3>
+                        <p class="workspace-hint" style="margin: 0.2rem 0 0">این موارد مربوط به تأیید عبور در صف انتخاب بودجه‌محور واحدها است و از اصلاح دستی امتیاز مجزاست.</p>
+                    </div>
+                    <button pButton type="button" icon="pi pi-external-link" label="داشبورد انتخاب واحد" class="p-button-sm p-button-outlined" routerLink="/loan/budget-selection/unit"></button>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th>واحد</th>
+                            <th>رتبه / امتیاز</th>
+                            <th>پرسنل</th>
+                            <th>مبلغ مؤثر</th>
+                            <th>مانده بودجه ارزیابی</th>
+                            <th>توضیحات</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let s of pendingSkipApprovals; trackBy: trackById">
+                            <td>{{ s.organTitle || s.organId }}</td>
+                            <td>{{ s.originalRank }} / {{ s.originalScore }}</td>
+                            <td><strong>{{ s.beneficiaryName }}</strong> ({{ s.beneficiaryUserId }})</td>
+                            <td>{{ s.effectiveAmount | number }}</td>
+                            <td>{{ s.remainingBudgetAtEval | number }}</td>
+                            <td>{{ s.reason || '—' }}</td>
+                            <td>
+                                <div class="workspace-actions">
+                                    <button pButton type="button" class="p-button-sm admin-primary" icon="pi pi-check" label="تأیید عبور و رزرو" (click)="decideSkipFromApprovals(s.id, true)" [disabled]="busy"></button>
+                                    <button pButton type="button" class="p-button-sm p-button-outlined p-button-danger" icon="pi pi-times" label="رد عبور" (click)="decideSkipFromApprovals(s.id, false)" [disabled]="busy"></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!pendingSkipApprovals.length">
+                            <td colspan="7">موردی در انتظار تأیید عبور وجود ندارد.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </section>
 

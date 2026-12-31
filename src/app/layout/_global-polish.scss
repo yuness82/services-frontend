@@ -1,0 +1,283 @@
+/* ──────────────────────────────────────────────────────────────
+ * Global Enterprise UI Polish Layer
+ * Applies unified, modern styling across ALL pages, buttons,
+ * inputs, dropdowns, tables, cards, dialogs & paginators.
+ * Charts are intentionally untouched.
+ * ────────────────────────────────────────────────────────────── */
+
+:root {
+    --ui-primary-dark: #153e42;
+    --ui-primary: #1f575a;
+    --ui-accent: #0d9488;
+    --ui-accent-deep: #0f766e;
+    --ui-accent-soft: #f0fdfa;
+    --ui-border: #e2e8f0;
+    --ui-border-strong: #cbd5e1;
+    --ui-surface: #ffffff;
+    --ui-surface-muted: #f8fafc;
+    --ui-header-bg: #f1f5f9;
+    --ui-text: #1e293b;
+    --ui-text-muted: #64748b;
+    --ui-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --ui-shadow-md: 0 6px 22px rgba(15, 23, 42, 0.065);
+    --ui-shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.14);
+}
+
+/* ── Modern Thin Scrollbars ── */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* ── Buttons ── */
+.p-button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0;
+    transition: transform 0.15s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+    .p-button-icon {
+        font-size: 0.92rem;
+    }
+
+    &:not(:disabled):not(.p-button-text):not(.p-button-link):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(21, 62, 66, 0.16);
+    }
+
+    &:not(:disabled):active {
+        transform: translateY(0);
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.22) !important;
+    }
+}
+
+.p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(.p-button-danger):not(.p-button-success):not(.p-button-warning):not(.p-button-info):not(.p-button-secondary):not(.p-button-help) {
+    background: linear-gradient(135deg, var(--ui-primary-dark) 0%, var(--ui-primary) 100%) !important;
+    border-color: var(--ui-primary-dark) !important;
+    color: #ffffff !important;
+
+    &:not(:disabled):hover {
+        background: linear-gradient(135deg, #103236 0%, var(--ui-accent-deep) 100%) !important;
+        border-color: var(--ui-accent-deep) !important;
+    }
+}
+
+.p-button.p-button-outlined {
+    background: var(--ui-surface) !important;
+    border-width: 1px !important;
+    box-shadow: none !important;
+
+    &:not(.p-button-danger):not(.p-button-success):not(.p-button-warning):not(:disabled):hover {
+        background: var(--ui-accent-soft) !important;
+        border-color: var(--ui-accent) !important;
+        color: var(--ui-accent-deep) !important;
+        box-shadow: 0 3px 10px rgba(13, 148, 136, 0.12) !important;
+    }
+}
+
+.p-button.p-button-success:not(.p-button-outlined):not(.p-button-text) {
+    background: linear-gradient(135deg, #047857 0%, #0d9488 100%) !important;
+    border-color: #047857 !important;
+}
+
+.p-button.p-button-danger:not(.p-button-outlined):not(.p-button-text) {
+    background: linear-gradient(135deg, #be123c 0%, #e11d48 100%) !important;
+    border-color: #be123c !important;
+}
+
+.p-button.p-button-text {
+    box-shadow: none !important;
+}
+
+/* ── Text Inputs, Textareas, Numbers, Dropdowns ── */
+.p-inputtext,
+.p-inputtextarea,
+.p-dropdown,
+.p-multiselect,
+.p-inputnumber-input {
+    border-radius: 10px !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+
+    &:enabled:hover,
+    &:not(.p-disabled):hover {
+        border-color: #94a3b8 !important;
+    }
+
+    &:enabled:focus,
+    &.p-focus {
+        border-color: var(--ui-accent) !important;
+        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14) !important;
+        outline: none !important;
+    }
+}
+
+.p-inputtext::placeholder,
+.p-inputtextarea::placeholder {
+    color: #94a3b8;
+}
+
+/* ── Dropdown / MultiSelect Panels ── */
+.p-dropdown-panel,
+.p-multiselect-panel {
+    border-radius: 12px !important;
+    border: 1px solid var(--ui-border) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+    overflow: hidden;
+
+    .p-dropdown-header,
+    .p-multiselect-header {
+        background: var(--ui-surface-muted) !important;
+        border-bottom: 1px solid var(--ui-border) !important;
+    }
+
+    .p-dropdown-items .p-dropdown-item,
+    .p-multiselect-items .p-multiselect-item {
+        border-radius: 7px;
+        margin: 0.12rem 0.35rem;
+        transition: background-color 0.12s ease, color 0.12s ease;
+
+        &:not(.p-highlight):not(.p-disabled):hover {
+            background: var(--ui-header-bg) !important;
+            color: var(--ui-primary-dark) !important;
+        }
+
+        &.p-highlight {
+            background: var(--ui-accent-soft) !important;
+            color: var(--ui-accent-deep) !important;
+            font-weight: 600;
+        }
+    }
+}
+
+/* ── Cards ── */
+.card,
+.p-card {
+    border-radius: 16px !important;
+    border: 1px solid var(--ui-border) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+    background: var(--ui-surface);
+}
+
+/* ── Data Tables ── */
+.p-datatable {
+    .p-datatable-wrapper {
+        border-radius: 12px;
+        border: 1px solid var(--ui-border);
+    }
+
+    .p-datatable-thead > tr > th {
+        background: var(--ui-header-bg) !important;
+        color: var(--ui-primary-dark) !important;
+        font-weight: 700 !important;
+        font-size: 0.83rem;
+        border-color: var(--ui-border) !important;
+        padding: 0.78rem 0.9rem !important;
+    }
+
+    .p-datatable-tbody > tr {
+        transition: background-color 0.14s ease;
+
+        > td {
+            border-color: #f1f5f9 !important;
+            padding: 0.72rem 0.9rem !important;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+        }
+
+        &:hover {
+            background: var(--ui-surface-muted) !important;
+        }
+    }
+
+    .p-paginator {
+        border: none !important;
+        background: transparent !important;
+        padding-top: 0.85rem;
+
+        .p-paginator-page.p-highlight {
+            background: var(--ui-accent-soft) !important;
+            color: var(--ui-accent-deep) !important;
+            border: 1px solid #99f6e4 !important;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .p-paginator-page,
+        .p-paginator-first,
+        .p-paginator-prev,
+        .p-paginator-next,
+        .p-paginator-last {
+            border-radius: 8px !important;
+            min-width: 2.25rem;
+            height: 2.25rem;
+        }
+    }
+}
+
+/* ── Dialogs ── */
+.p-dialog {
+    border-radius: 18px !important;
+    overflow: hidden;
+    box-shadow: var(--ui-shadow-lg) !important;
+    border: 1px solid var(--ui-border);
+
+    .p-dialog-header {
+        background: var(--ui-surface) !important;
+        border-bottom: 1px solid var(--ui-header-bg) !important;
+        padding: 1.15rem 1.4rem !important;
+
+        .p-dialog-title {
+            font-weight: 700;
+            color: var(--ui-primary-dark);
+            font-size: 1.05rem;
+        }
+    }
+
+    .p-dialog-content {
+        padding: 1.25rem 1.4rem !important;
+    }
+
+    .p-dialog-footer {
+        background: var(--ui-surface-muted) !important;
+        border-top: 1px solid var(--ui-border) !important;
+        padding: 0.9rem 1.4rem !important;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+}
+
+/* ── Tags & Messages ── */
+.p-tag {
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    padding: 0.25rem 0.65rem !important;
+}
+
+.p-message {
+    border-radius: 12px !important;
+}
+
+/* ── Toasts ── */
+.p-toast .p-toast-message {
+    border-radius: 14px !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+}

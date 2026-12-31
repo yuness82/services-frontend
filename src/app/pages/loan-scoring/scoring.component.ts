@@ -15,6 +15,8 @@ import { ReferenceUiModule } from '../../shared/reference-ui.module';
 import { CatalogClient, CatalogRecord } from '../loan-catalog/catalog.client';
 import { FormulaClient, FormulaVersion } from '../versioned-formulas/formula.client';
 import { ScoringClient } from './scoring.client';
+import { ScoringNavComponent } from './scoring-nav.component';
+import { LoanSpecialWorkflowsClient } from '../loan-special-workflows/loan-special-workflows.client';
 
 export type ScoringTab =
     | 'dashboard'
@@ -39,6 +41,7 @@ export type ScoringTab =
         ReferenceUiModule,
         PageFrameComponent,
         LoanAdministrationNavComponent,
+        ScoringNavComponent,
         JalaliDateInputComponent,
         PersianTimestampPipe,
     ],
@@ -144,6 +147,7 @@ export class ScoringComponent implements OnInit, OnDestroy {
     // Approvals & Overrides
     overrides: any[] = [];
     approvals: any[] = [];
+    pendingSkipApprovals: any[] = [];
     approvalForm = {
         targetType: 'period',
         targetId: '',
@@ -227,6 +231,7 @@ export class ScoringComponent implements OnInit, OnDestroy {
         private readonly formulaClient: FormulaClient,
         private readonly route: ActivatedRoute,
         private readonly router: Router,
+        private readonly workflowsClient: LoanSpecialWorkflowsClient,
     ) {}
 
     ngOnInit(): void {
@@ -760,6 +765,12 @@ export class ScoringComponent implements OnInit, OnDestroy {
 
     triggerExecution(type: 'initial' | 'recalculation') {
         if (!this.execPeriodId) return;
+        if (type === 'recalculation') {
+            const ok = window.confirm(
+                'هشدار تأییدی: در صورت وجود چرخه انتخاب بودجه‌محور یا رزرو بودجه فعال برای این دوره، بازمحاسبه امتیاز ممکن است نیاز به بازبینی چرخه انتخاب داشته باشد. آیا از اجرای مجدد مطمئن هستید؟',
+            );
+            if (!ok) return;
+        }
         this.busy = true;
         this.error = '';
         this.client
@@ -875,6 +886,24 @@ export class ScoringComponent implements OnInit, OnDestroy {
         this.client.listApprovals().subscribe({
             next: (rows) => (this.approvals = rows || []),
             error: () => {},
+        });
+        this.workflowsClient.listPendingSkipApprovals().subscribe({
+            next: (rows) => (this.pendingSkipApprovals = rows || []),
+            error: () => (this.pendingSkipApprovals = []),
+        });
+    }
+
+    decideSkipFromApprovals(candidateId: string, approve: boolean) {
+        this.busy = true;
+        this.workflowsClient.decideSkipApproval(candidateId, { approve }).subscribe({
+            next: () => {
+                this.busy = false;
+                this.success = approve
+                    ? 'عبور تأیید و مبلغ کامل تسهیلات رزرو شد.'
+                    : 'عبور رد شد و وضعیت کاندیدا به‌روزرسانی گردید.';
+                this.loadApprovals();
+            },
+            error: (e) => this.handleError(e),
         });
     }
 

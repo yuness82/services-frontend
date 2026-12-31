@@ -1,0 +1,128 @@
+:host {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.sn-nav {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 1.15rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.045);
+}
+
+.sn-track {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.4rem;
+    width: 100%;
+}
+
+.sn-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem;
+    border-radius: 10px;
+    background: #f0fdfa;
+    border: 1px solid #cceae6;
+}
+
+.sn-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+
+    &:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #153e42;
+    }
+
+    &--selection {
+        background: #ffffff;
+        border-color: #cceae6;
+
+        &:hover {
+            background: #e6f7f5;
+            border-color: #99f6e4;
+            color: #0f766e;
+        }
+    }
+
+    &.is-active {
+        background: linear-gradient(135deg, #153e42 0%, #1f575a 100%);
+        color: #ffffff;
+        border-color: #153e42;
+        box-shadow: 0 3px 10px rgba(21, 62, 66, 0.22);
+
+        .sn-icon {
+            color: #99f6e4;
+        }
+    }
+}
+
+/* Normalized icon container across all 12 items */
+.sn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 1rem;
+    color: #0f766e;
+    line-height: 1;
+
+    i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1rem;
+        height: 1rem;
+        font-size: 0.88rem;
+        line-height: 1;
+    }
+}
+
+.sn-label {
+    display: inline-block;
+    line-height: 1.25;
+}
+
+@media (max-width: 768px) {
+    .sn-nav {
+        padding: 0.5rem;
+        border-radius: 12px;
+    }
+
+    .sn-group {
+        width: 100%;
+    }
+
+    .sn-item {
+        min-height: 2.15rem;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.79rem;
+    }
+}

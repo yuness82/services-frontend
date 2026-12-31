@@ -1,0 +1,328 @@
+<loan-page-frame
+    title="انتخاب بودجه‌محور تسهیلات"
+    description="مدیریت ظرفیت انتخاب واحدها بر اساس بودجه واقعی، اجرای چرخه انتخاب با حفظ کامل امتیاز و مبلغ مؤثر، و پایش رزروها"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="wf-shell">
+        <loan-scoring-nav [activeKey]="activeNavKey"></loan-scoring-nav>
+        <div class="wf-banner">
+            <div class="wf-banner__content">
+                <span class="wf-banner__icon"><i class="pi pi-sliders-h"></i></span>
+                <span>موتور انتخاب بودجه‌محور بر اساس اطلاعات زنده <strong>سامانه مرکزی پرسنل</strong> اجرا می‌شود و هرگز مبلغ تسهیلات متقاضی را به‌طور خودکار کاهش نمی‌دهد.</span>
+            </div>
+            <button pButton type="button" icon="pi pi-arrow-right" label="ثبت درخواست تسهیلات پرسنل" class="p-button-sm p-button-outlined" routerLink="/loan/unit-applications"></button>
+        </div>
+
+        <div *ngIf="notice" class="wf-banner wf-banner--success">
+            <div class="wf-banner__content">
+                <span class="wf-banner__icon"><i class="pi pi-check-circle"></i></span>
+                <span>{{ notice }}</span>
+            </div>
+        </div>
+
+        <div class="wf-card">
+            <div class="wf-toolbar">
+                <div class="wf-field" style="min-width: 15rem">
+                    <label>فیلتر سال مالی</label>
+                    <p-dropdown
+                        [options]="fiscalYears"
+                        optionLabel="title"
+                        optionValue="id"
+                        [(ngModel)]="selectedFiscalYearId"
+                        [showClear]="true"
+                        [filter]="true"
+                        filterPlaceholder="جستجو..."
+                        placeholder="همه سال‌های مالی"
+                        (onChange)="loadCentralDashboard()"
+                    ></p-dropdown>
+                </div>
+                <button pButton type="button" icon="pi pi-refresh" label="بروزرسانی اطلاعات" class="p-button-outlined" (click)="loadCentralDashboard()"></button>
+            </div>
+        </div>
+
+        <section *ngIf="activeTab === 0" aria-label="داشبورد مرکزی واحدها">
+                <div class="wf-card">
+                    <div class="wf-card__header">
+                        <div>
+                            <h3 class="wf-card__title"><i class="pi pi-building"></i>وضعیت بودجه و انتخاب به تفکیک واحد سازمانی</h3>
+                            <div class="wf-card__subtitle">برای مشاهده جزئیات چرخه‌ها و کاندیداهای هر واحد، روی «داشبورد واحد» کلیک کنید.</div>
+                        </div>
+                        <span class="wf-search">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" (input)="centralDt.filterGlobal($any($event.target).value, 'contains')" placeholder="جستجو در کد یا نام واحد..." />
+                        </span>
+                    </div>
+                    <p-table #centralDt [value]="centralRows" [globalFilterFields]="['organId', 'organTitle']" responsiveLayout="scroll">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>کد واحد</th>
+                                <th>نام واحد</th>
+                                <th>بودجه دریافتی ({{ currencyUnit }})</th>
+                                <th>توزیع‌شده ({{ currencyUnit }})</th>
+                                <th>رزروشده ({{ currencyUnit }})</th>
+                                <th>مانده قابل انتخاب ({{ currencyUnit }})</th>
+                                <th>مبلغ درخواستی</th>
+                                <th>مبلغ مؤثر</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-r>
+                            <tr>
+                                <td><bdi>{{ r.organId }}</bdi></td>
+                                <td><strong>{{ r.organTitle || '-' }}</strong></td>
+                                <td>{{ formatNumber(r.receivedBudget) }}</td>
+                                <td>{{ formatNumber(r.distributedBudget) }}</td>
+                                <td>{{ formatNumber(r.reservedBudget) }}</td>
+                                <td><strong class="wf-limit-hint">{{ formatNumber(r.availableBudget) }}</strong></td>
+                                <td>{{ formatNumber(r.requestedAmount) }}</td>
+                                <td>{{ formatNumber(r.effectiveAmount) }}</td>
+                                <td>
+                                    <button pButton type="button" icon="pi pi-eye" label="داشبورد واحد" class="p-button-xs p-button-outlined" (click)="openUnitDashboard(r)"></button>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr><td colspan="9" class="text-center text-600 p-4">داده‌ای برای نمایش وجود ندارد.</td></tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+        </section>
+
+        <section *ngIf="activeTab === 1" aria-label="داشبورد انتخاب واحد">
+                <div class="wf-card mb-3">
+                    <div class="wf-toolbar">
+                        <div class="wf-field">
+                            <label>شناسه واحد سازمانی</label>
+                            <p-inputNumber [(ngModel)]="unitOrganId" [useGrouping]="false" placeholder="مثلاً 71153"></p-inputNumber>
+                        </div>
+                        <button pButton type="button" icon="pi pi-search" label="بارگذاری داشبورد واحد" (click)="loadUnitDashboard()"></button>
+                    </div>
+                </div>
+
+                <ng-container *ngIf="unitDashboard as ud">
+                    <div class="wf-kpi-grid mb-3">
+                        <article class="wf-kpi" *ngFor="let card of unitKpiCards; trackBy: trackByKpiCard" [class.wf-kpi--accent]="card.highlight">
+                            <span class="wf-kpi__label">{{ card.label }}</span>
+                            <strong class="wf-kpi__value">{{ card.value }} <small *ngIf="card.suffix">{{ card.suffix }}</small></strong>
+                        </article>
+                    </div>
+
+                    <div class="wf-card">
+                        <div class="wf-card__header">
+                            <h3 class="wf-card__title"><i class="pi pi-chart-bar"></i>تاریخچه چرخه‌های انتخاب واحد {{ unitOrganTitle || ud.organId }}</h3>
+                            <span class="wf-search">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" (input)="cyclesDt.filterGlobal($any($event.target).value, 'contains')" placeholder="جستجو در چرخه‌ها..." />
+                            </span>
+                        </div>
+                        <p-table #cyclesDt [value]="ud.cycles || []" [globalFilterFields]="['skipPolicy', 'createdBy']" responsiveLayout="scroll">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th>تاریخ</th>
+                                    <th>سیاست عبور</th>
+                                    <th>بودجه در دسترس</th>
+                                    <th>مجموع رزرو</th>
+                                    <th>مانده</th>
+                                    <th>انتخاب‌شده</th>
+                                    <th>کسری بودجه</th>
+                                    <th>در انتظار تأیید عبور</th>
+                                    <th>جزئیات</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-c>
+                                <tr>
+                                    <td>{{ formatDate(c.createdAt) }}</td>
+                                    <td>{{ skipPolicyLabel(c.skipPolicy) }}</td>
+                                    <td>{{ formatNumber(c.availableBudget) }}</td>
+                                    <td>{{ formatNumber(c.reservedTotal) }}</td>
+                                    <td><strong>{{ formatNumber(c.remainingBudget) }}</strong></td>
+                                    <td><span class="wf-badge is-success">{{ formatNumber(c.selectedCount) }}</span></td>
+                                    <td><span class="wf-badge is-warn">{{ formatNumber(c.insufficientBudgetCount) }}</span></td>
+                                    <td><span class="wf-badge" [class.is-warn]="c.waitingSkipCount > 0">{{ formatNumber(c.waitingSkipCount) }}</span></td>
+                                    <td>
+                                        <button pButton type="button" icon="pi pi-list" label="کاندیداها" class="p-button-xs p-button-outlined" (click)="openCycleCandidates(c)"></button>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage">
+                                <tr><td colspan="9" class="text-center text-600 p-4">هنوز چرخه انتخابی برای این واحد اجرا نشده است.</td></tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </ng-container>
+        </section>
+
+        <section *ngIf="activeTab === 2" aria-label="اجرای چرخه انتخاب جدید">
+                <div class="wf-card mb-3">
+                    <div class="wf-card__header">
+                        <div>
+                            <h3 class="wf-card__title"><i class="pi pi-play-circle"></i>تنظیمات چرخه انتخاب بودجه‌محور</h3>
+                            <div class="wf-card__subtitle">گزینه‌های سیاست عبور مستقیماً از اطلاعات پایه سامانه خوانده می‌شوند.</div>
+                        </div>
+                    </div>
+                    <div class="wf-form-grid">
+                        <div class="wf-field">
+                            <label>شناسه واحد سازمانی *</label>
+                            <p-inputNumber [(ngModel)]="runForm.organId" [useGrouping]="false"></p-inputNumber>
+                        </div>
+                        <div class="wf-field">
+                            <label>عنوان واحد</label>
+                            <input pInputText [(ngModel)]="runForm.organTitle" placeholder="نام واحد..." />
+                        </div>
+                        <div class="wf-field">
+                            <label>سیاست عبور از متقاضی *</label>
+                            <p-dropdown [options]="skipPolicyOptions" optionLabel="label" optionValue="value" [filter]="true" filterPlaceholder="جستجو..." [(ngModel)]="runForm.skipPolicy"></p-dropdown>
+                        </div>
+                        <div class="wf-field">
+                            <label>نوع تسهیلات (اختیاری)</label>
+                            <p-dropdown [options]="loanTypes" optionLabel="title" optionValue="id" [(ngModel)]="runForm.loanTypeId" [showClear]="true" placeholder="همه" [filter]="true"></p-dropdown>
+                        </div>
+                        <div class="wf-field">
+                            <label>مبلغ ثابت برای محاسبه ظرفیت نظری ({{ currencyUnit }})</label>
+                            <p-inputNumber [(ngModel)]="runForm.fixedLoanAmount" [min]="0"></p-inputNumber>
+                        </div>
+                    </div>
+                    <div class="wf-actions-bar">
+                        <button pButton type="button" icon="pi pi-download" label="بارگذاری از درخواست‌های واحد" class="p-button-outlined" (click)="prepareCandidatesFromUnit()"></button>
+                        <button pButton type="button" icon="pi pi-plus" label="افزودن ردیف کاندیدا" class="p-button-outlined p-button-secondary" (click)="addManualCandidate()"></button>
+                        <button pButton type="button" icon="pi pi-play" label="اجرای چرخه انتخاب" (click)="runCycle()" [disabled]="busy || !candidatesDraft.length"></button>
+                    </div>
+                </div>
+
+                <div class="wf-card mb-3">
+                    <div class="wf-card__header">
+                        <h4 class="wf-card__title"><i class="pi pi-users"></i>لیست کاندیداهای ورودی (به ترتیب رتبه)</h4>
+                    </div>
+                    <p-table [value]="candidatesDraft" responsiveLayout="scroll">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>شناسه درخواست</th>
+                                <th>شماره پرسنلی</th>
+                                <th>نام</th>
+                                <th>رتبه</th>
+                                <th>امتیاز</th>
+                                <th>مبلغ مؤثر ({{ currencyUnit }})</th>
+                                <th>واجد شرایط</th>
+                                <th>حذف</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-c let-i="rowIndex">
+                            <tr>
+                                <td><input pInputText [(ngModel)]="c.applicationId" class="wf-input-id" /></td>
+                                <td><input pInputText [(ngModel)]="c.beneficiaryUserId" class="wf-input-compact" /></td>
+                                <td>{{ c.beneficiaryName || '-' }}</td>
+                                <td><p-inputNumber [(ngModel)]="c.originalRank" [min]="1" inputStyleClass="wf-input-num-sm"></p-inputNumber></td>
+                                <td><p-inputNumber [(ngModel)]="c.originalScore" inputStyleClass="wf-input-num-sm"></p-inputNumber></td>
+                                <td><p-inputNumber [(ngModel)]="c.effectiveAmount" [min]="0" inputStyleClass="wf-input-compact"></p-inputNumber></td>
+                                <td class="text-center"><input type="checkbox" class="wf-checkbox" [(ngModel)]="c.eligible" /></td>
+                                <td><button pButton type="button" icon="pi pi-trash" class="p-button-xs p-button-text p-button-danger" (click)="removeCandidate(i)"></button></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr><td colspan="8" class="text-center text-600 p-4">کاندیدایی اضافه نشده است.</td></tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+
+                <div class="wf-card" *ngIf="lastRunResult as lr">
+                    <div class="wf-card__header">
+                        <h4 class="wf-card__title"><i class="pi pi-check-square"></i>نتیجه آخرین اجرای انتخاب</h4>
+                    </div>
+                    <div class="wf-summary-strip">
+                        <span>بودجه در دسترس: <strong>{{ formatNumber(lr.availableBudget) }}</strong></span>
+                        <span>مجموع رزرو: <strong>{{ formatNumber(lr.reservedTotal) }}</strong></span>
+                        <span>مانده: <strong>{{ formatNumber(lr.remainingBudget) }}</strong></span>
+                        <span>انتخاب‌شده: <strong>{{ formatNumber(lr.selectedCount) }}</strong></span>
+                        <span *ngIf="lr.theoreticalCapacity !== null">ظرفیت نظری: <strong>{{ formatNumber(lr.theoreticalCapacity) }}</strong></span>
+                    </div>
+                    <p-table [value]="lr.decisions || []" responsiveLayout="scroll">
+                        <ng-template pTemplate="header">
+                            <tr><th>شماره پرسنلی</th><th>نام</th><th>رتبه</th><th>امتیاز</th><th>مبلغ مؤثر</th><th>وضعیت</th><th>توضیحات</th></tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-d>
+                            <tr>
+                                <td><bdi>{{ d.beneficiaryUserId }}</bdi></td>
+                                <td><strong>{{ d.beneficiaryName }}</strong></td>
+                                <td>{{ formatNumber(d.originalRank) }}</td>
+                                <td>{{ formatNumber(d.originalScore) }}</td>
+                                <td>{{ formatNumber(d.effectiveAmount) }}</td>
+                                <td><span class="wf-badge" [class.is-success]="d.selectionStatus === 'SELECTED'" [class.is-warn]="d.selectionStatus === 'WAITING_FOR_SKIP_APPROVAL' || d.selectionStatus === 'NOT_SELECTED_INSUFFICIENT_BUDGET'" [class.is-danger]="d.selectionStatus === 'INELIGIBLE' || d.selectionStatus === 'SKIP_NOT_ALLOWED'">{{ selectionStatusLabel(d.selectionStatus) }}</span></td>
+                                <td>{{ d.reason || '-' }}</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+        </section>
+    </section>
+
+    <p-dialog header="کاندیداهای چرخه انتخاب" [(visible)]="candidatesDialogVisible" [modal]="true" [style]="{ width: '72rem', maxWidth: '96vw' }" dir="rtl">
+        <div class="mb-3 flex justify-content-end">
+            <span class="wf-search">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" (input)="candDt.filterGlobal($any($event.target).value, 'contains')" placeholder="جستجو در نام، شماره پرسنلی یا وضعیت..." />
+            </span>
+        </div>
+        <p-table #candDt [value]="cycleCandidates" [globalFilterFields]="['beneficiaryName', 'beneficiaryUserId', 'postTitle', 'selectionStatus', 'reason']" responsiveLayout="scroll">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>رتبه</th>
+                    <th>امتیاز</th>
+                    <th>پرسنل</th>
+                    <th>پست</th>
+                    <th>مبلغ مؤثر</th>
+                    <th>مانده در لحظه ارزیابی</th>
+                    <th>وضعیت</th>
+                    <th>توضیحات</th>
+                    <th>عملیات</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-c>
+                <tr>
+                    <td><strong>{{ formatNumber(c.originalRank) }}</strong></td>
+                    <td>{{ formatNumber(c.originalScore) }}</td>
+                    <td><strong>{{ c.beneficiaryName }}</strong><div class="text-xs text-500"><bdi>{{ c.beneficiaryUserId }}</bdi></div></td>
+                    <td>{{ c.postTitle || '-' }}</td>
+                    <td><strong>{{ formatNumber(c.effectiveAmount) }}</strong></td>
+                    <td>{{ formatNumber(c.remainingBudgetAtEval) }}</td>
+                    <td><span class="wf-badge" [class.is-success]="c.selectionStatus === 'SELECTED'" [class.is-warn]="c.selectionStatus === 'WAITING_FOR_SKIP_APPROVAL' || c.selectionStatus === 'NOT_SELECTED_INSUFFICIENT_BUDGET'" [class.is-danger]="c.selectionStatus === 'INELIGIBLE' || c.selectionStatus === 'SKIP_NOT_ALLOWED'">{{ selectionStatusLabel(c.selectionStatus) }}</span></td>
+                    <td>{{ c.reason || '-' }}</td>
+                    <td>
+                        <span class="wf-cell-actions">
+                            <button
+                                *ngIf="c.selectionStatus === 'WAITING_FOR_SKIP_APPROVAL'"
+                                type="button"
+                                class="wf-btn-approve"
+                                [disabled]="busy"
+                                (click)="decideSkip(c, true)"
+                            >
+                                <i class="pi pi-check-circle" aria-hidden="true"></i>
+                                <span>تأیید عبور و رزرو</span>
+                            </button>
+                            <button
+                                *ngIf="c.selectionStatus === 'WAITING_FOR_SKIP_APPROVAL'"
+                                type="button"
+                                class="wf-btn-release"
+                                [disabled]="busy"
+                                (click)="decideSkip(c, false)"
+                            >
+                                <i class="pi pi-times-circle" aria-hidden="true"></i>
+                                <span>رد عبور</span>
+                            </button>
+                            <button
+                                *ngIf="c.reservationId && c.selectionStatus === 'SELECTED'"
+                                type="button"
+                                class="wf-btn-release"
+                                [disabled]="busy"
+                                (click)="releaseReservation(c)"
+                            >
+                                <i class="pi pi-lock-open" aria-hidden="true"></i>
+                                <span>آزادسازی رزرو</span>
+                            </button>
+                        </span>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-dialog>
+</loan-page-frame>

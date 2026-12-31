@@ -312,3 +312,47 @@
     font-size: 0.84rem;
     color: #1e293b;
 }
+
+.ab-organ-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.ab-organ-search input {
+    flex: 1;
+}
+
+.ab-organ-selected {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.7rem;
+    margin-bottom: 0.5rem;
+    border-radius: 999px;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    color: #153e42;
+    font-size: 0.82rem;
+    width: fit-content;
+}
+
+.ab-organ-clear {
+    border: 0;
+    background: transparent;
+    color: #0f766e;
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 0.15rem;
+}
+
+:host ::ng-deep .ab-organ-tree.p-tree {
+    max-height: 16rem;
+    overflow: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.65rem;
+    padding: 0.5rem;
+    background: #ffffff;
+}

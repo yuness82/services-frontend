@@ -1,0 +1,375 @@
+.ev-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding-bottom: 1.5rem;
+}
+
+.ev-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.45rem;
+    padding: 0.65rem;
+    border-radius: 16px;
+    border: 1px solid #dbe4ee;
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 20px -10px rgba(15, 23, 42, 0.14);
+
+    &__item {
+        appearance: none;
+        -webkit-appearance: none;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 2.35rem;
+        padding: 0.35rem 0.78rem 0.35rem 0.9rem;
+        border-radius: 11px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #334155;
+        font-family: inherit;
+        font-size: 0.81rem;
+        font-weight: 600;
+        line-height: 1.25;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+        &:hover {
+            text-decoration: none !important;
+            background: #f0fdfa;
+            border-color: #99f6e4;
+            color: #0f766e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px -4px rgba(15, 118, 110, 0.22);
+
+            .ev-nav__icon {
+                background: #ccfbf1;
+                color: #0f766e;
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0d9488;
+            outline-offset: 2px;
+        }
+
+        &.is-active {
+            background: linear-gradient(135deg, #0f766e 0%, #155e63 55%, #153e42 100%);
+            border-color: #0f766e;
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(15, 118, 110, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transform: translateY(-1px);
+
+            .ev-nav__icon {
+                background: rgba(255, 255, 255, 0.18);
+                color: #ccfbf1;
+            }
+
+            .ev-nav__label {
+                font-weight: 700;
+            }
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        flex: 0 0 1.5rem;
+        border-radius: 7px;
+        background: #f0fdfa;
+        color: #0f766e;
+        transition: all 0.18s ease;
+
+        i {
+            font-size: 0.82rem;
+            line-height: 1;
+        }
+    }
+
+    &__label {
+        text-decoration: none !important;
+    }
+}
+
+.ev-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.15rem;
+    border-radius: 12px;
+    border: 1px solid #cceae6;
+    border-inline-start: 4px solid #0d9488;
+    background: #f0fdfa;
+    color: #153e42;
+    font-size: 0.9rem;
+
+    &--success {
+        border-color: #a7f3d0;
+        border-inline-start-color: #059669;
+        background: #ecfdf5;
+        color: #065f46;
+    }
+}
+
+.ev-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 1rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: #153e42;
+
+        i {
+            color: #0d9488;
+        }
+    }
+}
+
+.ev-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.ev-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+
+    &__budget {
+        font-size: 0.9rem;
+        color: #334155;
+        strong { color: #0f766e; }
+    }
+}
+
+.ev-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    gap: 0.9rem;
+}
+
+.ev-kpi {
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 4px;
+        background: #1f575a;
+    }
+
+    &--accent {
+        background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+        border-color: #99f6e4;
+        &::before { background: #0d9488; }
+        .ev-kpi__value { color: #0f766e; }
+    }
+
+    &__label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #64748b;
+    }
+
+    &__value {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #153e42;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.ev-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+    gap: 0.95rem 1.1rem;
+    align-items: start;
+}
+
+.ev-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    &--full { grid-column: 1 / -1; }
+
+    label {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #334155;
+    }
+}
+
+.ev-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.05rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed #e2e8f0;
+}
+
+.ev-row-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+
+.ev-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    white-space: nowrap;
+
+    &--teal {
+        background: #f0fdfa;
+        color: #0f766e;
+        border-color: #99f6e4;
+    }
+
+    &--warn {
+        background: #fffbeb;
+        color: #b45309;
+        border-color: #fde68a;
+    }
+
+    &--danger {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+    &--success {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
+    }
+}
+
+:host ::ng-deep {
+    .ev-field .p-dropdown,
+    .ev-field .p-inputnumber,
+    .ev-field .p-inputtext,
+    .ev-field textarea {
+        width: 100%;
+    }
+
+    /* Standardized compact buttons across all event & raffle pages */
+    .ev-shell .p-button {
+        min-height: 2.1rem;
+        padding: 0.38rem 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 9px;
+        gap: 0.35rem;
+        line-height: 1.25;
+        box-shadow: none;
+        transition: all 0.15s ease;
+
+        .p-button-icon {
+            font-size: 0.82rem;
+        }
+
+        .p-button-label {
+            font-weight: 600;
+        }
+    }
+
+    .ev-shell .p-button.p-button-sm {
+        min-height: 1.85rem;
+        padding: 0.28rem 0.7rem;
+        font-size: 0.78rem;
+        border-radius: 8px;
+
+        .p-button-icon {
+            font-size: 0.76rem;
+        }
+    }
+
+    /* Sleek compact pill buttons inside tables / row actions */
+    .ev-shell .p-button.p-button-xs,
+    .ev-shell .ev-row-actions .p-button,
+    .ev-shell .p-datatable-tbody .p-button {
+        min-height: 1.72rem;
+        height: 1.72rem;
+        padding: 0.18rem 0.65rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        border-radius: 999px;
+        white-space: nowrap;
+        width: auto;
+
+        .p-button-icon {
+            font-size: 0.72rem;
+        }
+
+        &:not(:disabled):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+    }
+
+    .ev-shell .p-datatable-tbody .p-button.p-button-text {
+        height: 1.7rem;
+        min-height: 1.7rem;
+        padding: 0.15rem 0.45rem;
+    }
+
+    .ev-card .p-table {
+        .p-datatable-thead > tr > th {
+            background: #f1f5f9;
+            color: #153e42;
+            font-weight: 700;
+            font-size: 0.82rem;
+            border-color: #e2e8f0;
+            padding: 0.65rem 0.75rem;
+        }
+        .p-datatable-tbody > tr > td {
+            font-size: 0.84rem;
+            color: #334155;
+            border-color: #f1f5f9;
+            padding: 0.55rem 0.75rem;
+            vertical-align: middle;
+        }
+    }
+}

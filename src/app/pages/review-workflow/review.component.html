@@ -841,10 +841,12 @@
                             منشأ نمونه از مرجع شاهد بالا گرفته می‌شود. اختیار
                             تصویب و قرارداد precision/rounding تأیید نشده‌اند.
                         </p>
-                        <label
-                            >تاریخ صریح نمونه
-                            <input pInputText type="date" [(ngModel)]="goldenDate"
-                        /></label>
+                        <loan-jalali-date-input
+                            inputId="golden-explicit-date"
+                            label="تاریخ صریح نمونه"
+                            [value]="goldenDate"
+                            (valueChange)="goldenDate = $event"
+                        ></loan-jalali-date-input>
                         <div *ngFor="let input of goldenInputs; let i = index">
                             <label
                                 >شناسه متغیر

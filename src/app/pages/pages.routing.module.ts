@@ -14,6 +14,8 @@ const routes: Routes = [
             { path: 'formula-evaluator', loadComponent: () => import('./formula-evaluator/formula-evaluator.component').then(m => m.FormulaEvaluatorComponent), canActivate: [AuthGuard] },
             { path: 'installment-suspensions', loadComponent: () => import('./installment-suspensions/installment-suspensions.component').then(m => m.InstallmentSuspensionsComponent), canActivate: [AuthGuard] },
             { path: 'loan-reports', loadComponent: () => import('./loan-reports/loan-reports.component').then(m => m.LoanReportsComponent), canActivate: [AuthGuard] },
+            { path: 'events', loadComponent: () => import('./organizational-events/organizational-events.component').then(m => m.OrganizationalEventsComponent), canActivate: [AuthGuard] },
+            { path: 'events/:tab', loadComponent: () => import('./organizational-events/organizational-events.component').then(m => m.OrganizationalEventsComponent), canActivate: [AuthGuard] },
             { path: 'loan-settings', loadComponent: () => import('./loan-settings/loan-settings.component').then(m => m.LoanSettingsComponent), canActivate: [AuthGuard] },
             {
                 path: 'loan-calculator',

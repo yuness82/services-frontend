@@ -17,6 +17,8 @@ export const BUDGET_NAV_TABS: BudgetNavTab[] = [
     { key: 'contracts', label: 'تسهیلات اعتباری بانکی', icon: 'pi pi-file', route: '/loan/accounting-budget/funding/contracts', group: 'funding', tabIndex: 1 },
     { key: 'deputies', label: 'عملکرد معاونت‌ها', icon: 'pi pi-sitemap', route: '/loan/accounting-budget/funding/deputies', group: 'funding', tabIndex: 2 },
     { key: 'allocations', label: 'تخصیص منابع', icon: 'pi pi-share-alt', route: '/loan/accounting-budget/funding/allocations', group: 'funding', tabIndex: 3 },
+    { key: 'unit-dashboard', label: 'توزیع و داشبورد واحد', icon: 'pi pi-sliders-h', route: '/loan/accounting-budget/funding/unit-dashboard', group: 'funding', tabIndex: 6 },
+    { key: 'hierarchy', label: 'درخت تخصیص‌ها', icon: 'pi pi-sitemap', route: '/loan/accounting-budget/funding/hierarchy', group: 'funding', tabIndex: 7 },
     { key: 'tracking', label: 'ردیابی پرداخت وام', icon: 'pi pi-link', route: '/loan/accounting-budget/funding/tracking', group: 'funding', tabIndex: 4 },
     { key: 'balances', label: 'عملکرد سرفصل‌ها', icon: 'pi pi-chart-bar', route: '/loan/accounting-budget/balances', group: 'accounting', tabIndex: 0 },
     { key: 'ledger', label: 'دفتر کل تراکنش‌ها', icon: 'pi pi-list', route: '/loan/accounting-budget/ledger', group: 'accounting', tabIndex: 1 },
@@ -250,7 +252,7 @@ export class AccountingBudgetClient {
         return this.http.get<any>(`${this.base}/reports/${encodeURIComponent(type)}`, { params });
     }
 
-    fundingOptions(): Observable<{ banks: any[]; fiscalYears: any[]; loanTypes: any[]; headings: any[]; deputies?: any[] }> {
+    fundingOptions(): Observable<{ banks: any[]; fiscalYears: any[]; loanTypes: any[]; headings: any[]; deputies?: any[]; categories?: Array<{ label: string; value: string }>; modificationTypes?: Array<{ label: string; value: string }>; currencyUnit?: string }> {
         return this.http.get<any>(`${this.base}/funding-options`);
     }
 
@@ -289,6 +291,30 @@ export class AccountingBudgetClient {
 
     createAllocation(body: any): Observable<any> {
         return this.http.post(`${this.base}/funding-allocations`, body);
+    }
+
+    getUnitBudgetDashboard(params: Record<string, string> = {}): Observable<any> {
+        return this.http.get<any>(`${this.base}/funding-allocations/unit-dashboard`, { params });
+    }
+
+    getAllocationHierarchy(params: Record<string, string> = {}): Observable<any> {
+        return this.http.get<any>(`${this.base}/funding-allocations/hierarchy`, { params });
+    }
+
+    distributeAllocation(parentId: string, body: any): Observable<any> {
+        return this.http.post(`${this.base}/funding-allocations/${encodeURIComponent(parentId)}/distribute`, body);
+    }
+
+    updateAllocationAmount(id: string, body: { allocatedAmount: number; reason?: string }): Observable<any> {
+        return this.http.patch(`${this.base}/funding-allocations/${encodeURIComponent(id)}`, body);
+    }
+
+    cancelAllocation(id: string, reason?: string): Observable<any> {
+        return this.http.post(`${this.base}/funding-allocations/${encodeURIComponent(id)}/cancel`, { reason });
+    }
+
+    getAllocationAudit(id: string): Observable<any[]> {
+        return this.http.get<any[]>(`${this.base}/funding-allocations/${encodeURIComponent(id)}/audit`);
     }
 
     listDisbursementFunding(params: Record<string, string> = {}): Observable<any[]> {
