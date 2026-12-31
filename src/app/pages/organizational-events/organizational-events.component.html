@@ -5,19 +5,6 @@
     [error]="error"
 >
     <section dir="rtl" class="ev-shell">
-        <nav class="ev-nav no-print" aria-label="بخش‌های رویدادهای سازمانی">
-            <button
-                *ngFor="let item of navItems; trackBy: trackByKey"
-                type="button"
-                class="ev-nav__item"
-                [class.is-active]="activeTab === item.key"
-                (click)="switchTab(item.key)"
-            >
-                <span class="ev-nav__icon"><i [class]="item.icon"></i></span>
-                <span class="ev-nav__label">{{ item.label }}</span>
-            </button>
-        </nav>
-
         <div *ngIf="notice" class="ev-banner ev-banner--success">
             <i class="pi pi-check-circle"></i>
             <span>{{ notice }}</span>
@@ -44,34 +31,148 @@
         </div>
 
         <!-- 1. Dashboard -->
-        <section *ngIf="activeTab === 'dashboard'">
+        <section *ngIf="activeTab === 'dashboard'" class="ev-dash">
             <div class="ev-kpi-grid">
                 <article class="ev-kpi" *ngFor="let c of kpiCards; trackBy: trackByKey" [class.ev-kpi--accent]="c.accent">
-                    <span class="ev-kpi__label">{{ c.label }}</span>
+                    <div class="ev-kpi__top">
+                        <span class="ev-kpi__label">{{ c.label }}</span>
+                        <span class="ev-kpi__icon" aria-hidden="true"><i [class]="c.icon"></i></span>
+                    </div>
                     <strong class="ev-kpi__value">{{ c.value }}</strong>
+                    <span class="ev-kpi__hint" *ngIf="c.hint">{{ c.hint }}</span>
                 </article>
             </div>
 
-            <div class="ev-card mt-3">
-                <h3 class="ev-card__title"><i class="pi pi-list"></i>آخرین رویدادهای سازمانی</h3>
-                <p-table [value]="events" responsiveLayout="scroll">
-                    <ng-template pTemplate="header">
-                        <tr><th>کد</th><th>عنوان</th><th>روش مشارکت</th><th>شرکت‌کننده</th><th>جایزه</th><th>بودجه مصوب</th><th>مانده</th><th>وضعیت</th></tr>
+            <div class="ev-alert-strip" *ngIf="dashboard as d">
+                <button type="button" class="ev-alert-chip ev-alert-chip--warn" (click)="switchTab('events')">
+                    <i class="pi pi-clock"></i>
+                    <span>در انتظار تأیید: <strong>{{ formatNumber(d.pendingApprovalEvents ?? 0) }}</strong> رویداد</span>
+                </button>
+                <button type="button" class="ev-alert-chip ev-alert-chip--teal" (click)="switchTab('participants')">
+                    <i class="pi pi-lock-open"></i>
+                    <span>ثبت‌نام باز: <strong>{{ formatNumber(d.registrationOpenEvents ?? 0) }}</strong> رویداد</span>
+                </button>
+                <button type="button" class="ev-alert-chip ev-alert-chip--info" (click)="switchTab('winners')">
+                    <i class="pi pi-star"></i>
+                    <span>برنده منتظر تأیید: <strong>{{ formatNumber(d.winnersPendingApproval ?? 0) }}</strong> نفر</span>
+                </button>
+                <button type="button" class="ev-alert-chip ev-alert-chip--success" (click)="switchTab('fulfillment')">
+                    <i class="pi pi-gift"></i>
+                    <span>جایزه در صف تحویل: <strong>{{ formatNumber(d.prizesPendingFulfillment ?? 0) }}</strong> مورد</span>
+                </button>
+            </div>
+
+            <div class="ev-charts-grid">
+                <div class="ev-card ev-chart-card ev-chart-card--wide">
+                    <h3 class="ev-card__title"><i class="pi pi-chart-bar"></i>بودجه مصوب، مصرف‌شده و مانده به تفکیک رویداد ({{ currencyUnit }})</h3>
+                    <div class="ev-chart-box" *ngIf="budgetChartData; else noChartData">
+                        <p-chart type="bar" [data]="budgetChartData" [options]="barChartOptions" height="270px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="ev-card ev-chart-card">
+                    <h3 class="ev-card__title"><i class="pi pi-chart-pie"></i>توزیع وضعیت رویدادها</h3>
+                    <div class="ev-chart-box" *ngIf="statusChartData; else noChartData">
+                        <p-chart type="doughnut" [data]="statusChartData" [options]="doughnutChartOptions" height="270px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="ev-card ev-chart-card ev-chart-card--wide">
+                    <h3 class="ev-card__title"><i class="pi pi-users"></i>مشارکت‌کنندگان و شانس‌های قرعه‌کشی به تفکیک واحد سازمانی</h3>
+                    <div class="ev-chart-box" *ngIf="organChartData; else noChartData">
+                        <p-chart type="bar" [data]="organChartData" [options]="horizontalBarOptions" height="270px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="ev-card ev-chart-card">
+                    <h3 class="ev-card__title"><i class="pi pi-check-square"></i>وضعیت تأیید و تحویل جوایز</h3>
+                    <div class="ev-chart-box" *ngIf="fulfillmentChartData; else noChartData">
+                        <p-chart type="doughnut" [data]="fulfillmentChartData" [options]="doughnutChartOptions" height="270px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="ev-card ev-chart-card">
+                    <h3 class="ev-card__title"><i class="pi pi-gift"></i>ترکیب جوایز بر اساس دسته‌بندی</h3>
+                    <div class="ev-chart-box" *ngIf="prizeCategoryChartData; else noChartData">
+                        <p-chart type="bar" [data]="prizeCategoryChartData" [options]="barChartOptions" height="240px"></p-chart>
+                    </div>
+                </div>
+
+                <div class="ev-card ev-chart-card">
+                    <h3 class="ev-card__title"><i class="pi pi-sliders-h"></i>مقایسه روش مشارکت رویدادها</h3>
+                    <div class="ev-chart-box" *ngIf="participationChartData; else noChartData">
+                        <p-chart type="pie" [data]="participationChartData" [options]="doughnutChartOptions" height="240px"></p-chart>
+                    </div>
+                </div>
+            </div>
+
+            <ng-template #noChartData>
+                <div class="ev-chart-empty">
+                    <i class="pi pi-chart-line"></i>
+                    <span>داده‌ای برای رسم این نمودار ثبت نشده است.</span>
+                </div>
+            </ng-template>
+
+            <div class="ev-dash-bottom">
+                <div class="ev-card">
+                    <div class="ev-card__head">
+                        <h3 class="ev-card__title m-0 border-none p-0"><i class="pi pi-list"></i>گزارش وضعیت رویدادهای سازمانی</h3>
+                        <span class="p-input-icon-right ev-dash-search">
+                            <i class="pi pi-search"></i>
+                            <input pInputText [(ngModel)]="dashboardSearch" placeholder="جستجوی کد، عنوان یا وضعیت..." />
+                        </span>
+                    </div>
+                    <p-table [value]="filteredDashboardEvents" [paginator]="filteredDashboardEvents.length > 6" [rows]="6" responsiveLayout="scroll">
+                        <ng-template pTemplate="header">
+                            <tr><th>کد</th><th>عنوان</th><th>روش مشارکت</th><th>شرکت‌کننده</th><th>جایزه</th><th>مصرف بودجه</th><th>مانده</th><th>وضعیت</th><th>اقدام</th></tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-e>
+                            <tr>
+                                <td><bdi>{{ e.code }}</bdi></td>
+                                <td><strong>{{ e.title }}</strong></td>
+                                <td><span class="ev-badge ev-badge--teal">{{ statusLabel(e.participationMode) }}</span></td>
+                                <td>{{ formatNumber(e.participantCount) }}</td>
+                                <td>{{ formatNumber(e.prizeCount) }}</td>
+                                <td style="min-width: 8rem">
+                                    <div class="ev-progress">
+                                        <div class="ev-progress__bar" [style.width.%]="budgetUsagePercent(e)"></div>
+                                    </div>
+                                    <small class="text-600">{{ formatNumber(budgetUsagePercent(e)) }}٪ از {{ formatNumber(e.budgetApproved) }}</small>
+                                </td>
+                                <td><strong>{{ formatNumber(e.budgetRemaining) }}</strong></td>
+                                <td><span class="ev-badge">{{ statusLabel(e.status) }}</span></td>
+                                <td class="ev-row-actions">
+                                    <button pButton type="button" icon="pi pi-eye" label="مشاهده" class="p-button-xs p-button-outlined" (click)="openEventFromDashboard(e.id, 'events')"></button>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage"><tr><td colspan="9" class="text-center p-4 text-600">رویدادی مطابق جستجو یافت نشد.</td></tr></ng-template>
+                    </p-table>
+                </div>
+
+                <div class="ev-card">
+                    <h3 class="ev-card__title"><i class="pi pi-history"></i>آخرین فعالیت‌ها و ممیزی</h3>
+                    <div class="ev-timeline" *ngIf="recentActivityList.length; else noActivity">
+                        <div class="ev-timeline__item" *ngFor="let act of recentActivityList">
+                            <span class="ev-timeline__dot"></span>
+                            <div class="ev-timeline__body">
+                                <div class="ev-timeline__title">{{ auditActionLabel(act.action) }}</div>
+                                <div class="ev-timeline__meta">
+                                    <span *ngIf="act.eventTitle">{{ act.eventTitle }} • </span>
+                                    <span>{{ auditEntityLabel(act.entityType) }}</span>
+                                    <span> • {{ act.actor }}</span>
+                                </div>
+                                <small class="ev-timeline__time">{{ formatDate(act.createdAt) }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <ng-template #noActivity>
+                        <div class="ev-chart-empty" style="min-height: 12rem">
+                            <i class="pi pi-history"></i>
+                            <span>هنوز فعالیتی ثبت نشده است.</span>
+                        </div>
                     </ng-template>
-                    <ng-template pTemplate="body" let-e>
-                        <tr>
-                            <td><bdi>{{ e.code }}</bdi></td>
-                            <td><strong>{{ e.title }}</strong></td>
-                            <td><span class="ev-badge ev-badge--teal">{{ statusLabel(e.participationMode) }}</span></td>
-                            <td>{{ formatNumber(e.participantCount) }}</td>
-                            <td>{{ formatNumber(e.prizeCount) }}</td>
-                            <td>{{ formatNumber(e.budgetApproved) }}</td>
-                            <td><strong>{{ formatNumber(e.budgetRemaining) }}</strong></td>
-                            <td><span class="ev-badge">{{ statusLabel(e.status) }}</span></td>
-                        </tr>
-                    </ng-template>
-                    <ng-template pTemplate="emptymessage"><tr><td colspan="8" class="text-center p-4 text-600">رویدادی ثبت نشده است.</td></tr></ng-template>
-                </p-table>
+                </div>
             </div>
         </section>
 
@@ -131,7 +232,7 @@
 
             <div class="ev-card mt-3">
                 <h3 class="ev-card__title"><i class="pi pi-sitemap"></i>چرخه عمر رویدادها</h3>
-                <p-table [value]="events" responsiveLayout="scroll">
+                <p-table [value]="events" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>کد</th><th>عنوان</th><th>وضعیت</th><th>تغییر وضعیت</th></tr></ng-template>
                     <ng-template pTemplate="body" let-e>
                         <tr>
@@ -395,7 +496,7 @@
 
             <div class="ev-card mt-3">
                 <h3 class="ev-card__title"><i class="pi pi-list"></i>قوانین مخاطبان هدف ثبت‌شده ({{ audienceRules.length }})</h3>
-                <p-table [value]="audienceRules" responsiveLayout="scroll">
+                <p-table [value]="audienceRules" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header">
                         <tr><th>نوع محدوده</th><th>کد واحدها</th><th>پرسنل منتخب</th><th>کد عملیات</th><th>نسخه</th><th>تاریخ ثبت</th></tr>
                     </ng-template>
@@ -431,7 +532,7 @@
 
             <div class="ev-card mt-3">
                 <h3 class="ev-card__title"><i class="pi pi-list"></i>فهرست فعالیت‌های تعریف‌شده این رویداد ({{ activities.length }})</h3>
-                <p-table [value]="activities" responsiveLayout="scroll">
+                <p-table [value]="activities" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header">
                         <tr><th>کد فعالیت</th><th>عنوان</th><th>سامانه مبدأ</th><th>امتیاز</th><th>تکرارپذیر</th><th>حداکثر تکرار</th></tr>
                     </ng-template>
@@ -464,7 +565,7 @@
                     <div><strong>کلید API سامانه {{ ak.code }} (فقط یک‌بار نمایش داده می‌شود):</strong></div>
                     <code dir="ltr" style="word-break: break-all">{{ ak.apiKey }}</code>
                 </div>
-                <p-table [value]="externalSources" responsiveLayout="scroll" styleClass="mt-3">
+                <p-table [value]="externalSources" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>کد سامانه</th><th>عنوان</th><th>وضعیت</th></tr></ng-template>
                     <ng-template pTemplate="body" let-s>
                         <tr><td><strong><bdi>{{ s.code }}</bdi></strong></td><td>{{ s.title }}</td><td><span class="ev-badge ev-badge--teal">{{ s.isActive ? 'فعال' : 'غیرفعال' }}</span></td></tr>
@@ -487,7 +588,7 @@
         <section *ngIf="activeTab === 'points'">
             <div class="ev-card">
                 <h3 class="ev-card__title"><i class="pi pi-calculator"></i>گزارش عملیات‌های ثبت‌شده و برگشت‌ها</h3>
-                <p-table [value]="operationLogs" responsiveLayout="scroll">
+                <p-table [value]="operationLogs" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>کد عملیات</th><th>پرسنل</th><th>وضعیت</th><th>امتیاز</th><th>برگشت‌خورده</th><th>عملیات</th></tr></ng-template>
                     <ng-template pTemplate="body" let-op>
                         <tr>
@@ -537,7 +638,7 @@
                     <div class="ev-field"><label>توضیحات</label><input pInputText [(ngModel)]="budgetTxForm.notes" /></div>
                 </div>
                 <div class="ev-actions"><button pButton type="button" icon="pi pi-check" label="ثبت تراکنش بودجه" (click)="addBudgetTx()" [disabled]="busy || !selectedEventId"></button></div>
-                <p-table [value]="prizes" responsiveLayout="scroll" styleClass="mt-3">
+                <p-table [value]="prizes" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>دسته</th><th>عنوان جایزه</th><th>تعداد</th><th>ذخیره</th><th>ارزش واحد</th><th>روش تحویل</th></tr></ng-template>
                     <ng-template pTemplate="body" let-pr>
                         <tr><td>{{ pr.categoryTitle }}</td><td><strong>{{ pr.title }}</strong></td><td>{{ pr.quantity }}</td><td>{{ pr.reserveCount }}</td><td>{{ formatNumber(pr.estimatedUnitValue) }}</td><td>{{ fulfillmentMethodLabel(pr.fulfillmentMethod) }}</td></tr>
@@ -558,7 +659,7 @@
 
             <div class="ev-card mt-3">
                 <h3 class="ev-card__title"><i class="pi pi-id-card"></i>فهرست شرکت‌کنندگان ({{ participants.length }})</h3>
-                <p-table [value]="participants" responsiveLayout="scroll">
+                <p-table [value]="participants" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>پرسنل</th><th>واحد</th><th>روش عضویت</th><th>امتیاز</th><th>شانس</th><th>وضعیت</th></tr></ng-template>
                     <ng-template pTemplate="body" let-p>
                         <tr>
@@ -589,7 +690,7 @@
 
             <div class="ev-card mt-3">
                 <h3 class="ev-card__title"><i class="pi pi-shield"></i>سوابق ممیزی قرعه‌کشی‌ها</h3>
-                <p-table [value]="draws" responsiveLayout="scroll">
+                <p-table [value]="draws" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>تاریخ</th><th>الگوریتم</th><th>شرکت‌کننده</th><th>کل شانس</th><th>شناسه تصویر</th><th>وضعیت</th></tr></ng-template>
                     <ng-template pTemplate="body" let-d>
                         <tr>
@@ -609,7 +710,7 @@
         <section *ngIf="activeTab === 'winners'">
             <div class="ev-card">
                 <h3 class="ev-card__title"><i class="pi pi-star"></i>برندگان اصلی و ذخیره</h3>
-                <p-table [value]="winners" responsiveLayout="scroll">
+                <p-table [value]="winners" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>جایزه</th><th>نوع</th><th>پرسنل</th><th>واحد</th><th>تأیید</th><th>عملیات</th></tr></ng-template>
                     <ng-template pTemplate="body" let-w>
                         <tr>
@@ -632,7 +733,7 @@
         <section *ngIf="activeTab === 'fulfillment'">
             <div class="ev-card">
                 <h3 class="ev-card__title"><i class="pi pi-check-square"></i>فرآیند تحویل و تأیید دریافت جوایز</h3>
-                <p-table [value]="winners" responsiveLayout="scroll">
+                <p-table [value]="winners" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>جایزه</th><th>روش تحویل</th><th>برنده</th><th>وضعیت تحویل</th><th>اقدام</th></tr></ng-template>
                     <ng-template pTemplate="body" let-w>
                         <tr>
@@ -654,7 +755,7 @@
         <section *ngIf="activeTab === 'reports'">
             <div class="ev-card">
                 <h3 class="ev-card__title"><i class="pi pi-chart-bar"></i>گزارش ممیزی و تاریخچه رویدادها</h3>
-                <p-table [value]="auditLogs" responsiveLayout="scroll">
+                <p-table [value]="auditLogs" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
                     <ng-template pTemplate="header"><tr><th>تاریخ</th><th>عملیات</th><th>نوع موجودیت</th><th>عامل</th></tr></ng-template>
                     <ng-template pTemplate="body" let-a>
                         <tr>

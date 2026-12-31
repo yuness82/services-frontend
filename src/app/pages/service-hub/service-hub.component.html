@@ -1,0 +1,78 @@
+<div class="hub-page" dir="rtl">
+    <div class="hub-bg-orb hub-bg-orb--1" aria-hidden="true"></div>
+    <div class="hub-bg-orb hub-bg-orb--2" aria-hidden="true"></div>
+
+    <header class="hub-header">
+        <div class="hub-brand">
+            <div class="hub-brand__logo" aria-hidden="true">
+                <i class="pi pi-th-large"></i>
+            </div>
+            <div class="hub-brand__text">
+                <strong>سامانه جامع خدمات</strong>
+                <small>درگاه یکپارچه زیرسامانه‌های سازمانی</small>
+            </div>
+        </div>
+
+        <div class="hub-user">
+            <div class="hub-user__info">
+                <span class="hub-user__name">{{ displayName }}</span>
+                <small class="hub-user__meta" *ngIf="todayLabel">{{ todayLabel }}</small>
+            </div>
+            <div class="hub-user__avatar" aria-hidden="true">
+                <i class="pi pi-user"></i>
+            </div>
+            <button
+                type="button"
+                class="hub-logout"
+                (click)="logout()"
+                title="خروج از سامانه"
+                aria-label="خروج از سامانه"
+            >
+                <i class="pi pi-sign-out"></i>
+                <span>خروج</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="hub-main">
+        <section class="hub-grid" aria-label="زیرسامانه‌های سامانه جامع خدمات">
+            <button
+                *ngFor="let tile of tiles; let idx = index"
+                type="button"
+                class="hub-tile"
+                [ngClass]="['hub-tile--' + tile.theme, tile.featured ? 'hub-tile--featured' : '']"
+                [style.animation-delay.ms]="idx * 70"
+                (click)="openTile(tile)"
+            >
+                <div class="hub-tile__glow" aria-hidden="true"></div>
+                <div class="hub-tile__top">
+                    <div class="hub-tile__icon-wrap" aria-hidden="true">
+                        <i [class]="tile.icon"></i>
+                    </div>
+                    <span class="hub-tile__badge">{{ tile.badge }}</span>
+                </div>
+
+                <h2 class="hub-tile__title">{{ tile.title }}</h2>
+                <p class="hub-tile__subtitle">{{ tile.subtitle }}</p>
+
+                <ul class="hub-tile__list">
+                    <li *ngFor="let item of tile.highlights">
+                        <i class="pi pi-check-circle" aria-hidden="true"></i>
+                        <span>{{ item }}</span>
+                    </li>
+                </ul>
+
+                <div class="hub-tile__cta">
+                    <span>ورود به زیرسامانه</span>
+                    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+                </div>
+            </button>
+        </section>
+    </main>
+
+    <footer class="hub-footer">
+        <span>© سامانه جامع خدمات رفاهی و پشتیبانی کارکنان</span>
+        <span class="hub-footer__sep">•</span>
+        <span>درگاه یکپارچه سازمانی</span>
+    </footer>
+</div>

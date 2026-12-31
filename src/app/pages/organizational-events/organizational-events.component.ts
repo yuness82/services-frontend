@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TreeNode } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { ChartModule } from 'primeng/chart';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
@@ -52,6 +53,7 @@ export interface EventNavItem {
         FormsModule,
         RouterModule,
         ButtonModule,
+        ChartModule,
         CheckboxModule,
         DialogModule,
         DropdownModule,
@@ -89,7 +91,18 @@ export class OrganizationalEventsComponent implements OnInit {
     currencyUnit = 'ریال';
 
     dashboard: any = null;
-    kpiCards: Array<{ key: string; label: string; value: string; accent?: boolean }> = [];
+    kpiCards: Array<{ key: string; label: string; value: string; icon: string; accent?: boolean; hint?: string }> = [];
+    dashboardSearch = '';
+    budgetChartData: any = null;
+    statusChartData: any = null;
+    organChartData: any = null;
+    fulfillmentChartData: any = null;
+    prizeCategoryChartData: any = null;
+    participationChartData: any = null;
+    barChartOptions: any = null;
+    horizontalBarOptions: any = null;
+    doughnutChartOptions: any = null;
+    recentActivityList: any[] = [];
     events: any[] = [];
     selectedEventId = '';
     selectedEvent: any = null;
@@ -362,6 +375,9 @@ export class OrganizationalEventsComponent implements OnInit {
                 this.auditActions = opt.auditActions ?? [];
                 this.auditEntityTypes = opt.auditEntityTypes ?? [];
                 this.currencyUnit = opt.currencyUnit || 'ریال';
+                if (this.dashboard) {
+                    this.buildDashboardCharts(this.dashboard);
+                }
             },
             error: () => {},
         });
@@ -391,18 +407,146 @@ export class OrganizationalEventsComponent implements OnInit {
             next: (d) => {
                 this.dashboard = d;
                 this.kpiCards = [
-                    { key: 'total', label: 'کل رویدادها', value: this.formatNumber(d.totalEvents) },
-                    { key: 'active', label: 'رویدادهای فعال', value: this.formatNumber(d.activeEvents), accent: true },
-                    { key: 'optin', label: 'مشارکت داوطلبانه', value: this.formatNumber(d.voluntaryParticipants) },
-                    { key: 'auto', label: 'ثبت‌نام خودکار', value: this.formatNumber(d.autoParticipants), accent: true },
-                    { key: 'ops', label: 'عملیات تأییدشده', value: this.formatNumber(d.verifiedOperations) },
-                    { key: 'chances', label: 'کل شانس‌های قرعه‌کشی', value: this.formatNumber(d.totalChances) },
-                    { key: 'prizes', label: 'کل جوایز', value: this.formatNumber(d.totalPrizes) },
-                    { key: 'budget', label: `مانده بودجه (${this.currencyUnit})`, value: this.formatNumber(d.budgetRemaining), accent: true },
+                    { key: 'total', label: 'کل رویدادها', value: this.formatNumber(d.totalEvents), icon: 'pi pi-calendar', hint: `${this.formatNumber(d.draftEvents ?? 0)} پیش‌نویس` },
+                    { key: 'active', label: 'رویدادهای فعال', value: this.formatNumber(d.activeEvents), icon: 'pi pi-bolt', accent: true, hint: `${this.formatNumber(d.registrationOpenEvents ?? 0)} ثبت‌نام باز` },
+                    { key: 'optin', label: 'مشارکت داوطلبانه', value: this.formatNumber(d.voluntaryParticipants), icon: 'pi pi-user-plus', hint: `${this.formatNumber(d.optInEvents ?? 0)} رویداد` },
+                    { key: 'auto', label: 'ثبت‌نام خودکار', value: this.formatNumber(d.autoParticipants), icon: 'pi pi-sync', accent: true, hint: `${this.formatNumber(d.autoEnrollEvents ?? 0)} رویداد` },
+                    { key: 'ops', label: 'عملیات تأییدشده', value: this.formatNumber(d.verifiedOperations), icon: 'pi pi-check-circle', hint: `${this.formatNumber(d.totalActivityPoints ?? 0)} امتیاز کل` },
+                    { key: 'chances', label: 'کل شانس‌های قرعه‌کشی', value: this.formatNumber(d.totalChances), icon: 'pi pi-ticket', hint: `${this.formatNumber(d.winnersPendingApproval ?? 0)} برنده منتظر تأیید` },
+                    { key: 'prizes', label: 'کل جوایز', value: this.formatNumber(d.totalPrizes), icon: 'pi pi-gift', hint: `${this.formatNumber(d.prizesPendingFulfillment ?? 0)} آماده/در حال تحویل` },
+                    { key: 'budget', label: `مانده بودجه (${this.currencyUnit})`, value: this.formatNumber(d.budgetRemaining), icon: 'pi pi-wallet', accent: true, hint: `مصوب: ${this.formatNumber(d.budgetApproved ?? 0)}` },
                 ];
+                this.recentActivityList = d.recentActivity ?? [];
+                this.buildDashboardCharts(d);
             },
             error: () => {},
         });
+    }
+
+    get filteredDashboardEvents(): any[] {
+        const q = this.dashboardSearch.trim().toLowerCase();
+        if (!q) return this.events;
+        return this.events.filter(
+            (e) =>
+                String(e.title ?? '').toLowerCase().includes(q) ||
+                String(e.code ?? '').toLowerCase().includes(q) ||
+                this.statusLabel(e.status).toLowerCase().includes(q),
+        );
+    }
+
+    budgetUsagePercent(ev: any): number {
+        const approved = Number(ev?.budgetApproved ?? 0);
+        if (approved <= 0) return 0;
+        const used = Math.max(0, approved - Number(ev?.budgetRemaining ?? 0));
+        return Math.min(100, Math.round((used / approved) * 100));
+    }
+
+    openEventFromDashboard(eventId: string, tab: EventTabKey = 'events'): void {
+        this.selectedEventId = eventId;
+        this.onEventSelect();
+        this.switchTab(tab);
+    }
+
+    private buildDashboardCharts(d: any): void {
+        const family = 'Vazirmatn, IRANSans, Tahoma, sans-serif';
+        const commonLegend = {
+            position: 'bottom',
+            rtl: true,
+            labels: { color: '#334155', font: { family, size: 12 }, boxWidth: 12, padding: 14 },
+        };
+        const commonTooltip = {
+            rtl: true,
+            backgroundColor: '#0f2930',
+            titleFont: { family, size: 12 },
+            bodyFont: { family, size: 12 },
+            padding: 10,
+            cornerRadius: 8,
+        };
+
+        this.barChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: commonLegend, tooltip: commonTooltip },
+            scales: {
+                x: { ticks: { color: '#475569', font: { family, size: 11 } }, grid: { display: false } },
+                y: { ticks: { color: '#64748b', font: { family, size: 11 } }, grid: { color: '#f1f5f9' } },
+            },
+        };
+
+        this.horizontalBarOptions = {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: commonLegend, tooltip: commonTooltip },
+            scales: {
+                x: { ticks: { color: '#64748b', font: { family, size: 11 } }, grid: { color: '#f1f5f9' } },
+                y: { ticks: { color: '#334155', font: { family, size: 11 } }, grid: { display: false } },
+            },
+        };
+
+        this.doughnutChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: commonLegend, tooltip: commonTooltip },
+        };
+
+        const palette = ['#0f766e', '#14b8a6', '#155e75', '#f59e0b', '#6366f1', '#ec4899', '#64748b', '#ef4444'];
+
+        const byBudget = d.budgetByEvent ?? [];
+        this.budgetChartData = byBudget.length
+            ? {
+                  labels: byBudget.map((x: any) => (x.title?.length > 18 ? `${x.title.slice(0, 18)}…` : x.title)),
+                  datasets: [
+                      { label: 'مصوب', data: byBudget.map((x: any) => x.approved), backgroundColor: '#155e75', borderRadius: 6 },
+                      { label: 'رزرو/تعهد/هزینه', data: byBudget.map((x: any) => x.reserved + x.committed + x.spent), backgroundColor: '#f59e0b', borderRadius: 6 },
+                      { label: 'مانده', data: byBudget.map((x: any) => x.remaining), backgroundColor: '#0d9488', borderRadius: 6 },
+                  ],
+              }
+            : null;
+
+        const byStatus = d.eventsByStatus ?? [];
+        this.statusChartData = byStatus.length
+            ? {
+                  labels: byStatus.map((x: any) => this.statusLabel(x.status)),
+                  datasets: [{ data: byStatus.map((x: any) => x.count), backgroundColor: palette.slice(0, byStatus.length), borderWidth: 2, borderColor: '#ffffff' }],
+              }
+            : null;
+
+        const byOrgan = d.participantsByOrgan ?? [];
+        this.organChartData = byOrgan.length
+            ? {
+                  labels: byOrgan.map((x: any) => x.organTitle),
+                  datasets: [
+                      { label: 'تعداد شرکت‌کننده', data: byOrgan.map((x: any) => x.participantCount), backgroundColor: '#0f766e', borderRadius: 6 },
+                      { label: 'کل شانس‌ها', data: byOrgan.map((x: any) => x.totalChances), backgroundColor: '#5eead4', borderRadius: 6 },
+                  ],
+              }
+            : null;
+
+        const byFulfill = d.fulfillmentSummary ?? [];
+        this.fulfillmentChartData = byFulfill.length
+            ? {
+                  labels: byFulfill.map((x: any) => this.statusLabel(x.status)),
+                  datasets: [{ data: byFulfill.map((x: any) => x.count), backgroundColor: ['#0d9488', '#f59e0b', '#6366f1', '#155e75', '#ef4444', '#64748b'], borderWidth: 2, borderColor: '#ffffff' }],
+              }
+            : null;
+
+        const byPrize = d.prizesByCategory ?? [];
+        this.prizeCategoryChartData = byPrize.length
+            ? {
+                  labels: byPrize.map((x: any) => x.categoryTitle),
+                  datasets: [{ label: 'تعداد جایزه', data: byPrize.map((x: any) => x.totalQty), backgroundColor: palette.slice(0, byPrize.length), borderRadius: 6 }],
+              }
+            : null;
+
+        const byPart = d.eventsByParticipation ?? [];
+        this.participationChartData = byPart.length
+            ? {
+                  labels: byPart.map((x: any) => this.statusLabel(x.mode)),
+                  datasets: [{ data: byPart.map((x: any) => x.count), backgroundColor: ['#0f766e', '#f59e0b'], borderWidth: 2, borderColor: '#ffffff' }],
+              }
+            : null;
     }
 
     onEventSelect(): void {

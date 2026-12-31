@@ -104,7 +104,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
                 icon: icon ? (icon.split(/\s+/).includes('pi') ? icon : `pi ${icon}`) : undefined,
                 items: children,
                 routerLink: children ? undefined : link,
-                routerLinkActiveOptions: { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' },
+                routerLinkActiveOptions: { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' },
                 disabled: !children && !link,
                 resourceCode: item.resourceCode,
                 resourceId: item.resourceId,
@@ -115,21 +115,64 @@ export class AppMenuComponent implements OnInit, OnDestroy {
         });
     }
 
+    private readonly backToHubItem: MenuItem = {
+        label: 'صفحه اصلی سامانه',
+        icon: 'pi pi-arrow-right',
+        routerLink: '/hub',
+    };
+
+    private filterByActiveSubsystem(items: MenuItem[]): MenuItem[] {
+        const url = (this.router.url || '').split('?')[0].split('#')[0];
+        const inEvents = url === '/events' || url.startsWith('/events/');
+        const inHousing = url === '/housing' || url.startsWith('/housing/');
+        const inRecreation = url === '/recreation' || url.startsWith('/recreation/');
+
+        const matchSubsystem = (link?: string): boolean => {
+            if (!link) return false;
+            const path = String(link);
+            if (inEvents) return path === '/events' || path.startsWith('/events/');
+            if (inHousing) return path === '/housing' || path.startsWith('/housing/');
+            if (inRecreation) return path === '/recreation' || path.startsWith('/recreation/');
+            return (
+                !path.startsWith('/events') &&
+                !path.startsWith('/housing') &&
+                !path.startsWith('/recreation')
+            );
+        };
+
+        const prune = (nodes: MenuItem[]): MenuItem[] => {
+            const out: MenuItem[] = [];
+            for (const node of nodes) {
+                if (node.items?.length) {
+                    const kids = prune(node.items);
+                    if (kids.length) out.push({ ...node, items: kids });
+                } else {
+                    const link = typeof node.routerLink === 'string' ? node.routerLink : undefined;
+                    if (matchSubsystem(link)) out.push(node);
+                }
+            }
+            return out;
+        };
+
+        return [...prune(items), { label: 'درگاه اصلی', items: [this.backToHubItem] }];
+    }
+
     updateVisibleMenu(): void {
         const expandActive = (items: MenuItem[]): boolean => {
             let active = false;
             for (const item of items) {
                 const childActive = item.items ? expandActive(item.items) : false;
                 const ownActive = !!item.routerLink && this.router.isActive(item.routerLink, {
-                    paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored',
+                    paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored',
                 });
-                if (childActive) item.expanded = true;
+                item.expanded = childActive;
                 active = active || ownActive || childActive;
             }
             return active;
         };
         expandActive(this.model);
-        this.visibleModel = filterMenu(this.model, this.query);
+        const scoped = this.filterByActiveSubsystem(this.model);
+        this.visibleModel = filterMenu(scoped, this.query);
     }
     getRoutes(refresh = false): void { this.retry.next(refresh); }
     ngOnDestroy(): void { this.subscriptions.unsubscribe(); this.retry.complete(); }

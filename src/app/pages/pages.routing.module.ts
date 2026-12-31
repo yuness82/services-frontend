@@ -16,22 +16,27 @@ const routes: Routes = [
             { path: 'loan-reports', loadComponent: () => import('./loan-reports/loan-reports.component').then(m => m.LoanReportsComponent), canActivate: [AuthGuard] },
             { path: 'events', loadComponent: () => import('./organizational-events/organizational-events.component').then(m => m.OrganizationalEventsComponent), canActivate: [AuthGuard] },
             { path: 'events/:tab', loadComponent: () => import('./organizational-events/organizational-events.component').then(m => m.OrganizationalEventsComponent), canActivate: [AuthGuard] },
+            { path: 'assets', loadComponent: () => import('./organizational-assets/organizational-assets.component').then(m => m.OrganizationalAssetsComponent), canActivate: [AuthGuard] },
+            { path: 'assets/:tab', loadComponent: () => import('./organizational-assets/organizational-assets.component').then(m => m.OrganizationalAssetsComponent), canActivate: [AuthGuard] },
+            { path: 'housing', loadComponent: () => import('./organizational-housing/organizational-housing.component').then(m => m.OrganizationalHousingComponent), canActivate: [AuthGuard] },
+            { path: 'housing/:tab', loadComponent: () => import('./organizational-housing/organizational-housing.component').then(m => m.OrganizationalHousingComponent), canActivate: [AuthGuard] },
             { path: 'loan-settings', loadComponent: () => import('./loan-settings/loan-settings.component').then(m => m.LoanSettingsComponent), canActivate: [AuthGuard] },
             {
                 path: 'loan-calculator',
                 loadComponent: () => import('./loan-calculator/loan-calculator.component').then(m => m.LoanCalculatorComponent),
                 canActivate: [AuthGuard],
             },
+            { path: 'recreation', loadComponent: () => import('./service-hub/recreation-placeholder.component').then(m => m.RecreationPlaceholderComponent), canActivate: [AuthGuard] },
             {
                 path: '',
                 pathMatch: 'full',
-                redirectTo: '/loan/dashboard',
+                redirectTo: '/hub',
             },
 
             {
                 path: 'dashboard',
                 pathMatch: 'full',
-                redirectTo: '/loan/dashboard',
+                redirectTo: '/hub',
             },
 
             {

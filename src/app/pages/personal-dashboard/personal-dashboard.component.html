@@ -1,0 +1,99 @@
+<div class="pd-page" dir="rtl">
+    <header class="pd-topbar">
+        <div class="pd-topbar__brand">
+            <button type="button" class="pd-back" (click)="go('/hub')">
+                <i class="pi pi-arrow-right"></i>
+                <span>بازگشت به صفحه اصلی</span>
+            </button>
+            <strong>داشبورد شخصی یکپارچه</strong>
+        </div>
+        <button type="button" class="pd-logout" (click)="logout()">
+            <i class="pi pi-sign-out"></i>
+            <span>خروج</span>
+        </button>
+    </header>
+
+    <div *ngIf="loading" class="pd-state">
+        <i class="pi pi-spin pi-spinner"></i>
+        <span>در حال دریافت اطلاعات شخصی شما…</span>
+    </div>
+
+    <div *ngIf="error" class="pd-state pd-state--error">
+        <i class="pi pi-exclamation-circle"></i>
+        <span>{{ error }}</span>
+        <button pButton type="button" label="تلاش مجدد" class="p-button-sm p-button-outlined" (click)="load()"></button>
+    </div>
+
+    <main *ngIf="!loading && data as d" class="pd-main">
+        <!-- Personal Profile Header -->
+        <section class="pd-profile">
+            <div class="pd-profile__avatar"><i class="pi pi-user"></i></div>
+            <div class="pd-profile__info">
+                <h1>{{ d.profile?.userName }}</h1>
+                <div class="pd-profile__meta">
+                    <span><i class="pi pi-id-card"></i> کد پرسنلی: <strong><bdi>{{ d.profile?.id || '-' }}</bdi></strong></span>
+                    <span><i class="pi pi-sitemap"></i> واحد سازمانی: <strong>{{ d.profile?.organTitle || 'ثبت‌نشده' }}</strong></span>
+                    <span><i class="pi pi-briefcase"></i> سمت: <strong>{{ d.profile?.postTitle || 'ثبت‌نشده' }}</strong></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4 Subsystem Summary Cards -->
+        <section class="pd-summary-grid">
+            <button type="button" class="pd-card pd-card--teal" (click)="go('/loan/dashboard')">
+                <div class="pd-card__head"><span class="pd-card__icon"><i class="pi pi-wallet"></i></span><strong>تسهیلات و وام</strong></div>
+                <div class="pd-card__value">{{ d.subsystems?.loan?.applicationCount ?? 0 }}</div>
+                <small>{{ d.subsystems?.loan?.note || 'درخواست ثبت‌شده' }}</small>
+            </button>
+
+            <button type="button" class="pd-card pd-card--indigo" (click)="go('/housing/residents')">
+                <div class="pd-card__head"><span class="pd-card__icon"><i class="pi pi-home"></i></span><strong>منازل سازمانی</strong></div>
+                <div class="pd-card__value">{{ d.subsystems?.housing?.activeCount ?? 0 }}</div>
+                <small>پرونده سکونت فعال</small>
+            </button>
+
+            <button type="button" class="pd-card pd-card--amber" (click)="go('/recreation')">
+                <div class="pd-card__head"><span class="pd-card__icon"><i class="pi pi-sun"></i></span><strong>اماکن رفاهی</strong></div>
+                <div class="pd-card__value pd-card__value--sm">در حال آماده‌سازی</div>
+                <small>هنوز فعال نشده است</small>
+            </button>
+
+            <button type="button" class="pd-card pd-card--rose" (click)="go('/events/participants')">
+                <div class="pd-card__head"><span class="pd-card__icon"><i class="pi pi-gift"></i></span><strong>قرعه‌کشی</strong></div>
+                <div class="pd-card__value">{{ d.subsystems?.lottery?.participationCount ?? 0 }}</div>
+                <small>{{ d.subsystems?.lottery?.winCount ?? 0 }} جایزه برنده شده</small>
+            </button>
+        </section>
+
+        <!-- Activities & Notifications -->
+        <section class="pd-split">
+            <div class="pd-panel">
+                <h2><i class="pi pi-history"></i>آخرین فعالیت‌ها و سوابق من</h2>
+                <div *ngIf="d.recentActivities?.length; else noAct" class="pd-list">
+                    <button *ngFor="let a of d.recentActivities" type="button" class="pd-list__item" (click)="go(a.route)">
+                        <div>
+                            <strong>{{ a.title }}</strong>
+                            <small>{{ a.subsystem }} • {{ formatDate(a.date) }}</small>
+                        </div>
+                        <i class="pi pi-angle-left"></i>
+                    </button>
+                </div>
+                <ng-template #noAct><p class="pd-empty">فعالیتی برای نمایش ثبت نشده است.</p></ng-template>
+            </div>
+
+            <div class="pd-panel">
+                <h2><i class="pi pi-bell"></i>اعلان‌ها</h2>
+                <div *ngIf="d.notifications?.length; else noNotif" class="pd-list">
+                    <button *ngFor="let n of d.notifications" type="button" class="pd-list__item" (click)="go(n.route)">
+                        <div>
+                            <strong>{{ n.message }}</strong>
+                            <small>{{ n.subsystem }} • {{ formatDate(n.createdAt) }}</small>
+                        </div>
+                        <span class="pd-dot" *ngIf="!n.isRead"></span>
+                    </button>
+                </div>
+                <ng-template #noNotif><p class="pd-empty">اعلان جدیدی ندارید.</p></ng-template>
+            </div>
+        </section>
+    </main>
+</div>

@@ -1,0 +1,382 @@
+<loan-page-frame
+    title="مدیریت اموال، امکانات و واگذاری دارایی‌های کارکنان"
+    description="تعریف دسته‌بندی و موجودی دارایی، منابع مالی مستقل، تخصیص سلسله‌مراتبی بودجه و ظرفیت، طرح‌های واگذاری، درخواست‌های پرسنلی، قراردادها و تحویل نهایی"
+    icon="pi pi-building"
+    eyebrow="سامانه مستقل اموال و امکانات"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="as-shell">
+        <nav class="as-nav no-print" aria-label="بخش‌های مدیریت اموال و امکانات">
+            <button
+                *ngFor="let item of navItems; trackBy: trackByKey"
+                type="button"
+                class="as-nav__item"
+                [class.is-active]="activeTab === item.key"
+                (click)="switchTab(item.key)"
+            >
+                <span class="as-nav__icon"><i [class]="item.icon"></i></span>
+                <span>{{ item.label }}</span>
+            </button>
+        </nav>
+
+        <div *ngIf="notice" class="as-banner as-banner--success">
+            <i class="pi pi-check-circle"></i>
+            <span>{{ notice }}</span>
+        </div>
+
+        <!-- 1. Dashboard -->
+        <section *ngIf="activeTab === 'dashboard'" class="as-dash">
+            <div class="as-kpi-grid">
+                <article class="as-kpi" *ngFor="let c of kpiCards; trackBy: trackByKey" [class.as-kpi--accent]="c.accent">
+                    <div class="as-kpi__top">
+                        <span class="as-kpi__label">{{ c.label }}</span>
+                        <span class="as-kpi__icon"><i [class]="c.icon"></i></span>
+                    </div>
+                    <strong class="as-kpi__value">{{ c.value }}</strong>
+                    <span class="as-kpi__hint" *ngIf="c.hint">{{ c.hint }}</span>
+                </article>
+            </div>
+
+            <div class="as-charts-grid">
+                <div class="as-card as-chart-wide">
+                    <h3 class="as-card__title"><i class="pi pi-wallet"></i>مقایسه بودجه مصوب، دریافتی واقعی، تخصیص‌یافته و هزینه ({{ currencyUnit }})</h3>
+                    <div class="as-chart-box" *ngIf="budgetChart; else noChart"><p-chart type="bar" [data]="budgetChart" [options]="barOptions" height="260px"></p-chart></div>
+                </div>
+                <div class="as-card">
+                    <h3 class="as-card__title"><i class="pi pi-box"></i>توزیع وضعیت دارایی‌ها</h3>
+                    <div class="as-chart-box" *ngIf="assetStatusChart; else noChart"><p-chart type="doughnut" [data]="assetStatusChart" [options]="doughnutOptions" height="260px"></p-chart></div>
+                </div>
+                <div class="as-card">
+                    <h3 class="as-card__title"><i class="pi pi-tags"></i>طرح‌ها بر اساس دسته‌بندی</h3>
+                    <div class="as-chart-box" *ngIf="programCategoryChart; else noChart"><p-chart type="bar" [data]="programCategoryChart" [options]="barOptions" height="240px"></p-chart></div>
+                </div>
+                <div class="as-card as-chart-wide">
+                    <h3 class="as-card__title"><i class="pi pi-file-edit"></i>وضعیت درخواست‌های پرسنلی</h3>
+                    <div class="as-chart-box" *ngIf="appStatusChart; else noChart"><p-chart type="doughnut" [data]="appStatusChart" [options]="doughnutOptions" height="240px"></p-chart></div>
+                </div>
+            </div>
+            <ng-template #noChart><div class="as-empty"><i class="pi pi-chart-line"></i><span>داده‌ای برای رسم این نمودار ثبت نشده است.</span></div></ng-template>
+        </section>
+
+        <!-- 2. Categories & Asset Types -->
+        <section *ngIf="activeTab === 'categories'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-plus-circle"></i>تعریف دسته‌بندی جدید دارایی</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>کد دسته‌بندی *</label><input pInputText [(ngModel)]="catForm.code" placeholder="مثلاً MED" /></div>
+                    <div class="as-field"><label>عنوان دسته‌بندی *</label><input pInputText [(ngModel)]="catForm.title" placeholder="تجهیزات درمانی و رفاهی" /></div>
+                    <div class="as-field"><label>توضیحات</label><input pInputText [(ngModel)]="catForm.description" /></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت دسته‌بندی" (click)="saveCategory()" [disabled]="busy"></button></div>
+            </div>
+
+            <div class="as-card mt-3">
+                <h3 class="as-card__title"><i class="pi pi-tags"></i>تعریف نوع دارایی جدید</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>دسته‌بندی *</label><p-dropdown [options]="categories" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="typeForm.categoryId" placeholder="انتخاب دسته‌بندی"></p-dropdown></div>
+                    <div class="as-field"><label>کد نوع دارایی *</label><input pInputText [(ngModel)]="typeForm.code" placeholder="مثلاً VEH-SUV" /></div>
+                    <div class="as-field"><label>عنوان *</label><input pInputText [(ngModel)]="typeForm.title" placeholder="خودرو شاسی‌بلند" /></div>
+                    <div class="as-field"><label>روش نگهداری</label><p-dropdown [options]="options.trackingModes || []" optionLabel="label" optionValue="value" [(ngModel)]="typeForm.trackingMode"></p-dropdown></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت نوع دارایی" (click)="saveAssetType()" [disabled]="busy"></button></div>
+                <p-table [value]="assetTypes" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>کد</th><th>دسته‌بندی</th><th>عنوان نوع دارایی</th><th>روش نگهداری</th><th>تعداد فیلد اختصاصی</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-t>
+                        <tr><td><bdi>{{ t.code }}</bdi></td><td>{{ t.categoryTitle }}</td><td><strong>{{ t.title }}</strong></td><td><span class="as-badge as-badge--teal">{{ t.trackingMode === 'BULK' ? 'تعدادی / انبار' : 'انفرادی' }}</span></td><td>{{ (t.attributeSchema || []).length }}</td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 3. Inventory -->
+        <section *ngIf="activeTab === 'inventory'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-box"></i>ثبت دارایی / موجودی جدید</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>نوع دارایی *</label><p-dropdown [options]="assetTypes" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="assetForm.assetTypeId" placeholder="انتخاب نوع"></p-dropdown></div>
+                    <div class="as-field"><label>کد یکتا *</label><input pInputText [(ngModel)]="assetForm.code" placeholder="AST-1405-01" /></div>
+                    <div class="as-field"><label>عنوان دارایی *</label><input pInputText [(ngModel)]="assetForm.title" /></div>
+                    <div class="as-field"><label>شماره سریال / شاسی</label><input pInputText [(ngModel)]="assetForm.serialNumber" /></div>
+                    <div class="as-field"><label>تعداد کل</label><p-inputNumber [(ngModel)]="assetForm.quantityTotal" [min]="1"></p-inputNumber></div>
+                    <div class="as-field"><label>محل نگهداری</label><input pInputText [(ngModel)]="assetForm.location" /></div>
+                    <div class="as-field"><label>بهای خرید ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="assetForm.purchaseCost" [min]="0"></p-inputNumber></div>
+                    <div class="as-field"><label>ارزش کارشناسی ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="assetForm.appraisedValue" [min]="0"></p-inputNumber></div>
+                    <div class="as-field"><loan-jalali-date-input inputId="as-acq-date" label="تاریخ تملک" [value]="assetForm.acquisitionDate" (valueChange)="assetForm.acquisitionDate = $event"></loan-jalali-date-input></div>
+                    <div class="as-field flex align-items-center gap-2 pt-4"><p-checkbox [(ngModel)]="assetForm.isNonCash" [binary]="true" inputId="nonCashChk"></p-checkbox><label for="nonCashChk" class="m-0">دارایی غیرنقدی / اهدایی</label></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت در موجودی" (click)="saveAsset()" [disabled]="busy"></button></div>
+            </div>
+            <div class="as-card mt-3">
+                <div class="as-card__head">
+                    <h3 class="as-card__title m-0 border-none p-0"><i class="pi pi-list"></i>فهرست موجودی و شناسنامه دارایی‌ها ({{ filteredAssets.length }})</h3>
+                    <span class="p-input-icon-right"><i class="pi pi-search"></i><input pInputText [(ngModel)]="inventorySearch" placeholder="جستجو در کد، عنوان یا سریال..." /></span>
+                </div>
+                <p-table [value]="filteredAssets" [paginator]="filteredAssets.length > 10" [rows]="10" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>کد</th><th>عنوان</th><th>نوع</th><th>کل</th><th>موجود</th><th>رزرو</th><th>تحویل‌شده</th><th>ارزش کارشناسی</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-a>
+                        <tr>
+                            <td><bdi>{{ a.code }}</bdi></td><td><strong>{{ a.title }}</strong><div class="text-xs text-600" *ngIf="a.isNonCash">غیرنقدی / اهدایی</div></td><td>{{ a.assetTypeTitle }}</td>
+                            <td>{{ formatNumber(a.quantityTotal) }}</td><td><strong>{{ formatNumber(a.quantityAvailable) }}</strong></td>
+                            <td>{{ formatNumber(a.quantityReserved) }}</td><td>{{ formatNumber(a.quantityDelivered) }}</td>
+                            <td>{{ formatNumber(a.appraisedValue) }}</td>
+                            <td><span class="as-badge" [class.as-badge--teal]="a.status === 'AVAILABLE'" [class.as-badge--warn]="a.status === 'RESERVED'">{{ lookupLabel('assetStatuses', a.status) }}</span></td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 4. Funding -->
+        <section *ngIf="activeTab === 'funding'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-wallet"></i>ثبت منبع مالی مستقل</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>کد منبع *</label><input pInputText [(ngModel)]="fundingForm.code" placeholder="FS-1405-02" /></div>
+                    <div class="as-field"><label>عنوان *</label><input pInputText [(ngModel)]="fundingForm.title" /></div>
+                    <div class="as-field"><label>سال مالی</label><input pInputText [(ngModel)]="fundingForm.fiscalYear" /></div>
+                    <div class="as-field"><label>بودجه مصوب ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="fundingForm.approvedBudget" [min]="0"></p-inputNumber></div>
+                    <div class="as-field"><label>دریافت واقعی وجه ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="fundingForm.receivedFunds" [min]="0"></p-inputNumber></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت منبع مالی" (click)="saveFundingSource()" [disabled]="busy"></button></div>
+            </div>
+            <div class="as-card mt-3">
+                <h3 class="as-card__title"><i class="pi pi-sync"></i>ثبت تراکنش مالی روی منبع</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>منبع مالی *</label><p-dropdown [options]="fundingSources" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="txForm.fundingSourceId"></p-dropdown></div>
+                    <div class="as-field"><label>نوع تراکنش</label><p-dropdown [options]="options.budgetTxTypes || []" optionLabel="label" optionValue="value" [(ngModel)]="txForm.txType"></p-dropdown></div>
+                    <div class="as-field"><label>مبلغ ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="txForm.amount" [min]="1"></p-inputNumber></div>
+                    <div class="as-field"><label>شماره سند/توضیح</label><input pInputText [(ngModel)]="txForm.notes" /></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-check" label="ثبت تراکنش" (click)="saveBudgetTx()" [disabled]="busy || !txForm.fundingSourceId"></button></div>
+                <p-table [value]="fundingSources" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>کد</th><th>عنوان</th><th>مصوب</th><th>دریافتی واقعی</th><th>تخصیص‌یافته</th><th>رزرو</th><th>هزینه قطعی</th><th>مانده واقعی</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-f>
+                        <tr><td><bdi>{{ f.code }}</bdi></td><td><strong>{{ f.title }}</strong></td><td>{{ formatNumber(f.approvedBudget) }}</td><td>{{ formatNumber(f.receivedFunds) }}</td><td>{{ formatNumber(f.allocatedBudget) }}</td><td>{{ formatNumber(f.reservedBudget) }}</td><td>{{ formatNumber(f.spentAmount) }}</td><td><strong style="color:#0f766e">{{ formatNumber(f.remainingBudget) }}</strong></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 5. Hierarchical Allocations -->
+        <section *ngIf="activeTab === 'allocations'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-sitemap"></i>تخصیص سلسله‌مراتبی بودجه و ظرفیت به واحد</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>منبع مالی</label><p-dropdown [options]="fundingSources" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="allocForm.fundingSourceId"></p-dropdown></div>
+                    <div class="as-field"><label>طرح مرتبط (اختیاری)</label><p-dropdown [options]="programs" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="allocForm.programId"></p-dropdown></div>
+                    <div class="as-field"><label>نوع دارایی (اختیاری)</label><p-dropdown [options]="assetTypes" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="allocForm.assetTypeId"></p-dropdown></div>
+                    <div class="as-field"><label>کد واحد سازمانی *</label><p-inputNumber [(ngModel)]="allocForm.organId" [useGrouping]="false"></p-inputNumber></div>
+                    <div class="as-field"><label>نام واحد</label><input pInputText [(ngModel)]="allocForm.organTitle" /></div>
+                    <div class="as-field"><label>مبلغ تخصیص ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="allocForm.monetaryAllocated" [min]="0"></p-inputNumber></div>
+                    <div class="as-field"><label>تعداد/ظرفیت تخصیص</label><p-inputNumber [(ngModel)]="allocForm.qtyAllocated" [min]="0"></p-inputNumber></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت تخصیص" (click)="saveAllocation()" [disabled]="busy"></button></div>
+            </div>
+            <div class="as-card mt-3">
+                <h3 class="as-card__title"><i class="pi pi-list"></i>جدول تخصیص‌های فعال ({{ allocations.length }})</h3>
+                <p-table [value]="allocations" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>واحد</th><th>سال</th><th>منبع/طرح</th><th>مبلغ تخصیص</th><th>مانده ریالی</th><th>تعداد تخصیص</th><th>مانده تعداد</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-al>
+                        <tr><td><strong>{{ al.organTitle || al.organId }}</strong></td><td>{{ al.fiscalYear }}</td><td>{{ al.programTitle || al.fundingSourceTitle || '-' }}</td><td>{{ formatNumber(al.monetaryAllocated) }}</td><td><strong style="color:#0f766e">{{ formatNumber(al.monetaryRemaining) }}</strong></td><td>{{ formatNumber(al.qtyAllocated) }}</td><td>{{ formatNumber(al.qtyRemaining) }}</td><td><span class="as-badge as-badge--teal">{{ al.status === 'ACTIVE' ? 'فعال' : al.status }}</span></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 6. Programs -->
+        <section *ngIf="activeTab === 'programs'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-briefcase"></i>تعریف طرح واگذاری جدید</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>کد طرح *</label><input pInputText [(ngModel)]="progForm.code" placeholder="PRG-1405-03" /></div>
+                    <div class="as-field"><label>عنوان طرح *</label><input pInputText [(ngModel)]="progForm.title" /></div>
+                    <div class="as-field"><label>دسته‌بندی</label><p-dropdown [options]="categories" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="progForm.assetCategoryId"></p-dropdown></div>
+                    <div class="as-field"><label>نوع دارایی</label><p-dropdown [options]="assetTypes" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="progForm.assetTypeId"></p-dropdown></div>
+                    <div class="as-field"><label>منبع مالی</label><p-dropdown [options]="fundingSources" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="progForm.fundingSourceId"></p-dropdown></div>
+                    <div class="as-field"><label>روش واگذاری</label><p-dropdown [options]="options.transferMethods || []" optionLabel="label" optionValue="value" [(ngModel)]="progForm.transferMethod"></p-dropdown></div>
+                    <div class="as-field"><label>روش انتخاب</label><p-dropdown [options]="options.selectionMethods || []" optionLabel="label" optionValue="value" [(ngModel)]="progForm.selectionMethod"></p-dropdown></div>
+                    <div class="as-field"><label>قیمت واحد ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="progForm.unitPrice" [min]="0"></p-inputNumber></div>
+                    <div class="as-field"><label>ظرفیت کل (تعداد)</label><p-inputNumber [(ngModel)]="progForm.totalQty" [min]="1"></p-inputNumber></div>
+                    <div class="as-field"><loan-jalali-date-input inputId="pr-open" label="شروع ثبت‌نام" [value]="progForm.openAt" (valueChange)="progForm.openAt = $event"></loan-jalali-date-input></div>
+                    <div class="as-field"><loan-jalali-date-input inputId="pr-end" label="مهلت ثبت‌نام" [value]="progForm.deadlineAt" (valueChange)="progForm.deadlineAt = $event"></loan-jalali-date-input></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-plus" label="ایجاد طرح" (click)="saveProgram()" [disabled]="busy"></button></div>
+            </div>
+            <div class="as-card mt-3">
+                <h3 class="as-card__title"><i class="pi pi-list"></i>فهرست طرح‌های واگذاری ({{ programs.length }})</h3>
+                <p-table [value]="programs" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>کد</th><th>عنوان</th><th>روش واگذاری</th><th>روش انتخاب</th><th>موجود/کل</th><th>وضعیت</th><th>عملیات</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-p>
+                        <tr>
+                            <td><bdi>{{ p.code }}</bdi></td><td><strong>{{ p.title }}</strong></td>
+                            <td>{{ lookupLabel('transferMethods', p.transferMethod) }}</td>
+                            <td>{{ lookupLabel('selectionMethods', p.selectionMethod) }}</td>
+                            <td><strong>{{ formatNumber(p.availableQty) }}</strong> / {{ formatNumber(p.totalQty) }}</td>
+                            <td><span class="as-badge as-badge--teal">{{ lookupLabel('programStatuses', p.status) }}</span></td>
+                            <td class="as-row-actions">
+                                <button *ngIf="p.status === 'DRAFT'" pButton type="button" icon="pi pi-send" label="انتشار" class="p-button-xs p-button-outlined" (click)="changeProgramStatus(p.id, 'PUBLISHED')"></button>
+                                <button *ngIf="p.status === 'PUBLISHED'" pButton type="button" icon="pi pi-lock-open" label="باز کردن پذیرش" class="p-button-xs p-button-success" (click)="changeProgramStatus(p.id, 'OPEN')"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 7. Audience -->
+        <section *ngIf="activeTab === 'audience'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-users"></i>جامعه هدف و شرایط احراز طرح‌ها</h3>
+                <p-table [value]="programs" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>طرح</th><th>محدوده مخاطب</th><th>تعداد درخواست‌ها</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-p>
+                        <tr><td><strong>{{ p.title }}</strong></td><td>{{ p.audienceScope === 'ALL_ORG' ? 'کل سازمان' : p.audienceScope }}</td><td>{{ formatNumber(p.applicationCount) }}</td><td><span class="as-badge">{{ lookupLabel('programStatuses', p.status) }}</span></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 8. Applications -->
+        <section *ngIf="activeTab === 'applications'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-file-edit"></i>ثبت درخواست پرسنلی (استعلام هویت از سامانه مرکزی)</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>طرح واگذاری *</label><p-dropdown [options]="programs" optionLabel="title" optionValue="id" [filter]="true" [(ngModel)]="appForm.programId"></p-dropdown></div>
+                    <div class="as-field"><label>شماره پرسنلی *</label><input pInputText [(ngModel)]="appForm.userId" placeholder="093004577" /></div>
+                    <div class="as-field"><label>تعداد درخواستی</label><p-inputNumber [(ngModel)]="appForm.requestedQty" [min]="1"></p-inputNumber></div>
+                    <div class="as-field"><label>امتیاز (اختیاری)</label><p-inputNumber [(ngModel)]="appForm.score"></p-inputNumber></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-check" label="ثبت درخواست" (click)="submitApp()" [disabled]="busy || !appForm.programId"></button></div>
+            </div>
+            <div class="as-card mt-3">
+                <h3 class="as-card__title"><i class="pi pi-list"></i>فهرست درخواست‌های پرسنلی ({{ applications.length }})</h3>
+                <p-table [value]="applications" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>طرح</th><th>پرسنل</th><th>واحد / سمت</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-ap>
+                        <tr><td>{{ ap.programTitle }}</td><td><strong>{{ ap.userName }}</strong> ({{ ap.userId }})</td><td>{{ ap.organTitle || '-' }} / {{ ap.postTitle || '-' }}</td><td>{{ ap.requestedQty }}</td><td>{{ formatNumber(ap.requestedAmount) }}</td><td><span class="as-badge as-badge--teal">{{ lookupLabel('applicationStatuses', ap.status) }}</span></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 9. Review & Approval -->
+        <section *ngIf="activeTab === 'review'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-check-square"></i>بررسی، احراز صلاحیت و تأیید درخواست‌ها</h3>
+                <p-table [value]="applications" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>طرح</th><th>پرسنل</th><th>واحد</th><th>وضعیت فعلی</th><th>اقدام</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-ap>
+                        <tr>
+                            <td>{{ ap.programTitle }}</td><td><strong>{{ ap.userName }}</strong></td><td>{{ ap.organTitle || '-' }}</td>
+                            <td><span class="as-badge">{{ lookupLabel('applicationStatuses', ap.status) }}</span></td>
+                            <td class="as-row-actions">
+                                <button *ngIf="ap.status === 'SUBMITTED'" pButton type="button" icon="pi pi-check" label="تأیید واحد" class="p-button-xs p-button-outlined" (click)="moveApp(ap.id, 'UNIT_APPROVAL')"></button>
+                                <button *ngIf="ap.status === 'UNIT_APPROVAL'" pButton type="button" icon="pi pi-check-circle" label="تأیید مرکزی" class="p-button-xs p-button-success" (click)="moveApp(ap.id, 'CENTRAL_APPROVAL')"></button>
+                                <button *ngIf="ap.status !== 'REJECTED' && ap.status !== 'DELIVERED'" pButton type="button" icon="pi pi-times" label="رد" class="p-button-xs p-button-outlined p-button-danger" (click)="moveApp(ap.id, 'REJECTED')"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 10. Selection & Reservation -->
+        <section *ngIf="activeTab === 'selection'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-sort-amount-up"></i>اولویت‌بندی، انتخاب و رزرو ظرفیت</h3>
+                <p-table [value]="applications" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>طرح</th><th>پرسنل</th><th>امتیاز</th><th>تعداد</th><th>وضعیت</th><th>عملیات</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-ap>
+                        <tr>
+                            <td>{{ ap.programTitle }}</td><td><strong>{{ ap.userName }}</strong></td><td>{{ ap.score ?? '-' }}</td><td>{{ ap.requestedQty }}</td>
+                            <td><span class="as-badge as-badge--teal">{{ lookupLabel('applicationStatuses', ap.status) }}</span></td>
+                            <td class="as-row-actions">
+                                <button *ngIf="ap.status !== 'RESERVED' && ap.status !== 'DELIVERED' && ap.status !== 'CANCELLED'" pButton type="button" icon="pi pi-lock" label="انتخاب و رزرو" class="p-button-xs p-button-success" (click)="moveApp(ap.id, 'RESERVED')"></button>
+                                <button *ngIf="ap.status === 'RESERVED'" pButton type="button" icon="pi pi-replay" label="آزادسازی رزرو" class="p-button-xs p-button-outlined p-button-danger" (click)="moveApp(ap.id, 'CANCELLED')"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 11. Contracts -->
+        <section *ngIf="activeTab === 'contracts'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-file"></i>ثبت قرارداد و سند حقوقی</h3>
+                <div class="as-form-grid">
+                    <div class="as-field"><label>درخواست پرسنلی *</label><p-dropdown [options]="applications" optionLabel="userName" optionValue="id" [filter]="true" [(ngModel)]="contractForm.applicationId" placeholder="انتخاب درخواست"></p-dropdown></div>
+                    <div class="as-field"><label>نوع سند</label><p-dropdown [options]="options.documentTypes || []" optionLabel="label" optionValue="value" [(ngModel)]="contractForm.docType"></p-dropdown></div>
+                    <div class="as-field"><label>عنوان سند *</label><input pInputText [(ngModel)]="contractForm.title" /></div>
+                    <div class="as-field"><label>شماره قرارداد</label><input pInputText [(ngModel)]="contractForm.docRef" /></div>
+                    <div class="as-field"><loan-jalali-date-input inputId="ct-sign" label="تاریخ امضا" [value]="contractForm.signedAt" (valueChange)="contractForm.signedAt = $event"></loan-jalali-date-input></div>
+                </div>
+                <div class="as-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت سند" (click)="saveContract()" [disabled]="busy || !contractForm.applicationId"></button></div>
+                <p-table [value]="contracts" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>طرح</th><th>پرسنل</th><th>نوع سند</th><th>عنوان</th><th>شماره</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-c>
+                        <tr><td>{{ c.programTitle }}</td><td>{{ c.userName }}</td><td>{{ lookupLabel('documentTypes', c.docType) }}</td><td><strong>{{ c.title }}</strong></td><td>{{ c.docRef || '-' }}</td><td><span class="as-badge as-badge--teal">{{ c.status === 'SIGNED' ? 'امضاشده' : 'در انتظار امضا' }}</span></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 12. Handover -->
+        <section *ngIf="activeTab === 'handover'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-send"></i>تحویل و واگذاری نهایی دارایی</h3>
+                <p-table [value]="applications" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>طرح</th><th>پرسنل</th><th>تعداد</th><th>وضعیت</th><th>تاریخ تحویل</th><th>اقدام</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-ap>
+                        <tr>
+                            <td>{{ ap.programTitle }}</td><td><strong>{{ ap.userName }}</strong></td><td>{{ ap.requestedQty }}</td>
+                            <td><span class="as-badge as-badge--teal">{{ lookupLabel('applicationStatuses', ap.status) }}</span></td>
+                            <td>{{ formatDate(ap.deliveredAt) }}</td>
+                            <td class="as-row-actions">
+                                <button *ngIf="ap.status === 'RESERVED' || ap.status === 'CONTRACT_PENDING'" pButton type="button" icon="pi pi-check" label="ثبت تحویل نهایی" class="p-button-xs p-button-success" (click)="moveApp(ap.id, 'DELIVERED')"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 13. History -->
+        <section *ngIf="activeTab === 'history'">
+            <div class="as-card">
+                <div class="as-card__head">
+                    <h3 class="as-card__title m-0 border-none p-0"><i class="pi pi-history"></i>سوابق دارایی‌ها و مزایای پرسنل</h3>
+                    <span class="p-input-icon-right"><i class="pi pi-search"></i><input pInputText [(ngModel)]="historyUserSearch" placeholder="جستجوی نام، کد پرسنلی یا واحد..." /></span>
+                </div>
+                <p-table [value]="filteredHistoryApps" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>پرسنل</th><th>واحد</th><th>طرح</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-ap>
+                        <tr><td><strong>{{ ap.userName }}</strong> ({{ ap.userId }})</td><td>{{ ap.organTitle || '-' }}</td><td>{{ ap.programTitle }}</td><td>{{ ap.requestedQty }}</td><td>{{ formatNumber(ap.requestedAmount) }}</td><td><span class="as-badge">{{ lookupLabel('applicationStatuses', ap.status) }}</span></td><td>{{ formatDate(ap.createdAt) }}</td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 14. Reports & Audit -->
+        <section *ngIf="activeTab === 'reports'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-chart-bar"></i>گزارش جامع ممیزی و تاریخچه عملیات</h3>
+                <p-table [value]="auditLogs" [paginator]="auditLogs.length > 10" [rows]="10" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>تاریخ</th><th>عملیات</th><th>موجودیت</th><th>عامل</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-a>
+                        <tr><td>{{ formatDate(a.createdAt) }}</td><td>{{ lookupLabel('auditActions', a.action) }}</td><td>{{ a.entityType }}</td><td>{{ a.actor }}</td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 15. Settings -->
+        <section *ngIf="activeTab === 'settings'">
+            <div class="as-card">
+                <h3 class="as-card__title"><i class="pi pi-cog"></i>تنظیمات و جداول اطلاعات پایه سامانه اموال</h3>
+                <p class="text-600 line-height-3 m-0">تمام مقادیر کشویی، وضعیت‌های دارایی، روش‌های واگذاری، روش‌های انتخاب، وضعیت‌های طرح و درخواست، انواع تراکنش مالی و اسناد حقوقی از جداول اطلاعات پایه (کدهای <strong>۲۳۹ تا ۲۴۶</strong>) خوانده می‌شوند و از صفحه مدیریت اطلاعات پایه قابل ویرایش هستند.</p>
+            </div>
+        </section>
+    </section>
+</loan-page-frame>

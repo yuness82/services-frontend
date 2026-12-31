@@ -1,0 +1,246 @@
+<loan-page-frame
+    title="مدیریت منازل سازمانی"
+    description="زیرسامانه مستقل مدیریت کوی‌ها، واحدهای مسکونی، سوابق و محاسبه مدت سکونت، احراز صلاحیت، کمیته ساماندهی، ابلاغ ماده ۳۱، پیگیری قضایی، تخلیه، بازرسی و واگذاری مجدد"
+    icon="pi pi-home"
+    eyebrow="زیرسامانه مستقل منازل سازمانی"
+    [loading]="loading"
+    [error]="error"
+>
+    <section dir="rtl" class="hs-shell">
+        <div *ngIf="notice" class="hs-banner"><i class="pi pi-check-circle"></i><span>{{ notice }}</span></div>
+
+        <!-- 1. Dashboard -->
+        <section *ngIf="activeTab === 'dashboard'" class="hs-dash">
+            <div class="hs-kpi-grid">
+                <article class="hs-kpi" *ngFor="let c of kpiCards; trackBy: trackByKey" [class.hs-kpi--accent]="c.accent">
+                    <div class="hs-kpi__top"><span class="hs-kpi__label">{{ c.label }}</span><span class="hs-kpi__icon"><i [class]="c.icon"></i></span></div>
+                    <strong class="hs-kpi__value">{{ c.value }}</strong>
+                    <span class="hs-kpi__hint" *ngIf="c.hint">{{ c.hint }}</span>
+                </article>
+            </div>
+            <div class="hs-charts-grid">
+                <div class="hs-card"><h3 class="hs-card__title"><i class="pi pi-chart-pie"></i>وضعیت واحدهای مسکونی</h3><div class="hs-chart-box" *ngIf="unitStatusChart; else noChart"><p-chart type="doughnut" [data]="unitStatusChart" [options]="doughnutOptions" height="250px"></p-chart></div></div>
+                <div class="hs-card"><h3 class="hs-card__title"><i class="pi pi-chart-bar"></i>توزیع واحدها بر اساس نوع منزل</h3><div class="hs-chart-box" *ngIf="unitTypeChart; else noChart"><p-chart type="bar" [data]="unitTypeChart" [options]="barOptions" height="250px"></p-chart></div></div>
+                <div class="hs-card"><h3 class="hs-card__title"><i class="pi pi-shield"></i>وضعیت احراز صلاحیت ساکنین</h3><div class="hs-chart-box" *ngIf="eligibilityChart; else noChart"><p-chart type="doughnut" [data]="eligibilityChart" [options]="doughnutOptions" height="250px"></p-chart></div></div>
+            </div>
+            <ng-template #noChart><div class="hs-empty"><i class="pi pi-chart-line"></i><span>داده‌ای برای رسم این نمودار ثبت نشده است.</span></div></ng-template>
+        </section>
+
+        <!-- 2. Estates -->
+        <section *ngIf="activeTab === 'estates'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-building"></i>ثبت کوی / مجتمع سازمانی جدید</h3>
+                <div class="hs-form-grid">
+                    <div class="hs-field"><label>کد کوی *</label><input pInputText [(ngModel)]="estateForm.code" placeholder="EST-1405-01" /></div>
+                    <div class="hs-field"><label>نام کوی *</label><input pInputText [(ngModel)]="estateForm.name" /></div>
+                    <div class="hs-field"><label>شهر *</label><input pInputText [(ngModel)]="estateForm.city" /></div>
+                    <div class="hs-field"><label>استان</label><input pInputText [(ngModel)]="estateForm.province" /></div>
+                    <div class="hs-field"><label>مدیر کوی</label><input pInputText [(ngModel)]="estateForm.managerName" /></div>
+                    <div class="hs-field"><label>تلفن تماس</label><input pInputText [(ngModel)]="estateForm.contactInfo" /></div>
+                </div>
+                <div class="hs-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت کوی سازمانی" (click)="saveEstate()" [disabled]="busy"></button></div>
+                <p-table [value]="estates" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>کد</th><th>نام کوی</th><th>شهر</th><th>مدیر</th><th>تعداد واحد</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-e><tr><td><bdi>{{ e.code }}</bdi></td><td><strong>{{ e.name }}</strong></td><td>{{ e.city }}</td><td>{{ e.managerName || '-' }}</td><td>{{ formatNumber(e.unitCount) }}</td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 3. Inventory -->
+        <section *ngIf="activeTab === 'inventory'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-home"></i>ثبت واحد مسکونی جدید</h3>
+                <div class="hs-form-grid">
+                    <div class="hs-field"><label>کوی سازمانی *</label><p-dropdown [options]="estates" optionLabel="name" optionValue="id" [filter]="true" [(ngModel)]="unitForm.estateId"></p-dropdown></div>
+                    <div class="hs-field"><label>کد یکتای واحد *</label><input pInputText [(ngModel)]="unitForm.houseCode" placeholder="HSE-201" /></div>
+                    <div class="hs-field"><label>نوع منزل *</label><p-dropdown [options]="housingTypes" optionLabel="title" optionValue="id" [(ngModel)]="unitForm.housingTypeId"></p-dropdown></div>
+                    <div class="hs-field"><label>بلوک / ساختمان</label><input pInputText [(ngModel)]="unitForm.building" /></div>
+                    <div class="hs-field"><label>طبقه</label><input pInputText [(ngModel)]="unitForm.floor" /></div>
+                    <div class="hs-field"><label>متراژ (مترمربع)</label><p-inputNumber [(ngModel)]="unitForm.areaSqm"></p-inputNumber></div>
+                    <div class="hs-field"><label>اجاره‌بها ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="unitForm.monthlyRent" [min]="0"></p-inputNumber></div>
+                </div>
+                <div class="hs-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت واحد" (click)="saveUnit()" [disabled]="busy"></button></div>
+            </div>
+            <div class="hs-card mt-3">
+                <div class="hs-card__head">
+                    <h3 class="hs-card__title m-0 border-none p-0"><i class="pi pi-list"></i>فهرست موجودی واحدها ({{ filteredUnits.length }})</h3>
+                    <span class="p-input-icon-right"><i class="pi pi-search"></i><input pInputText [(ngModel)]="unitSearch" placeholder="جستجو در کد، کوی یا شهر..." /></span>
+                </div>
+                <p-table [value]="filteredUnits" [paginator]="filteredUnits.length > 10" [rows]="10" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>کد واحد</th><th>کوی</th><th>نوع منزل</th><th>ضریب</th><th>سقف سال</th><th>متراژ</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-u>
+                        <tr><td><strong><bdi>{{ u.houseCode }}</bdi></strong></td><td>{{ u.estateName }}</td><td>{{ u.housingTypeTitle }}</td><td>{{ u.durationCoefficient }}</td><td>{{ u.maxDurationYears }} سال</td><td>{{ u.areaSqm || '-' }}</td><td><span class="hs-badge hs-badge--teal">{{ lookupLabel('unitStatuses', u.status) }}</span></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 4. Residents -->
+        <section *ngIf="activeTab === 'residents'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-users"></i>تخصیص ساکن و ثبت پرونده سکونت</h3>
+                <div class="hs-form-grid">
+                    <div class="hs-field"><label>واحد مسکونی *</label><p-dropdown [options]="units" optionLabel="houseCode" optionValue="id" [filter]="true" [(ngModel)]="resForm.unitId"></p-dropdown></div>
+                    <div class="hs-field"><label>شماره پرسنلی *</label><input pInputText [(ngModel)]="resForm.userId" placeholder="093004577" /></div>
+                    <div class="hs-field"><loan-jalali-date-input inputId="hs-start" label="تاریخ شروع سکونت *" [value]="resForm.startDate" (valueChange)="resForm.startDate = $event"></loan-jalali-date-input></div>
+                    <div class="hs-field"><label>سابقه سکونت قبلی (ماه)</label><p-inputNumber [(ngModel)]="resForm.previousMonths" [min]="0"></p-inputNumber></div>
+                </div>
+                <div class="hs-actions"><button pButton type="button" icon="pi pi-check" label="ثبت پرونده سکونت" (click)="saveResident()" [disabled]="busy"></button></div>
+                <p-table [value]="residences" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>واحد</th><th>پرسنل</th><th>واحد سازمانی</th><th>شروع</th><th>مدت تعدیل‌شده (ماه)</th><th>وضعیت صلاحیت</th><th>اقدام</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-r>
+                        <tr>
+                            <td><bdi>{{ r.houseCode }}</bdi></td><td><strong>{{ r.userName }}</strong> ({{ r.userId }})</td><td>{{ r.organTitle || '-' }}</td>
+                            <td>{{ formatDate(r.startDate) }}</td><td><strong>{{ r.adjustedMonths }}</strong> / {{ r.maxYears * 12 }}</td>
+                            <td><span class="hs-badge" [class.hs-badge--teal]="r.eligibilityStatus === 'ELIGIBLE'" [class.hs-badge--danger]="r.eligibilityStatus === 'INELIGIBLE'">{{ lookupLabel('eligibilityStatuses', r.eligibilityStatus) }}</span></td>
+                            <td class="hs-row-actions"><button pButton type="button" icon="pi pi-shield" label="ارزیابی صلاحیت" class="p-button-xs p-button-outlined" (click)="evaluateRes(r.id)"></button></td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 5. Duration Rules -->
+        <section *ngIf="activeTab === 'duration'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-clock"></i>قوانین، ضرایب و سقف مجاز مدت سکونت</h3>
+                <p-table [value]="durationRules" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>کد دستورالعمل</th><th>عنوان</th><th>نوع منزل</th><th>ضریب</th><th>سقف (سال)</th><th>نسخه</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-d><tr><td><bdi>{{ d.directiveCode }}</bdi></td><td>{{ d.directiveTitle }}</td><td>{{ d.housingTypeTitle }}</td><td><strong>{{ d.coefficient }}</strong></td><td>{{ d.maxYears }}</td><td>{{ d.version }}</td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 6. Eligibility & Retirement -->
+        <section *ngIf="activeTab === 'eligibility'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-shield"></i>ثبت سناریوی بازنشستگی (۷ سناریوی مصوب)</h3>
+                <div class="hs-form-grid">
+                    <div class="hs-field"><label>شماره پرسنلی *</label><input pInputText [(ngModel)]="retForm.userId" placeholder="093004577" /></div>
+                    <div class="hs-field"><label>سناریو *</label><p-dropdown [options]="options.retirementScenarios || []" optionLabel="label" optionValue="value" [(ngModel)]="retForm.scenarioCode"></p-dropdown></div>
+                    <div class="hs-field"><loan-jalali-date-input inputId="hs-ret" label="تاریخ بازنشستگی" [value]="retForm.retirementDate" (valueChange)="retForm.retirementDate = $event"></loan-jalali-date-input></div>
+                    <div class="hs-field flex align-items-center gap-2 pt-4"><p-checkbox [(ngModel)]="retForm.hasSchoolChild" [binary]="true" inputId="schoolChild"></p-checkbox><label for="schoolChild" class="m-0">دارای فرزند محصل</label></div>
+                </div>
+                <div class="hs-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت پرونده بازنشستگی" (click)="saveRetirement()" [disabled]="busy"></button></div>
+                <p-table [value]="retirements" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>پرسنل</th><th>سناریو</th><th>تاریخ بازنشستگی</th><th>فرزند محصل</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-rt><tr><td><strong>{{ rt.userName }}</strong> ({{ rt.userId }})</td><td>{{ lookupLabel('retirementScenarios', rt.scenarioCode) }}</td><td>{{ formatDate(rt.retirementDate) }}</td><td>{{ rt.hasSchoolChild ? 'بله' : 'خیر' }}</td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 7. Projects & Form J -->
+        <section *ngIf="activeTab === 'projects'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-map-marker"></i>ثبت پروژه مسکن پرسنل</h3>
+                <div class="hs-form-grid">
+                    <div class="hs-field"><label>شماره پرسنلی *</label><input pInputText [(ngModel)]="projForm.userId" /></div>
+                    <div class="hs-field"><label>نام پروژه *</label><input pInputText [(ngModel)]="projForm.projectName" /></div>
+                    <div class="hs-field"><label>وضعیت پروژه</label><p-dropdown [options]="options.projectStatuses || []" optionLabel="label" optionValue="value" [(ngModel)]="projForm.status"></p-dropdown></div>
+                    <div class="hs-field"><label>مبلغ تسهیلات ({{ currencyUnit }})</label><p-inputNumber [(ngModel)]="projForm.facilityAmount" [min]="0"></p-inputNumber></div>
+                </div>
+                <div class="hs-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت پروژه" (click)="saveProject()" [disabled]="busy"></button></div>
+            </div>
+            <div class="hs-card mt-3">
+                <h3 class="hs-card__title"><i class="pi pi-id-card"></i>ثبت مالکیت ملک و وضعیت فرم ج</h3>
+                <div class="hs-form-grid">
+                    <div class="hs-field"><label>شماره پرسنلی *</label><input pInputText [(ngModel)]="propForm.userId" /></div>
+                    <div class="hs-field"><label>نسبت مالک</label><p-dropdown [options]="options.ownerRelations || []" optionLabel="label" optionValue="value" [(ngModel)]="propForm.ownerRelation"></p-dropdown></div>
+                    <div class="hs-field"><label>وضعیت فرم ج</label><p-dropdown [options]="options.formJStatuses || []" optionLabel="label" optionValue="value" [(ngModel)]="propForm.formJStatus"></p-dropdown></div>
+                </div>
+                <div class="hs-actions"><button pButton type="button" icon="pi pi-plus" label="ثبت مالکیت / فرم ج" (click)="saveProperty()" [disabled]="busy"></button></div>
+            </div>
+        </section>
+
+        <!-- 8. Committee -->
+        <section *ngIf="activeTab === 'committee'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-briefcase"></i>ثبت تصمیم کمیته ساماندهی مسکن</h3>
+                <div class="hs-form-grid">
+                    <div class="hs-field"><label>پرونده سکونت *</label><p-dropdown [options]="residences" optionLabel="userName" optionValue="id" [filter]="true" [(ngModel)]="commForm.residenceId"></p-dropdown></div>
+                    <div class="hs-field"><label>تصمیم *</label><p-dropdown [options]="options.committeeDecisions || []" optionLabel="label" optionValue="value" [(ngModel)]="commForm.decision"></p-dropdown></div>
+                    <div class="hs-field"><label>شماره جلسه</label><input pInputText [(ngModel)]="commForm.meetingNumber" /></div>
+                    <div class="hs-field"><loan-jalali-date-input inputId="hs-meet" label="تاریخ جلسه" [value]="commForm.meetingDate" (valueChange)="commForm.meetingDate = $event"></loan-jalali-date-input></div>
+                    <div class="hs-field"><label>مبلغ کسر اجاره (در صورت تمدید با کسر)</label><p-inputNumber [(ngModel)]="commForm.deductionAmount"></p-inputNumber></div>
+                    <div class="hs-field"><label>دلیل / شرح مصوبه</label><input pInputText [(ngModel)]="commForm.reason" /></div>
+                </div>
+                <div class="hs-actions"><button pButton type="button" icon="pi pi-check" label="ثبت و نهایی‌سازی مصوبه" (click)="saveCommittee()" [disabled]="busy"></button></div>
+                <p-table [value]="committeeCases" responsiveLayout="scroll" styleClass="mt-3" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>واحد</th><th>پرسنل</th><th>تصمیم</th><th>تاریخ</th><th>مبلغ کسر اجاره</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-c><tr><td><bdi>{{ c.houseCode }}</bdi></td><td>{{ c.userName }}</td><td><span class="hs-badge hs-badge--teal">{{ lookupLabel('committeeDecisions', c.decision) }}</span></td><td>{{ formatDate(c.meetingDate) }}</td><td>{{ c.deductionAmount ? formatNumber(c.deductionAmount) : '-' }}</td><td>{{ c.isFinal ? 'قطعی و تغییرناپذیر' : 'پیش‌نویس' }}</td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 9, 10, 11. Article 31, Judicial & Handover -->
+        <section *ngIf="activeTab === 'article31' || activeTab === 'judicial' || activeTab === 'handover'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-book"></i>پیگیری پرونده‌های ماده ۳۱، قضایی، تخلیه و تحویل</h3>
+                <p-table [value]="evictions" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>واحد</th><th>پرسنل</th><th>مرحله</th><th>مهلت ماده ۳۱</th><th>شماره پرونده</th><th>اقدام بعدی</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-w>
+                        <tr>
+                            <td><bdi>{{ w.houseCode }}</bdi></td><td>{{ w.userName }}</td>
+                            <td><span class="hs-badge hs-badge--teal">{{ lookupLabel('evictionStages', w.stage) }}</span></td>
+                            <td>{{ formatDate(w.article31Deadline) }}</td><td>{{ w.judicialCaseNumber || '-' }}</td>
+                            <td class="hs-row-actions">
+                                <button *ngIf="w.stage === 'ARTICLE_31_PENDING'" pButton type="button" label="تکمیل ابلاغ" class="p-button-xs p-button-outlined" (click)="advanceEviction(w.id, 'ARTICLE_31_COMPLETED')"></button>
+                                <button *ngIf="w.stage === 'ARTICLE_31_COMPLETED'" pButton type="button" label="تأیید مدارک" class="p-button-xs p-button-outlined" (click)="advanceEviction(w.id, 'DOCS_COMPLETE')"></button>
+                                <button *ngIf="w.stage === 'DOCS_COMPLETE'" pButton type="button" label="تحویل فیزیکی قضایی" class="p-button-xs p-button-outlined" (click)="advanceEviction(w.id, 'JUDICIAL_FILE_DELIVERED')"></button>
+                                <button *ngIf="w.stage === 'JUDICIAL_FILE_DELIVERED'" pButton type="button" label="ثبت حکم" class="p-button-xs p-button-outlined" (click)="advanceEviction(w.id, 'JUDICIAL_ORDER_RECEIVED')"></button>
+                                <button *ngIf="w.stage === 'JUDICIAL_ORDER_RECEIVED'" pButton type="button" label="تأیید تخلیه" class="p-button-xs p-button-success" (click)="advanceEviction(w.id, 'AWAITING_HANDOVER_AND_INSPECTION')"></button>
+                                <button *ngIf="w.stage === 'AWAITING_HANDOVER_AND_INSPECTION'" pButton type="button" label="آماده واگذاری" class="p-button-xs p-button-success" (click)="advanceEviction(w.id, 'READY_FOR_ALLOCATION')"></button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 12. Ready for Reallocation -->
+        <section *ngIf="activeTab === 'reallocation'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-refresh"></i>واحدهای آماده واگذاری مجدد ({{ readyUnits.length }})</h3>
+                <p-table [value]="readyUnits" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>کد واحد</th><th>کوی</th><th>نوع</th><th>متراژ</th><th>وضعیت</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-u><tr><td><strong><bdi>{{ u.houseCode }}</bdi></strong></td><td>{{ u.estateName }}</td><td>{{ u.housingTypeTitle }}</td><td>{{ u.areaSqm || '-' }}</td><td><span class="hs-badge hs-badge--teal">{{ lookupLabel('unitStatuses', u.status) }}</span></td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 13. Notifications -->
+        <section *ngIf="activeTab === 'notifications'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-bell"></i>اعلان‌ها و ارجاعات</h3>
+                <p-table [value]="notifications" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>بخش مقصد</th><th>پرسنل</th><th>واحد</th><th>علت</th><th>تاریخ</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-n><tr><td><strong>{{ n.targetDepartment }}</strong></td><td>{{ n.userName || '-' }}</td><td>{{ n.unitCode || '-' }}</td><td>{{ n.reason }}</td><td>{{ formatDate(n.createdAt) }}</td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 14. Config -->
+        <section *ngIf="activeTab === 'config'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-cog"></i>تنظیمات و مهلت‌های قابل‌پیکربندی</h3>
+                <p-table [value]="configs" responsiveLayout="scroll" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]">
+                    <ng-template pTemplate="header"><tr><th>عنوان</th><th>توضیح</th><th>مقدار</th><th>ذخیره</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-c>
+                        <tr><td><strong>{{ c.label }}</strong></td><td>{{ c.description }}</td><td><input pInputText [(ngModel)]="c.value" /></td><td class="hs-row-actions"><button pButton type="button" icon="pi pi-save" label="ذخیره" class="p-button-xs p-button-success" (click)="saveConfig(c)"></button></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+        <!-- 15. Audit -->
+        <section *ngIf="activeTab === 'audit'">
+            <div class="hs-card">
+                <h3 class="hs-card__title"><i class="pi pi-history"></i>تاریخچه و ممیزی عملیات</h3>
+                <p-table [value]="auditLogs" [paginator]="auditLogs.length > 10" [rows]="10" responsiveLayout="scroll">
+                    <ng-template pTemplate="header"><tr><th>تاریخ</th><th>موجودیت</th><th>عملیات</th><th>عامل</th></tr></ng-template>
+                    <ng-template pTemplate="body" let-a><tr><td>{{ formatDate(a.createdAt) }}</td><td>{{ a.entityType }}</td><td>{{ a.action }}</td><td>{{ a.actor }}</td></tr></ng-template>
+                </p-table>
+            </div>
+        </section>
+    </section>
+</loan-page-frame>
